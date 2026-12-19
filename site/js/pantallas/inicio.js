@@ -2,7 +2,7 @@
 import { el, numero, prefs, RANGOS, css, periodo, recortar, poner } from "../util.js";
 import { registrarFavoritosBase, entendimiento, abrirMenu } from "../tarjetas.js";
 import { datoVisual, forma, trazo, colorTono } from "../formas.js";
-import { paisaje, ANCHO, ALTO } from "../paisaje.js";
+import { paisaje, disposicion } from "../paisaje.js";
 import { senalesRojas } from "./alertas.js";
 import { lineaTiempo, mini } from "../graficos.js";
 import { calcularPulso, calcularNotas, textoPulso } from "../pulso.js";
@@ -60,14 +60,20 @@ function hojaDatos(r, visibles, series) {
   return hoja;
 }
 
-let cajaActual = null;
-window.addEventListener("resize", () => cajaActual?.isConnected && ajustarEscala(cajaActual));
+let escenaActual = null;
+window.addEventListener("resize", () => escenaActual?.caja.isConnected && dibujarEscena(escenaActual.caja, escenaActual.d));
 
-/** Escala la escena para que entre entera, sin scroll, en cualquier pantalla. */
-function ajustarEscala(caja) {
-  const disponibleAlto = innerHeight - 64 - 96;
-  const escala = Math.max(0.72, Math.min(1.45, (Math.min(innerWidth, 760) - 8) / ANCHO, disponibleAlto / ALTO));
+/** Arma el paisaje según la forma de la pantalla (vertical en el celu, a lo ancho en la PC) y lo escala para que entre sin scroll. */
+function dibujarEscena(caja, d) {
+  const anchoDisp = caja.parentElement?.clientWidth || innerWidth;
+  const altoDisp = Math.max(420, innerHeight - 64 - 96);
+  const L = disposicion(anchoDisp, altoDisp);
+  caja.style.width = `${L.W}px`;
+  caja.style.height = `${L.H}px`;
+  caja.innerHTML = paisaje(d, L);
+  const escala = L.modo === "movil" ? Math.max(0.72, Math.min(1.45, (anchoDisp - 4) / L.W, altoDisp / L.H)) : altoDisp / L.H;
   caja.style.zoom = String(escala);
+  escenaActual = { caja, d };
 }
 
 export async function pantallaInicio(contenedor, r) {
@@ -92,11 +98,9 @@ export async function pantallaInicio(contenedor, r) {
     .map((id) => visibles.find((i) => i.id === id)).filter(Boolean).map((ind) => [ind.id, datoVisual(ind, series[ind.id] || [])]));
   d.notaNum = n;
   const caja = el("div", { class: "escena" });
-  caja.innerHTML = paisaje(d);
   const marco = el("div", { class: "marco-escena" }, caja);
   poner(contenedor, marco, hojaDatos(r, visibles, series));
-  ajustarEscala(caja);
-  cajaActual = caja;
+  dibujarEscena(caja, d);
   // Mantener apretado un dato del paisaje abre sus opciones (destacar, fijar, contador…)
   caja.querySelectorAll('a[href^="#/indicador/"]').forEach((a) => {
     const ind = visibles.find((i) => a.getAttribute("href").endsWith(`/${i.id}`));

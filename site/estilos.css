@@ -148,7 +148,7 @@ details.mas > summary::after { content: " ›"; }
    ===================================================================== */
 body.es-inicio .pantalla { padding-bottom: 0; max-width: none; }
 .marco-escena { display: flex; justify-content: center; overflow: hidden; margin: 0 -16px; background: linear-gradient(to bottom, var(--pastel-suave), transparent 48%); height: calc(100dvh - 64px - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 420px; }
-.escena { position: relative; width: 390px; height: 700px; flex: none; }
+.escena { position: relative; flex: none; }
 /* Paisaje: textos y zonas tocables */
 .p-svg { display: block; overflow: visible; }
 .p-svg .p-zona { cursor: pointer; } .p-svg .p-zona:hover { filter: brightness(1.08); }

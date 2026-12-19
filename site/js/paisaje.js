@@ -14,6 +14,21 @@ import { css, valorEn, GOBIERNOS } from "./util.js";
 import { trazo, forma, colorTono } from "./formas.js";
 
 export const ANCHO = 390, ALTO = 700;
+
+/**
+ * Dónde va cada cosa. En el celu (pantalla vertical) el dibujo es de 390 × 700.
+ * En pantallas anchas se arma a lo ancho: el alto es 640 y el ancho acompaña la proporción de la pantalla.
+ */
+export function disposicion(anchoDisp, altoDisp) {
+  const aspecto = anchoDisp / Math.max(altoDisp, 1);
+  if (aspecto < 0.95) {
+    return { modo: "movil", W: ANCHO, H: ALTO, cieloAlto: 300, pajaros: [168, 186], sol: [78, 78, 15], balance: 222, nube: [300, 132, 1],
+      montes: [364, 396], colina: [262, 372, 446], termo: [26, 168], casas: 88, nCasas: 3, arboles: 226, nArboles: 2, camino: [600, 0.12], gente: [22, 21], balanza: [318, 486] };
+  }
+  const H = 640, W = Math.round(H * aspecto), x = (f) => Math.round(W * f);
+  return { modo: "ancho", W, H, cieloAlto: 290, pajaros: [x(0.36), 150], sol: [x(0.15), 70, 13], balance: x(0.5), nube: [x(0.74), 118, 1.12],
+    montes: [332, 364], colina: [x(0.66), 330, 420], termo: [x(0.05), 180], casas: x(0.17), nCasas: 5, arboles: x(0.42), nArboles: 4, camino: [560, 60 / W], gente: [x(0.1), 30], balanza: [x(0.86), 420] };
+}
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const f1 = (n) => n.toFixed(1);
 const texto = (x, y, t, clase, ancla = "start") => `<text x="${f1(x)}" y="${f1(y)}" text-anchor="${ancla}" class="${clase}">${esc(t)}</text>`;
@@ -33,8 +48,8 @@ function mezclar(a, b, t) {
 }
 const esOscuro = () => { const n = parseInt(css("--fondo").slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) < 100; };
 
-export function paisaje(d) {
-  const k = d.claves, oscuro = esOscuro();
+export function paisaje(d, L = disposicion(ANCHO, ALTO)) {
+  const k = d.claves, oscuro = esOscuro(), W = L.W, H = L.H;
   const C = {
     fondo: css("--fondo"), sup: css("--superficie"), sup2: css("--superficie-2"), tinta: css("--tinta"), tinta2: css("--tinta-2"),
     bueno: css("--linea-bueno"), malo: css("--linea-malo"), neutro: css("--neutro"), lila: css("--pastel"),
@@ -43,8 +58,8 @@ export function paisaje(d) {
   const luzVentana = oscuro ? "#ffd27a" : "#f2b84b";
   const defs = `<linearGradient id="p-montana" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mezclar(C.lila, C.fondo, oscuro ? 0.55 : 0.35)}"/><stop offset="1" stop-color="${mezclar(C.lila, C.fondo, 0.85)}"/></linearGradient>
     <linearGradient id="p-montana2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mezclar(C.cielo, C.fondo, oscuro ? 0.6 : 0.45)}"/><stop offset="1" stop-color="${mezclar(C.cielo, C.fondo, 0.9)}"/></linearGradient>
-    <linearGradient id="p-suelo" gradientUnits="userSpaceOnUse" x1="0" y1="360" x2="0" y2="${ALTO}"><stop offset="0" stop-color="${mezclar(C.sup2, C.arenaSuave, 0.35)}"/><stop offset=".55" stop-color="${C.sup2}"/><stop offset="1" stop-color="${C.fondo}"/></linearGradient>
-    <linearGradient id="p-futuro" gradientUnits="userSpaceOnUse" x1="262" y1="0" x2="${ANCHO + 330}" y2="0"><stop offset="0" stop-color="${C.lila}" stop-opacity=".55"/><stop offset="1" stop-color="${C.lila}" stop-opacity="0"/></linearGradient>
+    <linearGradient id="p-suelo" gradientUnits="userSpaceOnUse" x1="0" y1="360" x2="0" y2="${H}"><stop offset="0" stop-color="${mezclar(C.sup2, C.arenaSuave, 0.35)}"/><stop offset=".55" stop-color="${C.sup2}"/><stop offset="1" stop-color="${C.fondo}"/></linearGradient>
+    <linearGradient id="p-futuro" gradientUnits="userSpaceOnUse" x1="${L.colina[0]}" y1="0" x2="${W + 330}" y2="0"><stop offset="0" stop-color="${C.lila}" stop-opacity=".55"/><stop offset="1" stop-color="${C.lila}" stop-opacity="0"/></linearGradient>
     <radialGradient id="p-halo"><stop offset="0" stop-color="${C.arenaSuave}" stop-opacity=".9"/><stop offset="1" stop-color="${C.arenaSuave}" stop-opacity="0"/></radialGradient>
     <radialGradient id="p-sol" cx=".38" cy=".35"><stop offset="0" stop-color="#fff6d8"/><stop offset=".6" stop-color="${mezclar(C.arenaSuave, C.arena, 0.35)}"/><stop offset="1" stop-color="${mezclar(C.arenaSuave, C.arena, 0.7)}"/></radialGradient>
     <linearGradient id="p-nube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${oscuro ? mezclar(C.sup2, "#ffffff", 0.12) : "#ffffff"}"/><stop offset="1" stop-color="${mezclar(C.sup2, C.tinta2, 0.25)}"/></linearGradient>
@@ -55,15 +70,15 @@ export function paisaje(d) {
   // ---------- Cielo: estrellas de noche, nubecitas de día; pájaros ----------
   if (oscuro) {
     let semilla = 7; const azar = () => ((semilla = (semilla * 9301 + 49297) % 233280) / 233280);
-    for (let i = 0; i < 38; i++) atras += `<circle cx="${f1(azar() * ANCHO)}" cy="${f1(azar() * 300)}" r="${f1(0.5 + azar() * 1.1)}" fill="#fff" opacity="${f1(0.25 + azar() * 0.5)}"/>`;
+    for (let i = 0; i < Math.round(38 * W / ANCHO); i++) atras += `<circle cx="${f1(azar() * W)}" cy="${f1(azar() * L.cieloAlto)}" r="${f1(0.5 + azar() * 1.1)}" fill="#fff" opacity="${f1(0.25 + azar() * 0.5)}"/>`;
   } else {
     atras += `<g fill="#fff" opacity=".75"><ellipse cx="40" cy="250" rx="34" ry="9"/><ellipse cx="62" cy="244" rx="20" ry="9"/><ellipse cx="350" cy="276" rx="30" ry="8"/></g>`;
   }
-  atras += `<g fill="none" stroke="${C.tinta2}" stroke-width="1.4" stroke-linecap="round" opacity=".55"><path d="M168 186 q5 -5 10 0 q5 -5 10 0"/><path d="M196 172 q4 -4 8 0 q4 -4 8 0"/><path d="M150 206 q3 -3 6 0 q3 -3 6 0"/></g>`;
+  atras += `<g transform="translate(${L.pajaros[0] - 168} ${L.pajaros[1] - 186})" fill="none" stroke="${C.tinta2}" stroke-width="1.4" stroke-linecap="round" opacity=".55"><path d="M168 186 q5 -5 10 0 q5 -5 10 0"/><path d="M196 172 q4 -4 8 0 q4 -4 8 0"/><path d="M150 206 q3 -3 6 0 q3 -3 6 0"/></g>`;
 
   // ---------- Sol = nota ----------
   if (d.notaNum != null) {
-    const sx = 78, sy = 78 + (10 - d.notaNum) * 15, r = 31;
+    const sx = L.sol[0], sy = L.sol[1] + (10 - d.notaNum) * L.sol[2], r = 31;
     const rayos = Array.from({ length: 16 }, (_, i) => {
       const a = (i * 22.5) * Math.PI / 180, largo = i % 2 ? 9 : 15, ancho = 0.11;
       const p = (rr, da) => `${f1(sx + rr * Math.cos(a + da))} ${f1(sy + rr * Math.sin(a + da))}`;
@@ -77,14 +92,15 @@ export function paisaje(d) {
   }
 
   // ---------- Balance del período, arriba ----------
-  atras += enlace("#/balance", "Mejoras y caídas", `${texto(222, 26, `EN ${d.dias} DÍAS`, "p-mini", "middle")}
-    ${texto(214, 46, `↗ ${d.buenos}`, "p-cuenta bueno", "end")}${texto(230, 46, `↘ ${d.malos}`, "p-cuenta malo", "start")}
-    ${texto(222, 60, "mejoraron · empeoraron", "p-chico", "middle")}`);
+  const bx0 = L.balance;
+  atras += enlace("#/balance", "Mejoras y caídas", `${texto(bx0, 26, `EN ${d.dias} DÍAS`, "p-mini", "middle")}
+    ${texto(bx0 - 8, 46, `↗ ${d.buenos}`, "p-cuenta bueno", "end")}${texto(bx0 + 8, 46, `↘ ${d.malos}`, "p-cuenta malo", "start")}
+    ${texto(bx0, 60, "mejoraron · empeoraron", "p-chico", "middle")}`);
 
   // ---------- Nube = riesgo país, rayo = alertas ----------
   const rp = k.riesgo_pais;
   if (rp) {
-    const s = 0.82 + 0.5 * Math.min(1, rp.valorNum / 2500), cx = 300, cy = 132;
+    const s = (0.82 + 0.5 * Math.min(1, rp.valorNum / 2500)) * L.nube[2], cx = L.nube[0], cy = L.nube[1];
     const bolas = [[-44, 14, 22], [-20, -6, 30], [12, -16, 32], [40, -2, 26], [56, 16, 18], [-4, 18, 28], [28, 20, 24]];
     const oscura = Math.min(0.6, rp.valorNum / 3000);
     const nube = bolas.map(([dx, dy, rr]) => `<circle cx="${f1(cx + dx * s)}" cy="${f1(cy + dy * s)}" r="${f1(rr * s)}"/>`).join("");
@@ -108,7 +124,7 @@ export function paisaje(d) {
   const cordillera = (y0, picos, alto, semilla, suave) => {
     let azar = semilla; const r = () => ((azar = (azar * 9301 + 49297) % 233280) / 233280);
     let x = -900, d = `M-900 ${y0 + 80} L-900 ${y0}`, nieves = "";
-    while (x < ANCHO + 900) {
+    while (x < W + 900) {
       const ancho = 50 + r() * 70, a = alto * (0.35 + 0.65 * r()), px = x + ancho * (0.35 + 0.3 * r()), py = y0 - a;
       if (suave) d += ` Q${f1(px)} ${f1(py - a * 0.5)} ${f1(x + ancho)} ${f1(y0 - a * 0.25 * r())}`;
       else {
@@ -117,14 +133,14 @@ export function paisaje(d) {
       }
       x += ancho;
     }
-    return { d: `${d} L${ANCHO + 900} ${y0 + 80} Z`, nieves };
+    return { d: `${d} L${W + 900} ${y0 + 80} Z`, nieves };
   };
-  const lejos = cordillera(364, true, 100, 11), cerca = cordillera(396, false, 46, 5, true);
+  const lejos = cordillera(L.montes[0], true, 100, 11), cerca = cordillera(L.montes[1], false, 46, 5, true);
   atras += `<path d="${lejos.d}" fill="url(#p-montana)" stroke-linejoin="round"/><path d="${lejos.nieves}" fill="#fff" opacity="${oscuro ? 0.35 : 0.8}"/>
     <path d="${cerca.d}" fill="url(#p-montana2)" stroke-linejoin="round"/>`;
 
   // ---------- Colina = pulso del país; futuro = amanecer ----------
-  const hoyX = 262, yArriba = 372, yAbajo = 446;
+  const [hoyX, yArriba, yAbajo] = L.colina;
   const t = trazo(d.pulso.map((p) => p[1]), "sube", 0, hoyX, yArriba, yAbajo, 3.2);
   const [hx, hy] = t.ultimo;
   const suelo = (x) => {
@@ -132,10 +148,10 @@ export function paisaje(d) {
     const xy = t.xy; const i = xy.findIndex((p) => p[0] >= x); if (i <= 0) return xy[0][1];
     const [a, b] = [xy[i - 1], xy[i]]; return a[1] + ((x - a[0]) / (b[0] - a[0])) * (b[1] - a[1]);
   };
-  medio += `<path d="M-900 ${ALTO} L-900 ${f1(t.xy[0][1])} L${t.xy.map((p) => p.map(f1).join(" ")).join(" L")} L${ANCHO + 900} ${f1(hy)} L${ANCHO + 900} ${ALTO} Z" fill="url(#p-suelo)"/>`;
-  medio += enlace("#/s/futuro", "Futuro", `<path d="M${hx} ${hy} L${ANCHO + 330} ${hy - 170} L${ANCHO + 330} ${hy + 60} Z" fill="url(#p-futuro)"/>
-    <path d="M${hx} ${hy} L${ANCHO + 330} ${hy - 60}" stroke="${C.lila}" stroke-width="2" stroke-dasharray="3 5" fill="none"/>
-    <path d="M${hx} ${hy} L${ANCHO + 330} ${hy - 130}" stroke="${C.lila}" stroke-width="1" stroke-dasharray="2 6" fill="none" opacity=".6"/>
+  medio += `<path d="M-900 ${H + 400} L-900 ${f1(t.xy[0][1])} L${t.xy.map((p) => p.map(f1).join(" ")).join(" L")} L${W + 900} ${f1(hy)} L${W + 900} ${H + 400} Z" fill="url(#p-suelo)"/>`;
+  medio += enlace("#/s/futuro", "Futuro", `<path d="M${hx} ${hy} L${W + 330} ${hy - 170} L${W + 330} ${hy + 60} Z" fill="url(#p-futuro)"/>
+    <path d="M${hx} ${hy} L${W + 330} ${hy - 60}" stroke="${C.lila}" stroke-width="2" stroke-dasharray="3 5" fill="none"/>
+    <path d="M${hx} ${hy} L${W + 330} ${hy - 130}" stroke="${C.lila}" stroke-width="1" stroke-dasharray="2 6" fill="none" opacity=".6"/>
     ${texto(hx + 40, hy - 52, "futuro ✦", "p-futuro")}${texto(hx + 40, hy - 38, "lo que se espera ›", "p-chico")}`);
   medio += enlace("#/pulso", "Pulso del país", `<path d="M${t.xy.map((p) => p.map(f1).join(" ")).join(" L")}" stroke="${C.fondo}" stroke-width="9" fill="none" stroke-linejoin="round" opacity=".5"/>${t.svg}
     ${texto(10, yAbajo + 26, `pulso del país · ${d.textoPulso}`, "p-chico")}`);
@@ -144,7 +160,7 @@ export function paisaje(d) {
   // ---------- Termómetro = inflación mensual ----------
   const inf = k.inflacion_mensual;
   if (inf) {
-    const x = 26, gy = suelo(x) + 2, alto = 168, top = gy - alto, tubo = 12;
+    const x = L.termo[0], gy = suelo(x) + 2, alto = L.termo[1], top = gy - alto, tubo = 12;
     const maxHist = Math.max(...inf.todos.map((p) => p[1]), inf.valorNum);
     const merc = Math.max(5, (inf.valorNum / maxHist) * (alto - 34));
     const col = colorTono(inf.tono);
@@ -161,8 +177,11 @@ export function paisaje(d) {
   // ---------- Barrio = salario real (ventanas prendidas = poder de compra) ----------
   const sal = k.salario_real;
   if (sal) {
-    const prendidas = Math.max(1, Math.round(norm(sal.valorNum, sal.todos.map((p) => p[1])) * 6));
-    const casas = [[88, 38, 30, mezclar(C.arenaSuave, C.sup, 0.3), "#c97b5a"], [128, 46, 40, C.sup, mezclar(C.lila, C.tinta2, 0.3)], [172, 34, 28, mezclar(C.cieloSuave, C.sup, 0.3), "#8a6f5a"]];
+    const ventanas = L.nCasas * 2, prendidas = Math.max(1, Math.round(norm(sal.valorNum, sal.todos.map((p) => p[1])) * ventanas));
+    const c0 = L.casas;
+    const modelos = [[0, 38, 30, mezclar(C.arenaSuave, C.sup, 0.3), "#c97b5a"], [40, 46, 40, C.sup, mezclar(C.lila, C.tinta2, 0.3)], [84, 34, 28, mezclar(C.cieloSuave, C.sup, 0.3), "#8a6f5a"],
+      [122, 42, 34, mezclar(C.lila, C.sup, 0.75), "#b5695a"], [168, 36, 46, mezclar(C.arenaSuave, C.sup, 0.6), mezclar(C.cielo, C.tinta2, 0.35)]];
+    const casas = modelos.slice(0, L.nCasas).map(([dx, ...resto]) => [c0 + dx, ...resto]);
     let n = 0, dibujo = "";
     for (const [x, w, h, pared, techo] of casas) {
       const gy = suelo(x + w / 2) + 3, techoH = w * 0.42;
@@ -180,8 +199,8 @@ export function paisaje(d) {
           <path d="M${f1(vx + 4.5)} ${f1(vy)} v9 M${f1(vx)} ${f1(vy + 4.5)} h9" stroke="${C.tinta2}" stroke-width=".6"/>`;
       }
     }
-    medio += enlace(`#/indicador/${sal.id}`, "Salario real", `${dibujo}${rotulo(88, suelo(130) - 104, "salario real", sal)}
-      ${texto(88, suelo(130) - 70, `luz en ${prendidas} de 6 ventanas`, "p-chico")}`);
+    medio += enlace(`#/indicador/${sal.id}`, "Salario real", `${dibujo}${rotulo(c0, suelo(c0 + 42) - 104, "salario real", sal)}
+      ${texto(c0, suelo(c0 + 42) - 70, `luz en ${prendidas} de ${ventanas} ventanas`, "p-chico")}`);
   }
 
   // ---------- Árboles = actividad (otoñales y perdiendo hojas si cae) ----------
@@ -191,7 +210,7 @@ export function paisaje(d) {
     const base = act.tono === "malo" ? C.malo : act.tono === "bueno" ? C.bueno : C.neutro;
     const claro = mezclar(base, "#ffffff", 0.3), oscuroC = mezclar(base, "#000000", 0.25), tronco = mezclar(C.arena, C.tinta2, 0.35);
     let dibujo = "";
-    for (const [x, esc0] of [[226, 1], [250, 0.72]]) {
+    for (const [x, esc0] of [[L.arboles, 1], [L.arboles + 24, 0.72], [L.arboles + 58, 0.9], [L.arboles + 86, 0.66]].slice(0, L.nArboles)) {
       const gy = suelo(x) + 2, s = esc0 * crece, alto = 34 * s;
       dibujo += sombra(x, gy + 1, 20 * s);
       dibujo += `<path d="M${x - 3} ${gy} q2 ${f1(-alto / 2)} 1 ${f1(-alto)} h4 q-1 ${f1(alto / 2)} 1 ${f1(alto)} z" fill="${tronco}"/>
@@ -202,13 +221,13 @@ export function paisaje(d) {
       dibujo += `<circle cx="${f1(x - 6 * s)}" cy="${f1(cy - 6 * s)}" r="${f1(7 * s)}" fill="${claro}" opacity=".7"/>`;
       if (act.tono === "malo") dibujo += [[16, 26], [-20, 34], [26, 40]].map(([dx, dy], j) => `<path d="M${f1(x + dx * s)} ${f1(cy + dy * s)} q3 -3 6 0 q-3 3 -6 0" fill="${base}" class="p-hoja" style="animation-delay:-${j}s"/>`).join("");
     }
-    medio += enlace(`#/indicador/${act.id}`, "Actividad económica", `${dibujo}${rotulo(232, suelo(226) - 96 * crece - 22, "actividad", act, "middle")}`);
+    medio += enlace(`#/indicador/${act.id}`, "Actividad económica", `${dibujo}${rotulo(L.arboles + 6, suelo(L.arboles) - 96 * crece - 22, "actividad", act, "middle")}`);
   }
 
   // ---------- Camino en primer plano, con la gente = pobreza ----------
-  const camino = (x) => 600 - x * 0.12;
-  frente += `<path d="M-900 ${f1(camino(-900) + 18)} L${ANCHO + 900} ${f1(camino(ANCHO + 900) + 18)} L${ANCHO + 900} ${f1(camino(ANCHO + 900) - 16)} L-900 ${f1(camino(-900) - 16)} Z" fill="url(#p-camino)"/>
-    <path d="M-900 ${f1(camino(-900))} L${ANCHO + 900} ${f1(camino(ANCHO + 900))}" stroke="${C.fondo}" stroke-width="2" stroke-dasharray="12 10" opacity=".6"/>`;
+  const camino = (x) => L.camino[0] - x * L.camino[1];
+  frente += `<path d="M-900 ${f1(camino(-900) + 18)} L${W + 900} ${f1(camino(W + 900) + 18)} L${W + 900} ${f1(camino(W + 900) - 16)} L-900 ${f1(camino(-900) - 16)} Z" fill="url(#p-camino)"/>
+    <path d="M-900 ${f1(camino(-900))} L${W + 900} ${f1(camino(W + 900))}" stroke="${C.fondo}" stroke-width="2" stroke-dasharray="12 10" opacity=".6"/>`;
   const pob = k.pobreza;
   if (pob) {
     const g = GOBIERNOS.at(-1), antesP = valorEn(pob.todos, g.desde) || pob.todos[0];
@@ -216,7 +235,7 @@ export function paisaje(d) {
     const alturas = [1, 0.86, 0.94, 0.7, 1.02, 0.9, 0.62, 0.96, 0.84, 1];
     let gente = "";
     for (let i = 0; i < 10; i++) {
-      const cx = 22 + i * 21, gy = camino(cx) + 6, h = 30 * alturas[i];
+      const cx = L.gente[0] + i * L.gente[1], gy = camino(cx) + 6, h = 30 * alturas[i];
       let color = mezclar(C.tinta2, C.fondo, 0.35);
       if (i < Math.min(hoy10, antes10)) color = C.malo;
       else if (i < Math.max(hoy10, antes10)) color = hoy10 < antes10 ? C.bueno : C.malo;
@@ -228,14 +247,14 @@ export function paisaje(d) {
         <path d="M${f1(cx - h * 0.17)} ${f1(gy - h * 0.6)} l${-4 * paso} ${f1(h * 0.2)} M${f1(cx + h * 0.17)} ${f1(gy - h * 0.6)} l${4 * paso} ${f1(h * 0.2)}" stroke-width="${f1(h * 0.08)}" fill="none"/></g>`;
     }
     const nota = hoy10 < antes10 ? `en verde: ${antes10 - hoy10} de cada 10 salieron desde que asumió ${g.nombre}` : hoy10 > antes10 ? `${hoy10 - antes10} de cada 10 más que al asumir ${g.nombre}` : `igual que al asumir ${g.nombre}`;
-    frente += enlace(`#/indicador/${pob.id}`, "Pobreza", `<rect x="8" y="${f1(camino(100) - 46)}" width="214" height="52" fill="transparent"/>${gente}
-      ${texto(14, camino(0) + 40, "pobreza", "p-nombre")}${texto(14, camino(0) + 58, `${pob.valor}% ${pob.simbolo} · ${hoy10} de cada 10 personas`, `p-valor ${pob.tono}`)}${texto(14, camino(0) + 73, nota, "p-chico")}`);
+    frente += enlace(`#/indicador/${pob.id}`, "Pobreza", `<rect x="${L.gente[0] - 14}" y="${f1(camino(L.gente[0] + 5 * L.gente[1]) - 46)}" width="${10 * L.gente[1] + 10}" height="52" fill="transparent"/>${gente}
+      ${texto(L.gente[0] - 8, camino(L.gente[0]) + 40, "pobreza", "p-nombre")}${texto(L.gente[0] - 8, camino(L.gente[0]) + 58, `${pob.valor}% ${pob.simbolo} · ${hoy10} de cada 10 personas`, `p-valor ${pob.tono}`)}${texto(L.gente[0] - 8, camino(L.gente[0]) + 73, nota, "p-chico")}`);
   }
 
   // ---------- Balanza = superávit (monedas del lado que pesa) ----------
   const sup = k.resultado_financiero;
   if (sup) {
-    const x = 318, y = 486, vs = sup.puntos24.map((p) => p[1]), m = Math.max(...vs.map(Math.abs), Math.abs(sup.valorNum), 1e-9);
+    const [x, y] = L.balanza, vs = sup.puntos24.map((p) => p[1]), m = Math.max(...vs.map(Math.abs), Math.abs(sup.valorNum), 1e-9);
     const aFavor = sup.valorNum >= 0, ang = Math.max(-14, Math.min(14, (Math.abs(sup.valorNum) / m) * 14)) * (aFavor ? 1 : -1);
     const col = aFavor === (sup.mejor !== "baja") ? C.bueno : C.malo, metal = mezclar(C.arena, C.tinta2, 0.25);
     const monedas = (px) => [0, 1, 2].map((j) => `<ellipse cx="${px}" cy="${y + 12 - j * 3.4}" rx="7" ry="2.6" fill="${mezclar(C.arena, "#ffffff", 0.2)}" stroke="${metal}" stroke-width=".8"/>`).join("");
@@ -250,7 +269,7 @@ export function paisaje(d) {
       ${rotulo(x, y - 30, "superávit", sup, "middle")}`);
   }
 
-  return `<svg class="p-svg" viewBox="0 0 ${ANCHO} ${ALTO}" width="${ANCHO}" height="${ALTO}" role="img" aria-label="Paisaje: cómo viene el país"><defs>${defs}</defs>${atras}${medio}${frente}</svg>`;
+  return `<svg class="p-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Paisaje: cómo viene el país"><defs>${defs}</defs>${atras}${medio}${frente}</svg>`;
 }
 
 /** Sol chico para el botón de navegación: 6 rayos, uno por dato clave, verdes o corales. */
