@@ -1,7 +1,7 @@
 /* Instalación como app y guía de primera vez. */
 import { el, $, aviso } from "./util.js";
 
-const CLAVE_GUIA = "indices-guia-vista-v5";
+const CLAVE_GUIA = "indices-guia-vista-v6";
 
 export function prepararInstalacion() {
   const local = ["127.0.0.1", "localhost"].includes(location.hostname); // en pruebas locales, sin caché
@@ -30,7 +30,7 @@ export function prepararInstalacion() {
 export function guiaPrimeraVez(forzar = false) {
   if (!forzar && localStorage.getItem(CLAVE_GUIA)) return;
   const pasos = [
-    { titulo: "Todo sale del inicio", texto: "El inicio es un dibujo que lleva a todo: el anillo es cómo está el país hoy (tocá el centro para el análisis), la gota coral son las alertas, la línea sigue hacia el futuro y abajo se sube la hoja con todos los datos. Adentro, el botón redondo de abajo abre el menú." },
+    { titulo: "Todo sale del inicio", texto: "El inicio es un paisaje y cada cosa es un dato: el sol es la nota, la nube es el riesgo país, el rayo son las alertas, el termómetro es la inflación, las casas el salario, los árboles la actividad, la gente la pobreza y la balanza el superávit. La colina es el pulso del país y sigue hacia el futuro. Tocá cualquier cosa; abajo se sube la hoja con todos los datos." },
     { titulo: "Verde es bueno", texto: "Verde = mejoró y coral = empeoró, sin importar si el número subió o bajó (que baje la inflación es verde). Las explicaciones están detrás del botón ⓘ." },
     { titulo: "A tu gusto", texto: "En las listas, deslizá un indicador → para destacarlo y ← para bajarlo; mantenelo apretado para más opciones. En Ajustes elegís qué 6 indicadores ves en el inicio." },
   ];
