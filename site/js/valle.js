@@ -15,23 +15,25 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const texto = (x, y, t, clase, ancla = "middle") => `<text x="${f1(x)}" y="${f1(y)}" text-anchor="${ancla}" class="${clase}">${esc(t)}</text>`;
 
 /** Dónde va cada cosa (celu vertical o PC a lo ancho): cielo con globo y barrilete, loma con la casa de gobierno,
-    río con puente y puerto, camino con corredores, árbol frutal y picnic en el pasto. */
+    río con puente y puerto, camino de tierra con la carrera, árbol frutal sobre la colina y picnic en el pasto. */
 function disposicion(anchoDisp, altoDisp) {
   const aspecto = anchoDisp / Math.max(altoDisp, 1);
   if (aspecto < 0.95) {
     const H = 700, W = Math.max(360, Math.round(H * aspecto)), x = (f) => W * f;
     return { W, H, modo: "movil", e: 1.15, horizonte: 300, montes: [262, 292], cieloAlto: 230, pajaros: [x(0.45), 200],
       rio: [[0.6, 296], [0.64, 360], [0.6, 430], [0.68, 505], [0.78, 590], [0.86, 720]].map(([f, y]) => [x(f), y]), anchoRio: [8, 200],
-      globo: [x(0.24), 112], barrilete: [x(0.8), 104], chico: [x(0.9), 372], gobierno: [x(0.2), 372],
-      puente: [x(0.48), x(0.76), 432], camino: [x(0.0), x(0.52), 512, 478], arbol: [x(0.4), 384], picnic: [x(0.28), 622],
-      puerto: [x(0.84), 566], barco: [x(0.7), 640] };
+      globo: [x(0.2), 108], barrilete: [x(0.8), 92], chico: [x(0.9), 486], gobierno: [x(0.2), 392], loma: [x(0.2), 396, x(0.26)],
+      arbol: [x(0.42), 380], puente: [x(0.48), x(0.76), 432],
+      caminoA: [[-0.08, 730], [0.06, 650], [0.2, 566], [0.34, 494], [0.48, 434]], caminoB: [[0.76, 432], [0.86, 392], [0.9, 322]], anchoCamino: [4, 34],
+      meta: 0.62, corredores: [0.12, 0.26, 0.4, 0.82], picnic: [x(0.37), 650], puerto: [x(0.86), 566], barco: [x(0.7), 640] };
   }
   const H = 540, W = Math.round(H * Math.min(aspecto, 3)), x = (f) => W * f;
   return { W, H, modo: "ancho", e: 1.3, horizonte: 228, montes: [196, 222], cieloAlto: 170, pajaros: [x(0.4), 120],
     rio: [[0.52, 224], [0.56, 285], [0.52, 340], [0.6, 410], [0.72, 470], [0.84, 580]].map(([f, y]) => [x(f), y]), anchoRio: [10, 260],
-    globo: [x(0.24), 92], barrilete: [x(0.78), 76], chico: [x(0.86), 290], gobierno: [x(0.13), 290],
-    puente: [x(0.47), x(0.64), 288], camino: [x(0.2), x(0.44), 396, 356], arbol: [x(0.34), 268], picnic: [x(0.2), 440],
-    puerto: [x(0.86), 420], barco: [x(0.73), 440] };
+    globo: [x(0.22), 86], barrilete: [x(0.76), 60], chico: [x(0.93), 310], gobierno: [x(0.12), 306], loma: [x(0.12), 310, x(0.13)],
+    arbol: [x(0.33), 270], puente: [x(0.47), x(0.64), 288],
+    caminoA: [[-0.04, 580], [0.08, 480], [0.22, 392], [0.36, 326], [0.47, 290]], caminoB: [[0.64, 288], [0.72, 262], [0.76, 232]], anchoCamino: [4, 40],
+    meta: 0.6, corredores: [0.12, 0.26, 0.4, 0.8], picnic: [x(0.24), 470], puerto: [x(0.86), 420], barco: [x(0.73), 440] };
 }
 
 /** Puntos de una curva suave que pasa por los puntos dados (Catmull-Rom). */
@@ -72,119 +74,182 @@ export function valle(d, L, margen = [0, 0, 0]) {
   for (let x = -mx - 200, i = 0; x < W + mx + 200; x += 70, i++) picos += ` L${f1(x + 35)} ${f1(L.montes[0] - 40 - ((i * 37) % 50))} L${f1(x + 70)} ${f1(L.montes[1])}`;
   s += `<path d="${picos} L${f1(W + mx + 200)} ${L.horizonte + 20} L${f1(-mx - 200)} ${L.horizonte + 20} Z" fill="url(#v-lejos)"/>`;
   s += `<path d="M${f1(-mx - 200)} ${L.horizonte} Q${f1(W / 2)} ${L.horizonte - 22} ${f1(W + mx + 200)} ${L.horizonte} L${f1(W + mx + 200)} ${f1(H + myAbajo + 50)} L${f1(-mx - 200)} ${f1(H + myAbajo + 50)} Z" fill="url(#v-suelo)"/>`;
-  // El río: se ensancha hacia abajo; ondas que corren
+  const azar = ((semilla) => () => (semilla = (semilla * 9301 + 49297) % 233280) / 233280)(7);
+  const pasto = mezclar(suelo[0], "#000000", 0.18), pastoClaro = mezclar(suelo[0], "#ffffff", 0.1);
+  // Lomas suaves en el medio (dan profundidad) y la loma de la casa de gobierno
+  const [lmx, lmy, lmw] = L.loma;
+  s += `<path d="M${f1(-mx - 40)} ${f1(L.horizonte + 46)} Q${f1(W * 0.25)} ${f1(L.horizonte + 6)} ${f1(W * 0.52)} ${f1(L.horizonte + 34)} T${f1(W + mx + 40)} ${f1(L.horizonte + 30)} L${f1(W + mx + 40)} ${f1(L.horizonte + 80)} L${f1(-mx - 40)} ${f1(L.horizonte + 80)} Z" fill="${pastoClaro}" opacity=".55"/>
+    <path d="M${f1(lmx - lmw)} ${f1(lmy + 18)} C${f1(lmx - lmw * 0.6)} ${f1(lmy - 30)} ${f1(lmx + lmw * 0.5)} ${f1(lmy - 34)} ${f1(lmx + lmw * 1.2)} ${f1(lmy + 18)} Z" fill="${pastoClaro}"/>`;
+  // Álamos lejanos sobre el horizonte
+  for (let k = 0; k < 14; k++) { const ax = (W * (k + 0.3 * azar())) / 13, ay = L.horizonte + 8 + 10 * azar(), h = 14 + 10 * azar();
+    if (Math.abs(ax - L.rio[0][0]) < 22) continue;
+    s += `<rect x="${f1(ax - 0.6)}" y="${f1(ay - 3)}" width="1.2" height="4" fill="${pasto}"/><ellipse cx="${f1(ax)}" cy="${f1(ay - 3 - h / 2)}" rx="${f1(h * 0.18)}" ry="${f1(h / 2)}" fill="${mezclar(pasto, P.fondo, 0.25)}"/>`; }
+  // El río: se ensancha hacia abajo, con orillas de arena y juncos
   const centro = curva(L.rio), n = centro.length;
   const ancho = (i) => L.anchoRio[0] + (L.anchoRio[1] - L.anchoRio[0]) * Math.pow(i / (n - 1), 1.3);
-  const izq = centro.map(([x, y], i) => `${f1(x - ancho(i) / 2)} ${f1(y)}`), der = centro.map(([x, y], i) => `${f1(x + ancho(i) / 2)} ${f1(y)}`).reverse();
-  s += `<path d="M${izq.join(" L")} L${der.join(" L")} Z" fill="url(#v-agua)" stroke="${mezclar(agua[1], "#000000", 0.2)}" stroke-width="1"/>`;
+  const borde = (extra) => { const izq = centro.map(([x, y], i) => `${f1(x - ancho(i) / 2 - extra(i))} ${f1(y)}`), der = centro.map(([x, y], i) => `${f1(x + ancho(i) / 2 + extra(i))} ${f1(y)}`).reverse(); return `M${izq.join(" L")} L${der.join(" L")} Z`; };
+  // Matas de pasto (antes del río y del camino, que las tapan)
+  let matas = "";
+  for (let k = 0; k < 46; k++) { const y = L.horizonte + 40 + (H - L.horizonte - 30) * Math.pow(azar(), 0.8), x = W * azar(), t = (y - L.horizonte) / (H - L.horizonte), h = 3 + 6 * t;
+    matas += `<path d="M${f1(x - h * 0.6)} ${f1(y)} l${f1(h * 0.3)} ${f1(-h)} l${f1(h * 0.2)} ${f1(h * 0.75)} l${f1(h * 0.25)} ${f1(-h * 1.1)} l${f1(h * 0.2)} ${f1(h * 1.05)} l${f1(h * 0.3)} ${f1(-h * 0.8)} l${f1(h * 0.1)} ${f1(h * 0.8)} z" fill="${k % 3 ? pasto : pastoClaro}"/>`; }
+  s += matas;
+  s += `<path d="${borde((i) => 3 + (i / n) * 10)}" fill="${oscuro ? "#5b5a48" : "#e3d3a6"}"/>`;
+  s += `<path d="${borde(() => 0)}" fill="url(#v-agua)"/>`;
   s += centro.filter((_, i) => i % 5 === 2 && i > 4).map(([x, y], k) => { const w = ancho(centro.findIndex((p) => p[1] === y)) * 0.25;
     return `<path d="M${f1(x - w)} ${f1(y)} q${f1(w / 2)} -3 ${f1(w)} 0 t${f1(w)} 0" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.2" fill="none" class="v-onda" style="animation-delay:-${k * 0.4}s"/>`; }).join("");
-  // ---------- Cada área en su lugar, con contexto ----------
+  s += [0.5, 0.62, 0.74].map((f) => { const i = Math.round(f * (n - 1)), [x, y] = centro[i], xb = x - ancho(i) / 2 - 2;
+    return [0, 4, 8].map((dx) => `<path d="M${f1(xb + dx - 6)} ${f1(y + 4)} q-1 -9 ${f1(1 + dx * 0.2)} -14" stroke="${pasto}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`).join(""); }).join("");
+
+  // ---------- Cada área en su lugar, cada una con su propio cartel ----------
   const tonoDe = (id) => { const c = d.conteo[id]; return !c ? "neutro" : c.b > c.m ? "bueno" : c.m > c.b ? "malo" : "neutro"; };
   const col = (id) => colorTono(tonoDe(id));
   const area = (id) => d.areas.find((a) => a.id === id);
-  const fondoRot = oscuro ? "rgba(18,22,34,.78)" : "rgba(255,255,255,.88)", tintaRot = oscuro ? "#eef0f6" : "#2b2a33";
-  const rot = (id, x, y, nombre, piquito = "arriba") => { const c = d.conteo[id] || { b: 0, m: 0 }, tot = Math.max(c.b + c.m, 1);
-    const w = Math.max(76, nombre.length * 7 + 22), x0 = x - w / 2, y0 = y - 12, h = 32, b0 = x0 + 26, b1 = x0 + w - 26, bw = b1 - b0;
-    const pico = piquito === "arriba" ? `M${f1(x - 5)} ${f1(y0)} L${f1(x)} ${f1(y0 - 6)} L${f1(x + 5)} ${f1(y0)} Z` : `M${f1(x - 5)} ${f1(y0 + h)} L${f1(x)} ${f1(y0 + h + 6)} L${f1(x + 5)} ${f1(y0 + h)} Z`;
-    return `<g class="v-rotulo"><path d="${pico}" fill="${fondoRot}"/><rect x="${f1(x0)}" y="${f1(y0)}" width="${f1(w)}" height="${h}" rx="9" fill="${fondoRot}"/>
-      <text x="${f1(x)}" y="${f1(y0 + 13)}" text-anchor="middle" class="v-rot-n" fill="${tintaRot}">${esc(nombre)}</text>
-      <rect x="${f1(b0)}" y="${f1(y0 + 19)}" width="${f1(bw)}" height="5" rx="2.5" fill="${tintaRot}" opacity=".18"/>
-      ${c.b ? `<rect x="${f1(b0)}" y="${f1(y0 + 19)}" width="${f1((bw * c.b) / tot)}" height="5" rx="2.5" fill="${colorTono("bueno")}"/>` : ""}
-      ${c.m ? `<rect x="${f1(b1 - (bw * c.m) / tot)}" y="${f1(y0 + 19)}" width="${f1((bw * c.m) / tot)}" height="5" rx="2.5" fill="${colorTono("malo")}"/>` : ""}
-      <text x="${f1(x0 + 8)}" y="${f1(y0 + 25)}" class="v-rot-c" fill="${tintaRot}">↗${c.b}</text><text x="${f1(x0 + w - 8)}" y="${f1(y0 + 25)}" text-anchor="end" class="v-rot-c" fill="${tintaRot}">↘${c.m}</text></g>`; };
+  const cnt = (id) => d.conteo[id] || { b: 0, m: 0 };
+  const verde = colorTono("bueno"), coral = colorTono("malo"), verdeOsc = mezclar(verde, "#000000", 0.5), coralOsc = mezclar(coral, "#000000", 0.4);
+  /** Las cuentas ↗ mejoraron · ↘ empeoraron, con colores que se leen sobre fondo claro u oscuro. */
+  const flechas = (id, claro, dx0 = 0) => { const c = cnt(id); return `<tspan dx="${dx0}" fill="${claro ? verdeOsc : "#c8f5d4"}">↗${c.b}</tspan><tspan dx="6" fill="${claro ? coralOsc : "#ffd0c2"}">↘${c.m}</tspan>`; };
   const zona = (id, contenido, caja) => area(id) ? `<a href="#/area/${id}" aria-label="${esc(area(id).nombre)}" class="p-zona">${caja ? `<rect x="${f1(caja[0])}" y="${f1(caja[1])}" width="${f1(caja[2])}" height="${f1(caja[3])}" fill="transparent"/>` : ""}${contenido}</a>` : "";
   const sombraV = (x, y, rx) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(rx * 0.2)}" fill="#000" opacity=".16"/>`;
   const trazo = P.tinta2, e = L.e;
+  const profundidad = (y) => 0.55 + 0.6 * Math.max(0, Math.min(1, (y - L.horizonte) / (H - L.horizonte)));
   const persona = (px, py, color, k = 1) => `<g fill="${color}"><circle cx="${f1(px)}" cy="${f1(py - 15 * k)}" r="${f1(3 * k)}"/><path d="M${f1(px - 3.2 * k)} ${f1(py - 5 * k)} v${f1(-5 * k)} a${f1(3.2 * k)} ${f1(3.2 * k)} 0 0 1 ${f1(6.4 * k)} 0 v${f1(5 * k)} z"/></g>`;
 
-  // Globo aerostático (dinero y confianza): alto e inflado si hay confianza; bajo y flojo si no
+  // Camino de tierra: sube desde abajo hasta el puente y sigue del otro lado hacia el horizonte
+  const cinta = (pts, anchoEn) => { const a = [], b = [];
+    pts.forEach(([x, y], i) => { const p = pts[Math.max(0, i - 1)], q = pts[Math.min(pts.length - 1, i + 1)], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, w = anchoEn(y) / 2;
+      a.push(`${f1(x - (dy / l) * w)} ${f1(y + (dx / l) * w)}`); b.push(`${f1(x + (dy / l) * w)} ${f1(y - (dx / l) * w)}`); });
+    return `M${a.join(" L")} L${b.reverse().join(" L")} Z`; };
+  const anchoCamino = (y) => L.anchoCamino[0] + (L.anchoCamino[1] - L.anchoCamino[0]) * Math.max(0, (y - L.horizonte) / (H - L.horizonte));
+  const tierra = oscuro ? "#6e604c" : "#d7c39a", tierraOsc = mezclar(tierra, "#000000", 0.22);
+  const caminoA = curva(L.caminoA.map(([f, y]) => [W * f, y]), 10), caminoB = curva(L.caminoB.map(([f, y]) => [W * f, y]), 8);
+  for (const c of [caminoA, caminoB]) s += `<path d="${cinta(c, (y) => anchoCamino(y) + 3)}" fill="${tierraOsc}"/><path d="${cinta(c, anchoCamino)}" fill="${tierra}"/>`;
+  // postes de alambrado al costado del camino
+  s += caminoA.filter((_, i) => i % 6 === 3).map(([x, y]) => { const k = profundidad(y), xx = x + anchoCamino(y) / 2 + 8 * k;
+    return `<rect x="${f1(xx - 1 * k)}" y="${f1(y - 12 * k)}" width="${f1(2 * k)}" height="${f1(12 * k)}" fill="#8a6a4a"/>`; }).join("");
+  const enCamino = (t) => caminoA[Math.round(t * (caminoA.length - 1))];
+  // Flores de día, luciérnagas de noche
+  for (let k = 0; k < 18; k++) { const x = W * azar(), y = L.horizonte + 120 + (H - L.horizonte - 130) * azar();
+    s += oscuro ? `<circle cx="${f1(x)}" cy="${f1(y - 14)}" r="1.6" fill="#fff3a0" class="v-luciernaga" style="animation-delay:-${f1(azar() * 3)}s"/>`
+      : `<circle cx="${f1(x)}" cy="${f1(y)}" r="1.8" fill="${["#ffffff", "#f6c945", "#f29bb8"][k % 3]}"/>`; }
+
+  // Globo aerostático (dinero y confianza): alto e inflado si hay confianza; bajo y flojo si no. Arrastra su cartel.
   const [gx, gy0] = L.globo, tg = tonoDe("dinero"), gy = gy0 + (tg === "bueno" ? -12 : tg === "malo" ? 46 : 16), gr = (tg === "malo" ? 20 : 26) * e;
-  const cg = col("dinero");
+  const cg = col("dinero"), canasta = [gx + gr * 0.32, gy + gr * 1.74], bx0 = canasta[0] + 18, by = canasta[1] + 8, bw = 112;
   s += zona("dinero", `<g class="v-globo">
     <path d="M${f1(gx - gr)} ${f1(gy)} a${f1(gr)} ${f1(gr * 1.1)} 0 1 1 ${f1(2 * gr)} 0 q0 ${f1(gr * 0.6)} ${f1(-gr * 0.55)} ${f1(gr * 1.05)} h${f1(-gr * 0.9)} q${f1(-gr * 0.55)} ${f1(-gr * 0.45)} ${f1(-gr * 0.55)} ${f1(-gr * 1.05)} z" fill="${cg}" stroke="${mezclar(cg, "#000000", 0.3)}"/>
     <path d="M${f1(gx)} ${f1(gy - gr * 1.1)} q${f1(-gr * 0.45)} ${f1(gr)} 0 ${f1(gr * 2.15)} M${f1(gx)} ${f1(gy - gr * 1.1)} q${f1(gr * 0.45)} ${f1(gr)} 0 ${f1(gr * 2.15)}" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="${f1(3 * e)}"/>
     <path d="M${f1(gx - gr * 0.45)} ${f1(gy + gr * 1.05)} l${f1(gr * 0.15)} ${f1(gr * 0.5)} M${f1(gx + gr * 0.45)} ${f1(gy + gr * 1.05)} l${f1(-gr * 0.15)} ${f1(gr * 0.5)}" stroke="${trazo}" stroke-width="1"/>
     <rect x="${f1(gx - gr * 0.32)}" y="${f1(gy + gr * 1.55)}" width="${f1(gr * 0.64)}" height="${f1(gr * 0.38)}" rx="2" fill="#a77b4b" stroke="#6b4b2a"/>
-    ${tg !== "malo" ? `<path d="M${f1(gx - 3)} ${f1(gy + gr * 1.05)} q3 ${f1(-9 * e)} 6 0 z" fill="#ffb347" class="v-llama"/>` : ""}</g>
-    ${rot("dinero", gx, gy + gr * 2.3, "Confianza")}`, [gx - gr - 6, gy - gr * 1.2, 2 * gr + 12, gr * 3.4]);
+    ${tg !== "malo" ? `<path d="M${f1(gx - 3)} ${f1(gy + gr * 1.05)} q3 ${f1(-9 * e)} 6 0 z" fill="#ffb347" class="v-llama"/>` : ""}
+    <path d="M${f1(canasta[0])} ${f1(canasta[1])} Q${f1(canasta[0] + 10)} ${f1(by + 6)} ${f1(bx0)} ${f1(by)}" stroke="${trazo}" stroke-width=".9" fill="none"/>
+    <g class="v-tela"><path d="M${f1(bx0)} ${f1(by - 10)} q${bw / 4} -5 ${bw / 2} 0 t${bw / 2} 0 l-7 10 l7 10 q${-bw / 4} 5 ${-bw / 2} 0 t${-bw / 2} 0 z" fill="#fff4dc" stroke="#cdb98d"/>
+    <text x="${f1(bx0 + bw / 2 - 3)}" y="${f1(by + 3.5)}" text-anchor="middle" class="v-t"><tspan fill="#4a3a24">CONFIANZA</tspan>${flechas("dinero", true, 7)}</text></g></g>`,
+    [gx - gr - 6, gy - gr * 1.2, bx0 + bw - gx + gr + 10, gr * 3.4]);
 
-  // Barrilete (precios y dólar): "por las nubes" si empeoran; más bajo y tranquilo si mejoran
-  const [kx, ky0] = L.barrilete, [chx, chy] = L.chico, tp = tonoDe("precios"), ky = ky0 + (tp === "malo" ? -26 : tp === "bueno" ? 40 : 10), cp = col("precios");
-  const ks = 16 * e;
-  s += zona("precios", `<path d="M${f1(kx)} ${f1(ky + ks * 1.3)} Q${f1((kx + chx) / 2 - 30)} ${f1((ky + chy) / 2 + 40)} ${f1(chx - 9)} ${f1(chy - 26 * e)}" fill="none" stroke="${trazo}" stroke-width=".9"/>
-    <g class="v-barrilete" style="transform-origin:${f1(kx)}px ${f1(ky + ks * 1.3)}px"><path d="M${f1(kx)} ${f1(ky - ks)} L${f1(kx + ks * 0.8)} ${f1(ky)} L${f1(kx)} ${f1(ky + ks * 1.3)} L${f1(kx - ks * 0.8)} ${f1(ky)} Z" fill="${cp}" stroke="${mezclar(cp, "#000000", 0.3)}"/>
-    <path d="M${f1(kx)} ${f1(ky - ks)} V${f1(ky + ks * 1.3)} M${f1(kx - ks * 0.8)} ${f1(ky)} H${f1(kx + ks * 0.8)}" stroke="#ffffff" stroke-opacity=".7" stroke-width="1.2"/>
-    <path d="M${f1(kx)} ${f1(ky + ks * 1.3)} q-8 10 -2 20 q6 10 -2 20" fill="none" stroke="${trazo}" stroke-width=".9"/>
-    ${[0, 1, 2].map((k) => `<path d="M${f1(kx - 4 + (k % 2) * 2)} ${f1(ky + ks * 1.3 + 8 + k * 11)} l4 -2 l0 4 z" fill="${k % 2 ? "#ffffff" : cp}"/>`).join("")}</g>
-    ${persona(chx, chy, "#e0a43a", 1.6 * e)}<line x1="${f1(chx - 2)}" y1="${f1(chy - 16 * e)}" x2="${f1(chx - 9)}" y2="${f1(chy - 26 * e)}" stroke="${trazo}" stroke-width="1.4"/>
-    ${rot("precios", kx, ky - ks - 30, "Precios", "abajo")}`, [kx - ks - 8, ky - ks - 34, ks * 2 + 16, ks * 3 + 40]);
+  // Barrilete (precios y dólar): "por las nubes" si empeoran. Las cuentas van en el barrilete y el nombre en los moñitos de la cola
+  const [kx, ky0] = L.barrilete, [chx, chy] = L.chico, tp = tonoDe("precios"), ky = ky0 + (tp === "malo" ? -18 : tp === "bueno" ? 40 : 10), cp = col("precios");
+  const ks = 20 * e, cola0 = ky + ks * 1.3, c = cnt("precios");
+  const letras = [..."PRECIOS"].map((l, i) => { const bx = kx + Math.sin(i * 0.9) * 5, byy = cola0 + 12 + i * 12, claro = i % 2 === 1;
+    return `<rect x="${f1(bx - 5.5)}" y="${f1(byy - 6)}" width="11" height="11" rx="2.5" fill="${claro ? "#ffffff" : cp}" transform="rotate(${i % 2 ? 8 : -8} ${f1(bx)} ${f1(byy)})"/><text x="${f1(bx)}" y="${f1(byy + 3)}" text-anchor="middle" class="v-letra" fill="${claro ? "#3a3340" : "#ffffff"}">${l}</text>`; });
+  const colaD = `M${f1(kx)} ${f1(cola0)} ` + [..."PRECIOS"].map((_, i) => `L${f1(kx + Math.sin(i * 0.9) * 5)} ${f1(cola0 + 12 + i * 12)}`).join(" ");
+  s += zona("precios", `<path d="M${f1(kx)} ${f1(cola0)} Q${f1((kx + chx) / 2 - 40)} ${f1((ky + chy) / 2 + 50)} ${f1(chx - 9)} ${f1(chy - 26 * e)}" fill="none" stroke="${trazo}" stroke-width=".9"/>
+    <g class="v-barrilete" style="transform-origin:${f1(kx)}px ${f1(cola0)}px"><path d="M${f1(kx)} ${f1(ky - ks)} L${f1(kx + ks * 0.85)} ${f1(ky)} L${f1(kx)} ${f1(cola0)} L${f1(kx - ks * 0.85)} ${f1(ky)} Z" fill="${cp}" stroke="${mezclar(cp, "#000000", 0.3)}"/>
+    <path d="M${f1(kx)} ${f1(ky - ks)} V${f1(cola0)} M${f1(kx - ks * 0.85)} ${f1(ky)} H${f1(kx + ks * 0.85)}" stroke="#ffffff" stroke-opacity=".55" stroke-width="1"/>
+    <text x="${f1(kx)}" y="${f1(ky - ks * 0.22)}" text-anchor="middle" class="v-num-k" fill="#ffffff">↗${c.b}</text><text x="${f1(kx)}" y="${f1(ky + ks * 0.62)}" text-anchor="middle" class="v-num-k" fill="#ffffff">↘${c.m}</text>
+    <path d="${colaD}" fill="none" stroke="${trazo}" stroke-width=".9"/>${letras.join("")}</g>
+    ${persona(chx, chy, "#e0a43a", 1.6 * profundidad(chy) * e)}<line x1="${f1(chx - 2)}" y1="${f1(chy - 16 * e)}" x2="${f1(chx - 9)}" y2="${f1(chy - 26 * e)}" stroke="${trazo}" stroke-width="1.4"/>`,
+    [kx - ks - 8, ky - ks - 6, ks * 2 + 16, ks * 2.3 + 100]);
 
-  // Casa de gobierno (Estado), sola en la loma, con su bandera
-  const [gbx, gby] = L.gobierno, gw = 60 * e, gh = 44 * e, rosa = oscuro ? "#c99a9a" : "#f0bcbc";
-  s += zona("estado", `<ellipse cx="${f1(gbx)}" cy="${f1(gby + 4)}" rx="${f1(gw * 0.9)}" ry="${f1(10 * e)}" fill="${mezclar(suelo[0], "#ffffff", 0.08)}"/>
-    <rect x="${f1(gbx - gw / 2)}" y="${f1(gby - gh)}" width="${f1(gw)}" height="${f1(gh)}" fill="${rosa}" stroke="${trazo}"/>
-    <rect x="${f1(gbx - 9 * e)}" y="${f1(gby - gh - 14 * e)}" width="${f1(18 * e)}" height="${f1(14 * e)}" fill="${rosa}" stroke="${trazo}"/>
-    <line x1="${f1(gbx)}" y1="${f1(gby - gh - 14 * e)}" x2="${f1(gbx)}" y2="${f1(gby - gh - 36 * e)}" stroke="${trazo}" stroke-width="1.2"/>
-    <g class="v-bandera" style="transform-origin:${f1(gbx)}px ${f1(gby - gh - 32 * e)}px"><path d="M${f1(gbx)} ${f1(gby - gh - 36 * e)} h${f1(17 * e)} v${f1(4 * e)} h${f1(-17 * e)} z" fill="#74acdf"/><path d="M${f1(gbx)} ${f1(gby - gh - 32 * e)} h${f1(17 * e)} v${f1(4 * e)} h${f1(-17 * e)} z" fill="#ffffff"/><path d="M${f1(gbx)} ${f1(gby - gh - 28 * e)} h${f1(17 * e)} v${f1(4 * e)} h${f1(-17 * e)} z" fill="#74acdf"/></g>
-    ${[-0.33, -0.11, 0.11, 0.33].map((f) => `<rect x="${f1(gbx + f * gw - 3.5 * e)}" y="${f1(gby - gh + 8 * e)}" width="${f1(7 * e)}" height="${f1(10 * e)}" rx="2" fill="${oscuro ? "#ffd27a" : "#dbe9f2"}" stroke="${trazo}" stroke-width=".6"/>`).join("")}
-    <rect x="${f1(gbx - 6 * e)}" y="${f1(gby - 15 * e)}" width="${f1(12 * e)}" height="${f1(15 * e)}" fill="${mezclar(rosa, "#5a3d22", 0.6)}"/>
-    <rect x="${f1(gbx - gw / 2)}" y="${f1(gby - gh + 22 * e)}" width="${f1(gw)}" height="${f1(4 * e)}" fill="${col("estado")}"/>${rot("estado", gbx, gby + 22, "Estado")}`, [gbx - gw / 2, gby - gh - 40, gw, gh + 70]);
+  // Casa de gobierno (Estado), sola en la loma: frontón con su nombre, columnas y dos pendones con las cuentas
+  { const [gbx, gby] = L.gobierno, gw = 70 * e, gh = 38 * e, fr = 10 * e, ft = 15 * e, rosa = oscuro ? "#c99a9a" : "#f0bcbc", rosaOsc = mezclar(rosa, "#5a3d22", 0.35), top = gby - gh;
+    const cs = cnt("estado"), col5 = [-0.4, -0.2, 0, 0.2, 0.4];
+    const pendon = (f, color, txt) => { const x = gbx + f * gw; return `<path d="M${f1(x - 6.5 * e)} ${f1(top + 4 * e)} h${f1(13 * e)} v${f1(22 * e)} l${f1(-6.5 * e)} ${f1(-5 * e)} l${f1(-6.5 * e)} ${f1(5 * e)} z" fill="${color}"/><text x="${f1(x)}" y="${f1(top + 15 * e)}" text-anchor="middle" class="v-pendon" fill="#ffffff">${txt}</text>`; };
+    s += zona("estado", `${sombraV(gbx, gby + 3, gw * 0.75)}
+      <rect x="${f1(gbx - gw / 2 - 6)}" y="${f1(gby - 3)}" width="${f1(gw + 12)}" height="4" fill="${rosaOsc}"/><rect x="${f1(gbx - gw / 2 - 2)}" y="${f1(gby - 6)}" width="${f1(gw + 4)}" height="3.5" fill="${mezclar(rosa, "#ffffff", 0.25)}"/>
+      <rect x="${f1(gbx - gw / 2)}" y="${f1(top)}" width="${f1(gw)}" height="${f1(gh - 6)}" fill="${rosa}" stroke="${trazo}" stroke-width=".8"/>
+      ${col5.map((f) => `<rect x="${f1(gbx + f * gw - 2.4 * e)}" y="${f1(top + 2)}" width="${f1(4.8 * e)}" height="${f1(gh - 10)}" fill="${mezclar(rosa, "#ffffff", 0.45)}" stroke="${rosaOsc}" stroke-width=".5"/>`).join("")}
+      ${pendon(-0.3, verdeOsc, `↗${cs.b}`)}${pendon(0.3, coralOsc, `↘${cs.m}`)}
+      <path d="M${f1(gbx - 6 * e)} ${f1(gby - 6)} v${f1(-14 * e)} a${f1(6 * e)} ${f1(6 * e)} 0 0 1 ${f1(12 * e)} 0 v${f1(14 * e)} z" fill="${mezclar(rosa, "#3a2a18", 0.65)}"/>
+      <rect x="${f1(gbx - gw / 2 - 3)}" y="${f1(top - fr)}" width="${f1(gw + 6)}" height="${f1(fr)}" fill="${mezclar(rosa, "#ffffff", 0.3)}" stroke="${trazo}" stroke-width=".8"/>
+      <text x="${f1(gbx)}" y="${f1(top - fr / 2 + 3.2)}" text-anchor="middle" class="v-friso" fill="${mezclar(rosa, "#2a1a10", 0.75)}">ESTADO</text>
+      <path d="M${f1(gbx - gw / 2 - 5)} ${f1(top - fr)} L${f1(gbx)} ${f1(top - fr - ft)} L${f1(gbx + gw / 2 + 5)} ${f1(top - fr)} Z" fill="${rosa}" stroke="${trazo}" stroke-width=".8" stroke-linejoin="round"/>
+      <circle cx="${f1(gbx)}" cy="${f1(top - fr - ft * 0.45)}" r="${f1(3.2 * e)}" fill="#f6c945" stroke="${rosaOsc}" stroke-width=".6"/>
+      <line x1="${f1(gbx)}" y1="${f1(top - fr - ft)}" x2="${f1(gbx)}" y2="${f1(top - fr - ft - 22 * e)}" stroke="${trazo}" stroke-width="1.2"/>
+      <g class="v-bandera" style="transform-origin:${f1(gbx)}px ${f1(top - fr - ft - 18 * e)}px">${["#74acdf", "#ffffff", "#74acdf"].map((cc, i) => `<path d="M${f1(gbx)} ${f1(top - fr - ft - 22 * e + i * 4 * e)} h${f1(17 * e)} v${f1(4 * e)} h${f1(-17 * e)} z" fill="${cc}"/>`).join("")}</g>
+      ${[-1, 1].map((sg) => `<circle cx="${f1(gbx + sg * (gw / 2 + 12))}" cy="${f1(gby - 7)}" r="${f1(7 * e)}" fill="${pasto}"/><circle cx="${f1(gbx + sg * (gw / 2 + 18))}" cy="${f1(gby - 4)}" r="${f1(5 * e)}" fill="${mezclar(pasto, "#000000", 0.15)}"/>`).join("")}`,
+      [gbx - gw / 2 - 20, top - fr - ft - 26 * e, gw + 40, gh + fr + ft + 30 * e]); }
 
-  // Puente (deuda), con autos cruzando
+  // Puente (deuda), con autos cruzando y un cartel de ruta arriba
   const [px0, px1, py] = L.puente, cDeuda = col("deuda");
-  const pCentro = (px0 + px1) / 2, tA = px0 + (px1 - px0) * 0.18, tB = px1 - (px1 - px0) * 0.18;
+  const pCentro = (px0 + px1) / 2, tA = px0 + (px1 - px0) * 0.18, tB = px1 - (px1 - px0) * 0.18, cd = cnt("deuda"), panelW = Math.max(tB - tA + 18, 78);
   s += zona("deuda", `${sombraV(pCentro, py + 8, (px1 - px0) / 2)}
     <path d="M${f1(px0)} ${py} L${f1(px1)} ${py}" stroke="#7d6a55" stroke-width="5"/>
+    ${Array.from({ length: 12 }, (_, k) => `<line x1="${f1(px0 + ((px1 - px0) * (k + 0.5)) / 12)}" y1="${py - 2}" x2="${f1(px0 + ((px1 - px0) * (k + 0.5)) / 12)}" y2="${py - 6}" stroke="#7d6a55" stroke-width="1"/>`).join("")}
     <rect x="${f1(tA - 2.5)}" y="${py - 34}" width="5" height="36" fill="#6f665c"/><rect x="${f1(tB - 2.5)}" y="${py - 34}" width="5" height="36" fill="#6f665c"/>
     <path d="M${f1(px0)} ${py - 2} Q${f1(tA)} ${py - 36} ${f1(tA)} ${py - 34} Q${f1(pCentro)} ${py - 6} ${f1(tB)} ${py - 34} Q${f1(tB)} ${py - 36} ${f1(px1)} ${py - 2}" fill="none" stroke="${cDeuda}" stroke-width="2.2"/>
     ${Array.from({ length: 9 }, (_, k) => { const xx = tA + ((tB - tA) * (k + 1)) / 10, t = (xx - tA) / (tB - tA), yy = py - 34 + 28 * (1 - Math.pow(2 * t - 1, 2)); return `<line x1="${f1(xx)}" y1="${f1(yy)}" x2="${f1(xx)}" y2="${py}" stroke="${cDeuda}" stroke-width="1"/>`; }).join("")}
     <g class="v-auto" style="--recorrido:${f1(px1 - px0 - 16)}px"><rect x="${f1(px0 + 2)}" y="${py - 7}" width="11" height="5" rx="2" fill="#e8b04a"/></g>
     <g class="v-auto dos" style="--recorrido:${f1(px1 - px0 - 16)}px"><rect x="${f1(px0 + 2)}" y="${py - 7}" width="11" height="5" rx="2" fill="#5f9fd9"/></g>
-    ${rot("deuda", pCentro, py - 58, "Deuda", "abajo")}`, [px0, py - 62, px1 - px0, 70]);
+    <line x1="${f1(tA)}" y1="${py - 34}" x2="${f1(tA)}" y2="${py - 40}" stroke="#6f665c" stroke-width="2"/><line x1="${f1(tB)}" y1="${py - 34}" x2="${f1(tB)}" y2="${py - 40}" stroke="#6f665c" stroke-width="2"/>
+    <rect x="${f1(pCentro - panelW / 2)}" y="${py - 66}" width="${f1(panelW)}" height="26" rx="3" fill="#2c6a47"/><rect x="${f1(pCentro - panelW / 2 + 2)}" y="${py - 64}" width="${f1(panelW - 4)}" height="22" rx="2" fill="none" stroke="#ffffff" stroke-width="1"/>
+    <text x="${f1(pCentro)}" y="${py - 54}" text-anchor="middle" class="v-ruta" fill="#ffffff">DEUDA</text>
+    <text x="${f1(pCentro)}" y="${py - 45}" text-anchor="middle" class="v-ruta-c" fill="#ffffff"><tspan fill="#9fe3b4">↗</tspan>${cd.b}<tspan dx="8" fill="#ffb4a0">↘</tspan>${cd.m}</text>`,
+    [px0, py - 70, px1 - px0, 78]);
 
-  // Camino junto al río con gente corriendo (actividad): corren si crece, caminan cansados si cae
-  const [cmx0, cmx1, cmy0, cmy1] = L.camino, ta = tonoDe("actividad"), ca = col("actividad");
-  s += `<path d="M${f1(cmx0 - 20)} ${cmy0} Q${f1((cmx0 + cmx1) / 2)} ${f1((cmy0 + cmy1) / 2 + 6)} ${f1(cmx1)} ${cmy1}" stroke="${mezclar(P.sup2, "#b8a98f", 0.55)}" stroke-width="${f1(9 * e)}" fill="none" stroke-linecap="round"/>`;
+  // Carrera por el camino (actividad): corren hacia una llegada con su cartel; si cae, caminan
+  const ta = tonoDe("actividad"), ca = col("actividad");
   const corredor = (cx, cy, k, i) => ta === "malo"
     ? `<g class="v-camina" style="animation-delay:-${i * 0.3}s">${persona(cx, cy, ca, k)}</g>`
     : `<g class="v-corre" style="animation-delay:-${i * 0.25}s" fill="${ca}" stroke="${ca}"><circle cx="${f1(cx + 2 * k)}" cy="${f1(cy - 15 * k)}" r="${f1(3 * k)}" stroke="none"/>
       <path d="M${f1(cx)} ${f1(cy - 11 * k)} l${f1(2 * k)} ${f1(6 * k)}" stroke-width="${f1(3.4 * k)}" stroke-linecap="round"/>
       <path d="M${f1(cx + 2 * k)} ${f1(cy - 5 * k)} l${f1(-5 * k)} ${f1(5 * k)} M${f1(cx + 2 * k)} ${f1(cy - 5 * k)} l${f1(5 * k)} ${f1(4 * k)}" stroke-width="${f1(1.8 * k)}" stroke-linecap="round" fill="none"/>
       <path d="M${f1(cx)} ${f1(cy - 9 * k)} l${f1(-4 * k)} ${f1(2 * k)} M${f1(cx + 1 * k)} ${f1(cy - 9 * k)} l${f1(4 * k)} ${f1(-2 * k)}" stroke-width="${f1(1.5 * k)}" stroke-linecap="round" fill="none"/></g>`;
-  const pasos = [0.15, 0.35, 0.55, 0.75];
-  s += zona("actividad", pasos.map((t, i) => { const cx = cmx0 + (cmx1 - cmx0) * t, cy = cmy0 + (cmy1 - cmy0) * t - 2; return corredor(cx, cy, 1.15 * e * (0.9 + (i % 2) * 0.15), i); }).join("")
-    + rot("actividad", (cmx0 + cmx1) / 2, (cmy0 + cmy1) / 2 + 26, "Actividad"), [cmx0, Math.min(cmy0, cmy1) - 30, cmx1 - cmx0, 60]);
+  { const [mxx, myy] = enCamino(L.meta), k = profundidad(myy), bw2 = 100, bh = 24, x0 = mxx - bw2 / 2, techo = myy - 44 * k - bh;
+    const cuadros = Array.from({ length: 20 }, (_, i) => `<rect x="${f1(x0 + i * 5)}" y="${f1(techo)}" width="5" height="4" fill="${i % 2 ? "#ffffff" : "#2b2a33"}"/><rect x="${f1(x0 + i * 5)}" y="${f1(techo + 4)}" width="5" height="4" fill="${i % 2 ? "#2b2a33" : "#ffffff"}"/>`).join("");
+    s += zona("actividad", L.corredores.map((t, i) => { const [cx, cy] = enCamino(t); return corredor(cx, cy, 1.25 * profundidad(cy) * e, i); }).join("")
+      + `<rect x="${f1(x0 + 2)}" y="${f1(techo)}" width="2.4" height="${f1(myy - techo)}" fill="#8a8f98"/><rect x="${f1(x0 + bw2 - 4.4)}" y="${f1(techo)}" width="2.4" height="${f1(myy - techo)}" fill="#8a8f98"/>
+      <rect x="${f1(x0)}" y="${f1(techo)}" width="${bw2}" height="${bh}" rx="2" fill="#ffffff" stroke="#2b2a33" stroke-width=".8"/>${cuadros}
+      <text x="${f1(mxx)}" y="${f1(techo + 19)}" text-anchor="middle" class="v-t"><tspan fill="#2b2a33">ACTIVIDAD</tspan>${flechas("actividad", true, 7)}</text>`,
+      [x0, techo - 4, bw2, myy - techo + 30]); }
 
-  {
-  // Árbol frutal (bolsillo): muchas frutas si alcanza; pocas, y alguna en el suelo, si no
-  const [ax, ay] = L.arbol, e = L.e * 0.72, tb = tonoDe("bolsillo"), frutas = tb === "bueno" ? 10 : tb === "malo" ? 3 : 6, copa = 34 * e;
-  const verdeCopa = mezclar(suelo[0], "#2f6b3a", 0.55);
-  let fr = "";
-  for (let k = 0; k < frutas; k++) { const a = k * 2.4, rr = copa * (0.35 + (k % 3) * 0.18); fr += `<circle cx="${f1(ax + Math.cos(a) * rr)}" cy="${f1(ay - 58 * e + Math.sin(a) * rr * 0.75)}" r="${f1(3.4 * e)}" fill="#e0533b" stroke="#9e2f1f" stroke-width=".6"/>`; }
-  const caidas = tb === "malo" ? `<circle cx="${f1(ax + 22 * e)}" cy="${f1(ay - 2)}" r="${f1(3.4 * e)}" fill="#b5542f"/><circle cx="${f1(ax - 18 * e)}" cy="${f1(ay - 1)}" r="${f1(3.4 * e)}" fill="#b5542f"/>` : "";
-  s += zona("bolsillo", `${sombraV(ax, ay + 1, copa)}<path d="M${f1(ax - 5 * e)} ${ay} q2 ${f1(-20 * e)} 1 ${f1(-36 * e)} h${f1(8 * e)} q-1 ${f1(16 * e)} 1 ${f1(36 * e)} z" fill="#7a5a3a"/>
-    <circle cx="${f1(ax)}" cy="${f1(ay - 58 * e)}" r="${f1(copa)}" fill="${verdeCopa}"/><circle cx="${f1(ax - copa * 0.55)}" cy="${f1(ay - 46 * e)}" r="${f1(copa * 0.6)}" fill="${mezclar(verdeCopa, "#000000", 0.12)}"/>
-    <circle cx="${f1(ax + copa * 0.55)}" cy="${f1(ay - 48 * e)}" r="${f1(copa * 0.58)}" fill="${mezclar(verdeCopa, "#000000", 0.06)}"/><circle cx="${f1(ax - copa * 0.3)}" cy="${f1(ay - 70 * e)}" r="${f1(copa * 0.3)}" fill="#ffffff" opacity=".12"/>
-    ${fr}${caidas}${rot("bolsillo", ax, ay + 24, "Bolsillo")}`, [ax - copa - 6, ay - 58 * e - copa, 2 * copa + 12, copa * 2 + 60]);
+  // Árbol frutal (bolsillo), al fondo sobre la colina: muchas frutas si alcanza; pocas, y alguna caída, si no. Su cajón lleva el nombre
+  { const [ax, ay] = L.arbol, e = L.e * 0.8, tb = tonoDe("bolsillo"), frutas = tb === "bueno" ? 10 : tb === "malo" ? 3 : 6, copa = 34 * e;
+    const verdeCopa = mezclar(suelo[0], "#2f6b3a", 0.55);
+    let fr = "";
+    for (let k = 0; k < frutas; k++) { const a = k * 2.4, rr = copa * (0.35 + (k % 3) * 0.18); fr += `<circle cx="${f1(ax + Math.cos(a) * rr)}" cy="${f1(ay - 58 * e + Math.sin(a) * rr * 0.75)}" r="${f1(3.4 * e)}" fill="#e0533b" stroke="#9e2f1f" stroke-width=".6"/>`; }
+    const caidas = tb === "malo" ? `<circle cx="${f1(ax - 26 * e)}" cy="${f1(ay + 2)}" r="${f1(3.4 * e)}" fill="#b5542f"/><circle cx="${f1(ax + 34)}" cy="${f1(ay + 4)}" r="${f1(3.4 * e)}" fill="#b5542f"/>` : "";
+    const cx0 = ax - 30, cy0 = ay - 6, cw = 60, ch = 24;
+    s += zona("bolsillo", `${sombraV(ax, ay + 1, copa)}<path d="M${f1(ax - 5 * e)} ${ay} q2 ${f1(-20 * e)} 1 ${f1(-36 * e)} h${f1(8 * e)} q-1 ${f1(16 * e)} 1 ${f1(36 * e)} z" fill="#7a5a3a"/>
+      <circle cx="${f1(ax)}" cy="${f1(ay - 58 * e)}" r="${f1(copa)}" fill="${verdeCopa}"/><circle cx="${f1(ax - copa * 0.55)}" cy="${f1(ay - 46 * e)}" r="${f1(copa * 0.6)}" fill="${mezclar(verdeCopa, "#000000", 0.12)}"/>
+      <circle cx="${f1(ax + copa * 0.55)}" cy="${f1(ay - 48 * e)}" r="${f1(copa * 0.58)}" fill="${mezclar(verdeCopa, "#000000", 0.06)}"/><circle cx="${f1(ax - copa * 0.3)}" cy="${f1(ay - 70 * e)}" r="${f1(copa * 0.3)}" fill="#ffffff" opacity=".12"/>
+      ${fr}${caidas}${tb !== "malo" ? [-14, -4, 7, 16].map((dx) => `<circle cx="${f1(ax + dx)}" cy="${f1(cy0 - 1)}" r="4" fill="#e0533b" stroke="#9e2f1f" stroke-width=".6"/>`).join("") : ""}
+      <rect x="${f1(cx0)}" y="${f1(cy0)}" width="${cw}" height="${ch}" rx="2" fill="#a9773f" stroke="#6b4b2a"/>
+      <line x1="${f1(cx0)}" y1="${f1(cy0 + ch / 2)}" x2="${f1(cx0 + cw)}" y2="${f1(cy0 + ch / 2)}" stroke="#6b4b2a" stroke-width=".6" opacity=".6"/>
+      <text x="${f1(ax)}" y="${f1(cy0 + 10)}" text-anchor="middle" class="v-sello" fill="#fff1d6">BOLSILLO</text>
+      <text x="${f1(ax)}" y="${f1(cy0 + 21)}" text-anchor="middle" class="v-t"><tspan fill="#c8f5d4">↗${cnt("bolsillo").b}</tspan><tspan dx="6" fill="#ffd0c2">↘${cnt("bolsillo").m}</tspan></text>`,
+      [ax - copa - 6, ay - 58 * e - copa, 2 * copa + 12, copa * 2 + 34]); }
 
-  }
-  // Picnic (social): una familia en el pasto
-  const [pkx, pky] = L.picnic, cs = col("social");
-  s += zona("social", `<ellipse cx="${f1(pkx)}" cy="${f1(pky)}" rx="${f1(30 * e)}" ry="${f1(8 * e)}" fill="#ffffff"/>
-    ${[-2, -1, 0, 1, 2].map((k) => `<line x1="${f1(pkx + k * 11 * e)}" y1="${f1(pky - 7 * e)}" x2="${f1(pkx + k * 11 * e)}" y2="${f1(pky + 7 * e)}" stroke="#e0533b" stroke-width="${f1(3 * e)}" opacity=".7"/>`).join("")}
-    ${persona(pkx - 20 * e, pky + 2, cs, 1.5 * e)}${persona(pkx + 18 * e, pky + 2, mezclar(cs, "#000000", 0.15), 1.6 * e)}${persona(pkx - 4 * e, pky + 4, cs, 1 * e)}
-    <rect x="${f1(pkx + 2 * e)}" y="${f1(pky - 8 * e)}" width="${f1(9 * e)}" height="${f1(6 * e)}" rx="1.5" fill="#a77b4b"/>${rot("social", pkx, pky + 22, "Social")}`, [pkx - 40 * e, pky - 30 * e, 80 * e, 60 * e]);
+  // Picnic (social): una familia en un mantel a cuadros, conversando (el globito de diálogo lleva el cartel)
+  { const [pkx, pky] = L.picnic, cs = col("social"), k = profundidad(pky) * e, bw3 = 86, bh3 = 30, byy = pky - 44 * k - bh3;
+    s += zona("social", `<ellipse cx="${f1(pkx)}" cy="${f1(pky)}" rx="${f1(30 * k)}" ry="${f1(9 * k)}" fill="url(#v-mantel)" stroke="#c0433b" stroke-width=".6"/>
+      ${persona(pkx - 20 * k, pky + 2, cs, 1.5 * k)}${persona(pkx + 18 * k, pky + 2, mezclar(cs, "#000000", 0.15), 1.6 * k)}${persona(pkx - 2 * k, pky + 4, cs, 1 * k)}
+      <rect x="${f1(pkx + 3 * k)}" y="${f1(pky - 9 * k)}" width="${f1(10 * k)}" height="${f1(7 * k)}" rx="1.5" fill="#a77b4b"/><path d="M${f1(pkx + 4 * k)} ${f1(pky - 9 * k)} q${f1(4 * k)} ${f1(-6 * k)} ${f1(8 * k)} 0" stroke="#6b4b2a" fill="none"/>
+      <path d="M${f1(pkx - bw3 / 2 + 10)} ${f1(byy)} h${bw3 - 20} q10 0 10 10 v${bh3 - 20} q0 10 -10 10 h${f1(-(bw3 / 2 - 10) + 4)} l-10 9 l2 -9 h${f1(-(bw3 / 2 - 10) + 4 - 2)} q-10 0 -10 -10 v${-(bh3 - 20)} q0 -10 10 -10 z" fill="#ffffff" stroke="${mezclar(cs, "#000000", 0.2)}" stroke-width="1"/>
+      <text x="${f1(pkx)}" y="${f1(byy + 12.5)}" text-anchor="middle" class="v-dialogo" fill="#2b2a33">SOCIAL</text>
+      <text x="${f1(pkx)}" y="${f1(byy + 24)}" text-anchor="middle" class="v-t">${flechas("social", true)}</text>`,
+      [pkx - bw3 / 2, byy - 2, bw3, pky - byy + 12]); }
 
-  // Puerto (comercio): muelle, grúa, contenedores y el barco
-  const [ptx, pty] = L.puerto, [bcx, bcy] = L.barco;
+  // Puerto (comercio): muelle, grúa, contenedores y el barco con su nombre pintado en el casco
+  const [ptx, pty] = L.puerto, [bcx, bcy] = L.barco, esb = 1.7 * e;
   s += zona("comercio", `<rect x="${f1(ptx - 34 * e)}" y="${f1(pty - 6)}" width="${f1(60 * e)}" height="8" fill="#8a6a4a"/>${[0, 1, 2].map((k) => `<rect x="${f1(ptx - 30 * e + k * 22 * e)}" y="${f1(pty + 2)}" width="3" height="10" fill="#6b5136"/>`).join("")}
     ${[["#c0533b", 0, 0], ["#2f7cc4", 14, 0], ["#e0b85a", 7, -9]].map(([cc, dx, dy]) => `<rect x="${f1(ptx - 26 * e + dx * e)}" y="${f1(pty - 15 + dy * e)}" width="${f1(13 * e)}" height="${f1(9 * e)}" fill="${cc}" stroke="${trazo}" stroke-width=".6"/>`).join("")}
     <path d="M${f1(ptx + 12 * e)} ${f1(pty - 6)} v${f1(-46 * e)}" stroke="#e0a43a" stroke-width="${f1(2.4 * e)}" fill="none"/>
     <g class="v-grua" style="transform-origin:${f1(ptx + 12 * e)}px ${f1(pty - 52 * e)}px"><path d="M${f1(ptx + 18 * e)} ${f1(pty - 52 * e)} h${f1(-36 * e)} M${f1(ptx - 12 * e)} ${f1(pty - 52 * e)} v${f1(14 * e)}" stroke="#e0a43a" stroke-width="${f1(2.4 * e)}" fill="none"/>
     <rect x="${f1(ptx - 16 * e)}" y="${f1(pty - 38 * e)}" width="${f1(9 * e)}" height="${f1(6 * e)}" fill="${col("comercio")}"/></g>
-    <g transform="translate(${f1(bcx)} ${f1(bcy)})"><g class="v-barco"><g transform="scale(${1.7 * e})">${OBJ.comercio(0, 0, col("comercio"), P)}</g></g></g>
-    ${rot("comercio", bcx, bcy + 24, "Comercio")}`, [Math.min(ptx - 40, bcx - 50), pty - 70 * e, 140 * e, 120 * e]);
+    <g transform="translate(${f1(bcx)} ${f1(bcy)})"><g class="v-barco"><g transform="scale(${esb})">${OBJ.comercio(0, 0, col("comercio"), P)}</g>
+    <text x="0" y="${f1(-8.2 * esb)}" text-anchor="middle" class="v-casco"><tspan fill="#ffffff">COMERCIO</tspan>${flechas("comercio", false, 7)}</text></g></g>`,
+    [Math.min(ptx - 40, bcx - 70), pty - 70 * e, 160 * e, 120 * e]);
+  defs += `<pattern id="v-mantel" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#ffffff"/><rect width="3" height="3" fill="#e0533b"/><rect x="3" y="3" width="3" height="3" fill="#e0533b"/></pattern>`;
 
   return `<svg class="p-svg ${d.real ? (oscuro ? "noche" : "dia") : ""}" viewBox="${f1(-mx)} ${f1(-myArriba)} ${f1(W + 2 * mx)} ${f1(H + myArriba + myAbajo)}" width="${f1(W + 2 * mx)}" height="${f1(H + myArriba + myAbajo)}" role="img" aria-label="Valle de las áreas del país"><defs>${defs}</defs>${s}${cc.adelante ? `<g pointer-events="none">${cc.adelante}</g>` : ""}</svg>`;
 }

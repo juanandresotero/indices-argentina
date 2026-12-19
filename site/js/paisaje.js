@@ -30,14 +30,14 @@ export function disposicion(anchoDisp, altoDisp) {
       montes: [360, 384], colina: [x(0.83), 372, 432], plano: 506, almacen: [x(0.05), 540, 1.15], arboles: [x(0.43), 2],
       // Casas con perspectiva, repartidas por todo el lado derecho: [x, base, tamaño] (lejos = más chica y más arriba)
       casas: [[x(0.66), 494, 0.8], [x(0.82), 462, 0.6], [x(0.89), 552, 1.12]], rotCasas: [x(0.66), 516],
-      balanza: [x(0.47), 462], camino: [688, 39 / W], gente: [x(0.056), 21 * k], rotPobreza: [x(0.036), 602], notaCorta: true };
+      balanza: [x(0.47), 462], camino: [688, 39 / W], gente: [x(0.056), 21 * k], rotPobreza: [x(0.036), 602], notaCorta: true, pancarta: [1, 8] };
   }
   // En la PC el dibujo es más bajo (540) para que al escalarlo los objetos se vean grandes, no perdidos en la pantalla
   const H = 540, W = Math.round(H * Math.min(aspecto, 3)), x = (f) => Math.round(W * f);
   return { modo: "ancho", W, H, cieloAlto: 250, pajaros: [x(0.42), 160], sol: [x(0.08), 50, 6], cartel: x(0.3), nube: [x(0.62), 70, 1],
-    montes: [292, 318], colina: [x(0.84), 284, 338], plano: 420, almacen: [x(0.1), 474, 1.3], arboles: [x(0.58), 4],
+    montes: [292, 318], colina: [x(0.84), 284, 338], plano: 420, almacen: [x(0.03), 474, 1.3], arboles: [x(0.58), 4],
     casas: [[x(0.42), 432, 1], [x(0.5), 404, 0.72], [x(0.58), 450, 1.1], [x(0.68), 410, 0.78], [x(0.77), 462, 1.3]], rotCasas: [x(0.61), 466],
-    balanza: [x(0.86), 372], camino: [522, 36 / W], gente: [x(0.05), 30], rotPobreza: [x(0.05) + 410, 498], notaCorta: false };
+    balanza: [x(0.86), 372], camino: [522, 36 / W], gente: [x(0.05), 30], rotPobreza: [x(0.05) + 410, 498], notaCorta: false, pancarta: [5, 9] };
 }
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -50,6 +50,9 @@ const norm = (v, vs) => { const min = Math.min(...vs), max = Math.max(...vs); re
 const rotulo = (x, y, nombre, d, ancla = "start") => d
   ? texto(x, y, nombre, "p-nombre", ancla) + texto(x, y + 17, `${d.valor}${d.unidadCorta ? ` ${d.unidadCorta}` : ""} ${d.simbolo}`, `p-valor ${d.tono}`, ancla)
   : "";
+const valorDe = (d) => `${d.valor}${d.unidadCorta ? ` ${d.unidadCorta}` : ""} ${d.simbolo}`;
+/** Color del tono, oscurecido para leerse sobre fondos claros (telas, carteles, chanchito). */
+const tonoSobreClaro = (tono) => tono === "neutro" ? "#3a3340" : mezclar(colorTono(tono), "#000000", tono === "bueno" ? 0.5 : 0.4);
 const sombra = (x, y, rx, ry = rx * 0.22) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="#000" opacity=".16"/>`;
 /** Mezcla dos colores hex (t = 0 → a, 1 → b). */
 export function mezclar(a, b, t) {
@@ -129,7 +132,8 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       <circle cx="${sx}" cy="${sy}" r="${r}" fill="url(#p-sol)"/><circle cx="${sx}" cy="${sy}" r="${r}" fill="none" stroke="${C.arena}" stroke-opacity=".35"/>
       ${texto(sx, sy + 8, d.nota, "p-nota sol", "middle")}
       ${texto(sx + r + 2, sy - r + 6, d.tonoNota === "bueno" ? "↗" : d.tonoNota === "malo" ? "↘" : "", `p-valor ${d.tonoNota}`, "start")}
-      ${texto(sx, sy + r + 34, "nota de gestión", "p-nombre", "middle")}`);
+      <path id="p-arco-sol" d="M${f1(sx - r - 26)} ${f1(sy)} A${r + 26} ${r + 26} 0 0 0 ${f1(sx + r + 26)} ${f1(sy)}" fill="none"/>
+      <text class="p-arco"><textPath href="#p-arco-sol" startOffset="50%" text-anchor="middle">NOTA DE GESTIÓN</textPath></text>`);
   }
 
   // ---------- Balance del período, arriba ----------
@@ -155,7 +159,9 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
           <line x1="${dx}" y1="${dy}" x2="${f1(dx + 19 * Math.cos(a))}" y2="${f1(dy - 19 * Math.sin(a))}" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
           <circle cx="${f1(dx + 19 * Math.cos(a))}" cy="${f1(dy - 19 * Math.sin(a))}" r="2.6" fill="#ff5a3c"/><circle cx="${dx}" cy="${dy}" r="3.4" fill="#ffffff"/>`;
       })()}
-      ${rotulo(cx, cy + 54 * s + 8, "riesgo país", rp, "middle")}`);
+      <path d="M${f1(cx - 40)} ${f1(cy + 30)} h80 v24 q0 7 -7 7 h-66 q-7 0 -7 -7 z" fill="#20262c" stroke="${mezclar(C.arena, "#ffffff", 0.15)}" stroke-width="2"/>
+      <text x="${f1(cx)}" y="${f1(cy + 40)}" text-anchor="middle" class="p-visor-n">RIESGO PAÍS</text>
+      <text x="${f1(cx)}" y="${f1(cy + 54)}" text-anchor="middle" class="p-visor ${rp.tono}">${esc(valorDe(rp))}</text>`);
   }
 
   // ---------- Montañas al fondo (decorado, sin datos) ----------
@@ -257,7 +263,14 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       }
     }
     const [rx, ry] = L.rotCasas;
-    medio += enlace(`#/indicador/${sal.id}`, "Salario real", `${dibujo}${rotulo(rx, ry, "salario real", sal)}`);
+    const cw = 84, poste = rx - 6;
+    const cartel = `<rect x="${f1(poste - 1.5)}" y="${f1(ry - 22)}" width="3" height="62" fill="#7a5a3a"/><rect x="${f1(poste)}" y="${f1(ry - 22)}" width="${cw + 8}" height="3" fill="#7a5a3a"/>
+      <path d="M${f1(rx + 8)} ${f1(ry - 19)} v5 M${f1(rx + cw - 8)} ${f1(ry - 19)} v5" stroke="#5b5048" stroke-width="1"/>
+      <rect x="${f1(rx)}" y="${f1(ry - 14)}" width="${cw}" height="34" rx="3" fill="#ffffff" stroke="${C.tinta2}" stroke-width=".8"/>
+      <rect x="${f1(rx)}" y="${f1(ry - 14)}" width="${cw}" height="11" rx="3" fill="#3a3340"/><rect x="${f1(rx)}" y="${f1(ry - 7)}" width="${cw}" height="4" fill="#3a3340"/>
+      <text x="${f1(rx + cw / 2)}" y="${f1(ry - 6)}" text-anchor="middle" class="p-cartel-n">SALARIO REAL</text>
+      <text x="${f1(rx + cw / 2)}" y="${f1(ry + 13)}" text-anchor="middle" class="p-cartel-v" fill="${tonoSobreClaro(sal.tono)}">${esc(valorDe(sal))}</text>`;
+    medio += enlace(`#/indicador/${sal.id}`, "Salario real", `${dibujo}${cartel}`);
   }
 
   // ---------- Árboles = actividad (otoñales y perdiendo hojas si cae) ----------
@@ -279,7 +292,13 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       dibujo += `<circle cx="${f1(x - 6 * s)}" cy="${f1(cy - 6 * s)}" r="${f1(7 * s)}" fill="${claro}" opacity=".7"/>`;
       if (act.tono === "malo") dibujo += [[16, 26], [-20, 34], [26, 40]].map(([dx, dy], j) => `<path d="M${f1(x + dx * s)} ${f1(cy + dy * s)} q3 -3 6 0 q-3 3 -6 0" fill="${base}" class="p-hoja" style="animation-delay:-${j}s"/>`).join("");
     }
-    medio += enlace(`#/indicador/${act.id}`, "Actividad económica", `${dibujo}${rotulo(a0 + (L.arboles[1] > 2 ? 40 : 12), Math.min(...[a0, a0 + 24, a0 + 58, a0 + 86].slice(0, L.arboles[1]).map((x) => suelo(x))) - 72 * crece - 26, "actividad", act, "middle")}`);
+    const xs = [a0, a0 + 24, a0 + 58, a0 + 86].slice(0, L.arboles[1]), xi = xs[0], xd = xs.at(-1), mid = (xi + xd) / 2;
+    const copaY = (x) => suelo(x) + 3 - 34 * crece - 14 * crece - 18 * crece, tw = 96, th = 30, ty = Math.min(copaY(xi), copaY(xd)) - th - 14;
+    const tela = `<path d="M${f1(xi)} ${f1(copaY(xi))} Q${f1((xi + mid - tw / 2) / 2)} ${f1(ty)} ${f1(mid - tw / 2)} ${f1(ty + 2)} M${f1(xd)} ${f1(copaY(xd))} Q${f1((xd + mid + tw / 2) / 2)} ${f1(ty)} ${f1(mid + tw / 2)} ${f1(ty + 2)}" stroke="${C.tinta2}" stroke-width=".9" fill="none"/>
+      <g class="p-tela"><path d="M${f1(mid - tw / 2)} ${f1(ty)} q${tw / 2} 5 ${tw} 0 v${th} q${-tw / 4} -4 ${-tw / 2} 0 t${-tw / 2} 0 z" fill="#fff4dc" stroke="#cdb98d"/>
+      <text x="${f1(mid)}" y="${f1(ty + 12)}" text-anchor="middle" class="p-tela-n">ACTIVIDAD</text>
+      <text x="${f1(mid)}" y="${f1(ty + 25)}" text-anchor="middle" class="p-tela-v" fill="${tonoSobreClaro(act.tono)}">${esc(valorDe(act))}</text></g>`;
+    medio += enlace(`#/indicador/${act.id}`, "Actividad económica", `${dibujo}${tela}`);
   }
 
   // ---------- Camino en primer plano, con la gente = pobreza ----------
@@ -305,8 +324,16 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
         <path d="M${f1(cx - h * 0.17)} ${f1(gy - h * 0.6)} l${-4 * paso} ${f1(h * 0.2)} M${f1(cx + h * 0.17)} ${f1(gy - h * 0.6)} l${4 * paso} ${f1(h * 0.2)}" stroke-width="${f1(h * 0.08)}" fill="none"/></g>`;
     }
     const nota = L.notaCorta && hoy10 < antes10 ? `en verde: ${antes10 - hoy10} de cada 10 salió desde ${g.nombre}` : hoy10 < antes10 ? `en verde: ${antes10 - hoy10} de cada 10 salieron desde que asumió ${g.nombre}` : hoy10 > antes10 ? `${hoy10 - antes10} de cada 10 más que al asumir ${g.nombre}` : `igual que al asumir ${g.nombre}`;
-    frente += enlace(`#/indicador/${pob.id}`, "Pobreza", `<rect x="${L.gente[0] - 14}" y="${f1(camino(L.gente[0] + 5 * L.gente[1]) - 46)}" width="${10 * L.gente[1] + 10}" height="52" fill="transparent"/>${gente}
-      ${texto(L.rotPobreza[0], L.rotPobreza[1], "pobreza", "p-nombre")}${texto(L.rotPobreza[0], L.rotPobreza[1] + 17, `${pob.valor}% ${pob.simbolo} · ${hoy10} de cada 10 personas`, `p-valor ${pob.tono}`)}${texto(L.rotPobreza[0], L.rotPobreza[1] + 31, nota, "p-chico")}`);
+    const notaCorta = hoy10 < antes10 ? `en verde: ${antes10 - hoy10} de cada 10 salió desde ${g.nombre}` : hoy10 > antes10 ? `${hoy10 - antes10} de cada 10 más que con ${g.nombre} al asumir` : `igual que al asumir ${g.nombre}`;
+    const [i1, i2] = L.pancarta, m1 = L.gente[0] + i1 * L.gente[1], m2 = L.gente[0] + i2 * L.gente[1], pw = Math.max(m2 - m1 + 24, 168), px = (m1 + m2) / 2 - pw / 2;
+    const cabezas = Math.min(...Array.from({ length: 10 }, (_, i) => camino(L.gente[0] + i * L.gente[1]) + 6 - 30 * alturas[i])), ph = 42, pyB = cabezas - 10, pyA = pyB - ph;
+    const mano = (cx) => camino(cx) + 6 - 30 * 0.55;
+    const pancarta = `${[m1, m2].map((cx) => `<line x1="${f1(cx + 3)}" y1="${f1(mano(cx))}" x2="${f1(cx + 3)}" y2="${f1(pyA + 4)}" stroke="#7a5a3a" stroke-width="2"/>`).join("")}
+      <path d="M${f1(px)} ${f1(pyA)} q${f1(pw / 2)} 4 ${f1(pw)} 0 v${ph} q${f1(-pw / 2)} 5 ${f1(-pw)} 0 z" fill="#fff4dc" stroke="#cdb98d"/>
+      <text x="${f1(px + pw / 2)}" y="${f1(pyA + 14)}" text-anchor="middle" class="p-pancarta"><tspan fill="#3a3340">POBREZA</tspan><tspan dx="8" fill="${tonoSobreClaro(pob.tono)}">${esc(`${pob.valor}% ${pob.simbolo}`)}</tspan></text>
+      <text x="${f1(px + pw / 2)}" y="${f1(pyA + 26)}" text-anchor="middle" class="p-pancarta-2">${hoy10} de cada 10 personas</text>
+      <text x="${f1(px + pw / 2)}" y="${f1(pyA + 37)}" text-anchor="middle" class="p-pancarta-3">${esc(notaCorta)}</text>`;
+    frente += enlace(`#/indicador/${pob.id}`, "Pobreza", `<rect x="${L.gente[0] - 14}" y="${f1(pyA)}" width="${10 * L.gente[1] + 10}" height="${f1(camino(L.gente[0]) - pyA + 10)}" fill="transparent"/>${gente}${pancarta}`);
   }
 
   // ---------- Alertas = un auto que frena y no llega a parar, encima de la gente; el número va en un triángulo de emergencia ----------
@@ -322,11 +349,13 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       <circle cx="${f1(ax - 12)}" cy="${f1(ay - 3)}" r="4.6" fill="#2b2b2b"/><circle cx="${f1(ax + 14)}" cy="${f1(ay - 3)}" r="4.6" fill="#2b2b2b"/>
       <circle cx="${f1(ax - 12)}" cy="${f1(ay - 3)}" r="1.8" fill="#bbb"/><circle cx="${f1(ax + 14)}" cy="${f1(ay - 3)}" r="1.8" fill="#bbb"/>
       <rect x="${f1(ax - 22)}" y="${f1(ay - 12)}" width="3" height="3" rx="1" fill="#ffe7a3"/>
-      <rect x="${f1(ax + 1)}" y="${f1(ay - 27)}" width="8" height="4" rx="1.5" fill="#ff5a3c" class="p-baliza"/></g>
+      <rect x="${f1(ax - 14)}" y="${f1(ay - 33)}" width="36" height="10" rx="2" fill="#fff4d6" stroke="${oscuroAuto}" stroke-width=".8"/>
+      <text x="${f1(ax + 4)}" y="${f1(ay - 25.6)}" text-anchor="middle" class="p-techo">ALERTAS</text>
+      <rect x="${f1(ax)}" y="${f1(ay - 37)}" width="8" height="4" rx="1.5" fill="#ff5a3c" class="p-baliza"/></g>
       <g fill="#cfcfcf" class="p-humo-rueda"><circle cx="${f1(ax + 20)}" cy="${f1(ay - 4)}" r="4"/><circle cx="${f1(ax + 27)}" cy="${f1(ay - 8)}" r="5"/><circle cx="${f1(ax + 35)}" cy="${f1(ay - 6)}" r="3.5"/></g></g>
-      <g class="p-triangulo"><path d="M${f1(ax)} ${f1(ay - 78)} L${f1(ax + 20)} ${f1(ay - 44)} L${f1(ax - 20)} ${f1(ay - 44)} Z" fill="#fff4d6" stroke="${rojo}" stroke-width="4" stroke-linejoin="round"/>
-      ${texto(ax, ay - 50, String(d.rojas), "p-alertas", "middle")}</g>
-      ${texto(ax, ay - 84, "ALERTAS", "p-mini", "middle")}`);
+      <g class="p-triangulo"><path d="M${f1(ax)} ${f1(ay - 86)} L${f1(ax + 20)} ${f1(ay - 52)} L${f1(ax - 20)} ${f1(ay - 52)} Z" fill="#fff4d6" stroke="${rojo}" stroke-width="4" stroke-linejoin="round"/>
+      ${texto(ax, ay - 58, String(d.rojas), "p-alertas", "middle")}</g>
+`);
   }
 
   // ---------- Chanchito alcancía = superávit: con superávit le entran monedas por la ranura; con déficit se le escapan ----------
@@ -347,7 +376,10 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     const monedas = aFavor
       ? moneda(x, base - 58, "p-moneda-entra") + moneda(x + 14, base - 50, "p-moneda-entra dos")
       : `<path d="M${f1(x + 4)} ${f1(base - 3)} l3 4 l-2 3" stroke="${rosaOsc}" stroke-width="1.2" fill="none"/>` + moneda(x + 6, base + 4, "p-moneda-sale") + moneda(x + 20, base + 2, "p-moneda-sale dos");
-    frente += enlace(`#/indicador/${sup.id}`, "Superávit", `${chancho}${monedas}${rotulo(x, base + 20, "superávit", sup, "middle")}`);
+    const pintado = `<path id="p-lomo" d="M${f1(x - 18)} ${f1(base - 26)} Q${f1(x + 4)} ${f1(base - 42)} ${f1(x + 26)} ${f1(base - 26)}" fill="none"/>
+      <text class="p-lomo" fill="${mezclar(rosa, "#3a1020", 0.7)}"><textPath href="#p-lomo" startOffset="50%" text-anchor="middle">SUPERÁVIT</textPath></text>
+      <text x="${f1(x + 5)}" y="${f1(base - 13)}" text-anchor="middle" class="p-panza" fill="${tonoSobreClaro(sup.tono)}">${esc(valorDe(sup))}</text>`;
+    frente += enlace(`#/indicador/${sup.id}`, "Superávit", `${chancho}${pintado}${monedas}`);
   }
 
 
