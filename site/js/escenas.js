@@ -174,13 +174,28 @@ export function escenaFuturo(puntaje) {
   return s;
 }
 
+/** Escena chica de un área: su objeto en grande, en su paisaje, con cuántos mejoraron y empeoraron. */
+export function escenaArea(area, cnt, puntaje) {
+  const P = paleta(puntaje);
+  const tono = cnt.b > cnt.m ? "bueno" : cnt.m > cnt.b ? "malo" : "neutro";
+  let s = fondo(P, "ex", { horizonte: 150 });
+  const dibujo = (OBJ[area.id] || OBJ.precios)(0, 0, colorTono(tono), P);
+  s += `<g transform="translate(112 176) scale(1.8)">${dibujo}</g>`;
+  const palabras = area.nombre.split(" "), corte = Math.ceil(palabras.length / 2);
+  const lineas = area.nombre.length > 16 ? [palabras.slice(0, corte).join(" "), palabras.slice(corte).join(" ")] : [area.nombre];
+  s += lineas.map((l, i) => texto(208, 104 + i * 20, l, "p-titulo-escena", "start")).join("") + `
+    <text x="208" y="${108 + lineas.length * 20 + 8}" class="p-cuenta"><tspan class="bueno">↗ ${cnt.b}</tspan>  <tspan class="malo">↘ ${cnt.m}</tspan></text>
+    ${texto(208, 108 + lineas.length * 20 + 26, "mejoraron · empeoraron", "p-chico", "start")}`;
+  return s;
+}
+
 /** Pone una escena en pantalla: ocupa todo el ancho y se completa con cielo y suelo a los costados. */
 export function montarEscena(contenedor, contenidoSvg, etiqueta) {
   const caja = el("div", { class: "escena-seccion" });
   contenedor.prepend(caja);
   const dibujar = () => {
     const ancho = ultimo || caja.clientWidth || innerWidth;
-    const k = Math.min(ancho / ANCHO, 1.5);
+    const k = Math.min(ancho / ANCHO, ancho > 700 ? 1.3 : 1.5);
     const extra = Math.max(0, (ancho / k - ANCHO) / 2);
     caja.innerHTML = `<svg class="p-svg" viewBox="${f1(-extra)} 0 ${f1(ANCHO + 2 * extra)} ${ALTO}" width="${ancho}" height="${f1(ALTO * k)}" role="img" aria-label="${esc(etiqueta)}">${contenidoSvg}</svg>`;
   };

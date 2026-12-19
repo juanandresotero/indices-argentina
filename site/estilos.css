@@ -164,7 +164,7 @@ body.es-inicio .pantalla { padding: 0 16px; max-width: none; }
 .p-futuro { fill: var(--pastel); font: 800 13px var(--display); }
 .p-hoy { fill: var(--tinta-2); font: 600 10px var(--texto); }
 .p-alertas { fill: var(--malo); font: 800 13px var(--display); }
-.p-cuenta { font: 800 17px var(--display); } .p-cuenta.bueno { fill: var(--bueno); } .p-cuenta.malo { fill: var(--malo); }
+.p-cuenta { font: 800 17px var(--display); } .p-cuenta.bueno, .p-cuenta .bueno { fill: var(--bueno); } .p-cuenta.malo, .p-cuenta .malo { fill: var(--malo); }
 .p-late { animation: late 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .p-escala { fill: var(--tinta-2); font: 600 8.5px var(--texto); }
 .p-mini.oscuro { fill: #5b4a20; }
@@ -469,6 +469,7 @@ ul.enlaces, .reglas { padding-left: 18px; font-size: .86rem; }
 .escena-seccion { margin: -4px -16px 4px; overflow: hidden; }
 .escena-seccion svg { display: block; }
 .p-nota.sol { fill: #3d2f10; }
+.p-titulo-escena { fill: var(--tinta); font: 800 17px var(--display); }
 .p-cuenta-chica { font: 800 11px var(--display); } .p-cuenta-chica .bueno { fill: var(--bueno); } .p-cuenta-chica .malo { fill: var(--malo); }
 .p-humo { animation: humo 5s ease-in-out infinite; } @keyframes humo { 50% { transform: translateY(-4px); opacity: .2; } }
 .p-veleta { animation: veleta 3.2s ease-in-out infinite; } @keyframes veleta { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(22deg); } }

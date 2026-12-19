@@ -4,7 +4,7 @@ import { tarjeta, ordenar, entendimiento } from "../tarjetas.js";
 import { icono } from "../iconos.js";
 import { senalesRojas } from "./alertas.js";
 import { radar as cargarRadar, todasLasSeries } from "../datos.js";
-import { escenaDatos, escenaAlertas, escenaAnalisis, escenaFuturo, montarEscena } from "../escenas.js";
+import { escenaDatos, escenaAlertas, escenaAnalisis, escenaFuturo, escenaArea, montarEscena } from "../escenas.js";
 import { climaDe } from "./inicio.js";
 import { calcularPulso, calcularNotas } from "../pulso.js";
 
@@ -98,6 +98,12 @@ export function pantallaArea(contenedor, r, id) {
   poner(contenedor,
     el("p", { class: "pista" }, "Deslizá → para destacar, ← para bajar · mantené apretado para más"),
     el("section", { class: "grupo" }, el("div", { class: "lista-menu renglones" }, ordenar(inds).map((ind) => tarjeta(ind)))));
+  const area = r.areas.find((a) => a.id === id);
+  if (area) {
+    const cnt = { b: 0, m: 0 };
+    for (const i of inds) { const t = entendimiento(i).tono; if (t === "bueno") cnt.b++; if (t === "malo") cnt.m++; }
+    todasLasSeries(visibles).then((series) => { if (contenedor.isConnected) montarEscena(contenedor, escenaArea(area, cnt, climaDe(visibles, series, prefs().diasContador || 30).puntaje), area.nombre); });
+  }
 }
 
 /** Título de un área (para el encabezado). */
