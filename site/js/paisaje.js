@@ -26,15 +26,15 @@ export function disposicion(anchoDisp, altoDisp) {
   if (aspecto < 0.95) {
     // Celu: alto fijo de 700 y el ancho acompaña la forma de la pantalla; todo se reparte de borde a borde
     const H = ALTO, W = Math.max(360, Math.round(H * aspecto)), x = (f) => Math.round(W * f), k = W / 390;
-    return { modo: "movil", W, H, cieloAlto: 280, pajaros: [x(0.46), 210], sol: [x(0.34), 66, 13], balance: x(0.59), nube: [x(0.74), 120, 1],
-      montes: [360, 384], colina: [x(0.83), 372, 432], plano: 506, termo: [x(0.07), 62, 112], casas: x(0.08), nCasas: 3, separacion: k, arboles: [x(0.5), 2],
-      balanza: [x(0.72), 458], camino: [688, 39 / W], gente: [x(0.056), 21 * k], rotPobreza: [x(0.036), 584], notaCorta: true };
+    return { modo: "movil", W, H, cieloAlto: 280, pajaros: [x(0.46), 170], sol: [x(0.17), 50, 9], balance: x(0.52), nube: [x(0.76), 120, 1],
+      montes: [360, 384], colina: [x(0.83), 372, 432], plano: 506, termo: [x(0.08), 184, 92], casas: x(0.5), nCasas: 3, separacion: k, arboles: [x(0.5), 2],
+      balanza: [x(0.2), 458], camino: [688, 39 / W], gente: [x(0.056), 21 * k], rotPobreza: [x(0.036), 584], notaCorta: true };
   }
   // En la PC el dibujo es más bajo (540) para que al escalarlo los objetos se vean grandes, no perdidos en la pantalla
   const H = 540, W = Math.round(H * Math.min(aspecto, 3)), x = (f) => Math.round(W * f);
-  return { modo: "ancho", W, H, cieloAlto: 250, pajaros: [x(0.36), 120], sol: [x(0.17), 58, 9], balance: x(0.47), nube: [x(0.76), 96, 1],
-    montes: [292, 318], colina: [x(0.84), 284, 338], plano: 420, termo: [x(0.05), 40, 104], casas: x(0.1), nCasas: 5, separacion: 1.22, arboles: [x(0.56), 4],
-    balanza: [x(0.42), 372], camino: [522, 36 / W], gente: [x(0.05), 30], rotPobreza: [x(0.05) + 318, 498], notaCorta: false };
+  return { modo: "ancho", W, H, cieloAlto: 250, pajaros: [x(0.36), 120], sol: [x(0.08), 50, 6], balance: x(0.47), nube: [x(0.76), 96, 1],
+    montes: [292, 318], colina: [x(0.84), 284, 338], plano: 420, termo: [x(0.16), 120, 96], casas: x(0.34), nCasas: 5, separacion: 1.22, arboles: [x(0.6), 4],
+    balanza: [x(0.16), 372], camino: [522, 36 / W], gente: [x(0.05), 30], rotPobreza: [x(0.05) + 318, 498], notaCorta: false };
 }
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -77,7 +77,8 @@ export function coloresReales(puntaje, oscuro) {
 export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
   const [mx, myArriba, myAbajo = myArriba] = margen;
   const k = d.claves, oscuro = esOscuro(), W = L.W, H = L.H;
-  const R = d.real ? coloresReales(d.clima?.puntaje ?? 0.5, oscuro) : null;
+  const nivel = d.clima?.nivel ?? 2; // 0 despejado … 5 tornado
+  const R = d.real ? coloresReales([1, 0.78, 0.48, 0.32, 0.16, 0.04][nivel], oscuro) : null;
   const C = {
     fondo: css("--fondo"), sup: css("--superficie"), sup2: css("--superficie-2"), tinta: css("--tinta"), tinta2: css("--tinta-2"),
     bueno: css("--linea-bueno"), malo: css("--linea-malo"), neutro: css("--neutro"), lila: css("--pastel"),
@@ -98,26 +99,41 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     <linearGradient id="p-nube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${oscuro ? mezclar(C.sup2, "#ffffff", 0.12) : "#ffffff"}"/><stop offset="1" stop-color="${mezclar(C.sup2, C.tinta2, 0.25)}"/></linearGradient>
     <linearGradient id="p-vidrio" x1="0" x2="1"><stop offset="0" stop-color="${C.sup}" stop-opacity=".95"/><stop offset=".5" stop-color="${C.sup}" stop-opacity=".7"/><stop offset="1" stop-color="${C.sup2}" stop-opacity=".95"/></linearGradient>
     <linearGradient id="p-camino" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${R ? R.camino[0] : mezclar(C.arenaSuave, C.sup2, 0.3)}"/><stop offset="1" stop-color="${R ? R.camino[1] : mezclar(C.arenaSuave, C.fondo, 0.4)}"/></linearGradient>`;
-  let atras = "", medio = "", frente = "";
+  let atras = "", medio = "", frente = "", defsExtra = "";
 
   // ---------- Cielo: en colores reales, celeste o gris según cómo vienen los datos ----------
   atras += `<rect x="-900" y="-400" width="${W + 1800}" height="${L.montes[0] + 460}" fill="url(#p-cielo-real)"/>`;
   if (oscuro && (!R || R.estrellas > 0.15)) {
     let semilla = 7; const azar = () => ((semilla = (semilla * 9301 + 49297) % 233280) / 233280);
     for (let i = 0; i < Math.round(38 * (R ? R.estrellas : 1) * W / ANCHO); i++) atras += `<circle cx="${f1(azar() * W)}" cy="${f1(azar() * L.cieloAlto)}" r="${f1(0.5 + azar() * 1.1)}" fill="#fff" opacity="${f1(0.25 + azar() * 0.5)}"/>`;
-  } else {
-    atras += `<g fill="#fff" opacity=".75"><ellipse cx="40" cy="250" rx="34" ry="9"/><ellipse cx="62" cy="244" rx="20" ry="9"/><ellipse cx="350" cy="276" rx="30" ry="8"/></g>`;
+
   }
-  // Cuanto peor vienen los datos, más nubes grises tapan el cielo
-  if (R && d.clima) {
-    const cubierto = Math.max(0, Math.min(1, (0.62 - d.clima.puntaje) / 0.5)), cantidad = Math.round(cubierto * 6 * Math.max(1, W / ANCHO));
-    const grisNube = oscuro ? "#5a616b" : "#9aa3ad";
-    for (let i = 0; i < cantidad; i++) {
-      const nx = ((i * 0.37 + 0.11) % 1) * W, ny = 40 + ((i * 53) % 150), sz = 0.7 + ((i * 29) % 10) / 14;
-      atras += `<g fill="${grisNube}" opacity="${f1(0.35 + cubierto * 0.4)}"><ellipse cx="${f1(nx)}" cy="${f1(ny)}" rx="${f1(46 * sz)}" ry="${f1(13 * sz)}"/><ellipse cx="${f1(nx - 16 * sz)}" cy="${f1(ny - 8 * sz)}" rx="${f1(22 * sz)}" ry="${f1(14 * sz)}"/><ellipse cx="${f1(nx + 14 * sz)}" cy="${f1(ny - 10 * sz)}" rx="${f1(26 * sz)}" ry="${f1(16 * sz)}"/></g>`;
-    }
+
+  // ---------- Clima: despejado con pájaros · sol con nubes · gris · lluvia · tormenta · tornado ----------
+  const nube = (nx, ny, sz, color, op) => `<g fill="${color}" opacity="${f1(op)}"><ellipse cx="${f1(nx)}" cy="${f1(ny)}" rx="${f1(46 * sz)}" ry="${f1(13 * sz)}"/><ellipse cx="${f1(nx - 16 * sz)}" cy="${f1(ny - 8 * sz)}" rx="${f1(22 * sz)}" ry="${f1(14 * sz)}"/><ellipse cx="${f1(nx + 14 * sz)}" cy="${f1(ny - 10 * sz)}" rx="${f1(26 * sz)}" ry="${f1(16 * sz)}"/></g>`;
+  const ancho = W + 2 * mx, x0 = -mx;
+  if (nivel === 1) [0.3, 0.58, 0.95].forEach((f, i) => { atras += nube(x0 + f * ancho, 52 + i * 34, 0.9 + (i % 2) * 0.3, "#ffffff", oscuro ? 0.25 : 0.85); });
+  if (nivel >= 2) {
+    const gris = oscuro ? ["#4e555f", "#3b4149", "#2a2e34"][Math.min(2, nivel - 2) | 0] : ["#a7b0ba", "#8b949e", "#6d757e"][Math.min(2, nivel - 2) | 0];
+    const cantidad = Math.round((4 + nivel * 2) * Math.max(1, ancho / ANCHO));
+    for (let i = 0; i < cantidad; i++) atras += nube(x0 + ((i * 0.37 + 0.11) % 1) * ancho, 20 + ((i * 53) % (90 + nivel * 20)), 0.8 + ((i * 29) % 10) / 12, gris, 0.55 + nivel * 0.07);
   }
-  atras += `<g transform="translate(${L.pajaros[0] - 168} ${L.pajaros[1] - 186})" fill="none" stroke="${C.tinta2}" stroke-width="1.4" stroke-linecap="round" opacity=".55"><path d="M168 186 q5 -5 10 0 q5 -5 10 0"/><path d="M196 172 q4 -4 8 0 q4 -4 8 0"/><path d="M150 206 q3 -3 6 0 q3 -3 6 0"/></g>`;
+  if (nivel >= 3) { // lluvia (más fuerte en tormenta y tornado)
+    defsExtra += `<pattern id="p-lluvia" width="14" height="28" patternUnits="userSpaceOnUse"><line x1="11" y1="0" x2="6" y2="${nivel >= 4 ? 14 : 9}" stroke="${oscuro ? "#9fb3c8" : "#5f7a92"}" stroke-width="1.2" stroke-linecap="round" opacity="${nivel >= 4 ? 0.75 : 0.5}"/></pattern>`;
+    atras += `<rect x="${f1(x0)}" y="-400" width="${f1(ancho)}" height="${L.montes[1] + 440}" fill="url(#p-lluvia)" class="p-lluvia"/>`;
+  }
+  if (nivel >= 4) atras += `<rect x="${f1(x0)}" y="-400" width="${f1(ancho)}" height="${L.montes[1] + 440}" fill="#fff" class="p-relampago"/>`;
+  if (nivel === 5) { // tornado sobre las lomas
+    const tx = x0 + ancho * 0.58, ty0 = 100, ty1 = L.montes[1] + 10;
+    const embudo = `M${f1(tx - 46)} ${ty0} Q${f1(tx - 20)} ${f1((ty0 + ty1) / 2)} ${f1(tx - 4)} ${ty1} L${f1(tx + 6)} ${ty1} Q${f1(tx + 22)} ${f1((ty0 + ty1) / 2)} ${f1(tx + 46)} ${ty0} Z`;
+    atras += `<g class="p-tornado" style="transform-origin:${f1(tx)}px ${ty1}px"><path d="${embudo}" fill="${oscuro ? "#5b626c" : "#7d858f"}" opacity=".85"/>
+      ${[0.2, 0.4, 0.6, 0.8].map((f) => { const y = ty0 + (ty1 - ty0) * f, w = 46 * (1 - f) + 6; return `<path d="M${f1(tx - w)} ${f1(y)} q${f1(w)} 6 ${f1(2 * w)} 0" stroke="${oscuro ? "#8a929c" : "#5c636b"}" fill="none" stroke-width="1.4"/>`; }).join("")}</g>`;
+  }
+  // Pájaros: muchos si está despejado, algunos con nubes, ninguno con mal tiempo
+  if (nivel <= 1) {
+    const pajaros = nivel === 0 ? [[0, 0, 1], [28, -14, 0.8], [-20, 18, 0.7], [56, 8, 0.9], [84, -6, 0.7]] : [[0, 0, 0.9], [28, -14, 0.7], [-20, 18, 0.6]];
+    atras += `<g fill="none" stroke="${C.tinta2}" stroke-width="1.5" stroke-linecap="round" opacity=".7">${pajaros.map(([dx, dy, k2], i) => `<path class="p-pajaro" style="animation-delay:-${i * 0.4}s" d="M${f1(L.pajaros[0] + dx)} ${f1(L.pajaros[1] + dy)} q${f1(5 * k2)} ${f1(-5 * k2)} ${f1(10 * k2)} 0 q${f1(5 * k2)} ${f1(-5 * k2)} ${f1(10 * k2)} 0"/>`).join("")}</g>`;
+  }
 
   // ---------- Sol = nota ----------
   if (d.notaNum != null) {
@@ -140,7 +156,8 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
   atras += enlace("#/balance", "Balance: mejoras y caídas", `<circle cx="${bx0}" cy="44" r="21" fill="${C.sup}" stroke="${C.tinta2}" stroke-opacity=".4"/>
     <path d="M${bx0 - 12} ${50} l9 -11 M${bx0 - 3} ${39} h-6 M${bx0 - 3} ${39} v6" stroke="${C.bueno}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M${bx0 + 3} ${38} l9 11 M${bx0 + 12} ${49} h-6 M${bx0 + 12} ${49} v-6" stroke="${C.malo}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    ${texto(bx0, 82, "balance", "p-nombre", "middle")}`);
+    ${texto(bx0 - 6, 88, `↗${d.buenos}`, "p-cuenta bueno", "end")}${texto(bx0 + 6, 88, `↘${d.malos}`, "p-cuenta malo", "start")}
+    ${texto(bx0, 103, `balance · ${d.dias} días`, "p-mini", "middle")}`);
 
   // ---------- Nube = riesgo país, rayo = alertas ----------
   const rp = k.riesgo_pais;
@@ -317,7 +334,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
   }
 
   // El dibujo ocupa exactamente la pantalla: el margen extiende cielo y suelo hacia los bordes (sin depender de desbordes)
-  return `<svg class="p-svg" viewBox="${f1(-mx)} ${f1(-myArriba)} ${f1(W + 2 * mx)} ${f1(H + myArriba + myAbajo)}" width="${f1(W + 2 * mx)}" height="${f1(H + myArriba + myAbajo)}" role="img" aria-label="Paisaje: cómo viene el país"><defs>${defs}</defs>${atras}${medio}${frente}</svg>`;
+  return `<svg class="p-svg" viewBox="${f1(-mx)} ${f1(-myArriba)} ${f1(W + 2 * mx)} ${f1(H + myArriba + myAbajo)}" width="${f1(W + 2 * mx)}" height="${f1(H + myArriba + myAbajo)}" role="img" aria-label="Paisaje: cómo viene el país"><defs>${defs}${defsExtra}</defs>${atras}${medio}${frente}</svg>`;
 }
 
 /** Sol chico para el botón de navegación: 6 rayos, uno por dato clave, verdes o corales. */

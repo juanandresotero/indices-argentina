@@ -10,15 +10,8 @@ import { todasLasSeries } from "../datos.js";
 import { clasificar, contadores } from "../contadores.js";
 import { info } from "../glosario.js";
 
-/** Clima del cielo: de los datos que se movieron en la última semana, qué parte mejoró (si se movieron muy pocos, el período del contador). */
-export function climaDe(visibles, series, diasRespaldo = 30) {
-  let semana = clasificar(visibles, series, 7), diasClima = 7;
-  if (semana.bueno.length + semana.malo.length < 4) { semana = clasificar(visibles, series, diasRespaldo); diasClima = diasRespaldo; }
-  const movidos = semana.bueno.length + semana.malo.length;
-  const puntaje = movidos ? semana.bueno.length / movidos : 0.5;
-  const estado = puntaje >= 0.65 ? "despejado" : puntaje >= 0.5 ? "algo nublado" : puntaje >= 0.35 ? "nublado" : "tormentoso";
-  return { puntaje, texto: `cielo ${estado}: en ${diasClima} días mejoraron ${semana.bueno.length} de ${movidos}` };
-}
+export { climaDe } from "../clima.js";
+import { climaDe } from "../clima.js";
 
 /** Los 6 del inicio: los que elegiste (o los de fábrica), con 2 lugares para lo que se está moviendo si está activado. */
 export function seisDelInicio(r) {
@@ -122,7 +115,7 @@ export async function pantallaInicio(contenedor, r) {
   d.notaNum = n;
   // Clima del cielo: de los datos que se movieron en la última semana, qué parte mejoró (si se movieron muy pocos, 30 días)
   d.real = prefs().colores !== "app";
-  d.clima = climaDe(visibles, series, dias);
+  d.clima = climaDe(visibles);
   const caja = el("div", { class: "escena" });
   const marco = el("div", { class: "marco-escena" }, caja);
   poner(contenedor, marco, hojaDatos(r, visibles, series));
@@ -163,6 +156,8 @@ export async function pantallaPulso(contenedor, r) {
 export async function pantallaBalance(contenedor, r) {
   const visibles = r.indicadores.filter((i) => !i.solo_comparacion);
   const series = await todasLasSeries(visibles);
-  poner(contenedor, el("p", { class: "frase-grande", text: `${climaDe(visibles, series, prefs().diasContador || 30).texto[0].toUpperCase()}${climaDe(visibles, series, prefs().diasContador || 30).texto.slice(1)}. Es lo que pinta el cielo del inicio: celeste si mejoran más de los que empeoran, gris si al revés.` }),
+  const clima = climaDe(visibles);
+  poner(contenedor, el("p", { class: "frase-grande", text: `${clima.texto[0].toUpperCase()}${clima.texto.slice(1)}.` }),
+    el("p", { class: "sub" }, "El clima del inicio sale de: ", clima.detalle.map((x, i) => [i ? " · " : "", el("span", { class: `t-${x.tono}`, text: x.ind.nombre.replace(/ \(.*?\)/g, "") })]).flat(), ". Se cambian en Ajustes → Clima."),
     contadores(visibles, series));
 }

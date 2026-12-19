@@ -1,4 +1,5 @@
 /* Ajustes, Novedades y Buscar. */
+import { climaDe, indicadoresDelClima, CLIMA_BASE } from "../clima.js";
 import { el, poner, prefs, guardarPrefs, RANGOS, aviso, periodo } from "../util.js";
 import { filaMenu } from "./menus.js";
 import { tarjeta } from "../tarjetas.js";
@@ -42,6 +43,24 @@ export function pantallaAjustes(contenedor, r, paisesDatos) {
       fila("Explicaciones", interruptor(p.textosCompletos === true, (v) => cambiar((q) => { q.textosCompletos = v; })), "mostrar los textos completos en vez de ⓘ"),
       fila("Marcas M / C", interruptor(p.ocultarMarcas !== true, (v) => cambiar((q) => { q.ocultarMarcas = !v; })), "M = lo destaca Milei · C = contrapeso"),
     ]),
+    (() => {
+      const clima = climaDe(visibles), elegidosClima = indicadoresDelClima();
+      return grupo("Clima del paisaje", [
+        el("div", { class: "fila-ajuste columna" },
+          el("span", { class: "fm-titulo", text: `Hoy: ${clima.nombre}` }),
+          el("span", { class: "fm-sub", text: "Cada dato suma si su último movimiento fue para bien. De mejor a peor: despejado con pájaros · sol con nubes · gris · lluvia · tormenta · tornado." }),
+          el("span", { class: "fm-sub", text: `Indicadores que se miran (${elegidosClima.length}). Tocá para sumar o sacar:` }),
+          el("div", { class: "chips" }, visibles.map((ind) => el("button", {
+            type: "button", class: elegidosClima.includes(ind.id) ? "chip activo" : "chip", text: ind.nombre.replace(/ \(.*?\)/g, ""),
+            onclick: () => cambiar((q) => {
+              const actual = q.climaIndicadores || CLIMA_BASE;
+              q.climaIndicadores = actual.includes(ind.id) ? actual.filter((x) => x !== ind.id) : [...actual, ind.id];
+              if (!q.climaIndicadores.length) q.climaIndicadores = CLIMA_BASE;
+            }),
+          }))),
+          el("button", { type: "button", class: "suave", style: "align-self:flex-start;margin-top:8px", text: "volver a los de fábrica", onclick: () => cambiar((q) => { delete q.climaIndicadores; }) })),
+      ]);
+    })(),
     grupo("Tus datos principales", [
       fila("Lugares que se mueven solos", interruptor(p.dinamicos !== false, (v) => cambiar((q) => { q.dinamicos = v; })), "2 de los 6 muestran lo que se está moviendo fuerte"),
       el("div", { class: "fila-ajuste columna" },
