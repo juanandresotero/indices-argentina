@@ -14,7 +14,7 @@ export function selectorRango(actual, alElegir, opciones = RANGOS) {
       title: r.texto, onclick: () => alElegir(r.id) })));
 }
 
-/** Gota con agua: la nota llena la piedra hasta su nivel. */
+/** Piedra que se llena hasta la nota (0 a 10). */
 function gotaNota(nota) {
   const nivel = nota == null ? 0 : Math.max(0, Math.min(10, nota)) / 10;
   const y = 112 - nivel * 96;
@@ -27,12 +27,9 @@ function svgGota(y) {
   svg.setAttribute("viewBox", "0 0 120 124");
   svg.setAttribute("aria-hidden", "true");
   svg.innerHTML = `
-    <defs><clipPath id="forma-gota"><path d="M60 4C46 28 16 52 16 80c0 24 19 40 44 40s44-16 44-40C104 52 74 28 60 4z"/></clipPath></defs>
-    <path d="M60 4C46 28 16 52 16 80c0 24 19 40 44 40s44-16 44-40C104 52 74 28 60 4z" class="gota-borde"/>
-    <g clip-path="url(#forma-gota)">
-      <path class="gota-agua" d="M-20 ${y}c20-8 40 8 60 0s40-8 60 0 40 8 60 0V130H-20z"/>
-      <path class="gota-agua b" d="M-40 ${y + 4}c20 8 40-8 60 0s40 8 60 0 40-8 60 0V130H-40z"/>
-    </g>`;
+    <defs><clipPath id="forma-gota"><path d="M14 46L30 14 70 4 104 22 112 62 96 104 54 120 18 98z"/></clipPath></defs>
+    <path d="M14 46L30 14 70 4 104 22 112 62 96 104 54 120 18 98z" class="gota-borde"/>
+    <g clip-path="url(#forma-gota)"><rect class="gota-agua" x="0" y="${y}" width="120" height="${130 - y}"/></g>`;
   return svg;
 }
 

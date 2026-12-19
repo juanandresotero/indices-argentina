@@ -273,7 +273,7 @@ ul.enlaces { padding-left: 18px; margin: 6px 0; font-size: .86rem; }
 .aviso { color: var(--aviso); background: var(--aviso-fondo); padding: 10px 14px; border-radius: 22px 10px 26px 12px; font-size: .86rem; }
 .aviso.ia { color: var(--tinta); }
 details.mas > summary { color: var(--serie-1); font-size: .84rem; padding: 4px 0; }
-details.mas > summary::before { content: "≈ "; }
+details.mas > summary::before { content: "› "; }
 
 /* ---------- Análisis ---------- */
 .muestra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
@@ -582,5 +582,100 @@ a.bloque.nota, .bloque.nota { align-items: center; text-align: center; }
 /* Buscador y ayuda, integrados */
 .buscador { background: none; border: 0; border-bottom: 1.5px solid color-mix(in srgb, var(--serie-1) 60%, transparent); border-radius: 0; padding: 8px 2px; }
 .ayuda-gestos { background: none; padding: 0 0 0 16px; border-radius: 0; position: relative; }
-.ayuda-gestos::before { content: "≈"; position: absolute; left: 0; top: -2px; color: var(--serie-1); font-size: 1.1rem; }
+.ayuda-gestos::before { content: "›"; position: absolute; left: 0; top: -2px; color: var(--serie-1); font-size: 1.1rem; }
 button.suave { background: none; border: 0; border-bottom: 1.5px dotted var(--serie-1); border-radius: 0; padding: 4px 2px; min-height: 30px; }
+
+/* =====================================================================
+   TEMA PASTEL — sin agua: fondo liso, líneas curvas que rompen la grilla.
+   Paleta de datos validada (daltonismo y contraste) en claro y oscuro.
+   ===================================================================== */
+:root {
+  color-scheme: light;
+  --fondo: #f3f1e8; --tinta: #1f2a24; --tinta-2: #5e6b63;
+  --piedra: rgba(255, 255, 255, .55); --piedra-borde: rgba(31, 42, 36, .1);
+  --piedra-1: #ecebe2; --piedra-2: #dcdad0;
+  --grilla: rgba(31, 42, 36, .08); --banda: rgba(47, 143, 91, .07);
+  --pastel: #2f8f5b; --pastel-suave: #cfeedb;
+  --serie-1: #2f8f5b; --serie-1-agua: rgba(47, 143, 91, .14); --serie-2: #6f55d6;
+  --pais-1: #2f8f5b; --pais-2: #6f55d6; --pais-3: #a8790a; --pais-4: #2f7cc4;
+  --bueno: #2f8f5b; --malo: #c4553e; --rojo-agua: rgba(196, 85, 62, .13);
+  --aviso: #8a6a00; --aviso-fondo: rgba(242, 213, 126, .35);
+  --m: #6f55d6; --c: #2f7cc4;
+  --sombra: 0 16px 30px -22px rgba(31, 42, 36, .45);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --fondo: #151b18; --tinta: #eef3ec; --tinta-2: #a3b2a8;
+    --piedra: rgba(255, 255, 255, .04); --piedra-borde: rgba(238, 243, 236, .09);
+    --piedra-1: #2a332e; --piedra-2: #1d2421;
+    --grilla: rgba(238, 243, 236, .07); --banda: rgba(168, 230, 191, .06);
+    --pastel: #a8e6bf; --pastel-suave: #23382c;
+    --serie-1: #4fae7a; --serie-1-agua: rgba(168, 230, 191, .14); --serie-2: #9d88e6;
+    --pais-1: #4fae7a; --pais-2: #9d88e6; --pais-3: #c3962c; --pais-4: #4f9fd9;
+    --bueno: #8fd9a8; --malo: #f2a28f; --rojo-agua: rgba(242, 162, 143, .14);
+    --aviso: #f2d57e; --aviso-fondo: rgba(242, 213, 126, .12);
+    --m: #bba8f0; --c: #8fc4ef;
+    --sombra: 0 18px 34px -22px rgba(0, 0, 0, .8);
+  }
+}
+body { background: var(--fondo); }
+.titulo-pantalla em, h1 em { color: var(--pastel); }
+.boton-pais { border-bottom-color: var(--pastel); }
+.marca-app svg path { fill: var(--pastel); }
+.marca-app svg .p2 { fill: var(--serie-2); } .marca-app svg .p3 { fill: var(--aviso); }
+
+/* Las curvas se quedan como dibujo de línea, sin "agua que corre" */
+.cauce path { stroke: color-mix(in srgb, var(--pastel) 45%, transparent); stroke-width: 2; stroke-dasharray: none; }
+.cauce path.brillo { display: none; }
+
+/* Piedras neutrales: grises verdosos facetados */
+.piedra-forma { --c1: color-mix(in srgb, var(--tinta-2) 45%, var(--fondo)); --c2: color-mix(in srgb, var(--tinta-2) 25%, var(--fondo)); --c3: color-mix(in srgb, var(--tinta-2) 12%, var(--fondo)); }
+.piedra-forma .simbolo { color: var(--fondo); }
+.piedra-menu .piedra-forma { --c1: color-mix(in srgb, var(--pastel) 85%, #fff); --c2: var(--pastel); --c3: color-mix(in srgb, var(--pastel) 55%, #000); }
+.piedra-menu svg { stroke: var(--fondo); }
+.piedra-menu svg circle { fill: var(--fondo); stroke: none; }
+
+/* Selector y pestañas */
+.rango button[aria-pressed="true"], .periodos button[aria-pressed="true"] { background: var(--pastel); color: var(--fondo); }
+.subpestanas a.activa { color: var(--pastel); border-bottom-color: var(--pastel); }
+
+/* Nota: piedra que se llena */
+.gota-borde { fill: var(--piedra-2); stroke: var(--pastel); stroke-width: 1.5; }
+.gota-agua { fill: var(--pastel); opacity: .85; animation: none; }
+.gota-agua.b { display: none; }
+
+/* Resultados del buscador: renglones libres, sin cajas */
+.resultados .resultado { display: block; text-decoration: none; color: inherit; padding: 10px 0 10px 16px; position: relative; }
+.resultados .resultado::before { content: ""; position: absolute; left: 0; top: 16px; width: 8px; height: 8px; background: var(--pastel);
+  clip-path: polygon(20% 0, 85% 10%, 100% 60%, 60% 100%, 5% 80%); }
+.res-nombre { display: block; font-size: .92rem; }
+.res-meta { display: block; font-size: .74rem; color: var(--tinta-2); }
+
+/* ---------- Instalar, sección actual, guía ---------- */
+.instalar { font: inherit; font-size: .8rem; color: var(--fondo); background: var(--pastel); border: 0; cursor: pointer; padding: 5px 12px;
+  clip-path: polygon(4% 10%, 50% 0, 96% 8%, 100% 70%, 90% 100%, 30% 94%, 0 80%); }
+.donde { position: fixed; z-index: 41; right: calc(max(18px, env(safe-area-inset-right)) + 80px); bottom: calc(max(20px, env(safe-area-inset-bottom)) + 22px);
+  font-family: var(--display); font-style: italic; font-size: .95rem; color: var(--tinta-2); pointer-events: none;
+  text-shadow: 0 0 10px var(--fondo), 0 0 4px var(--fondo); transition: opacity .2s; }
+.menu-abierto .donde { opacity: 0; }
+.guia { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; padding: 16px 16px 120px;
+  background: color-mix(in srgb, var(--fondo) 70%, transparent); backdrop-filter: blur(3px); animation: emerge .3s ease both; }
+.guia-cuerpo { max-width: 420px; background: var(--fondo); border: 1px solid var(--piedra-borde); padding: 20px 22px 16px;
+  clip-path: polygon(2% 4%, 40% 0, 97% 3%, 100% 55%, 96% 97%, 55% 100%, 3% 95%, 0 48%); box-shadow: var(--sombra); }
+.guia-paso { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--pastel); }
+.guia h3 { margin: 4px 0 6px; font-family: var(--display); font-weight: 450; font-size: 1.4rem; }
+.guia p { margin: 0 0 14px; line-height: 1.5; }
+.guia-botones { display: flex; justify-content: space-between; align-items: center; }
+.guia .siguiente { font: inherit; border: 0; cursor: pointer; background: var(--pastel); color: var(--fondo); padding: 8px 18px;
+  clip-path: polygon(3% 8%, 60% 0, 98% 12%, 100% 85%, 70% 100%, 5% 92%); }
+.resaltado { z-index: 90 !important; animation: latido 1.4s ease-in-out infinite; }
+@keyframes latido { 50% { transform: scale(1.12); } }
+
+/* Curvas separadoras con el color del tema (máscara en vez de color fijo) */
+.bloque::before { background: var(--pastel); opacity: .45;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 18'%3E%3Cpath d='M2 12C40 2 70 18 110 9s70-8 128 2' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") left center / 240px 18px no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 18'%3E%3Cpath d='M2 12C40 2 70 18 110 9s70-8 128 2' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") left center / 240px 18px no-repeat; }
+.area h2::after { background: var(--pastel); opacity: .35;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath d='M0 7C15 1 25 13 40 7S65 1 80 7S105 13 120 7' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3C/svg%3E") repeat-x center / 120px 14px;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath d='M0 7C15 1 25 13 40 7S65 1 80 7S105 13 120 7' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3C/svg%3E") repeat-x center / 120px 14px; }

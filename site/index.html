@@ -4,13 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#0d1a1d">
+  <meta name="theme-color" content="#151b18">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>Argentina en números</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 6C33 30 20 46 20 63a30 30 0 0 0 60 0C80 46 67 30 50 6z' fill='%230086a0'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 6C33 30 20 46 20 63a30 30 0 0 0 60 0C80 46 67 30 50 6z' fill='%23a8e6bf'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..700,100&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="En números">
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
@@ -18,10 +23,11 @@
 
   <header class="barra-superior">
     <a href="#/" class="marca-app" aria-label="Inicio">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3C14 13 8 19 8 27a12 12 0 0 0 24 0c0-8-6-14-12-24z"/><path class="brillo" d="M15 26c1 4 4 6 7 6"/></svg>
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 30l5-9 10-2 7 6-2 8-12 3z"/><path class="p2" d="M14 17l4-8 9-1 5 6-4 6-9 1z"/><path class="p3" d="M24 6l4-3 5 2-1 4-5 1z"/></svg>
       <span>en números</span>
     </a>
     <button type="button" id="boton-pais" class="boton-pais" aria-label="Cambiar de país"></button>
+    <button type="button" class="instalar" id="instalar" hidden>instalar</button>
     <span class="sub" id="actualizado"></span>
   </header>
 
@@ -30,13 +36,14 @@
   <!-- Menú: una piedra al alcance del pulgar; las secciones se abren en arco -->
   <button type="button" class="piedra-menu" id="piedra-menu" aria-expanded="false" aria-controls="abanico" aria-label="Abrir secciones">
     <span class="piedra-forma grande-menu"></span>
-    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12c4-4 8 4 12 0s7-4 10 0"/><path d="M5 20c4-4 8 4 12 0s7-4 10 0"/></svg>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="9" cy="10" r="3"/><circle cx="21" cy="8" r="2.6"/><circle cx="14" cy="19" r="3.2"/><circle cx="24" cy="20" r="2.4"/></svg>
   </button>
+  <span class="donde" id="donde" aria-hidden="true"></span>
   <nav class="abanico" id="abanico" aria-label="Secciones">
-    <a href="#/" data-ruta="" class="" style="--i:0"><span class="guijarro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4C11 12 7 16 7 21a9 9 0 0 0 18 0c0-5-4-9-9-17z"/></svg></span><span class="rotulo-menu">Resumen</span></a>
+    <a href="#/" data-ruta="" class="" style="--i:0"><span class="guijarro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 22l4-10 10-4 7 6-2 10-11 3z"/></svg></span><span class="rotulo-menu">Resumen</span></a>
     <a href="#/indicadores" data-ruta="indicadores" class="" style="--i:1"><span class="guijarro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 21c0-4 4-7 9-7s8 3 8 6-4 6-9 6-8-2-8-5z"/><path d="M17 10c0-3 3-5 6-5s5 2 5 5-3 5-6 5"/></svg></span><span class="rotulo-menu">Indicadores</span></a>
     <a href="#/alertas/roja" data-ruta="alertas" class="rojo" style="--i:2"><span class="guijarro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5c7 0 11 4 11 9s-5 8-10 8-8-3-8-6 3-5 6-5 4 2 4 3"/></svg></span><span class="rotulo-menu">Alertas</span></a>
-    <a href="#/analisis/cruces" data-ruta="analisis" class="" style="--i:3"><span class="guijarro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11c5-5 9 5 14 0s9-5 12 0"/><path d="M3 21c5-5 9 5 14 0s9-5 12 0"/></svg></span><span class="rotulo-menu">Análisis</span></a>
+    <a href="#/analisis/cruces" data-ruta="analisis" class="" style="--i:3"><span class="guijarro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24C10 8 22 8 28 24"/><path d="M4 8c6 16 18 16 24 0"/></svg></span><span class="rotulo-menu">Análisis</span></a>
     <a href="#/futuro/pronosticos" data-ruta="futuro" class="" style="--i:4"><span class="guijarro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22c6-2 10-10 16-10 4 0 7 3 10 5"/><path d="M24 7l4 3-4 3"/></svg></span><span class="rotulo-menu">Futuro</span></a>
   </nav>
 

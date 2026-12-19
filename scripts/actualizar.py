@@ -172,6 +172,8 @@ def main(con_red=True):
         "destacados": destacados.generar(visibles, calculadas,
                                          {"pobreza": 3, "inflacion_mensual": 1}),
     })
+    # Lista de series vigiladas por el radar, para el buscador de la app
+    escribir_json(SALIDA / "catalogo_radar.json", leer_json(RAIZ / "radar_series.json", []))
     if con_red:
         actualizar_extras()
     errores = [i for i, e in estados.items() if e["error"]]

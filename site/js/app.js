@@ -5,6 +5,7 @@ import { cargarGlosario } from "./glosario.js";
 import { destruirTodos } from "./graficos.js";
 import { alCambiarPrefs } from "./tarjetas.js";
 import { piedra } from "./forma.js";
+import { prepararInstalacion, guiaPrimeraVez } from "./guia.js";
 import { pantallaResumen, panoramaPais } from "./pantallas/resumen.js";
 import { pantallaIndicadores } from "./pantallas/indicadores.js";
 import { pantallaIndicador } from "./pantallas/indicador.js";
@@ -13,6 +14,7 @@ import { pantallaAnalisis } from "./pantallas/analisis.js";
 import { pantallaFuturo } from "./pantallas/futuro.js";
 import { pantallaNota } from "./pantallas/nota.js";
 import { pantallaGobiernos } from "./pantallas/gobiernos.js";
+import { pantallaSerie } from "./pantallas/serie.js";
 
 const BANDERAS = { ARG: "🇦🇷", URY: "🇺🇾", BRA: "🇧🇷", CHL: "🇨🇱", PRY: "🇵🇾", BOL: "🇧🇴", PER: "🇵🇪", COL: "🇨🇴", MEX: "🇲🇽", ESP: "🇪🇸", USA: "🇺🇸" };
 let datos = null;
@@ -27,7 +29,9 @@ async function render() {
   contenedor.replaceChildren();
   contenedor.dataset.ruta = location.hash;
   const [, ruta = "", sub] = (location.hash || "#/").slice(1).split("/");
-  $$(".abanico a").forEach((a) => a.classList.toggle("activo", a.dataset.ruta === (ruta === "indicador" ? "indicadores" : ruta === "nota" ? "" : ruta === "gobiernos" ? "analisis" : ruta)));
+  const NOMBRES = { "": "Resumen", indicadores: "Indicadores", indicador: "Indicadores", serie: "Buscar", alertas: "Alertas", analisis: "Análisis", gobiernos: "Por gobierno", futuro: "Futuro", nota: "Nota" };
+  $("#donde").textContent = NOMBRES[ruta] ?? "";
+  $$(".abanico a").forEach((a) => a.classList.toggle("activo", a.dataset.ruta === (ruta === "indicador" ? "indicadores" : ruta === "nota" ? "" : ruta === "gobiernos" ? "analisis" : ruta === "serie" ? "indicadores" : ruta)));
   contenedor.classList.remove("entra"); void contenedor.offsetWidth; contenedor.classList.add("entra");
 
   if (pais() !== "ARG") {
@@ -40,6 +44,7 @@ async function render() {
   else if (ruta === "futuro") await pantallaFuturo(contenedor, datos, sub || "pronosticos");
   else if (ruta === "nota") await pantallaNota(contenedor, datos);
   else if (ruta === "gobiernos") await pantallaGobiernos(contenedor, datos, sub || "todos");
+  else if (ruta === "serie") await pantallaSerie(contenedor, decodeURIComponent(sub));
   else await pantallaResumen(contenedor, datos);
 
   if (mismaRuta) window.scrollTo(0, scrollAntes); else window.scrollTo(0, 0);
@@ -89,10 +94,12 @@ async function iniciar() {
     pintarPais();
     $("#boton-pais").addEventListener("click", abrirPaises);
     prepararMenu();
+    prepararInstalacion();
     alCambiarPrefs(render);
     window.addEventListener("redibujar", render);
     window.addEventListener("hashchange", render);
     await render();
+    guiaPrimeraVez();
   } catch (e) {
     $("#pantalla").replaceChildren(el("div", { class: "vacio", text: "No se pudieron cargar los datos. Probá recargar." }));
     console.error(e);
