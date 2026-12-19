@@ -37,20 +37,21 @@ function periodo(fecha, frecuencia) {
   if (frecuencia === "anual") return String(a);
   return `${MESES[m - 1]} ${a}`;
 }
-function esPorcentaje(ind) { return ind.unidad.trim().startsWith("%"); }
+const esPorcentaje = (ind) => ind.unidad.trim().startsWith("%");
 
 /** Describe un cambio entre dos valores: texto, flecha y tono (bueno/malo/neutro). */
 function cambio(ind, desde, hasta) {
   if (desde == null || hasta == null) return null;
   const diff = hasta - desde;
+  const signo = diff >= 0 ? "+" : "−";
   let texto;
-  if (esPorcentaje(ind)) texto = `${diff >= 0 ? "+" : "−"}${numero(Math.abs(diff), 1)} pts`;
-  else if (desde > 0 && hasta > 0 && !ind.cambio_absoluto) texto = `${diff >= 0 ? "+" : "−"}${numero(Math.abs(diff / desde) * 100, 1)}%`;
-  else texto = `${diff >= 0 ? "+" : "−"}${numero(Math.abs(diff), ind.decimales ?? 1)} ${ind.unidad}`;
+  if (esPorcentaje(ind)) texto = `${signo}${numero(Math.abs(diff), 1)} pts`;
+  else if (desde > 0 && hasta > 0 && !ind.cambio_absoluto) texto = `${signo}${numero(Math.abs(diff / desde) * 100, 1)}%`;
+  else texto = `${signo}${numero(Math.abs(diff), ind.decimales ?? 1)} ${ind.unidad}`;
   const direccion = diff > 0 ? "sube" : diff < 0 ? "baja" : null;
   let tono = "neutro";
   if (direccion && ind.mejor) tono = direccion === ind.mejor ? "bueno" : "malo";
-  const flecha = direccion === "sube" ? "▲" : direccion === "baja" ? "▼" : "＝";
+  const flecha = direccion === "sube" ? "↗" : direccion === "baja" ? "↘" : "≈";
   const palabra = tono === "bueno" ? "mejoró" : tono === "malo" ? "empeoró" : "";
   return { texto, tono, flecha, palabra };
 }
@@ -59,68 +60,71 @@ function valorEn(puntos, fecha) {
   for (const p of puntos) { if (p[0] <= fecha) ultimo = p; else break; }
   return ultimo;
 }
-async function cargarSerie(id) {
-  if (!estado.series[id]) {
-    estado.series[id] = fetch(`data/series/${id}.json`).then((r) => (r.ok ? r.json() : []));
-  }
+function cargarSerie(id) {
+  if (!estado.series[id]) estado.series[id] = fetch(`data/series/${id}.json`).then((r) => (r.ok ? r.json() : []));
   return estado.series[id];
 }
 function enlaceCrudo(ind) {
   if (!ind.datos_crudos) return null;
   return ind.datos_crudos.startsWith("http") ? ind.datos_crudos : REPO + ind.datos_crudos;
 }
-
-/* ---------- encabezado, favoritos, destacados ---------- */
-function pintarEncabezado(r) {
-  const fecha = new Date(r.generado);
-  const atrasados = r.indicadores.filter((i) => !i.solo_comparacion && i.estado.atrasado).length;
-  $("#actualizado").textContent =
-    `Actualizado el ${fecha.toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" })} ` +
-    `a las ${fecha.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}` +
-    (atrasados ? ` · ${atrasados} indicadores con dato atrasado en la fuente` : "");
+const fuenteCorta = (ind) => ind.fuente.split(" (")[0].split(";")[0].split(" - ")[0];
+function comparacionBase(ind) {
+  const e = ind.estado;
+  const anual = ind.frecuencia === "diaria";
+  return { valor: anual ? e.hace_un_anio?.[1] : e.anterior_valor, rotulo: anual ? "en un año" : "vs. anterior" };
 }
-
 function marcaMC(ind) {
   if (!ind.lo_destaca) return null;
   const m = ind.lo_destaca === "M";
   return el("span", { class: `marca ${m ? "m" : "c"}`, title: m ? "Lo destaca Milei" : "Contrapeso", text: ind.lo_destaca });
 }
+function chipEstado(ind) {
+  const e = ind.estado;
+  const base = comparacionBase(ind);
+  const c = cambio(ind, base.valor, e.ultimo_valor);
+  return el("div", { class: "estado" },
+    c ? el("span", { class: `cambio ${c.tono}`, title: c.palabra || null }, `${c.flecha} ${c.texto} ${base.rotulo}`) : null,
+    el("span", { class: "fecha", text: e.ultima_fecha ? periodo(e.ultima_fecha, ind.frecuencia) : "sin datos" }),
+    e.atrasado ? el("span", { class: "aviso-mini", title: "La fuente no publicó lo esperado", text: "atrasado" }) : null);
+}
+
+/* ---------- encabezado, favoritos, destacados ---------- */
+function pintarEncabezado(r) {
+  const fecha = new Date(r.generado);
+  $("#actualizado").textContent =
+    `Actualizado ${fecha.toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" })}, ` +
+    `${fecha.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}`;
+}
 
 async function pintarFavoritos(r) {
   const caja = $("#favoritos");
+  const pendientes = [];
   for (const id of r.favoritos) {
     const ind = estado.porId[id];
     if (!ind) continue;
-    const e = ind.estado;
-    const comparado = ind.frecuencia === "diaria" ? e.hace_un_anio?.[1] : e.anterior_valor;
-    const c = cambio(ind, comparado, e.ultimo_valor);
     const lienzo = el("canvas", { "aria-hidden": "true" });
-    const tarjeta = el("a", { class: "tarjeta", href: `#g-${id}` },
-      el("span", { class: "nombre" }, ind.nombre, " ", marcaMC(ind)),
-      el("span", { class: "valor" }, numero(e.ultimo_valor, ind.decimales ?? 1), el("span", { class: "unidad", text: ind.unidad })),
-      c ? el("span", { class: `cambio ${c.tono}` },
-        `${c.flecha} ${c.texto} ${ind.frecuencia === "diaria" ? "vs. hace un año" : "vs. período anterior"}${c.palabra ? ` · ${c.palabra}` : ""}`) : null,
-      el("span", { class: "fecha" }, e.ultima_fecha ? periodo(e.ultima_fecha, ind.frecuencia) : "sin datos",
-        e.atrasado ? " · " : null, e.atrasado ? el("span", { class: "aviso-mini", text: "⚠ dato atrasado" }) : null),
-      el("div", { class: "mini" }, lienzo));
-    caja.append(tarjeta);
-    const puntos = await cargarSerie(id);
-    miniGrafico(lienzo, puntos);
+    caja.append(el("a", { class: "tarjeta", href: `#g-${id}` },
+      el("span", { class: "nombre" }, ind.nombre, marcaMC(ind)),
+      el("span", { class: "valor" }, numero(ind.estado.ultimo_valor, ind.decimales ?? 1), el("span", { class: "unidad", text: ind.unidad })),
+      chipEstado(ind),
+      el("div", { class: "mini" }, lienzo)));
+    pendientes.push(cargarSerie(id).then((p) => miniGrafico(lienzo, p)));
   }
+  await Promise.all(pendientes);
 }
 
 function pintarDestacados(r) {
   const lista = $("#destacados");
-  const iconos = { bueno: "▲", malo: "▼", alerta: "⚠", neutro: "•" };
+  const iconos = { bueno: "↗", malo: "↘", alerta: "≋", neutro: "≈" };
   const palabras = { bueno: "Mejora", malo: "Empeora", alerta: "Atención", neutro: "Dato" };
   r.destacados.forEach((d, i) => {
-    const li = el("li", { class: d.tono, hidden: i >= 8 ? "" : null },
+    lista.append(el("li", { class: d.tono, hidden: i >= 6 ? "" : null },
       el("span", { class: "icono", "aria-label": palabras[d.tono], text: iconos[d.tono] }),
-      el("a", { href: `#g-${d.indicador}`, class: "texto-destacado", text: d.texto }));
-    lista.append(li);
+      el("a", { href: `#g-${d.indicador}`, class: "texto-destacado", text: d.texto })));
   });
-  if (r.destacados.length > 8) {
-    const boton = el("button", { class: "ver-mas", text: `Ver los ${r.destacados.length} destacados` });
+  if (r.destacados.length > 6) {
+    const boton = el("button", { class: "ver-mas", text: `ver los ${r.destacados.length}` });
     boton.addEventListener("click", () => {
       lista.querySelectorAll("li[hidden]").forEach((li) => li.removeAttribute("hidden"));
       boton.remove();
@@ -134,79 +138,75 @@ function bloqueFuente(ind, fuentes) {
   const f = fuentes[ind.fuente_id] || {};
   const enlaces = (ind.enlaces || []).map((e) => el("li", {}, el("a", { href: e.url, target: "_blank", rel: "noopener", text: e.texto })));
   const crudo = enlaceCrudo(ind);
-  if (crudo) enlaces.push(el("li", {}, el("a", { href: crudo, target: "_blank", rel: "noopener", text: "Datos crudos tal como los entrega la fuente" })));
+  if (crudo) enlaces.push(el("li", {}, el("a", { href: crudo, target: "_blank", rel: "noopener", text: "Datos crudos, tal como los entrega la fuente" })));
   return [
-    el("h4", { text: `Fuente: ${ind.fuente}` }),
-    el("p", {}, el("strong", { text: "Qué mide: " }), ind.que_mide || ind.descripcion),
-    ind.que_no_mide ? el("p", {}, el("strong", { text: "Qué NO mide / qué puede confundir: " }), ind.que_no_mide) : null,
-    f.nombre ? el("p", {}, el("strong", { text: `Qué tan confiable es: ${f.confiabilidad}. ` }), f.nota) : null,
+    el("h4", { text: ind.fuente }),
+    el("p", {}, el("strong", { text: "Qué mide. " }), ind.que_mide || ind.descripcion),
+    ind.que_no_mide ? el("p", {}, el("strong", { text: "Qué no mide / qué puede confundir. " }), ind.que_no_mide) : null,
+    f.nombre ? el("p", {}, el("strong", { text: `Confiabilidad: ${f.confiabilidad}. ` }), f.nota) : null,
     enlaces.length ? el("ul", { class: "enlaces" }, enlaces) : null,
   ];
 }
 
-function tablaGobiernos(ind, puntos, comparado) {
+function tablaGobiernos(ind, puntos) {
   if (!puntos.length) return null;
   const filas = GOBIERNOS.map((g) => {
     let ini = valorEn(puntos, g.desde);
     let aclaracion = "";
-    if (!ini && puntos[0][0] < (g.hasta || "9999")) { ini = puntos[0]; aclaracion = " primer dato"; }
+    if (!ini && puntos[0][0] < (g.hasta || "9999")) { ini = puntos[0]; aclaracion = ", primer dato"; }
     const fin = g.hasta ? valorEn(puntos, g.hasta) : puntos[puntos.length - 1];
     if (!ini || !fin || ini === fin) {
       return el("tr", {}, el("td", { text: g.nombre }), el("td", { colspan: "3", class: "sin", text: "sin datos suficientes" }));
     }
     const c = cambio(ind, ini[1], fin[1]);
     return el("tr", {},
-      el("td", { text: g.hasta ? g.nombre : `${g.nombre} (hasta hoy)` }),
+      el("td", { text: g.hasta ? g.nombre : `${g.nombre} (hoy)` }),
       el("td", { text: `${numero(ini[1], ind.decimales ?? 1)} (${periodo(ini[0], ind.frecuencia)}${aclaracion})` }),
       el("td", { text: `${numero(fin[1], ind.decimales ?? 1)} (${periodo(fin[0], ind.frecuencia)})` }),
-      el("td", { class: `cambio ${c.tono}`, text: `${c.flecha} ${c.texto}${c.palabra ? ` ${c.palabra}` : ""}` }));
+      el("td", { class: `cambio ${c.tono}`, text: `${c.flecha} ${c.texto}` }));
   });
-  return el("details", { class: "tabla" },
-    el("summary", { text: "Cómo cambió con cada gobierno" }),
+  return el("details", { class: "subtabla" },
+    el("summary", { text: "Con cada gobierno" }),
     el("table", {},
-      el("thead", {}, el("tr", {}, el("th", { text: "Gobierno" }), el("th", { text: "Al asumir" }), el("th", { text: "Al irse / hoy" }), el("th", { text: "Cambio" }))),
+      el("thead", {}, el("tr", {}, el("th", { text: "" }), el("th", { text: "Al asumir" }), el("th", { text: "Al irse / hoy" }), el("th", { text: "Cambio" }))),
       el("tbody", {}, filas)),
-    el("p", { class: "nota", text: "Compara el último dato disponible al asumir con el último al irse. No dice cuánto del cambio se debe a cada gobierno: también influyen la economía mundial, sequías, pandemia, etc." }),
-    comparado);
+    el("p", { class: "nota", text: "Último dato al asumir vs. último al irse. No dice cuánto se debe a cada gobierno: también pesan el mundo, las sequías, la pandemia." }));
 }
 
 function tablaDatos(ind, puntos) {
-  const ultimos = puntos.slice(-24).reverse();
-  return el("details", { class: "tabla" },
-    el("summary", { text: "Ver los números (últimos 24 datos)" }),
+  return el("details", { class: "subtabla" },
+    el("summary", { text: "Los números" }),
     el("table", {},
       el("thead", {}, el("tr", {}, el("th", { text: "Período" }), el("th", { text: ind.unidad }))),
-      el("tbody", {}, ultimos.map((p) => el("tr", {}, el("td", { text: periodo(p[0], ind.frecuencia) }), el("td", { text: numero(p[1], ind.decimales ?? 1) }))))));
+      el("tbody", {}, puntos.slice(-24).reverse().map((p) =>
+        el("tr", {}, el("td", { text: periodo(p[0], ind.frecuencia) }), el("td", { text: numero(p[1], ind.decimales ?? 1) }))))));
+}
+
+function enlaceFuente(ind) {
+  return ind.enlaces?.[0] ? el("a", { href: ind.enlaces[0].url, target: "_blank", rel: "noopener", text: `${fuenteCorta(ind)} ↗` }) : fuenteCorta(ind);
 }
 
 function tarjetaIndicador(ind, fuentes) {
   const e = ind.estado;
   const otro = ind.comparar_con ? estado.porId[ind.comparar_con] : null;
-  const comparadoCon = ind.frecuencia === "diaria" ? e.hace_un_anio : null;
-  const c = cambio(ind, comparadoCon ? comparadoCon[1] : e.anterior_valor, e.ultimo_valor);
   const lienzo = el("canvas", { role: "img", "aria-label": `Gráfico de ${ind.nombre}` });
-  const caja = el("article", { class: "grafico", id: `g-${ind.id}` },
-    el("h3", {}, ind.nombre, " ", marcaMC(ind), ind.no_oficial ? el("span", { class: "etiqueta", text: "no oficial" }) : null),
-    el("p", { class: "linea-valor" },
-      el("strong", { text: `${numero(e.ultimo_valor, ind.decimales ?? 1)} ${ind.unidad}` }),
-      e.ultima_fecha ? ` · ${periodo(e.ultima_fecha, ind.frecuencia)}` : " · sin datos",
-      c ? " · " : null,
-      c ? el("span", { class: `cambio ${c.tono}`, text: `${c.flecha} ${c.texto} ${comparadoCon ? "vs. hace un año" : "vs. anterior"}${c.palabra ? ` (${c.palabra})` : ""}` }) : null),
-    el("p", { class: "desc", text: ind.descripcion }),
-    e.atrasado ? el("p", { class: "aviso", text: `⚠ Dato atrasado: la fuente no publicó lo esperado para un dato ${ind.frecuencia}. Se muestra el último dato bueno.` }) : null,
+  const mas = el("details", { class: "mas" },
+    el("summary", { text: "Entender este dato" }),
+    el("p", { text: ind.descripcion }),
+    e.atrasado ? el("p", { class: "aviso", text: `Dato atrasado: la fuente no publicó lo esperado para un dato ${ind.frecuencia}. Se muestra el último dato bueno.` }) : null,
     e.error ? el("p", { class: "error", text: `No se pudo actualizar hoy (${e.error}). Se muestra lo guardado.` }) : null,
+    bloqueFuente(ind, fuentes),
+    otro ? el("div", { class: "otra-fuente" }, bloqueFuente(otro, fuentes)) : null,
+    ind.otras_formas ? el("p", {}, el("strong", { text: "Otras formas de medirlo. " }), ind.otras_formas) : null);
+  const caja = el("article", { class: "grafico", id: `g-${ind.id}` },
+    el("h3", {}, ind.nombre, marcaMC(ind), ind.no_oficial ? el("span", { class: "etiqueta", text: "no oficial" }) : null),
+    el("p", { class: "valor-linea" }, numero(e.ultimo_valor, ind.decimales ?? 1), el("span", { class: "unidad", text: ind.unidad })),
+    chipEstado(ind),
     el("div", { class: "lienzo" }, lienzo),
-    el("div", { class: "leyenda", hidden: otro ? null : "" }),
-    el("p", { class: "fuente" }, "Fuente: ",
-      ind.enlaces?.[0] ? el("a", { href: ind.enlaces[0].url, target: "_blank", rel: "noopener", text: ind.fuente }) : ind.fuente,
-      otro ? " · Compara con: " : null,
-      otro && otro.enlaces?.[0] ? el("a", { href: otro.enlaces[0].url, target: "_blank", rel: "noopener", text: otro.fuente }) : null,
-      " · Confiabilidad: ", (fuentes[ind.fuente_id] || {}).confiabilidad || "—"),
-    el("details", { class: "ficha" },
-      el("summary", { text: "Ficha: qué mide, qué no, qué tan confiable" }),
-      bloqueFuente(ind, fuentes),
-      otro ? el("div", { class: "otra-fuente" }, bloqueFuente(otro, fuentes)) : null,
-      ind.otras_formas ? el("p", {}, el("strong", { text: "Otras formas de medirlo: " }), ind.otras_formas) : null));
+    el("div", { class: "leyenda", hidden: "" }),
+    el("p", { class: "fuente" }, enlaceFuente(ind), otro ? " · " : null, otro ? enlaceFuente(otro) : null,
+      ` · confiabilidad ${(fuentes[ind.fuente_id] || {}).confiabilidad || "—"}`),
+    mas);
   caja._indicador = ind;
   caja._lienzo = lienzo;
   return caja;
@@ -219,30 +219,27 @@ async function completarTarjeta(caja) {
   const otro = ind.comparar_con ? estado.porId[ind.comparar_con] : null;
   const puntos = await cargarSerie(ind.id);
   const puntosOtro = otro ? await cargarSerie(otro.id) : null;
-  const series = [{ nombre: ind.fuente.split(" (")[0].split(";")[0], puntos, color: css("--serie-1") }];
+  const series = [{ nombre: fuenteCorta(ind), puntos, color: css("--serie-1"), agua: true }];
   if (otro && puntosOtro?.length) {
-    series.push({ nombre: otro.fuente.split(" - ")[0].split(" (")[0], puntos: puntosOtro, color: css("--serie-2") });
+    series.push({ nombre: fuenteCorta(otro), puntos: puntosOtro, color: css("--serie-2") });
     const leyenda = $(".leyenda", caja);
     leyenda.hidden = false;
     leyenda.replaceChildren(...series.map((s) => el("span", {}, el("i", { style: `background:${s.color}` }), s.nombre)));
   }
   if (!puntos.length) {
-    caja._lienzo.parentElement.replaceChildren(el("div", { class: "sin-datos", text: "Todavía no hay datos para este indicador." }));
+    caja._lienzo.parentElement.replaceChildren(el("div", { class: "sin-datos", text: "Todavía no hay datos." }));
   } else {
     graficoPrincipal(caja._lienzo, ind, series);
   }
-  const ficha = $(".ficha", caja);
-  ficha.before(tablaGobiernos(ind, puntos, null));
-  ficha.after(tablaDatos(ind, puntos));
+  const mas = $(".mas", caja);
+  mas.append(tablaGobiernos(ind, puntos) || "", tablaDatos(ind, puntos));
 }
 
 function pintarAreas(r) {
   const contenedor = $("#areas");
   const saltos = $("#saltos");
   const observador = new IntersectionObserver((entradas) => {
-    for (const en of entradas) {
-      if (en.isIntersecting) { observador.unobserve(en.target); completarTarjeta(en.target); }
-    }
+    for (const en of entradas) if (en.isIntersecting) { observador.unobserve(en.target); completarTarjeta(en.target); }
   }, { rootMargin: "400px" });
   for (const area of r.areas) {
     const inds = r.indicadores.filter((i) => i.area === area.id && !i.solo_comparacion);
@@ -259,6 +256,7 @@ function pintarAreas(r) {
 }
 
 /* ---------- gráficos ---------- */
+// Franjas de gobierno con bordes que se desvanecen (sin cortes rectos duros).
 const pluginGobiernos = {
   id: "gobiernos",
   beforeDatasetsDraw(chart) {
@@ -268,11 +266,18 @@ const pluginGobiernos = {
       const x0 = Math.max(x.getPixelForValue(new Date(g.desde).getTime()), a.left);
       const x1 = Math.min(g.hasta ? x.getPixelForValue(new Date(g.hasta).getTime()) : a.right, a.right);
       if (x1 <= a.left || x0 >= a.right) return;
-      if (i % 2 === 0) { ctx.fillStyle = css("--banda"); ctx.fillRect(x0, a.top, x1 - x0, a.bottom - a.top); }
+      if (i % 2 === 1) {
+        const grad = ctx.createLinearGradient(x0, 0, x1, 0);
+        const banda = css("--banda");
+        grad.addColorStop(0, "transparent"); grad.addColorStop(0.08, banda);
+        grad.addColorStop(0.92, banda); grad.addColorStop(1, "transparent");
+        ctx.fillStyle = grad;
+        ctx.fillRect(x0, a.top, x1 - x0, a.bottom - a.top);
+      }
       if (x1 - x0 > 46) {
-        ctx.fillStyle = css("--texto-2");
-        ctx.font = "11px system-ui, sans-serif";
-        ctx.fillText(g.nombre, x0 + 5, a.top + 12);
+        ctx.fillStyle = css("--tinta-2");
+        ctx.font = "italic 11px Fraunces, Georgia, serif";
+        ctx.fillText(g.nombre, x0 + 6, a.top + 12);
       }
     });
     ctx.restore();
@@ -281,23 +286,36 @@ const pluginGobiernos = {
 
 function recortar(puntos, anios) {
   if (!puntos.length) return puntos;
-  const ultimo = new Date(puntos[puntos.length - 1][0]);
-  const corte = new Date(ultimo); corte.setFullYear(corte.getFullYear() - anios);
+  const corte = new Date(puntos[puntos.length - 1][0]);
+  corte.setFullYear(corte.getFullYear() - anios);
   const corteIso = corte.toISOString().slice(0, 10);
   let r = puntos.filter((p) => p[0] >= corteIso);
   if (r.length > 700) { const paso = Math.ceil(r.length / 700); r = r.filter((_, i) => i % paso === 0 || i === r.length - 1); }
   return r;
 }
 
+/** Relleno tipo agua bajo la línea: degradé que se aclara hacia el fondo. */
+function rellenoAgua(color) {
+  return (contexto) => {
+    const { ctx, chartArea } = contexto.chart;
+    if (!chartArea) return "transparent";
+    const g = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+    g.addColorStop(0, color + "40");
+    g.addColorStop(1, color + "00");
+    return g;
+  };
+}
+const hex = (c) => (c.startsWith("#") && c.length === 7 ? c : "#1f6a74");
+
 function graficoPrincipal(lienzo, ind, series) {
   const decimales = ind.decimales ?? 1;
-  const ralo = series[0].puntos.length < 60;
   const conjuntos = () => series.map((s) => ({
     label: s.nombre,
     data: recortar(s.puntos, estado.anios).map((p) => ({ x: new Date(p[0] + "T12:00:00").getTime(), y: p[1], f: p[0] })),
-    borderColor: s.color, backgroundColor: s.color, borderWidth: 2, tension: 0,
-    pointRadius: ralo || s.puntos.length < 60 ? 3 : 0, pointHoverRadius: 5,
-    pointBorderColor: css("--superficie"), pointBorderWidth: 1.5, spanGaps: true,
+    borderColor: s.color, backgroundColor: s.agua ? rellenoAgua(hex(s.color)) : s.color,
+    fill: s.agua ? "start" : false, borderWidth: 2, tension: 0, // la línea del dato NO se suaviza: sería inventar valores
+    pointRadius: s.puntos.length < 60 ? 3 : 0, pointHoverRadius: 5,
+    pointBackgroundColor: s.color, pointBorderColor: css("--fondo"), pointBorderWidth: 1.5, spanGaps: true,
   }));
   const grafico = new Chart(lienzo, {
     type: "line",
@@ -308,24 +326,24 @@ function graficoPrincipal(lienzo, ind, series) {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: css("--superficie"), titleColor: css("--texto"), bodyColor: css("--texto"),
-          borderColor: css("--borde"), borderWidth: 1, padding: 10, displayColors: series.length > 1,
+          backgroundColor: css("--fondo"), titleColor: css("--tinta"), bodyColor: css("--tinta"),
+          borderColor: css("--piedra-borde"), borderWidth: 1, padding: 10, cornerRadius: 12,
+          displayColors: series.length > 1,
           callbacks: {
-            title: (items) => periodo(items[0].raw.f, series.length > 1 && items[0].datasetIndex === 1 ? estado.porId[ind.comparar_con].frecuencia : ind.frecuencia),
+            title: (items) => periodo(items[0].raw.f, items[0].datasetIndex === 1 ? estado.porId[ind.comparar_con].frecuencia : ind.frecuencia),
             label: (item) => `${series.length > 1 ? item.dataset.label + ": " : ""}${numero(item.raw.y, decimales)} ${ind.unidad}`,
           },
         },
       },
       scales: {
         x: {
-          type: "time", time: { tooltipFormat: "yyyy-MM-dd" },
-          grid: { display: false }, border: { color: css("--borde") },
-          ticks: { color: css("--texto-2"), maxRotation: 0, autoSkipPadding: 18, font: { size: 11 } },
+          type: "time", grid: { display: false }, border: { display: false },
+          ticks: { color: css("--tinta-2"), maxRotation: 0, autoSkipPadding: 22, font: { size: 11 } },
         },
         y: {
-          grid: { color: (c) => (c.tick.value === 0 ? css("--texto-2") : css("--grilla")) },
+          grid: { color: (c) => (c.tick.value === 0 ? css("--tinta-2") : css("--grilla")), drawTicks: false },
           border: { display: false },
-          ticks: { color: css("--texto-2"), font: { size: 11 }, maxTicksLimit: 6,
+          ticks: { color: css("--tinta-2"), font: { size: 11 }, maxTicksLimit: 5, padding: 6,
             callback: (v) => numero(v, Math.abs(v) < 10 && decimales > 0 ? 1 : 0) },
         },
       },
@@ -337,12 +355,14 @@ function graficoPrincipal(lienzo, ind, series) {
 }
 
 function miniGrafico(lienzo, puntos) {
-  const datos = recortar(puntos, 10).map((p) => ({ x: new Date(p[0]).getTime(), y: p[1] }));
+  const color = hex(css("--serie-1"));
   new Chart(lienzo, {
     type: "line",
-    data: { datasets: [{ data: datos, borderColor: css("--serie-1"), borderWidth: 1.5, pointRadius: 0, tension: 0 }] },
+    data: { datasets: [{ data: recortar(puntos, 10).map((p) => ({ x: new Date(p[0]).getTime(), y: p[1] })),
+      borderColor: color, backgroundColor: rellenoAgua(color), fill: "start", borderWidth: 1.6, pointRadius: 0, tension: 0 }] },
     options: {
       responsive: true, maintainAspectRatio: false, animation: false, events: [],
+      layout: { padding: 0 },
       plugins: { legend: { display: false }, tooltip: { enabled: false } },
       scales: { x: { type: "time", display: false }, y: { display: false } },
     },
@@ -370,7 +390,6 @@ async function iniciar() {
     prepararPeriodos();
     pintarAreas(r);
     await pintarFavoritos(r);
-    // Completa en segundo plano las tarjetas que todavía no se vieron.
     for (const caja of document.querySelectorAll(".grafico")) await completarTarjeta(caja);
   } catch (e) {
     $("#actualizado").textContent = "No se pudieron cargar los datos. Probá recargar la página.";

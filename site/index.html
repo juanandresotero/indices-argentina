@@ -4,44 +4,56 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#e9e1d2">
   <title>Argentina en números</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 6C33 30 20 46 20 63a30 30 0 0 0 60 0C80 46 67 30 50 6z' fill='%231f6a74'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..700,100&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
+  <!-- Fondo: corrientes de agua que derivan lento -->
+  <svg class="corrientes" viewBox="0 0 1440 1800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <filter id="grano"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .06 0"/></filter>
+      <linearGradient id="c1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--agua-1)"/><stop offset="1" stop-color="var(--agua-2)"/></linearGradient>
+    </defs>
+    <path class="corriente a" d="M-120 260C180 120 420 380 690 300S1180 60 1560 220L1560 520C1220 420 980 640 700 600S160 420-120 560Z" fill="url(#c1)"/>
+    <path class="corriente b" d="M-160 980C120 860 380 1060 700 1010S1200 820 1600 940L1600 1180C1260 1090 1010 1300 700 1260S200 1080-160 1220Z" fill="url(#c1)"/>
+    <path class="corriente c" d="M-100 1500C260 1420 520 1600 860 1540S1300 1380 1560 1460L1560 1800L-100 1800Z" fill="url(#c1)"/>
+    <rect width="100%" height="100%" filter="url(#grano)"/>
+  </svg>
+
   <header class="encabezado">
-    <div>
-      <h1>Argentina en números</h1>
-      <p class="sub" id="actualizado">Cargando datos…</p>
-    </div>
-    <p class="leyenda-mc">
-      <span class="marca m">M</span> lo destaca Milei
-      <span class="marca c">C</span> contrapeso
-    </p>
+    <h1>Argentina<br><em>en números</em></h1>
+    <p class="bajada">Lo que mejora y lo que empeora,<br>cada dato con su fuente.</p>
+    <p class="sub" id="actualizado">Cargando…</p>
+    <details class="objetivo">
+      <summary>¿Para qué es esto?</summary>
+      <p>Para ver si Argentina realmente mejora o empeora con datos verificables, sin depender solo de los indicadores
+        que elige un gobierno. Por eso conviven los que destaca Milei <span class="marca m">M</span> y los que completan
+        la imagen <span class="marca c">C</span>. Tocá cualquier indicador para ver qué mide, qué no mide, qué tan confiable
+        es y el link a su fuente.</p>
+    </details>
   </header>
 
   <main>
-    <p class="objetivo"><strong>Objetivo:</strong> ver si Argentina realmente mejora o empeora con datos verificables,
-      sin depender solo de los indicadores que elige un gobierno. Por eso se muestran juntos los que destaca Milei
-      <span class="marca m">M</span> y los que completan la imagen <span class="marca c">C</span>, con avances y retrocesos,
-      y cada dato tiene su fuente, qué mide, qué no mide y qué tan confiable es.</p>
-    <section aria-labelledby="t-fav">
-      <h2 id="t-fav">Lo principal</h2>
-      <div class="favoritos" id="favoritos"></div>
-    </section>
+    <section class="favoritos" id="favoritos" aria-label="Lo principal"></section>
 
-    <section aria-labelledby="t-dest" class="destacados-caja">
-      <h2 id="t-dest">Datos destacados</h2>
-      <p class="nota">Frases calculadas automáticamente con los números. Sin opinión.</p>
+    <svg class="ola" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38C140 8 260 62 420 40S700 6 860 34S1080 66 1200 26"/></svg>
+
+    <section class="destacados-caja" aria-labelledby="t-dest">
+      <h2 id="t-dest">Corrientes</h2>
       <ul class="destacados" id="destacados"></ul>
     </section>
 
     <nav class="barra" aria-label="Período y áreas">
       <div class="periodos" role="group" aria-label="Período de los gráficos">
         <button data-anios="10" aria-pressed="true">10 años</button>
-        <button data-anios="5" aria-pressed="false">5 años</button>
-        <button data-anios="2" aria-pressed="false">2 años</button>
-        <button data-anios="1" aria-pressed="false">1 año</button>
+        <button data-anios="5" aria-pressed="false">5</button>
+        <button data-anios="2" aria-pressed="false">2</button>
+        <button data-anios="1" aria-pressed="false">1</button>
       </div>
       <div class="saltos" id="saltos"></div>
     </nav>
@@ -50,13 +62,16 @@
   </main>
 
   <footer class="pie">
-    <p><strong>Cómo leer esto.</strong> Las franjas grises en los gráficos marcan cada gobierno.
-      Los montos en pesos están "en pesos de hoy" (descontada la inflación) para poder comparar años.
-      <span class="aviso-mini">⚠ Dato atrasado</span> = la fuente no publicó lo esperado; se muestra el último dato bueno.</p>
-    <p><strong>Fuentes.</strong> INDEC, Ministerio de Economía, ANSES y Ciudad de Buenos Aires vía la API oficial
-      de Series de Tiempo (datos.gob.ar); Banco Central (API oficial); UCA (carga manual).
-      Dólar blue y riesgo país vienen de argentinadatos.com, una fuente comunitaria no oficial.</p>
-    <p class="nota">Se actualiza solo todos los días a las 8:00. Uso personal.</p>
+    <svg class="ola" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30C180 60 300 10 520 34S860 64 1000 30S1140 12 1200 40"/></svg>
+    <details>
+      <summary>Fuentes y cómo leer esto</summary>
+      <p>Las franjas suaves en los gráficos marcan cada gobierno. Los montos en pesos están en "pesos de hoy"
+        (descontada la inflación). <span class="aviso-mini">atrasado</span> = la fuente no publicó lo esperado; se muestra el último dato bueno.</p>
+      <p>INDEC, Ministerio de Economía, Secretaría de Finanzas, Secretaría de Trabajo, ANSES y Ciudad de Buenos Aires
+        (vía datos.gob.ar y archivos oficiales); Banco Central y FMI (APIs oficiales); UCA (carga manual).
+        Dólar blue y riesgo país: argentinadatos.com, fuente comunitaria no oficial.</p>
+    </details>
+    <p class="nota">Se actualiza solo todos los días a las 8:00.</p>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
