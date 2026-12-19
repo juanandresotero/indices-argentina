@@ -4,6 +4,7 @@ import json
 import re
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
 from datetime import date
 from pathlib import Path
@@ -11,16 +12,27 @@ from pathlib import Path
 AGENTE = "Mozilla/5.0 (indices-argentina; uso personal)"
 
 
-def pedir_bytes(url, intentos=3, aceptar="*/*"):
+_SITIOS_CAIDOS = set()
+
+
+def pedir_bytes(url, intentos=2, aceptar="*/*"):
+    """Pide una URL con reintentos. Si un sitio ya falló en esta corrida, no se le insiste
+    (algunos sitios del gobierno no responden desde servidores fuera del país)."""
+    sitio = urllib.parse.urlparse(url).netloc
+    if sitio in _SITIOS_CAIDOS:
+        raise RuntimeError(f"{sitio} no respondió antes en esta corrida")
     error = None
     for intento in range(intentos):
         try:
             pedido = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Accept": aceptar})
-            with urllib.request.urlopen(pedido, timeout=90) as r:
+            with urllib.request.urlopen(pedido, timeout=40) as r:
                 return r.read()
-        except Exception as e:  # noqa: BLE001 — reintentamos ante cualquier falla de red
+        except urllib.error.HTTPError as e:  # el sitio responde, pero ese archivo no está: no reintentar
+            raise RuntimeError(f"{url.split('?')[0]}: HTTP {e.code}") from e
+        except Exception as e:  # noqa: BLE001 — falla de red: reintentamos
             error = e
             time.sleep(3 * (intento + 1))
+    _SITIOS_CAIDOS.add(sitio)
     raise RuntimeError(f"No respondió {url.split('?')[0]}: {error}")
 
 

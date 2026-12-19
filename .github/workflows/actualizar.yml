@@ -20,6 +20,7 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     environment:
       name: github-pages
       url: ${{ steps.publicar.outputs.page_url }}
@@ -37,6 +38,7 @@ jobs:
         run: python -m unittest discover -s tests -v
 
       - name: Buscar datos nuevos
+        timeout-minutes: 25
         run: python scripts/actualizar.py
 
       - name: Guardar historial en el repositorio
