@@ -315,12 +315,13 @@ function datosDelValle(r, visibles) {
 }
 
 /** Dibuja el valle adentro de una caja (por ejemplo, la hoja "Todos los datos" del inicio), ocupándola entera. */
-export function dibujarValleEn(caja, r) {
+export function dibujarValleEn(caja, r, [arriba, abajo] = [0, 0]) {
   const visibles = r.indicadores.filter((i) => !i.solo_comparacion);
   const d = datosDelValle(r, visibles);
-  const w = caja.clientWidth || innerWidth, h = caja.clientHeight || innerHeight * 0.7;
-  const L = disposicion(w, h), escala = Math.min(w / L.W, h / L.H);
-  const margen = [Math.max(0, (w / escala - L.W) / 2), Math.max(0, (h / escala - L.H) / 2), Math.max(0, (h / escala - L.H) / 2)];
+  // arriba/abajo: lo que tapan el título y los botones; ahí sigue el cielo o el suelo, pero no van cosas importantes
+  const w = caja.clientWidth || innerWidth, h = caja.clientHeight || innerHeight * 0.7, hu = Math.max(320, h - arriba - abajo);
+  const L = disposicion(w, hu), escala = Math.min(w / L.W, hu / L.H), sobra = Math.max(0, (hu / escala - L.H) / 2);
+  const margen = [Math.max(0, (w / escala - L.W) / 2), arriba / escala + sobra, abajo / escala + sobra];
   const lienzo = el("div", { class: "escena" });
   lienzo.style.width = `${L.W + 2 * margen[0]}px`;
   lienzo.style.height = `${L.H + margen[1] + margen[2]}px`;

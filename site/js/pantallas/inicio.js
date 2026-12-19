@@ -48,9 +48,12 @@ export function hojaDatos(r, visibles, series, conValle = false) {
     return `<a class="h-area" href="#/area/${a.id}"><span class="h-forma">${forma(muestra, 44, 18)}</span><span class="n">${esc(a.nombre)}</span>
       <span class="h-prop"><i style="width:${pb}%;background:${css("--linea-bueno")}"></i><i style="width:${pm}%;background:${css("--linea-malo")}"></i></span><span class="cuenta">${n}</span></a>`;
   }).join("");
-  const hoja = el("div", { class: "hoja-datos", role: "region", "aria-label": "El país por áreas" });
+  const hoja = el("div", { class: `hoja-datos${conValle ? " con-valle" : ""}`, role: "region", "aria-label": "El país por áreas" });
+  // Con el valle, la solapa cerrada es una tranquera flotante: al abrirla se entra al valle de las áreas
   hoja.innerHTML = `<button type="button" class="h-tirador" aria-expanded="false"><span class="asa"></span>
-      <span class="h-titulo"><b>El país por áreas</b> <span>${visibles.length} datos</span></span></button>
+      ${conValle ? `<span class="h-tranquera"><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M3 2v19M31 2v19" stroke-width="3"/><path d="M3 6h28M3 11h28M3 16h28M3 18 31 4" stroke-width="2"/></svg></span>` : ""}
+      <span class="h-titulo"><b>El país por áreas</b> <span>${visibles.length} datos</span></span>
+      ${conValle ? `<span class="h-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>` : ""}</button>
     ${conValle ? `<div class="h-valle" aria-label="El país por áreas"></div><nav class="h-accesos" aria-label="Otras formas de ver los datos"><a href="#/area/todos">${icono("lista").outerHTML}<span>Lista</span></a><a href="#/area/destacados">${icono("nota").outerHTML}<span>Destacados</span></a><a href="#/buscar">${icono("buscar").outerHTML}<span>Buscar</span></a></nav>` : ""}
     <div class="h-areas" ${conValle ? "hidden" : ""}>${areas}
       <a class="h-area extra" href="#/area/todos"><span class="h-forma"></span><span class="n">Todos en una lista</span><span></span><span class="cuenta">›</span></a>
@@ -61,7 +64,7 @@ export function hojaDatos(r, visibles, series, conValle = false) {
     hoja.classList.toggle("abierta", abrir); boton.setAttribute("aria-expanded", String(abrir));
     document.body.classList.toggle("hoja-abierta", abrir); // lo de atrás queda desenfocado
     // Al abrirla, adentro está el valle de las áreas (se dibuja cuando ya tiene su tamaño)
-    if (abrir && conValle) setTimeout(() => dibujarValleEn(hoja.querySelector(".h-valle"), r), 420);
+    if (abrir && conValle) setTimeout(() => dibujarValleEn(hoja.querySelector(".h-valle"), r, [(document.getElementById("barra")?.offsetHeight || 60) + 56, 92]), 420);
   };
   boton.addEventListener("click", () => alternar());
   // Tocar afuera (el paisaje desenfocado) cierra la hoja
@@ -83,7 +86,8 @@ function dibujarEscena(caja, d) {
   const marco = caja.parentElement;
   // El dibujo va de arriba de todo (por detrás de la barra) hasta la hoja de abajo
   const barra = document.getElementById("barra")?.offsetHeight || 60;
-  const asomaHoja = 92;
+  const asomaHoja = 66; // lo que ocupa abajo la tranquera de "El país por áreas"
+  document.documentElement.style.setProperty("--alto-barra", `${barra}px`);
   const anchoDisp = marco?.clientWidth || innerWidth;
   // El marco ocupa toda la pantalla: la hoja de abajo se apoya sobre el mismo suelo (sin huecos en sus esquinas curvas)
   const altoTotal = Math.max(560, innerHeight);
