@@ -402,3 +402,68 @@ details.mas > summary::before { content: "≈ "; }
 
 .lista-pensar { list-style: none; padding: 0; margin: 8px 0 0; font-size: .86rem; }
 .lista-pensar li { padding: 3px 0; }
+
+/* ---------- Sello y frase: lo que la app entiende del dato ---------- */
+.piedra .cabeza { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.sello {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: .7rem; font-weight: 600; letter-spacing: .02em;
+  padding: 3px 9px 3px 7px; border-radius: 14px 7px 16px 8px / 12px 8px 13px 7px; white-space: nowrap;
+}
+.sello .simbolo { font-size: .95rem; line-height: 1; }
+.sello.bueno { background: color-mix(in srgb, var(--bueno) 16%, transparent); color: var(--bueno); }
+.sello.malo { background: var(--rojo-agua); color: var(--malo); }
+.sello.neutro { background: var(--serie-1-agua); color: var(--tinta-2); }
+.sello.quieto { background: var(--banda); color: var(--tinta-2); }
+.frase { margin: 4px 0 2px; font-size: .82rem; line-height: 1.35; color: var(--tinta);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.piedra.tono-bueno .contenido { box-shadow: var(--sombra), inset 3px 0 0 -1px color-mix(in srgb, var(--bueno) 55%, transparent); }
+.piedra.tono-malo .contenido { box-shadow: var(--sombra), inset 3px 0 0 -1px color-mix(in srgb, var(--malo) 55%, transparent); }
+
+/* ---------- Contadores ---------- */
+.contadores { margin: 0 0 6px; }
+.marcador { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.cifra { padding: 12px 14px 10px; background: var(--piedra); border: 1px solid var(--piedra-borde); box-shadow: var(--sombra);
+  border-radius: 38px 16px 44px 20px / 30px 20px 34px 22px; }
+.cifra:nth-child(even) { border-radius: 18px 40px 22px 46px / 22px 32px 20px 36px; }
+.cifra strong { display: block; font-family: var(--display); font-variation-settings: "SOFT" 100, "opsz" 144; font-size: 2.6rem; font-weight: 400; line-height: 1; }
+.cifra span { font-size: .8rem; color: var(--tinta-2); }
+.cifra.bueno strong { color: var(--bueno); } .cifra.malo strong { color: var(--malo); }
+.balanza { height: 12px; margin: 12px 4px 6px; background: var(--rojo-agua); border-radius: 12px 6px 14px 7px; overflow: hidden; }
+.agua-buena { display: block; height: 100%; background: linear-gradient(90deg, color-mix(in srgb, var(--bueno) 70%, transparent), var(--bueno));
+  border-radius: 12px 40px 40px 7px; transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+.controles-contador { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 8px; }
+.dias { width: 70px; font: inherit; color: var(--tinta); background: var(--piedra); border: 1px solid var(--piedra-borde); padding: 4px 8px; border-radius: 12px 6px 14px 7px; }
+.contadores details ul { padding-left: 18px; font-size: .84rem; }
+.contadores details a { color: var(--tinta); text-decoration: none; }
+.bueno-t { color: var(--bueno); } .malo-t { color: var(--malo); }
+@media (max-width: 760px) {
+  .marcador { grid-template-columns: 1fr 1fr; }
+  .cifra strong { font-size: 2rem; }
+}
+
+/* ---------- Por gobierno ---------- */
+.marcador-gobiernos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 10px 0 6px; }
+.gob { text-decoration: none; color: inherit; background: var(--piedra); border: 1px solid var(--piedra-borde); box-shadow: var(--sombra);
+  padding: 14px 16px; border-radius: 40px 18px 46px 22px / 32px 22px 38px 26px; }
+.gob:nth-child(2) { border-radius: 20px 44px 24px 50px / 26px 34px 22px 40px; }
+.cuentas { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .84rem; color: var(--tinta-2); margin-top: 4px; }
+.cuentas strong { font-family: var(--display); font-size: 1.6rem; font-weight: 450; }
+.cuentas .bueno strong { color: var(--bueno); } .cuentas .malo strong { color: var(--malo); }
+.matriz { display: grid; gap: 2px; }
+.matriz .fila { display: grid; grid-template-columns: minmax(150px, 1.6fr) repeat(3, minmax(78px, 1fr)); gap: 6px; align-items: center; padding: 4px 0; }
+.matriz .fila:nth-child(odd):not(.cabecera) { background: var(--banda); border-radius: 18px 9px 20px 10px; }
+.matriz .cabecera .col { font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; color: var(--tinta-2); text-align: center; }
+.nombre-fila { color: var(--tinta); text-decoration: none; font-size: .86rem; padding-left: 8px; }
+.celda { text-align: center; font-size: .82rem; font-variant-numeric: tabular-nums; padding: 4px 6px; border-radius: 14px 7px 16px 8px; }
+.celda .simbolo { margin-right: 3px; }
+.celda.bueno { color: var(--bueno); background: color-mix(in srgb, var(--bueno) 12%, transparent); }
+.celda.malo { color: var(--malo); background: var(--rojo-agua); }
+.celda.neutro, .celda.quieto { color: var(--tinta-2); }
+.celda.vacia { color: var(--tinta-2); font-style: italic; font-size: .72rem; }
+@media (max-width: 760px) {
+  .matriz .fila { grid-template-columns: 1fr repeat(3, 64px); gap: 4px; }
+  .celda { font-size: .72rem; padding: 3px 2px; }
+}
+
+.frase-grande { font-size: 1rem; margin: 10px 0 4px; max-width: 62ch; line-height: 1.45; }
+.frase-grande .sello { vertical-align: 2px; margin-right: 4px; }

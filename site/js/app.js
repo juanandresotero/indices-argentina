@@ -11,6 +11,7 @@ import { pantallaAlertas } from "./pantallas/alertas.js";
 import { pantallaAnalisis } from "./pantallas/analisis.js";
 import { pantallaFuturo } from "./pantallas/futuro.js";
 import { pantallaNota } from "./pantallas/nota.js";
+import { pantallaGobiernos } from "./pantallas/gobiernos.js";
 
 const BANDERAS = { ARG: "🇦🇷", URY: "🇺🇾", BRA: "🇧🇷", CHL: "🇨🇱", PRY: "🇵🇾", BOL: "🇧🇴", PER: "🇵🇪", COL: "🇨🇴", MEX: "🇲🇽", ESP: "🇪🇸", USA: "🇺🇸" };
 let datos = null;
@@ -25,7 +26,7 @@ async function render() {
   contenedor.replaceChildren();
   contenedor.dataset.ruta = location.hash;
   const [, ruta = "", sub] = (location.hash || "#/").slice(1).split("/");
-  $$(".menu a").forEach((a) => a.classList.toggle("activo", a.dataset.ruta === (ruta === "indicador" ? "indicadores" : ruta === "nota" ? "" : ruta)));
+  $$(".menu a").forEach((a) => a.classList.toggle("activo", a.dataset.ruta === (ruta === "indicador" ? "indicadores" : ruta === "nota" ? "" : ruta === "gobiernos" ? "analisis" : ruta)));
   contenedor.classList.remove("entra"); void contenedor.offsetWidth; contenedor.classList.add("entra");
 
   if (pais() !== "ARG") {
@@ -37,6 +38,7 @@ async function render() {
   else if (ruta === "analisis") await pantallaAnalisis(contenedor, datos, sub || "cruces");
   else if (ruta === "futuro") await pantallaFuturo(contenedor, datos, sub || "pronosticos");
   else if (ruta === "nota") await pantallaNota(contenedor, datos);
+  else if (ruta === "gobiernos") await pantallaGobiernos(contenedor, datos, sub || "todos");
   else await pantallaResumen(contenedor, datos);
 
   if (mismaRuta) window.scrollTo(0, scrollAntes); else window.scrollTo(0, 0);

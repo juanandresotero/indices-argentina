@@ -5,6 +5,7 @@ import { lineaTiempo } from "../graficos.js";
 import { calcularPulso, calcularNotas, textoPulso } from "../pulso.js";
 import { todasLasSeries } from "../datos.js";
 import { senalesRojas } from "./alertas.js";
+import { contadores } from "../contadores.js";
 
 export function selectorRango(actual, alElegir, opciones = RANGOS) {
   return el("div", { class: "rango", role: "group", "aria-label": "Período" },
@@ -44,11 +45,13 @@ export async function pantallaResumen(contenedor, r) {
   const cajaNota = el("a", { class: "bloque nota", href: "#/nota" });
   const cajaTarjetas = el("section", { class: "seis", "aria-label": "Indicadores principales" });
   const cajaRoja = el("a", { class: "bloque roja-mini", href: "#/alertas/roja" });
+  const cajaContadores = el("div", { class: "bloque cargando-bloque", text: "contando…" });
 
   poner(contenedor, 
     el("div", { class: "cabecera-pantalla" },
       el("h1", { class: "titulo-pantalla" }, "¿Cómo viene ", el("em", { text: "el país?" })),
       selectorRango(rango.id, (id) => { const q = prefs(); q.rango = id; guardarPrefs(q); window.dispatchEvent(new Event("redibujar")); })),
+    cajaContadores,
     el("div", { class: "fila-superior" }, cajaPulso, cajaNota),
     cajaTarjetas, cajaRoja);
 
@@ -74,6 +77,7 @@ export async function pantallaResumen(contenedor, r) {
   cajaPulso.append(el("span", { class: "rotulo", text: "Pulso del país" }), el("div", { class: "cargando", text: "calculando…" }));
   cajaNota.append(el("span", { class: "rotulo", text: "Nota en datos" }), el("div", { class: "cargando", text: "…" }));
   const series = await todasLasSeries(visibles);
+  cajaContadores.replaceWith(contadores(visibles, series));
   const calculo = calcularPulso(visibles, series);
   const ultimo = calculo.pulso.at(-1);
   const puntos = recortar(calculo.pulso.map(([m, v]) => [m, v]), Math.max(rango.meses, 3), 400);

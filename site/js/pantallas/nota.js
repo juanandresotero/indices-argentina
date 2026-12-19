@@ -10,7 +10,8 @@ export async function pantallaNota(contenedor, r) {
   const calculo = calcularPulso(visibles, series);
   const cuerpo = el("div");
   poner(contenedor, 
-    el("a", { href: "#/", class: "volver", text: "← resumen" }),
+    el("a", { href: "#/", class: "volver", text: "← resumen" }), " ",
+    el("a", { href: "#/gobiernos/todos", class: "volver", text: "ver cada indicador por gobierno →" }),
     el("div", { class: "cabecera-pantalla" }, el("h1", { class: "titulo-pantalla" }, "Nota ", el("em", { text: "en datos" }))),
     el("p", { class: "aviso", text: "Ojo: una nota única siempre depende de qué indicadores entran y cuánto pesa cada uno. Por eso acá ves el desglose y podés cambiar los pesos. Tampoco dice cuánto del cambio se debe al gobierno y cuánto al mundo, el clima o la herencia." }),
     cuerpo);

@@ -120,3 +120,37 @@ export function aviso(texto) {
 export function poner(contenedor, ...nodos) {
   contenedor.append(...nodos.flat().filter((n) => n != null && n !== false));
 }
+
+/**
+ * Lo que la app "entiende" de un cambio: sello simbólico + frase simple.
+ * Devuelve { tono: "bueno"|"malo"|"neutro"|"quieto", simbolo, sello, frase, direccion }.
+ */
+export function lectura(ind, desde, hasta, cuando = "") {
+  if (desde == null || hasta == null) return { tono: "quieto", simbolo: "·", sello: "sin datos", frase: "Todavía no hay datos para comparar.", direccion: null };
+  const diff = hasta - desde;
+  const relativo = desde !== 0 ? Math.abs(diff / desde) : Math.abs(diff);
+  const quieto = esPorcentaje(ind) ? Math.abs(diff) < 0.15 : relativo < 0.003;
+  if (quieto) return { tono: "quieto", simbolo: "≈", sello: "sin cambios", frase: `Prácticamente igual${cuando ? ` ${cuando}` : ""}: no plantea novedad.`, direccion: null };
+  const c = cambio(ind, desde, hasta);
+  const sujeto = ind.nombre.replace(/ \(.*?\)/g, "").replace(/, en pesos de hoy|en pesos de hoy/i, "").trim();
+  const verbo = c.direccion === "sube" ? "subió" : "bajó";
+  const significado = ind.lectura?.[c.direccion] || "";
+  const juicio = c.tono === "bueno" ? "" : c.tono === "malo" ? "" : " Por sí solo no es bueno ni malo.";
+  return {
+    tono: c.tono, direccion: c.direccion,
+    simbolo: c.direccion === "sube" ? "↗" : "↘",
+    sello: c.tono === "bueno" ? "mejoró" : c.tono === "malo" ? "empeoró" : (c.direccion === "sube" ? "subió" : "bajó"),
+    frase: `${sujeto} ${verbo} ${c.texto.replace(/^[+−]/, "")}${cuando ? ` ${cuando}` : ""}. ${significado}${juicio}`.trim(),
+  };
+}
+
+/** Valor de referencia "hace N días", contado desde el último dato de cada serie. */
+export function referenciaDias(puntos, dias) {
+  if (!puntos?.length) return null;
+  const ultimo = puntos[puntos.length - 1];
+  const d = new Date(ultimo[0] + "T12:00:00");
+  d.setDate(d.getDate() - dias);
+  const ref = valorEn(puntos, d.toISOString().slice(0, 10));
+  if (ref && ref !== ultimo) return ref;
+  return puntos.length > 1 ? puntos[puntos.length - 2] : null; // si no hay nada más viejo en la ventana, el dato anterior
+}

@@ -13,7 +13,7 @@ const MUESTRAS = [
 export async function pantallaAnalisis(contenedor, r, sub = "cruces") {
   poner(contenedor, 
     el("div", { class: "cabecera-pantalla" }, el("h1", { class: "titulo-pantalla" }, "Cruzar ", el("em", { text: "los datos" }))),
-    subpestanas(sub, [["cruces", "Estadísticas cruzadas", "#/analisis/cruces"], ["region", "Argentina y la región", "#/analisis/region"]]));
+    subpestanas(sub, [["cruces", "Estadísticas cruzadas", "#/analisis/cruces"], ["gobiernos", "Por gobierno", "#/gobiernos/todos"], ["region", "Argentina y la región", "#/analisis/region"]]));
   if (sub === "region") await region(contenedor);
   else await cruces(contenedor, r);
 }

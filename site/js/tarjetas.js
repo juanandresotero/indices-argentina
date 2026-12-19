@@ -2,7 +2,7 @@
    - deslizar a la derecha  → destacar (o quitar el destacado)
    - deslizar a la izquierda → bajar prioridad (se va al fondo)
    - mantener apretado      → menú con todas las opciones */
-import { el, numero, periodo, cambio, prefs, guardarPrefs, aviso, diasHasta, recortar, css } from "./util.js";
+import { el, numero, periodo, cambio, prefs, guardarPrefs, aviso, diasHasta, recortar, css, lectura } from "./util.js";
 import { mini } from "./graficos.js";
 import { serie } from "./datos.js";
 
@@ -31,6 +31,17 @@ export function chipEstado(ind) {
     e.atrasado ? el("span", { class: "aviso-mini", title: "La fuente no publicó lo esperado", text: "atrasado" }) : null);
 }
 
+/** Lo que la app entiende del último movimiento: sello simbólico + frase simple. */
+export function entendimiento(ind) {
+  const base = comparacionBase(ind);
+  const cuando = ind.frecuencia === "diaria" ? "en un año" : "frente al dato anterior";
+  return lectura(ind, base.valor, ind.estado.ultimo_valor, cuando);
+}
+
+export function sello(l) {
+  return el("span", { class: `sello ${l.tono}`, title: l.frase }, el("span", { class: "simbolo", text: l.simbolo }), l.sello);
+}
+
 /** Cuenta regresiva al próximo dato o seguimiento desde que se marcó. */
 function extras(ind, p) {
   const nodos = [];
@@ -50,18 +61,24 @@ function extras(ind, p) {
 /** Arma una tarjeta. modo: "grande" (resumen) o "normal" (lista). */
 export function tarjeta(ind, { modo = "normal", rangoMeses = 12, etiqueta = null } = {}) {
   const p = prefs();
+  const lec = entendimiento(ind);
   const lienzo = el("canvas", { "aria-hidden": "true" });
   const nodo = el("a", {
-    class: `piedra ${modo} ${p.destacados.includes(ind.id) ? "destacada" : ""}`,
+    class: `piedra ${modo} tono-${lec.tono} ${p.destacados.includes(ind.id) ? "destacada" : ""}`,
     href: `#/indicador/${ind.id}`, "data-id": ind.id,
   },
   el("span", { class: "fondo-gesto derecha", text: p.destacados.includes(ind.id) ? "quitar ★" : "★ destacar" }),
   el("span", { class: "fondo-gesto izquierda", text: "bajar ↓" }),
   el("div", { class: "contenido" },
     etiqueta ? el("span", { class: "etiqueta-dinamica", text: etiqueta }) : null,
-    el("span", { class: "nombre" }, p.destacados.includes(ind.id) ? el("span", { class: "estrella", text: "★" }) : null, ind.nombre, marcaMC(ind)),
+    el("div", { class: "cabeza" },
+      el("span", { class: "nombre" }, p.destacados.includes(ind.id) ? el("span", { class: "estrella", text: "★" }) : null, ind.nombre, marcaMC(ind)),
+      sello(lec)),
     el("span", { class: "valor" }, numero(ind.estado.ultimo_valor, ind.decimales ?? 1), el("span", { class: "unidad", text: ind.unidad })),
-    chipEstado(ind),
+    el("p", { class: `frase ${lec.tono}`, text: lec.frase }),
+    el("div", { class: "estado" },
+      el("span", { class: "fecha", text: ind.estado.ultima_fecha ? periodo(ind.estado.ultima_fecha, ind.frecuencia) : "sin datos" }),
+      ind.estado.atrasado ? el("span", { class: "aviso-mini", title: "La fuente no publicó lo esperado", text: "atrasado" }) : null),
     extras(ind, p),
     el("div", { class: "mini" }, lienzo)));
   serie(ind.id).then((pts) => mini(lienzo, recortar(pts, rangoMeses), ind.estado.atrasado ? css("--tinta-2") : css("--serie-1")));

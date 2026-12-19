@@ -152,7 +152,11 @@
         -5,
         60
       ],
-      "rezago_dias": 15
+      "rezago_dias": 15,
+      "lectura": {
+        "sube": "Los precios aumentan más rápido.",
+        "baja": "Los precios aumentan más lento (igual siguen subiendo)."
+      }
     },
     {
       "id": "inflacion_mensual_caba",
@@ -219,7 +223,11 @@
         -5,
         400
       ],
-      "rezago_dias": 15
+      "rezago_dias": 15,
+      "lectura": {
+        "sube": "En el último año los precios subieron más.",
+        "baja": "En el último año los precios subieron menos."
+      }
     },
     {
       "id": "inflacion_esperada",
@@ -252,7 +260,11 @@
         -5,
         400
       ],
-      "rezago_dias": 10
+      "rezago_dias": 10,
+      "lectura": {
+        "sube": "Los economistas esperan más inflación para el próximo año.",
+        "baja": "Los economistas esperan menos inflación para el próximo año."
+      }
     },
     {
       "id": "dolar_oficial",
@@ -281,7 +293,11 @@
       "rango": [
         1,
         1000000.0
-      ]
+      ],
+      "lectura": {
+        "sube": "El dólar está más caro en pesos.",
+        "baja": "El dólar está más barato en pesos."
+      }
     },
     {
       "id": "dolar_blue",
@@ -312,7 +328,11 @@
       "rango": [
         1,
         1000000.0
-      ]
+      ],
+      "lectura": {
+        "sube": "El dólar informal está más caro.",
+        "baja": "El dólar informal está más barato."
+      }
     },
     {
       "id": "brecha",
@@ -350,7 +370,11 @@
       "rango": [
         -50,
         500
-      ]
+      ],
+      "lectura": {
+        "sube": "Se separan el dólar blue y el oficial: señal de tensión.",
+        "baja": "Se acercan el blue y el oficial: menos tensión cambiaria."
+      }
     },
     {
       "id": "reservas",
@@ -380,7 +404,11 @@
       "rango": [
         1000,
         200000
-      ]
+      ],
+      "lectura": {
+        "sube": "El Banco Central tiene más dólares.",
+        "baja": "El Banco Central tiene menos dólares."
+      }
     },
     {
       "id": "riesgo_pais",
@@ -411,7 +439,11 @@
       "rango": [
         100,
         10000
-      ]
+      ],
+      "lectura": {
+        "sube": "Los inversores desconfían más: a Argentina le cuesta más endeudarse.",
+        "baja": "Los inversores confían más: a Argentina le cuesta menos endeudarse."
+      }
     },
     {
       "id": "base_monetaria_real",
@@ -444,7 +476,11 @@
       "rango": [
         0.1,
         1000
-      ]
+      ],
+      "lectura": {
+        "sube": "Hay más pesos en circulación, descontada la inflación.",
+        "baja": "Hay menos pesos en circulación, descontada la inflación."
+      }
     },
     {
       "id": "tasa_plazo_fijo",
@@ -473,7 +509,11 @@
       "rango": [
         0,
         500
-      ]
+      ],
+      "lectura": {
+        "sube": "Los bancos pagan más por los ahorros en pesos.",
+        "baja": "Los bancos pagan menos por los ahorros en pesos."
+      }
     },
     {
       "id": "resultado_primario",
@@ -519,7 +559,11 @@
         1000
       ],
       "cambio_absoluto": true,
-      "rezago_dias": 20
+      "rezago_dias": 20,
+      "lectura": {
+        "sube": "El Estado ahorra más (sin contar intereses).",
+        "baja": "El Estado ahorra menos (sin contar intereses)."
+      }
     },
     {
       "id": "resultado_financiero",
@@ -566,7 +610,11 @@
         1000
       ],
       "cambio_absoluto": true,
-      "rezago_dias": 20
+      "rezago_dias": 20,
+      "lectura": {
+        "sube": "Las cuentas del Estado mejoran, incluso pagando intereses.",
+        "baja": "Las cuentas del Estado empeoran, contando los intereses."
+      }
     },
     {
       "id": "deuda_total",
@@ -597,7 +645,11 @@
         50,
         2000
       ],
-      "rezago_dias": 80
+      "rezago_dias": 80,
+      "lectura": {
+        "sube": "El Estado debe más dólares.",
+        "baja": "El Estado debe menos dólares."
+      }
     },
     {
       "id": "deuda_pbi",
@@ -632,7 +684,11 @@
         300
       ],
       "sin_rachas": true,
-      "rezago_dias": 80
+      "rezago_dias": 80,
+      "lectura": {
+        "sube": "La deuda pesa más sobre lo que produce el país.",
+        "baja": "La deuda pesa menos sobre lo que produce el país."
+      }
     },
     {
       "id": "deuda_fmi",
@@ -666,7 +722,11 @@
         0,
         200
       ],
-      "rezago_dias": 20
+      "rezago_dias": 20,
+      "lectura": {
+        "sube": "Se le debe más al FMI.",
+        "baja": "Se le debe menos al FMI."
+      }
     },
     {
       "id": "deuda_moneda_extranjera",
@@ -701,7 +761,11 @@
         100
       ],
       "sin_rachas": true,
-      "rezago_dias": 80
+      "rezago_dias": 80,
+      "lectura": {
+        "sube": "Más deuda en dólares: más riesgo ante una devaluación.",
+        "baja": "Menos deuda en dólares: menos riesgo ante una devaluación."
+      }
     },
     {
       "id": "vencimientos_2_anios",
@@ -736,7 +800,11 @@
         100
       ],
       "sin_rachas": true,
-      "rezago_dias": 80
+      "rezago_dias": 80,
+      "lectura": {
+        "sube": "Hay más deuda por pagar pronto: más presión.",
+        "baja": "Hay menos deuda por pagar pronto: menos presión."
+      }
     },
     {
       "id": "intereses_deuda",
@@ -782,7 +850,11 @@
         1000
       ],
       "cambio_absoluto": true,
-      "rezago_dias": 20
+      "rezago_dias": 20,
+      "lectura": {
+        "sube": "Se gasta más en pagar intereses.",
+        "baja": "Se gasta menos en pagar intereses."
+      }
     },
     {
       "id": "emae",
@@ -823,7 +895,11 @@
         50,
         400
       ],
-      "rezago_dias": 55
+      "rezago_dias": 55,
+      "lectura": {
+        "sube": "La economía produce más.",
+        "baja": "La economía produce menos."
+      }
     },
     {
       "id": "exportaciones",
@@ -869,7 +945,11 @@
         10,
         300
       ],
-      "rezago_dias": 20
+      "rezago_dias": 20,
+      "lectura": {
+        "sube": "El país vende más al mundo.",
+        "baja": "El país vende menos al mundo."
+      }
     },
     {
       "id": "importaciones",
@@ -915,7 +995,11 @@
         10,
         300
       ],
-      "rezago_dias": 20
+      "rezago_dias": 20,
+      "lectura": {
+        "sube": "El país compra más al mundo (puede ser por más actividad).",
+        "baja": "El país compra menos al mundo (puede ser por menos actividad)."
+      }
     },
     {
       "id": "saldo_comercial",
@@ -950,7 +1034,11 @@
         100
       ],
       "cambio_absoluto": true,
-      "rezago_dias": 20
+      "rezago_dias": 20,
+      "lectura": {
+        "sube": "Entran más dólares por comercio de los que salen.",
+        "baja": "Entran menos dólares netos por comercio."
+      }
     },
     {
       "id": "pobreza",
@@ -986,7 +1074,11 @@
         5,
         80
       ],
-      "rezago_dias": 90
+      "rezago_dias": 90,
+      "lectura": {
+        "sube": "Hay más personas que no llegan a la canasta básica.",
+        "baja": "Hay menos personas que no llegan a la canasta básica."
+      }
     },
     {
       "id": "pobreza_uca",
@@ -1066,7 +1158,11 @@
         1,
         40
       ],
-      "rezago_dias": 80
+      "rezago_dias": 80,
+      "lectura": {
+        "sube": "Más gente busca trabajo y no consigue.",
+        "baja": "Menos gente busca trabajo sin conseguirlo."
+      }
     },
     {
       "id": "informalidad",
@@ -1100,7 +1196,11 @@
         10,
         80
       ],
-      "rezago_dias": 80
+      "rezago_dias": 80,
+      "lectura": {
+        "sube": "Más empleados trabajan en negro.",
+        "baja": "Menos empleados trabajan en negro."
+      }
     },
     {
       "id": "empleo_registrado",
@@ -1144,7 +1244,11 @@
         5,
         30
       ],
-      "rezago_dias": 75
+      "rezago_dias": 75,
+      "lectura": {
+        "sube": "Hay más trabajadores en blanco.",
+        "baja": "Hay menos trabajadores en blanco."
+      }
     },
     {
       "id": "asalariados_privados",
@@ -1188,7 +1292,11 @@
         3,
         15
       ],
-      "rezago_dias": 75
+      "rezago_dias": 75,
+      "lectura": {
+        "sube": "Las empresas tienen más empleados en blanco.",
+        "baja": "Las empresas tienen menos empleados en blanco."
+      }
     },
     {
       "id": "salario_real",
@@ -1233,7 +1341,11 @@
         20,
         300
       ],
-      "rezago_dias": 45
+      "rezago_dias": 45,
+      "lectura": {
+        "sube": "El sueldo alcanza para comprar más.",
+        "baja": "El sueldo alcanza para comprar menos."
+      }
     },
     {
       "id": "jubilacion_minima_real",
@@ -1266,7 +1378,11 @@
         1000,
         100000000.0
       ],
-      "rezago_dias": 10
+      "rezago_dias": 10,
+      "lectura": {
+        "sube": "La jubilación mínima alcanza para más.",
+        "baja": "La jubilación mínima alcanza para menos."
+      }
     },
     {
       "id": "pbi",
@@ -1299,7 +1415,11 @@
       "rango": [
         50,
         200
-      ]
+      ],
+      "lectura": {
+        "sube": "El país produce más.",
+        "baja": "El país produce menos."
+      }
     },
     {
       "id": "pbi_per_capita",
@@ -1329,7 +1449,11 @@
       "rango": [
         50,
         300
-      ]
+      ],
+      "lectura": {
+        "sube": "Se produce más por habitante.",
+        "baja": "Se produce menos por habitante."
+      }
     },
     {
       "id": "industria",
@@ -1359,7 +1483,11 @@
       "rango": [
         30,
         300
-      ]
+      ],
+      "lectura": {
+        "sube": "Las fábricas producen más.",
+        "baja": "Las fábricas producen menos."
+      }
     },
     {
       "id": "construccion",
@@ -1389,7 +1517,11 @@
       "rango": [
         30,
         400
-      ]
+      ],
+      "lectura": {
+        "sube": "Se construye más.",
+        "baja": "Se construye menos."
+      }
     },
     {
       "id": "consumo",
@@ -1422,7 +1554,11 @@
       "rango": [
         50,
         200
-      ]
+      ],
+      "lectura": {
+        "sube": "Las familias gastan más (descontada la inflación).",
+        "baja": "Las familias gastan menos (descontada la inflación)."
+      }
     },
     {
       "id": "ventas_supermercados",
@@ -1452,7 +1588,11 @@
       "rango": [
         30,
         300
-      ]
+      ],
+      "lectura": {
+        "sube": "Los supermercados venden más.",
+        "baja": "Los supermercados venden menos."
+      }
     },
     {
       "id": "inversion",
@@ -1485,7 +1625,11 @@
       "rango": [
         30,
         250
-      ]
+      ],
+      "lectura": {
+        "sube": "Se invierte más en máquinas y obras: base para crecer.",
+        "baja": "Se invierte menos en máquinas y obras."
+      }
     },
     {
       "id": "cuenta_corriente",
@@ -1520,7 +1664,11 @@
       "rango": [
         -80,
         80
-      ]
+      ],
+      "lectura": {
+        "sube": "El país genera más dólares de los que gasta afuera.",
+        "baja": "El país gasta más dólares afuera de los que genera."
+      }
     },
     {
       "id": "gini",
@@ -1550,7 +1698,11 @@
       "rango": [
         0.2,
         0.8
-      ]
+      ],
+      "lectura": {
+        "sube": "El ingreso está peor repartido.",
+        "baja": "El ingreso está mejor repartido."
+      }
     },
     {
       "id": "tasa_actividad",
@@ -1590,7 +1742,11 @@
       "rango": [
         30,
         70
-      ]
+      ],
+      "lectura": {
+        "sube": "Más gente trabaja o busca trabajo.",
+        "baja": "Menos gente trabaja o busca trabajo (puede ser desánimo)."
+      }
     },
     {
       "id": "tasa_empleo",
@@ -1630,7 +1786,11 @@
       "rango": [
         30,
         70
-      ]
+      ],
+      "lectura": {
+        "sube": "Más personas tienen trabajo.",
+        "baja": "Menos personas tienen trabajo."
+      }
     },
     {
       "id": "empleo_publico",
@@ -1670,7 +1830,11 @@
       "rango": [
         1,
         6
-      ]
+      ],
+      "lectura": {
+        "sube": "El Estado tiene más empleados.",
+        "baja": "El Estado tiene menos empleados."
+      }
     },
     {
       "id": "inversion_publica",
@@ -1712,7 +1876,11 @@
       "rango": [
         0,
         200
-      ]
+      ],
+      "lectura": {
+        "sube": "El Estado invierte más en obras.",
+        "baja": "El Estado invierte menos en obras."
+      }
     },
     {
       "area": "deuda",
@@ -1746,6 +1914,10 @@
         "tipo": "csv",
         "archivo": "datos_manuales/deuda_acreedores.csv",
         "columna": "sector_privado"
+      },
+      "lectura": {
+        "sube": "Se debe más a inversores privados.",
+        "baja": "Se debe menos a inversores privados."
       }
     },
     {
@@ -1780,6 +1952,10 @@
         "tipo": "csv",
         "archivo": "datos_manuales/deuda_acreedores.csv",
         "columna": "sector_publico"
+      },
+      "lectura": {
+        "sube": "El Tesoro le debe más al propio Estado (BCRA, ANSES).",
+        "baja": "El Tesoro le debe menos al propio Estado."
       }
     },
     {
@@ -1814,6 +1990,10 @@
         "tipo": "csv",
         "archivo": "datos_manuales/deuda_acreedores.csv",
         "columna": "multilaterales_bilaterales"
+      },
+      "lectura": {
+        "sube": "Se debe más a organismos internacionales.",
+        "baja": "Se debe menos a organismos internacionales."
       }
     }
   ],

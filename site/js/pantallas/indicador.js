@@ -4,7 +4,7 @@ import { el, numero, periodo, cambio, css, valorEn, restarMeses, RANGOS, GOBIERN
 import { lineaTiempo } from "../graficos.js";
 import { serie } from "../datos.js";
 import { conGlosario } from "../glosario.js";
-import { marcaMC, chipEstado, abrirMenu } from "../tarjetas.js";
+import { marcaMC, chipEstado, abrirMenu, entendimiento, sello } from "../tarjetas.js";
 
 const REPO = "https://github.com/juanandresotero/indices-argentina/blob/main/";
 
@@ -128,6 +128,7 @@ export async function pantallaIndicador(contenedor, r, id) {
         el("h1", { class: "titulo-pantalla chico" }, ind.nombre, marcaMC(ind), ind.no_oficial ? el("span", { class: "etiqueta", text: "no oficial" }) : null),
         el("p", { class: "valor-gigante" }, numero(ind.estado.ultimo_valor, ind.decimales ?? 1), el("span", { class: "unidad", text: ind.unidad })),
         chipEstado(ind),
+        (() => { const l = entendimiento(ind); return el("p", { class: `frase-grande ${l.tono}` }, sello(l), " ", l.frase); })(),
         el("p", { class: "desc" }, conGlosario(ind.descripcion))),
       el("div", { class: "lado" },
         dias != null ? el("div", { class: "contador-grande" }, el("span", { class: "rotulo", text: "próximo dato" }),
