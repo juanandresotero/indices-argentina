@@ -148,7 +148,7 @@ details.mas > summary::after { content: " ›"; }
    ===================================================================== */
 body.es-inicio .pantalla { padding-bottom: 0; max-width: none; }
 .marco-escena { display: flex; justify-content: center; overflow: hidden; margin: 0 -16px; background: linear-gradient(to bottom, var(--pastel-suave), transparent 48%); height: calc(100dvh - 64px - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 420px; }
-.escena { position: relative; width: 390px; height: 600px; flex: none; }
+.escena { position: relative; width: 390px; height: 700px; flex: none; }
 /* Paisaje: textos y zonas tocables */
 .p-svg { display: block; overflow: visible; }
 .p-svg .p-zona { cursor: pointer; } .p-svg .p-zona:hover { filter: brightness(1.08); }
@@ -162,6 +162,14 @@ body.es-inicio .pantalla { padding-bottom: 0; max-width: none; }
 .p-alertas { fill: var(--malo); font: 800 13px var(--display); }
 .p-cuenta { font: 800 17px var(--display); } .p-cuenta.bueno { fill: var(--bueno); } .p-cuenta.malo { fill: var(--malo); }
 .p-late { animation: late 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.p-escala { fill: var(--tinta-2); font: 600 8.5px var(--texto); }
+.p-mini.oscuro { fill: #5b4a20; }
+.p-rayos { animation: gira 60s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.p-hoja { animation: cae 4s ease-in infinite; transform-box: fill-box; }
+@keyframes cae { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(-8px, 34px) rotate(160deg); opacity: 0; } }
+.p-brillo { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--linea-malo) 70%, transparent)); }
+@media (prefers-reduced-motion: reduce) { .p-rayos, .p-hoja, .p-late, .e-alerta { animation: none; } }
 @keyframes late { 50% { transform: scale(1.15); } }
 .escena > * { position: absolute; }
 .e-sobre { top: 0; left: 0; right: 0; margin: 0; text-align: center; font-size: .66rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-2); }
