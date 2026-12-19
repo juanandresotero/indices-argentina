@@ -5,6 +5,7 @@
 import { el, numero, periodo, cambio, prefs, guardarPrefs, aviso, diasHasta, recortar, css, lectura } from "./util.js";
 import { mini } from "./graficos.js";
 import { serie } from "./datos.js";
+import { info } from "./glosario.js";
 
 let alCambiar = () => {};
 export function alCambiarPrefs(fn) { alCambiar = fn; }
@@ -58,14 +59,13 @@ function extras(ind, p) {
   return nodos.length ? el("div", { class: "extras" }, nodos) : null;
 }
 
-/** Un indicador como renglón de pizarra: flecha de color, nombre y frase, número grande a la derecha.
-    Tocar abre las historias (la lista entera, empezando por este). */
-export function tarjeta(ind, { modo = "normal", lista = null, etiqueta = null } = {}) {
+/** Renglón compacto: flecha de color, nombre, fecha, número. La frase explicativa va en el botón ⓘ. */
+export function tarjeta(ind, { etiqueta = null } = {}) {
   const p = prefs();
   const lec = entendimiento(ind);
   const destacado = p.destacados.includes(ind.id);
   const nodo = el("a", {
-    class: `renglon ${modo} tono-${lec.tono} ${destacado ? "destacada" : ""}`,
+    class: `renglon tono-${lec.tono} ${destacado ? "destacada" : ""}`,
     href: `#/indicador/${ind.id}`, "data-id": ind.id, "aria-label": `${ind.nombre}: ${lec.frase}`,
   },
   el("span", { class: "fondo-gesto derecha", text: destacado ? "quitar ★" : "★ destacar" }),
@@ -73,21 +73,33 @@ export function tarjeta(ind, { modo = "normal", lista = null, etiqueta = null } 
   el("div", { class: "contenido" },
     el("span", { class: "r-flecha", "aria-hidden": "true", text: lec.simbolo }),
     el("div", { class: "r-texto" },
-      etiqueta ? el("span", { class: "etiqueta-dinamica", text: etiqueta }) : null,
       el("span", { class: "r-nombre" }, destacado ? el("span", { class: "estrella", text: "★ " }) : null, ind.nombre, marcaMC(ind)),
-      el("span", { class: "r-frase", text: lec.fraseCorta }),
+      el("span", { class: "r-fecha" }, etiqueta ? el("span", { class: "etiqueta-dinamica", text: `${etiqueta} · ` }) : null,
+        ind.estado.ultima_fecha ? periodo(ind.estado.ultima_fecha, ind.frecuencia) : "sin datos",
+        ind.estado.atrasado ? el("span", { class: "aviso-mini", text: "atrasado" }) : null),
       extras(ind, p)),
     el("div", { class: "r-numero" },
       el("span", { class: "r-valor", text: numero(ind.estado.ultimo_valor, ind.decimales ?? 1) }),
-      el("span", { class: "r-unidad", text: ind.unidad }),
-      el("span", { class: "r-fecha" }, ind.estado.ultima_fecha ? periodo(ind.estado.ultima_fecha, ind.frecuencia) : "sin datos",
-        ind.estado.atrasado ? el("span", { class: "aviso-mini", text: "atrasado" }) : null))));
-  activarGestos(nodo, ind); // primero los gestos: si fue un arrastre, cancelan el toque
-  nodo.addEventListener("click", (e) => {
-    if (e.defaultPrevented || !lista) return;
-    e.preventDefault();
-    import("./historias.js").then((h) => h.abrirHistorias(lista, Math.max(0, lista.indexOf(ind))));
-  });
+      el("span", { class: "r-unidad", text: ind.unidad })),
+    info(lec.frase, lec.sello[0].toUpperCase() + lec.sello.slice(1))));
+  activarGestos(nodo, ind);
+  return nodo;
+}
+
+/** Mosaico para el inicio: nombre corto, número, cambio y una mini curva. */
+export function mosaico(ind, { rangoMeses = 12, etiqueta = null } = {}) {
+  const lec = entendimiento(ind);
+  const lienzo = el("canvas", { "aria-hidden": "true" });
+  const base = comparacionBase(ind);
+  const c = cambio(ind, base.valor, ind.estado.ultimo_valor);
+  const nodo = el("a", { class: `mosaico tono-${lec.tono}`, href: `#/indicador/${ind.id}`, "aria-label": `${ind.nombre}: ${lec.frase}` },
+    el("span", { class: "m-nombre", text: ind.nombre.replace(/ \(.*?\)/g, "") }),
+    el("span", { class: "m-valor" }, numero(ind.estado.ultimo_valor, ind.decimales ?? 1), el("span", { class: "m-unidad", text: ind.unidad.length <= 6 ? ` ${ind.unidad}` : "" })),
+    el("span", { class: "m-cambio" }, `${lec.simbolo} ${c ? c.texto.replace(/ (billones|miles|millones).*$/, "") : lec.sello}`),
+    etiqueta ? el("span", { class: "m-etiqueta", text: etiqueta }) : null,
+    el("div", { class: "m-mini" }, lienzo));
+  serie(ind.id).then((pts) => mini(lienzo, recortar(pts, rangoMeses), lec.tono === "malo" ? css("--malo") : css("--serie-1")));
+  nodo.addEventListener("contextmenu", (e) => { e.preventDefault(); abrirMenu(ind); });
   return nodo;
 }
 

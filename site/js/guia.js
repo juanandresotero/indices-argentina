@@ -1,10 +1,16 @@
 /* Instalación como app y guía de primera vez. */
 import { el, $, aviso } from "./util.js";
 
-const CLAVE_GUIA = "indices-guia-vista-v2";
+const CLAVE_GUIA = "indices-guia-vista-v3";
 
 export function prepararInstalacion() {
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  const local = ["127.0.0.1", "localhost"].includes(location.hostname); // en pruebas locales, sin caché
+  if ("serviceWorker" in navigator && !local) {
+    const habiaVersion = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+    // Cuando se instala una versión nueva de la app, recargar una vez para mostrarla
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (habiaVersion && !sessionStorage.getItem("recargada")) { sessionStorage.setItem("recargada", "1"); location.reload(); } });
+  }
   const boton = $("#instalar");
   let evento = null;
   // Android / Chrome / Edge: el navegador ofrece instalar; lo mostramos como botón propio.
@@ -24,10 +30,11 @@ export function prepararInstalacion() {
 export function guiaPrimeraVez(forzar = false) {
   if (!forzar && localStorage.getItem(CLAVE_GUIA)) return;
   const pasos = [
-    { titulo: "Moverte", texto: "Tocá el título de arriba (o el botón de abajo a la izquierda): se abre el índice, que también busca entre todos los índices del Estado. Deslizá el título a los costados para pasar de sección.", apunta: "#titulo-seccion" },
-    { titulo: "Leer cada dato", texto: "Cada renglón es un indicador. Flecha verde = mejoró, coral = empeoró, gris = sin cambios. Tocalo y se abre a pantalla completa: tocá a la derecha para el siguiente y a la izquierda para el anterior, como en las historias." },
-    { titulo: "Ordenar a tu gusto", texto: "Deslizá un renglón a la derecha para destacarlo (va primero), a la izquierda para bajarlo. Mantenelo apretado para más: fijarlo en el resumen, contador al próximo dato, seguirlo desde hoy." },
+    { titulo: "Todo sale del inicio", texto: "En el inicio ves lo principal sin bajar. Abajo, las cuatro secciones; arriba a la derecha, buscar, novedades y ajustes. Siempre podés volver con la flecha de arriba a la izquierda." },
+    { titulo: "Menos texto", texto: "Las explicaciones están detrás del botón ⓘ. Si preferís verlas siempre, activalo en Ajustes." },
+    { titulo: "A tu gusto", texto: "En las listas, deslizá un indicador → para destacarlo y ← para bajarlo; mantenelo apretado para más opciones. En Ajustes elegís qué 6 indicadores ves en el inicio." },
   ];
+
 
   let i = 0;
   const capa = el("div", { class: "guia", role: "dialog", "aria-label": "Cómo usar la app" });

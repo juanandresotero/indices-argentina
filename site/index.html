@@ -11,7 +11,7 @@
   <link rel="icon" href="iconos/icono-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19,38 +19,19 @@
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-  <!-- Cabezal: el título de la sección ES el menú (tocalo para abrir el índice; deslizalo para cambiar de sección) -->
-  <header class="cabezal" id="cabezal">
-    <div class="fila-cabezal">
-      <span class="cabecera-marca">Argentina<span> en números</span></span>
-      <button type="button" class="instalar" id="instalar" hidden>instalar</button>
-      <button type="button" class="pais" id="boton-pais" aria-label="Cambiar de país"></button>
+  <header class="barra" id="barra">
+    <button type="button" class="b-boton" id="volver" aria-label="Volver" hidden></button>
+    <div class="b-titulo">
+      <span class="b-miga" id="miga"></span>
+      <h1 id="titulo">Argentina</h1>
     </div>
-    <button type="button" class="titulo-seccion" id="titulo-seccion" aria-haspopup="dialog" aria-controls="indice">
-      <span class="num-seccion" id="num-seccion">01</span>
-      <span class="nombre-seccion" id="nombre-seccion">Resumen</span>
-      <span class="abrir-indice" aria-hidden="true">índice ↓</span>
-    </button>
-    <div class="progreso-secciones" id="progreso" aria-hidden="true"></div>
+    <button type="button" class="instalar" id="instalar" hidden>instalar</button>
+    <a class="b-boton" href="#/buscar" id="ir-buscar" aria-label="Buscar"></a>
+    <a class="b-boton" href="#/novedades" id="ir-novedades" aria-label="Novedades"><span class="b-insignia" id="insignia-novedades" hidden></span></a>
+    <a class="b-boton" href="#/ajustes" id="ir-ajustes" aria-label="Ajustes"></a>
   </header>
 
   <main id="pantalla" class="pantalla" aria-live="polite"></main>
-
-  <!-- Acceso con el pulgar: abre el mismo índice -->
-  <button type="button" class="pulgar" id="pulgar" aria-label="Abrir índice"><span id="pulgar-texto">01 Resumen</span> ↑</button>
-
-  <!-- Índice: como el de una revista, con el buscador de todo adentro -->
-  <div class="indice" id="indice" role="dialog" aria-label="Índice y buscador" hidden>
-    <div class="indice-cuerpo">
-      <div class="indice-arriba">
-        <input type="search" id="buscar-todo" placeholder="Buscar cualquier índice…" aria-label="Buscar cualquier índice">
-        <button type="button" class="cerrar-indice" id="cerrar-indice" aria-label="Cerrar">✕</button>
-      </div>
-      <div id="resultados-indice"></div>
-      <nav class="capitulos" id="capitulos" aria-label="Secciones"></nav>
-      <p class="indice-pie"><button type="button" class="enlace" id="ver-guia">ver cómo se usa</button> · <span id="actualizado"></span></p>
-    </div>
-  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>

@@ -19,7 +19,8 @@ export function senalesRojas(r) {
   return salida.sort((a, b) => b.peso - a.peso);
 }
 
-export function subpestanas(actual, opciones) {
+export function subpestanas(actual, opciones, mostrar = false) {
+  if (!mostrar) return null; // la navegación la hacen los menús de la app
   return el("nav", { class: "subpestanas" }, opciones.map(([id, texto, ruta]) =>
     el("a", { href: ruta, class: id === actual ? "activa" : "", "aria-current": id === actual ? "page" : null, text: texto })));
 }

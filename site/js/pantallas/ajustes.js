@@ -1,0 +1,122 @@
+/* Ajustes, Novedades y Buscar. */
+import { el, poner, prefs, guardarPrefs, RANGOS, aviso, periodo } from "../util.js";
+import { filaMenu } from "./menus.js";
+import { tarjeta } from "../tarjetas.js";
+import { buscarTodo } from "../buscador.js";
+import { guiaPrimeraVez } from "../guia.js";
+import { icono } from "../iconos.js";
+
+/* ---------- Tema (claro / oscuro / automático) ---------- */
+export function aplicarTema() {
+  const t = localStorage.getItem("indices-tema") || "auto";
+  if (t === "auto") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = t === "claro" ? "light" : "dark";
+  document.body.classList.toggle("sin-marcas", prefs().ocultarMarcas === true);
+}
+
+const segmentos = (opciones, actual, alElegir) => el("div", { class: "segmentos" },
+  opciones.map(([valor, texto]) => el("button", { type: "button", class: valor === actual ? "activo" : "", text: texto, onclick: () => alElegir(valor) })));
+const fila = (titulo, control, sub = "") => el("div", { class: "fila-ajuste" },
+  el("span", { class: "fa-texto" }, el("span", { class: "fm-titulo", text: titulo }), sub ? el("span", { class: "fm-sub", text: sub }) : null), control);
+const interruptor = (activo, alCambiar) => {
+  const b = el("button", { type: "button", role: "switch", class: "interruptor", "aria-checked": String(activo) });
+  b.addEventListener("click", () => { const v = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", String(v)); alCambiar(v); });
+  return b;
+};
+const grupo = (titulo, filas) => el("section", { class: "grupo" }, el("h2", { class: "g-titulo", text: titulo }), el("div", { class: "lista-menu" }, filas));
+
+export function pantallaAjustes(contenedor, r, paisesDatos) {
+  const redibujar = () => { contenedor.replaceChildren(); pantallaAjustes(contenedor, r, paisesDatos); };
+  const p = prefs();
+  const tema = localStorage.getItem("indices-tema") || "auto";
+  const cambiar = (fn, mensaje) => { const q = prefs(); fn(q); guardarPrefs(q); aplicarTema(); if (mensaje) aviso(mensaje); redibujar(); };
+  const visibles = r.indicadores.filter((i) => !i.solo_comparacion);
+  const elegidos = (p.fijados || r.favoritos).slice(0, p.dinamicos === false ? 6 : 4);
+  const maximo = p.dinamicos === false ? 6 : 4;
+
+  poner(contenedor,
+    grupo("Apariencia", [
+      fila("Tema", segmentos([["auto", "Auto"], ["claro", "Claro"], ["oscuro", "Oscuro"]], tema, (v) => { localStorage.setItem("indices-tema", v); aplicarTema(); redibujar(); })),
+      fila("Explicaciones", interruptor(p.textosCompletos === true, (v) => cambiar((q) => { q.textosCompletos = v; })), "mostrar los textos completos en vez de ⓘ"),
+      fila("Marcas M / C", interruptor(p.ocultarMarcas !== true, (v) => cambiar((q) => { q.ocultarMarcas = !v; })), "M = lo destaca Milei · C = contrapeso"),
+    ]),
+    grupo("Pantalla de inicio", [
+      fila("Lugares que se mueven solos", interruptor(p.dinamicos !== false, (v) => cambiar((q) => { q.dinamicos = v; })), "2 de los 6 muestran lo que se está moviendo fuerte"),
+      el("div", { class: "fila-ajuste columna" },
+        el("span", { class: "fm-titulo", text: `Tus indicadores del inicio (${Math.min(elegidos.length, maximo)} de ${maximo})` }),
+        el("div", { class: "chips" }, visibles.map((ind) => el("button", {
+          type: "button", class: elegidos.includes(ind.id) ? "chip activo" : "chip", text: ind.nombre.replace(/ \(.*?\)/g, ""),
+          onclick: () => cambiar((q) => {
+            const actual = q.fijados || r.favoritos.slice(0, 6);
+            q.fijados = actual.includes(ind.id) ? actual.filter((x) => x !== ind.id) : [...actual.slice(0, maximo), ind.id].slice(-maximo);
+          }),
+        })))),
+    ]),
+    grupo("Datos", [
+      fila("Período de los gráficos", segmentos(RANGOS.map((x) => [x.id, x.id]), p.rango || "1A", (v) => cambiar((q) => { q.rango = v; }))),
+      fila("Contador de mejoras", segmentos([[7, "7 d"], [30, "30 d"], [90, "90 d"], [365, "1 año"]], p.diasContador || 30, (v) => cambiar((q) => { q.diasContador = v; }))),
+      filaMenu("#/nota", "nota", "Pesos de la nota", "cuánto cuenta cada indicador"),
+      filaMenu("#/pais", "pais", "País", paisesDatos?.paises[localStorage.getItem("indices-pais") || "ARG"] || "Argentina"),
+    ]),
+    grupo("App", [
+      el("button", { type: "button", class: "fila-menu", onclick: () => { document.getElementById("instalar")?.click(); } },
+        el("span", { class: "fm-icono" }, icono("inicio")), el("span", { class: "fm-texto" }, el("span", { class: "fm-titulo", text: "Instalar en el celular" }), el("span", { class: "fm-sub", text: "abre como app, funciona sin señal" }))),
+      el("button", { type: "button", class: "fila-menu", onclick: () => guiaPrimeraVez(true) },
+        el("span", { class: "fm-icono" }, icono("ia")), el("span", { class: "fm-texto" }, el("span", { class: "fm-titulo", text: "Ver cómo se usa" }))),
+      el("button", { type: "button", class: "fila-menu peligro", onclick: () => { if (confirmar()) { localStorage.removeItem("indices-prefs-v1"); localStorage.removeItem("indices-visto"); aviso("Preferencias borradas"); redibujar(); } } },
+        el("span", { class: "fm-icono" }, icono("cruces")), el("span", { class: "fm-texto" }, el("span", { class: "fm-titulo", text: "Restablecer preferencias" }), el("span", { class: "fm-sub", text: "destacados, orden, pesos, inicio" }))),
+    ]),
+    el("p", { class: "pie-ajustes" }, `Datos del ${new Date(r.generado).toLocaleString("es-AR")}. Fuentes oficiales (INDEC, Banco Central, Economía, Trabajo, ANSES, FMI, Banco Mundial) y UCA. Uso personal.`));
+}
+
+// Confirmación sin ventanas del navegador: segundo toque dentro de 4 segundos.
+let ultimoToque = 0;
+function confirmar() {
+  const ahora = Date.now();
+  if (ahora - ultimoToque < 4000) { ultimoToque = 0; return true; }
+  ultimoToque = ahora; aviso("Tocá de nuevo para confirmar"); return false;
+}
+
+/* ---------- País ---------- */
+export function pantallaPais(contenedor, paisesDatos) {
+  const actual = localStorage.getItem("indices-pais") || "ARG";
+  poner(contenedor, el("section", { class: "grupo" }, el("div", { class: "lista-menu" },
+    Object.entries(paisesDatos?.paises || { ARG: "Argentina" }).map(([codigo, nombre]) => el("button", {
+      type: "button", class: `fila-menu ${codigo === actual ? "elegida" : ""}`,
+      onclick: () => { localStorage.setItem("indices-pais", codigo); location.hash = "#/"; },
+    }, el("span", { class: "fm-icono codigo", text: codigo.slice(0, 2) }),
+    el("span", { class: "fm-texto" }, el("span", { class: "fm-titulo", text: nombre }), el("span", { class: "fm-sub", text: codigo === "ARG" ? "completo" : "datos anuales" })),
+    codigo === actual ? el("span", { class: "fm-insignia", text: "✓" }) : null)))));
+}
+
+/* ---------- Novedades: datos nuevos desde tu última visita ---------- */
+export function novedades(r) {
+  const visto = JSON.parse(localStorage.getItem("indices-visto") || "null");
+  if (!visto) return [];
+  return r.indicadores.filter((i) => !i.solo_comparacion && i.frecuencia !== "diaria" && i.estado.ultima_fecha && i.estado.ultima_fecha > (visto[i.id] || ""));
+}
+export function marcarVisto(r) {
+  localStorage.setItem("indices-visto", JSON.stringify(Object.fromEntries(r.indicadores.map((i) => [i.id, i.estado.ultima_fecha || ""]))));
+}
+export function pantallaNovedades(contenedor, r) {
+  const nuevos = novedades(r);
+  if (!localStorage.getItem("indices-visto")) {
+    poner(contenedor, el("p", { class: "vacio", text: "Desde ahora, acá vas a ver qué datos nuevos salieron desde tu última visita." }));
+  } else if (!nuevos.length) {
+    poner(contenedor, el("p", { class: "vacio", text: "No salieron datos nuevos desde tu última visita." }));
+  } else {
+    poner(contenedor, el("p", { class: "sub", text: `${nuevos.length} datos nuevos desde tu última visita` }),
+      el("section", { class: "grupo" }, el("div", { class: "lista-menu renglones" }, nuevos.map((ind) => tarjeta(ind, { etiqueta: `nuevo: ${periodo(ind.estado.ultima_fecha, ind.frecuencia)}` })))));
+  }
+  marcarVisto(r);
+}
+
+/* ---------- Buscar ---------- */
+export function pantallaBuscar(contenedor, r) {
+  const entrada = el("input", { type: "search", class: "buscador", placeholder: "Inflación, cemento, Neuquén, turismo…", "aria-label": "Buscar" });
+  const resultados = el("div");
+  entrada.addEventListener("input", () => buscarTodo(entrada.value, resultados, r.indicadores));
+  poner(contenedor, el("div", { class: "caja-buscar" }, icono("buscar"), entrada),
+    el("p", { class: "sub", text: "Busca en los 47 de la app, en las ~390 que vigila el radar y en las ~30.000 series del Estado." }), resultados);
+  setTimeout(() => entrada.focus(), 50);
+}

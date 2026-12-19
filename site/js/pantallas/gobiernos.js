@@ -20,7 +20,7 @@ export async function pantallaGobiernos(contenedor, r, elegido = "todos") {
   const series = await todasLasSeries(visibles);
   poner(contenedor,
     el("div", { class: "cabecera-pantalla" }, el("h1", { class: "titulo-pantalla" }, "Por ", el("em", { text: "gobierno" }))),
-    subpestanas(elegido, [["todos", "Los tres", "#/gobiernos/todos"], ...GOBIERNOS.map((g) => [g.id, g.nombre, `#/gobiernos/${g.id}`])]),
+    subpestanas(elegido, [["todos", "Los tres", "#/gobiernos/todos"], ...GOBIERNOS.map((g) => [g.id, g.nombre, `#/gobiernos/${g.id}`])], true),
     el("p", { class: "nota", text: "Cada indicador comparado entre el último dato al asumir y el último al irse (o hoy). Muestra qué pasó durante cada gestión, no cuánto se debe a ella: también pesan el mundo, el clima, la pandemia y la herencia recibida." }));
 
   // Lectura de cada indicador en cada gobierno

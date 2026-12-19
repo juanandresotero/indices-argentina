@@ -1,14 +1,15 @@
-/* Armazón de la app: secciones como capítulos de una revista, índice con buscador, cambio de país. */
-import { el, $ } from "./util.js";
+/* Armazón de la app: inicio → secciones → submenús → detalle. Barra con volver, título y accesos. */
+import { el, $, prefs } from "./util.js";
 import { resumen as cargarResumen, paises as cargarPaises } from "./datos.js";
-import { cargarGlosario } from "./glosario.js";
+import { cargarGlosario, info } from "./glosario.js";
 import { destruirTodos } from "./graficos.js";
 import { alCambiarPrefs } from "./tarjetas.js";
 import { prepararInstalacion, guiaPrimeraVez } from "./guia.js";
-import { buscarTodo } from "./buscador.js";
-import { cerrar as cerrarHistorias } from "./historias.js";
-import { pantallaResumen, panoramaPais } from "./pantallas/resumen.js";
-import { pantallaIndicadores } from "./pantallas/indicadores.js";
+import { icono } from "./iconos.js";
+import { panoramaPais } from "./pantallas/resumen.js";
+import { pantallaInicio, pantallaPulso, pantallaBalance } from "./pantallas/inicio.js";
+import { pantallaMenu, pantallaArea, nombreArea } from "./pantallas/menus.js";
+import { pantallaAjustes, pantallaPais, pantallaNovedades, pantallaBuscar, aplicarTema, novedades, marcarVisto } from "./pantallas/ajustes.js";
 import { pantallaIndicador } from "./pantallas/indicador.js";
 import { pantallaAlertas } from "./pantallas/alertas.js";
 import { pantallaAnalisis } from "./pantallas/analisis.js";
@@ -17,29 +18,53 @@ import { pantallaNota } from "./pantallas/nota.js";
 import { pantallaGobiernos } from "./pantallas/gobiernos.js";
 import { pantallaSerie } from "./pantallas/serie.js";
 
-/* Las cinco secciones, en orden de lectura */
-const CAPITULOS = [
-  { ruta: "", hash: "#/", nombre: "Resumen", bajada: "cómo viene el país, en una mirada" },
-  { ruta: "indicadores", hash: "#/indicadores", nombre: "Indicadores", bajada: "los 47 datos, uno por uno" },
-  { ruta: "alertas", hash: "#/alertas/roja", nombre: "Alertas", bajada: "lo que empeora, lo que no cierra, el radar" },
-  { ruta: "analisis", hash: "#/analisis/cruces", nombre: "Análisis", bajada: "cruces, gobiernos y región" },
-  { ruta: "futuro", hash: "#/futuro/pronosticos", nombre: "Futuro", bajada: "pronósticos, lectura con IA, inversiones" },
-];
-const PERTENECE = { indicador: "indicadores", serie: "indicadores", gobiernos: "analisis", nota: "" };
-const PAISES_CORTO = { ARG: "AR", URY: "UY", BRA: "BR", CHL: "CL", PRY: "PY", BOL: "BO", PER: "PE", COL: "CO", MEX: "MX", ESP: "ES", USA: "US" };
 let datos = null;
 let paisesDatos = null;
 const pais = () => localStorage.getItem("indices-pais") || "ARG";
+const SECCIONES = { indicadores: "Indicadores", alertas: "Alertas", analisis: "Análisis", futuro: "Futuro" };
+const SUB = {
+  alertas: { roja: "Zona roja", cruces: "Contradicciones", radar: "Radar" },
+  analisis: { cruces: "Estadísticas", region: "Región" },
+  futuro: { pronosticos: "Pronósticos", ia: "Lectura con IA", inversiones: "Inversiones" },
+};
 
-function capituloActual() {
-  const [, ruta = ""] = (location.hash || "#/").slice(1).split("/");
-  const r = PERTENECE[ruta] ?? ruta;
-  return Math.max(0, CAPITULOS.findIndex((c) => c.ruta === r));
+/** Título, miga (de dónde viene) y a dónde vuelve cada pantalla. */
+function ubicacion(ruta, sub) {
+  const ind = ruta === "indicador" ? datos.indicadores.find((i) => i.id === sub) : null;
+  const mapa = {
+    "": ["Argentina", "", null],
+    s: [SECCIONES[sub] || "", "Inicio", "#/"],
+    area: [nombreArea(datos, sub), "Indicadores", "#/s/indicadores"],
+    indicador: [ind?.nombre.replace(/ \(.*?\)/g, "") || "Indicador", ind ? nombreArea(datos, ind.area) : "", ind ? `#/area/${ind.area}` : "#/s/indicadores"],
+    alertas: [SUB.alertas[sub] || "Alertas", "Alertas", "#/s/alertas"],
+    analisis: [SUB.analisis[sub] || "Análisis", "Análisis", "#/s/analisis"],
+    gobiernos: ["Por gobierno", "Análisis", "#/s/analisis"],
+    nota: ["Nota en datos", "Análisis", "#/s/analisis"],
+    pulso: ["Pulso del país", "Inicio", "#/"],
+    balance: ["Mejoras y caídas", "Inicio", "#/"],
+    futuro: [SUB.futuro[sub] || "Futuro", "Futuro", "#/s/futuro"],
+    serie: ["Serie oficial", "Buscar", "#/buscar"],
+    buscar: ["Buscar", "Inicio", "#/"],
+    novedades: ["Novedades", "Inicio", "#/"],
+    ajustes: ["Ajustes", "Inicio", "#/"],
+    pais: ["País", "Ajustes", "#/ajustes"],
+  };
+  return mapa[ruta] || ["Argentina", "", null];
+}
+
+/** Menos texto: los párrafos explicativos largos se pliegan en un botón ⓘ (salvo que en Ajustes pidas verlos). */
+function plegarTextos(raiz) {
+  if (prefs().textosCompletos) return;
+  raiz.querySelectorAll("p.nota, p.bajada, p.desc, p.pista-larga, p.aviso:not(.ia)").forEach((p) => {
+    if (p.dataset.plegado || p.closest(".burbuja, .hoja, details") || p.textContent.length < 90) return;
+    p.dataset.plegado = "1";
+    const aviso = p.classList.contains("aviso");
+    p.replaceWith(el("p", { class: `plegado ${aviso ? "es-aviso" : ""}` }, aviso ? "⚠ aviso" : "cómo leer esto", info(p.textContent)));
+  });
 }
 
 async function render() {
-  cerrarHistorias();
-  if (!$("#indice").hidden) cerrarIndice();
+  document.querySelector(".burbuja")?.remove();
   const contenedor = $("#pantalla");
   const scrollAntes = window.scrollY;
   const mismaRuta = contenedor.dataset.ruta === location.hash;
@@ -47,102 +72,56 @@ async function render() {
   contenedor.replaceChildren();
   contenedor.dataset.ruta = location.hash;
   const [, ruta = "", sub] = (location.hash || "#/").slice(1).split("/");
-
-  const k = capituloActual();
-  $("#num-seccion").textContent = String(k + 1).padStart(2, "0");
-  $("#nombre-seccion").textContent = CAPITULOS[k].nombre;
-  $("#pulgar-texto").textContent = `${String(k + 1).padStart(2, "0")} ${CAPITULOS[k].nombre}`;
-  $("#progreso").replaceChildren(...CAPITULOS.map((_, i) => el("span", { class: i === k ? "actual" : "" })));
+  const [titulo, miga, padre] = ubicacion(ruta, sub);
+  $("#titulo").textContent = titulo;
+  $("#miga").textContent = miga;
+  $("#volver").hidden = !padre;
+  $("#volver").dataset.padre = padre || "";
+  document.body.classList.toggle("es-inicio", ruta === "");
+  const nuevos = novedades(datos).length;
+  $("#insignia-novedades").hidden = !nuevos;
+  $("#insignia-novedades").textContent = String(nuevos);
   contenedor.classList.remove("entra"); void contenedor.offsetWidth; contenedor.classList.add("entra");
 
-  if (pais() !== "ARG") {
-    if (ruta === "analisis") await pantallaAnalisis(contenedor, datos, "region");
-    else await panoramaPais(contenedor, pais(), paisesDatos);
-  } else if (ruta === "indicadores") pantallaIndicadores(contenedor, datos);
+  if (pais() !== "ARG" && !["ajustes", "pais", "analisis", "buscar"].includes(ruta)) await panoramaPais(contenedor, pais(), paisesDatos);
+  else if (ruta === "s") await pantallaMenu(contenedor, datos, sub);
+  else if (ruta === "area") pantallaArea(contenedor, datos, sub);
   else if (ruta === "indicador") await pantallaIndicador(contenedor, datos, sub);
   else if (ruta === "alertas") await pantallaAlertas(contenedor, datos, sub || "roja");
-  else if (ruta === "analisis") await pantallaAnalisis(contenedor, datos, sub || "cruces");
+  else if (ruta === "analisis") await pantallaAnalisis(contenedor, datos, pais() !== "ARG" ? "region" : sub || "cruces");
   else if (ruta === "futuro") await pantallaFuturo(contenedor, datos, sub || "pronosticos");
   else if (ruta === "nota") await pantallaNota(contenedor, datos);
   else if (ruta === "gobiernos") await pantallaGobiernos(contenedor, datos, sub || "todos");
   else if (ruta === "serie") await pantallaSerie(contenedor, decodeURIComponent(sub));
-  else await pantallaResumen(contenedor, datos);
+  else if (ruta === "pulso") await pantallaPulso(contenedor, datos);
+  else if (ruta === "balance") await pantallaBalance(contenedor, datos);
+  else if (ruta === "buscar") pantallaBuscar(contenedor, datos);
+  else if (ruta === "novedades") pantallaNovedades(contenedor, datos);
+  else if (ruta === "ajustes") pantallaAjustes(contenedor, datos, paisesDatos);
+  else if (ruta === "pais") pantallaPais(contenedor, paisesDatos);
+  else await pantallaInicio(contenedor, datos);
 
+  plegarTextos(contenedor);
   if (mismaRuta) window.scrollTo(0, scrollAntes); else window.scrollTo(0, 0);
-}
-
-/* ---------- Índice ---------- */
-function abrirIndice() {
-  const indice = $("#indice");
-  const k = capituloActual();
-  $("#capitulos").replaceChildren(...CAPITULOS.map((c, i) => el("a", { href: c.hash, class: i === k ? "actual" : "" },
-    el("span", { class: "cap-num", text: String(i + 1).padStart(2, "0") }),
-    el("span", { class: "cap-nombre", text: c.nombre }),
-    el("span", { class: "cap-bajada", text: c.bajada }))));
-  indice.hidden = false;
-  document.body.classList.add("sin-scroll");
-  requestAnimationFrame(() => indice.classList.add("abierto"));
-}
-function cerrarIndice() {
-  const indice = $("#indice");
-  indice.classList.remove("abierto");
-  document.body.classList.remove("sin-scroll");
-  setTimeout(() => { indice.hidden = true; $("#buscar-todo").value = ""; $("#resultados-indice").replaceChildren(); }, 220);
-}
-
-/* Deslizar el cabezal = pasar de sección */
-function prepararDeslizar() {
-  let x0 = 0, y0 = 0;
-  const cab = $("#cabezal");
-  cab.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-  cab.addEventListener("touchend", (e) => {
-    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy)) return;
-    const k = capituloActual() + (dx < 0 ? 1 : -1);
-    if (k >= 0 && k < CAPITULOS.length) location.hash = CAPITULOS[k].hash;
-  });
-}
-
-function pintarPais() {
-  const codigo = pais();
-  $("#boton-pais").replaceChildren(el("span", { class: "codigo", text: PAISES_CORTO[codigo] || codigo }), " ", paisesDatos?.paises[codigo] || "Argentina");
-}
-
-function abrirPaises() {
-  document.querySelector(".hoja")?.remove();
-  const hoja = el("div", { class: "hoja", role: "dialog", "aria-label": "Elegir país" },
-    el("div", { class: "hoja-cuerpo" }, el("span", { class: "asa" }), el("h3", { text: "País" }),
-      Object.entries(paisesDatos?.paises || { ARG: "Argentina" }).map(([codigo, nombre]) => el("button", {
-        type: "button", class: `opcion ${codigo === pais() ? "elegida" : ""}`,
-        onclick: () => { localStorage.setItem("indices-pais", codigo); hoja.remove(); pintarPais(); location.hash = "#/"; render(); },
-      }, el("span", { class: "icono-op", text: PAISES_CORTO[codigo] || "" }), nombre,
-      el("span", { class: "sub", text: codigo === "ARG" ? "completo" : "datos anuales" })))));
-  hoja.addEventListener("click", (e) => { if (e.target === hoja) hoja.remove(); });
-  document.body.append(hoja);
-  requestAnimationFrame(() => hoja.classList.add("abierta"));
 }
 
 async function iniciar() {
   Chart.defaults.font.family = '"Instrument Sans", "Segoe UI", sans-serif';
+  aplicarTema();
+  $("#volver").append(icono("volver"));
+  $("#ir-buscar").append(icono("buscar"));
+  $("#ir-novedades").prepend(icono("novedades"));
+  $("#ir-ajustes").append(icono("ajustes"));
+  $("#volver").addEventListener("click", (e) => { location.hash = e.currentTarget.dataset.padre || "#/"; });
   try {
     [datos, paisesDatos] = await Promise.all([cargarResumen(), cargarPaises(), cargarGlosario()]);
-    const fecha = new Date(datos.generado);
-    $("#actualizado").textContent = `datos del ${fecha.toLocaleDateString("es-AR", { day: "numeric", month: "long" })}, ${fecha.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}`;
-    pintarPais();
-    $("#boton-pais").addEventListener("click", abrirPaises);
-    $("#titulo-seccion").addEventListener("click", abrirIndice);
-    $("#pulgar").addEventListener("click", abrirIndice);
-    $("#cerrar-indice").addEventListener("click", cerrarIndice);
-    $("#capitulos").addEventListener("click", (e) => { if (e.target.closest("a")) cerrarIndice(); });
-    $("#resultados-indice").addEventListener("click", (e) => { if (e.target.closest("a")) cerrarIndice(); });
-    $("#buscar-todo").addEventListener("input", (e) => buscarTodo(e.target.value, $("#resultados-indice"), datos.indicadores));
-    $("#ver-guia").addEventListener("click", () => { cerrarIndice(); guiaPrimeraVez(true); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#indice").hidden) cerrarIndice(); });
-    prepararDeslizar();
+    if (!localStorage.getItem("indices-visto")) marcarVisto(datos); // la primera visita no cuenta como "novedad"
     prepararInstalacion();
     alCambiarPrefs(render);
     window.addEventListener("redibujar", render);
     window.addEventListener("hashchange", render);
+    // Lo que llega después (gráficos, búsquedas) también se pliega
+    new MutationObserver(() => plegarTextos($("#pantalla"))).observe($("#pantalla"), { childList: true, subtree: true });
     await render();
     guiaPrimeraVez();
   } catch (e) {
