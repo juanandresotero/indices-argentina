@@ -120,3 +120,42 @@ export function piedraSVG() {
   </svg>`;
   return hecha;
 }
+
+/** La piedra chica que asoma abajo a la derecha, medio enterrada (con la solapa cerrada). */
+export function piedritaSVG() {
+  const r = azar(5), entre = (a, b) => a + (b - a) * r();
+  const silueta = "M12 80 C10 64 16 52 24 44 C30 37 34 30 44 31 C50 24 56 14 68 15 C78 16 82 10 92 12 C104 14 110 26 112 36 C118 42 124 52 122 64 C121 72 120 78 118 82 Z";
+  let pintas = "";
+  for (let i = 0; i < 70; i++) pintas += `<circle cx="${f1(entre(16, 118))}" cy="${f1(entre(16, 82))}" r="${f1(entre(0.4, 1.3))}" fill="${r() < 0.45 ? "#e6e0d2" : "#2c2925"}" opacity="${f1(entre(0.15, 0.35))}"/>`;
+  for (let i = 0; i < 6; i++) { const x = entre(26, 108), y = entre(40, 74); pintas += [0, 1, 2].map(() => `<circle cx="${f1(x + entre(-4, 4))}" cy="${f1(y + entre(-3, 3))}" r="${f1(entre(1.2, 2.8))}" fill="#cfc98e" opacity=".35"/>`).join(""); }
+  const verdes = ["#3f6a2f", "#4f7d38", "#5f8f43", "#76a556"];
+  let musgo = "";
+  const cresta = [[40, 32], [48, 27], [56, 19], [64, 16], [72, 16], [80, 13], [88, 12], [96, 13], [104, 17], [108, 24]];
+  for (const [x, y] of cresta) for (let k = 0; k < 2; k++) musgo += `<circle cx="${f1(x + entre(-3, 3))}" cy="${f1(y + entre(-1, 3))}" r="${f1(entre(3, 5.5))}" fill="${verdes[Math.floor(r() * 3)]}"/>`;
+  for (const [x, y] of cresta) musgo += `<circle cx="${f1(x + entre(-2, 2))}" cy="${f1(y - entre(1, 3))}" r="${f1(entre(1.2, 2.4))}" fill="${verdes[3]}"/>`;
+  for (let i = 0; i < 6; i++) { const [x, y] = cresta[Math.floor(r() * cresta.length)]; musgo += `<path d="M${f1(x)} ${f1(y + 3)} q${f1(entre(-2, 2))} ${f1(entre(4, 8))} ${f1(entre(-1, 1))} ${f1(entre(8, 16))}" stroke="${verdes[1]}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`; }
+  musgo += `<path d="M66 13 l1.5 -7 l1 5 l1.5 -8 l1 8 l1.5 -6 l1 7 z" fill="${verdes[2]}"/><circle cx="84" cy="8" r="1.8" fill="#f4f0e2"/><circle cx="84" cy="8" r=".7" fill="#c9852f"/><circle cx="52" cy="22" r="1.6" fill="#f2c94c"/>`;
+  return `<svg viewBox="0 0 132 96" aria-hidden="true">
+    <defs>
+      <linearGradient id="pc-cuerpo" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#aaa59a"/><stop offset=".5" stop-color="#857f76"/><stop offset="1" stop-color="#5a564f"/></linearGradient>
+      <radialGradient id="pc-brillo" cx=".35" cy=".3" r=".55"><stop offset="0" stop-color="#ffffff" stop-opacity=".28"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+      <clipPath id="pc-recorte"><path d="${silueta}"/></clipPath>
+    </defs>
+    <ellipse cx="66" cy="86" rx="62" ry="9" fill="#000000" opacity=".22"/>
+    <path d="${silueta}" fill="url(#pc-cuerpo)"/>
+    <g clip-path="url(#pc-recorte)">
+      <path d="${silueta}" fill="url(#pc-brillo)"/>
+      <path d="M44 31 L52 48 L46 64 M92 12 L86 30 L96 44 L90 60" stroke="#2a2723" stroke-width="1.5" fill="none" stroke-linejoin="round" opacity=".5"/>
+      <path d="M45.4 31.6 L53.4 48.6 L47.4 64.6 M93.4 12.6 L87.4 30.6 L97.4 44.6" stroke="#ddd6c8" stroke-width=".8" fill="none" opacity=".35"/>
+      <path d="M100 40 Q114 58 108 84" stroke="#2f2b27" stroke-opacity=".3" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <path d="M20 62 q30 -6 60 0 t40 -2" stroke="#3a3631" stroke-width="1" fill="none" opacity=".3"/>
+      ${pintas}
+    </g>
+    <path d="${silueta}" fill="none" stroke="#2e2a26" stroke-width="2" stroke-linejoin="round"/>
+    ${musgo}
+    <path d="M2 96 C6 84 18 78 34 78 C50 75 70 80 88 77 C104 75 122 79 130 90 L132 96 Z" fill="#6b4f35"/>
+    <path d="M2 96 C6 86 18 81 34 81 C50 78 70 83 88 80 C104 78 122 82 130 92" stroke="#4a3624" stroke-width="1.4" fill="none"/>
+    ${[10, 22, 40, 58, 76, 96, 112, 124].map((x, i) => `<path d="M${x - 4} ${80 + (i % 3)} l2 -${7 + (i % 3) * 2} l1.5 6 l2 -${9 + (i % 2) * 3} l1.5 9 l2 -6 l1 7 z" fill="${verdes[(i % 3) + 1]}"/>`).join("")}
+    <circle cx="30" cy="88" r="2" fill="#8f8a80" stroke="#3a3631" stroke-width=".5"/><circle cx="102" cy="90" r="2.6" fill="#9a958b" stroke="#3a3631" stroke-width=".5"/>
+  </svg>`;
+}
