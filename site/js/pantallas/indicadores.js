@@ -2,6 +2,7 @@
 import { el, prefs, guardarPrefs, RANGOS, $, poner } from "../util.js";
 import { tarjeta, ordenar } from "../tarjetas.js";
 import { selectorRango } from "./resumen.js";
+import { meandro } from "../forma.js";
 
 export function pantallaIndicadores(contenedor, r) {
   const p = prefs();
@@ -34,8 +35,9 @@ export function pantallaIndicadores(contenedor, r) {
       if (!inds.length) continue;
       cuerpo.append(el("section", { class: "area", id: `a-${area.id}` },
         el("h2", { text: area.nombre }),
-        el("div", { class: "grilla-piedras" }, ordenar(inds).map((ind) => tarjeta(ind, { rangoMeses: rango.meses })))));
+        el("div", { class: "meandro" }, ordenar(inds).map((ind) => tarjeta(ind, { rangoMeses: rango.meses })))));
     }
+    cuerpo.querySelectorAll(".meandro").forEach(meandro);
     if (!cuerpo.children.length) cuerpo.append(el("div", { class: "vacio", text: mostrarOcultos ? "No hay indicadores ocultos." : "No encontré indicadores con ese texto." }));
   };
   buscador.addEventListener("input", dibujar);

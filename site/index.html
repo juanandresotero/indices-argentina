@@ -14,24 +14,7 @@
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-  <!-- El río: corrientes y reflejos que se mueven lento detrás de todo -->
-  <svg class="rio" viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <filter id="grano"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .07 0"/></filter>
-      <filter id="caustica" x="-20%" y="-20%" width="140%" height="140%">
-        <feTurbulence type="turbulence" baseFrequency="0.008 0.018" numOctaves="2" seed="4" result="t">
-          <animate attributeName="baseFrequency" dur="40s" values="0.008 0.018;0.011 0.014;0.008 0.018" repeatCount="indefinite"/>
-        </feTurbulence>
-        <feColorMatrix in="t" values="0 0 0 0 0.6  0 0 0 0 0.85  0 0 0 0 0.9  0 0 0 -2.4 1.25"/>
-      </filter>
-      <linearGradient id="hondo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--agua-1)"/><stop offset="1" stop-color="var(--agua-2)"/></linearGradient>
-    </defs>
-    <rect width="1440" height="1000" fill="url(#hondo)"/>
-    <rect width="1440" height="1000" filter="url(#caustica)" class="reflejos"/>
-    <path class="corriente a" d="M-120 220C180 90 420 330 690 260S1180 40 1560 190L1560 420C1220 340 980 540 700 500S160 360-120 470Z"/>
-    <path class="corriente b" d="M-160 720C120 610 380 790 700 750S1200 580 1600 690L1600 900C1260 820 1010 1010 700 970S200 820-160 940Z"/>
-    <rect width="100%" height="100%" filter="url(#grano)"/>
-  </svg>
+  <svg class="grano" aria-hidden="true"><filter id="ruido"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .05 0"/></filter><rect width="100%" height="100%" filter="url(#ruido)"/></svg>
 
   <header class="barra-superior">
     <a href="#/" class="marca-app" aria-label="Inicio">
@@ -44,17 +27,17 @@
 
   <main id="pantalla" class="pantalla" aria-live="polite"></main>
 
-  <nav class="menu" aria-label="Secciones">
-    <a href="#/" data-ruta="">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C11 11 6 15 6 21a10 10 0 0 0 20 0c0-6-5-10-10-18z"/></svg><span>Resumen</span></a>
-    <a href="#/indicadores" data-ruta="indicadores">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 21c0-4 4-7 9-7s8 3 8 6-4 6-9 6-8-2-8-5z"/><path d="M17 10c0-3 3-5 6-5s5 2 5 5-3 5-6 5"/></svg><span>Indicadores</span></a>
-    <a href="#/alertas/roja" data-ruta="alertas" class="rojo">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5c7 0 11 4 11 9s-5 8-10 8-8-3-8-6 3-5 6-5 4 2 4 3"/></svg><span>Alertas</span></a>
-    <a href="#/analisis/cruces" data-ruta="analisis">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11c5-5 9 5 14 0s9-5 12 0"/><path d="M3 21c5-5 9 5 14 0s9-5 12 0"/></svg><span>Análisis</span></a>
-    <a href="#/futuro/pronosticos" data-ruta="futuro">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22c6-2 10-10 16-10 4 0 7 3 10 5"/><path d="M24 7l4 3-4 3"/></svg><span>Futuro</span></a>
+  <!-- Menú: una piedra al alcance del pulgar; las secciones se abren en arco -->
+  <button type="button" class="piedra-menu" id="piedra-menu" aria-expanded="false" aria-controls="abanico" aria-label="Abrir secciones">
+    <span class="piedra-forma grande-menu"></span>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12c4-4 8 4 12 0s7-4 10 0"/><path d="M5 20c4-4 8 4 12 0s7-4 10 0"/></svg>
+  </button>
+  <nav class="abanico" id="abanico" aria-label="Secciones">
+    <a href="#/" data-ruta="" class="" style="--i:0"><span class="guijarro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4C11 12 7 16 7 21a9 9 0 0 0 18 0c0-5-4-9-9-17z"/></svg></span><span class="rotulo-menu">Resumen</span></a>
+    <a href="#/indicadores" data-ruta="indicadores" class="" style="--i:1"><span class="guijarro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 21c0-4 4-7 9-7s8 3 8 6-4 6-9 6-8-2-8-5z"/><path d="M17 10c0-3 3-5 6-5s5 2 5 5-3 5-6 5"/></svg></span><span class="rotulo-menu">Indicadores</span></a>
+    <a href="#/alertas/roja" data-ruta="alertas" class="rojo" style="--i:2"><span class="guijarro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5c7 0 11 4 11 9s-5 8-10 8-8-3-8-6 3-5 6-5 4 2 4 3"/></svg></span><span class="rotulo-menu">Alertas</span></a>
+    <a href="#/analisis/cruces" data-ruta="analisis" class="" style="--i:3"><span class="guijarro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11c5-5 9 5 14 0s9-5 12 0"/><path d="M3 21c5-5 9 5 14 0s9-5 12 0"/></svg></span><span class="rotulo-menu">Análisis</span></a>
+    <a href="#/futuro/pronosticos" data-ruta="futuro" class="" style="--i:4"><span class="guijarro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22c6-2 10-10 16-10 4 0 7 3 10 5"/><path d="M24 7l4 3-4 3"/></svg></span><span class="rotulo-menu">Futuro</span></a>
   </nav>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>

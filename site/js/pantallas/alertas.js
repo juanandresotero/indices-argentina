@@ -4,6 +4,7 @@ import { mini } from "../graficos.js";
 import { radar as cargarRadar } from "../datos.js";
 import { conGlosario } from "../glosario.js";
 import { tarjeta } from "../tarjetas.js";
+import { meandro } from "../forma.js";
 
 /** Todo lo negativo: destacados malos + indicadores que empeoraron en el último año. */
 export function senalesRojas(r) {
@@ -44,7 +45,8 @@ function zonaRoja(contenedor, r) {
       rojas.length > 8 ? el("button", { type: "button", class: "suave", text: `ver las ${rojas.length}`, onclick: (e) => {
         e.target.previousElementSibling.querySelectorAll("li[hidden]").forEach((li) => li.removeAttribute("hidden")); e.target.remove(); } }) : null,
       el("h2", { class: "separado", text: "Los indicadores en rojo" }),
-      el("div", { class: "grilla-piedras roja" }, visibles.map((ind) => tarjeta(ind)))));
+      el("div", { class: "meandro roja" }, visibles.map((ind) => tarjeta(ind)))));
+  contenedor.querySelectorAll(".meandro").forEach(meandro);
 }
 
 function contradicciones(contenedor, r) {

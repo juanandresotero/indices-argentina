@@ -6,6 +6,7 @@ import { calcularPulso, calcularNotas, textoPulso } from "../pulso.js";
 import { todasLasSeries } from "../datos.js";
 import { senalesRojas } from "./alertas.js";
 import { contadores } from "../contadores.js";
+import { meandro } from "../forma.js";
 
 export function selectorRango(actual, alElegir, opciones = RANGOS) {
   return el("div", { class: "rango", role: "group", "aria-label": "Período" },
@@ -43,9 +44,9 @@ export async function pantallaResumen(contenedor, r) {
 
   const cajaPulso = el("section", { class: "bloque pulso" });
   const cajaNota = el("a", { class: "bloque nota", href: "#/nota" });
-  const cajaTarjetas = el("section", { class: "seis", "aria-label": "Indicadores principales" });
+  const cajaTarjetas = el("section", { class: "seis meandro", "aria-label": "Indicadores principales" });
   const cajaRoja = el("a", { class: "bloque roja-mini", href: "#/alertas/roja" });
-  const cajaContadores = el("div", { class: "bloque cargando-bloque", text: "contando…" });
+  const cajaContadores = el("div", { class: "cargando", text: "contando…" });
 
   poner(contenedor, 
     el("div", { class: "cabecera-pantalla" },
@@ -65,6 +66,7 @@ export async function pantallaResumen(contenedor, r) {
   }
   fijos.forEach((ind) => cajaTarjetas.append(tarjeta(ind, { modo: "grande", rangoMeses: rango.meses })));
   dinamicos.forEach(({ ind, texto }) => cajaTarjetas.append(tarjeta(ind, { modo: "grande", rangoMeses: rango.meses, etiqueta: `se mueve: ${texto}` })));
+  meandro(cajaTarjetas);
 
   // Zona roja (adelanto)
   const rojas = senalesRojas(r).slice(0, 3);

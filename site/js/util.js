@@ -126,11 +126,14 @@ export function poner(contenedor, ...nodos) {
  * Devuelve { tono: "bueno"|"malo"|"neutro"|"quieto", simbolo, sello, frase, direccion }.
  */
 export function lectura(ind, desde, hasta, cuando = "") {
-  if (desde == null || hasta == null) return { tono: "quieto", simbolo: "·", sello: "sin datos", frase: "Todavía no hay datos para comparar.", direccion: null };
+  if (desde == null || hasta == null) return { tono: "quieto", simbolo: "·", sello: "sin datos", frase: "Todavía no hay datos para comparar.", fraseCorta: "Todavía no hay datos para comparar.", direccion: null };
   const diff = hasta - desde;
   const relativo = desde !== 0 ? Math.abs(diff / desde) : Math.abs(diff);
   const quieto = esPorcentaje(ind) ? Math.abs(diff) < 0.15 : relativo < 0.003;
-  if (quieto) return { tono: "quieto", simbolo: "≈", sello: "sin cambios", frase: `Prácticamente igual${cuando ? ` ${cuando}` : ""}: no plantea novedad.`, direccion: null };
+  if (quieto) {
+    const f = `Prácticamente igual${cuando ? ` ${cuando}` : ""}: no plantea novedad.`;
+    return { tono: "quieto", simbolo: "≈", sello: "sin cambios", frase: f, fraseCorta: f, direccion: null };
+  }
   const c = cambio(ind, desde, hasta);
   const sujeto = ind.nombre.replace(/ \(.*?\)/g, "").replace(/, en pesos de hoy|en pesos de hoy/i, "").trim();
   const verbo = c.direccion === "sube" ? "subió" : "bajó";
@@ -141,6 +144,8 @@ export function lectura(ind, desde, hasta, cuando = "") {
     simbolo: c.direccion === "sube" ? "↗" : "↘",
     sello: c.tono === "bueno" ? "mejoró" : c.tono === "malo" ? "empeoró" : (c.direccion === "sube" ? "subió" : "bajó"),
     frase: `${sujeto} ${verbo} ${c.texto.replace(/^[+−]/, "")}${cuando ? ` ${cuando}` : ""}. ${significado}${juicio}`.trim(),
+    // Versión sin el nombre, para cuando el nombre ya está escrito al lado
+    fraseCorta: `${verbo[0].toUpperCase()}${verbo.slice(1)} ${c.texto.replace(/^[+−]/, "")}${cuando ? ` ${cuando}` : ""}. ${significado}${juicio}`.trim(),
   };
 }
 

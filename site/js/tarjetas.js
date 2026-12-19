@@ -5,6 +5,7 @@
 import { el, numero, periodo, cambio, prefs, guardarPrefs, aviso, diasHasta, recortar, css, lectura } from "./util.js";
 import { mini } from "./graficos.js";
 import { serie } from "./datos.js";
+import { piedra } from "./forma.js";
 
 let alCambiar = () => {};
 export function alCambiarPrefs(fn) { alCambiar = fn; }
@@ -58,30 +59,33 @@ function extras(ind, p) {
   return nodos.length ? el("div", { class: "extras" }, nodos) : null;
 }
 
-/** Arma una tarjeta. modo: "grande" (resumen) o "normal" (lista). */
+/** Un indicador como piedra única + texto libre a su lado (sin caja). modo: "grande" (resumen) o "normal". */
 export function tarjeta(ind, { modo = "normal", rangoMeses = 12, etiqueta = null } = {}) {
   const p = prefs();
   const lec = entendimiento(ind);
+  const destacado = p.destacados.includes(ind.id);
   const lienzo = el("canvas", { "aria-hidden": "true" });
+  const roca = el("span", { class: "piedra-forma", style: `clip-path:${piedra(ind.id, { puntas: 8 + (ind.id.length % 4) })}` },
+    el("span", { class: "simbolo", text: lec.simbolo }));
   const nodo = el("a", {
-    class: `piedra ${modo} tono-${lec.tono} ${p.destacados.includes(ind.id) ? "destacada" : ""}`,
-    href: `#/indicador/${ind.id}`, "data-id": ind.id,
+    class: `orilla ${modo} tono-${lec.tono} ${destacado ? "destacada" : ""}`,
+    href: `#/indicador/${ind.id}`, "data-id": ind.id, "aria-label": `${ind.nombre}: ${lec.frase}`,
   },
-  el("span", { class: "fondo-gesto derecha", text: p.destacados.includes(ind.id) ? "quitar ★" : "★ destacar" }),
+  el("span", { class: "fondo-gesto derecha", text: destacado ? "quitar ★" : "★ destacar" }),
   el("span", { class: "fondo-gesto izquierda", text: "bajar ↓" }),
   el("div", { class: "contenido" },
-    etiqueta ? el("span", { class: "etiqueta-dinamica", text: etiqueta }) : null,
-    el("div", { class: "cabeza" },
-      el("span", { class: "nombre" }, p.destacados.includes(ind.id) ? el("span", { class: "estrella", text: "★" }) : null, ind.nombre, marcaMC(ind)),
-      sello(lec)),
-    el("span", { class: "valor" }, numero(ind.estado.ultimo_valor, ind.decimales ?? 1), el("span", { class: "unidad", text: ind.unidad })),
-    el("p", { class: `frase ${lec.tono}`, text: lec.frase }),
-    el("div", { class: "estado" },
-      el("span", { class: "fecha", text: ind.estado.ultima_fecha ? periodo(ind.estado.ultima_fecha, ind.frecuencia) : "sin datos" }),
-      ind.estado.atrasado ? el("span", { class: "aviso-mini", title: "La fuente no publicó lo esperado", text: "atrasado" }) : null),
-    extras(ind, p),
-    el("div", { class: "mini" }, lienzo)));
-  serie(ind.id).then((pts) => mini(lienzo, recortar(pts, rangoMeses), ind.estado.atrasado ? css("--tinta-2") : css("--serie-1")));
+    el("div", { class: "roca-y-sello" }, roca, el("span", { class: `sello ${lec.tono}`, text: lec.sello })),
+    el("div", { class: "texto" },
+      etiqueta ? el("span", { class: "etiqueta-dinamica", text: etiqueta }) : null,
+      el("span", { class: "nombre" }, destacado ? el("span", { class: "estrella", text: "★ " }) : null, ind.nombre, marcaMC(ind)),
+      el("span", { class: "valor" }, numero(ind.estado.ultimo_valor, ind.decimales ?? 1), el("span", { class: "unidad", text: ind.unidad })),
+      el("p", { class: "frase", text: lec.fraseCorta }),
+      el("span", { class: "meta" },
+        ind.estado.ultima_fecha ? periodo(ind.estado.ultima_fecha, ind.frecuencia) : "sin datos",
+        ind.estado.atrasado ? el("span", { class: "aviso-mini", text: "atrasado" }) : null),
+      extras(ind, p),
+      modo === "grande" ? el("div", { class: "mini" }, lienzo) : null)));
+  if (modo === "grande") serie(ind.id).then((pts) => mini(lienzo, recortar(pts, rangoMeses), lec.tono === "malo" ? css("--malo") : css("--serie-1")));
   activarGestos(nodo, ind);
   return nodo;
 }

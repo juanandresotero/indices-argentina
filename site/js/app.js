@@ -4,6 +4,7 @@ import { resumen as cargarResumen, paises as cargarPaises } from "./datos.js";
 import { cargarGlosario } from "./glosario.js";
 import { destruirTodos } from "./graficos.js";
 import { alCambiarPrefs } from "./tarjetas.js";
+import { piedra } from "./forma.js";
 import { pantallaResumen, panoramaPais } from "./pantallas/resumen.js";
 import { pantallaIndicadores } from "./pantallas/indicadores.js";
 import { pantallaIndicador } from "./pantallas/indicador.js";
@@ -26,7 +27,7 @@ async function render() {
   contenedor.replaceChildren();
   contenedor.dataset.ruta = location.hash;
   const [, ruta = "", sub] = (location.hash || "#/").slice(1).split("/");
-  $$(".menu a").forEach((a) => a.classList.toggle("activo", a.dataset.ruta === (ruta === "indicador" ? "indicadores" : ruta === "nota" ? "" : ruta === "gobiernos" ? "analisis" : ruta)));
+  $$(".abanico a").forEach((a) => a.classList.toggle("activo", a.dataset.ruta === (ruta === "indicador" ? "indicadores" : ruta === "nota" ? "" : ruta === "gobiernos" ? "analisis" : ruta)));
   contenedor.classList.remove("entra"); void contenedor.offsetWidth; contenedor.classList.add("entra");
 
   if (pais() !== "ARG") {
@@ -65,6 +66,20 @@ function abrirPaises() {
   requestAnimationFrame(() => hoja.classList.add("abierta"));
 }
 
+function prepararMenu() {
+  const boton = $("#piedra-menu"), abanico = $("#abanico");
+  $(".grande-menu").style.clipPath = piedra("menu", { puntas: 9, irregularidad: 0.18 });
+  $$(".guijarro").forEach((g, i) => { g.style.clipPath = piedra(`menu-${i}`, { puntas: 7, irregularidad: 0.25 }); });
+  const alternar = (abrir) => {
+    boton.setAttribute("aria-expanded", String(abrir));
+    document.body.classList.toggle("menu-abierto", abrir);
+  };
+  boton.addEventListener("click", (e) => { e.stopPropagation(); alternar(boton.getAttribute("aria-expanded") !== "true"); });
+  abanico.addEventListener("click", () => alternar(false));
+  document.addEventListener("click", (e) => { if (!e.target.closest("#abanico, #piedra-menu")) alternar(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") alternar(false); });
+}
+
 async function iniciar() {
   Chart.defaults.font.family = '"Instrument Sans", "Segoe UI", sans-serif';
   try {
@@ -73,6 +88,7 @@ async function iniciar() {
     $("#actualizado").textContent = `datos del ${fecha.toLocaleDateString("es-AR", { day: "numeric", month: "short" })}, ${fecha.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}`;
     pintarPais();
     $("#boton-pais").addEventListener("click", abrirPaises);
+    prepararMenu();
     alCambiarPrefs(render);
     window.addEventListener("redibujar", render);
     window.addEventListener("hashchange", render);

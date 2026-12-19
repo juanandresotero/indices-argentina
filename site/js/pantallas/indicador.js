@@ -2,6 +2,7 @@
    comparación de fuentes, gobiernos, ficha, números y contador al próximo dato. */
 import { el, numero, periodo, cambio, css, valorEn, restarMeses, RANGOS, GOBIERNOS, diasHasta, prefs, poner } from "../util.js";
 import { lineaTiempo } from "../graficos.js";
+import { piedra } from "../forma.js";
 import { serie } from "../datos.js";
 import { conGlosario } from "../glosario.js";
 import { marcaMC, chipEstado, abrirMenu, entendimiento, sello } from "../tarjetas.js";
@@ -126,7 +127,9 @@ export async function pantallaIndicador(contenedor, r, id) {
     el("div", { class: "cabecera-indicador" },
       el("div", {},
         el("h1", { class: "titulo-pantalla chico" }, ind.nombre, marcaMC(ind), ind.no_oficial ? el("span", { class: "etiqueta", text: "no oficial" }) : null),
-        el("p", { class: "valor-gigante" }, numero(ind.estado.ultimo_valor, ind.decimales ?? 1), el("span", { class: "unidad", text: ind.unidad })),
+        (() => { const l = entendimiento(ind); return el("div", { class: `valor-con-piedra tono-${l.tono}` },
+          el("span", { class: "piedra-forma", style: `clip-path:${piedra(ind.id, { puntas: 8 + (ind.id.length % 4) })}` }, el("span", { class: "simbolo", text: l.simbolo })),
+          el("p", { class: "valor-gigante" }, numero(ind.estado.ultimo_valor, ind.decimales ?? 1), el("span", { class: "unidad", text: ind.unidad }))); })(),
         chipEstado(ind),
         (() => { const l = entendimiento(ind); return el("p", { class: `frase-grande ${l.tono}` }, sello(l), " ", l.frase); })(),
         el("p", { class: "desc" }, conGlosario(ind.descripcion))),
