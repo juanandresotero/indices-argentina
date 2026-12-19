@@ -30,7 +30,7 @@ export function disposicion(anchoDisp, altoDisp) {
       montes: [360, 384], colina: [x(0.83), 372, 432], plano: 506, almacen: [x(0.33), 540, 1.22], arboles: [x(0.43), 2],
       // Casas con perspectiva, repartidas por todo el lado derecho: [x, base, tamaño] (lejos = más chica y más arriba)
       casas: [[x(0.66), 494, 0.8], [x(0.82), 462, 0.6], [x(0.89), 552, 1.12]], rotCasas: [x(0.66), 516],
-      balanza: [x(0.18), 470], camino: [688, 39 / W], gente: [x(0.056), 21 * k], rotPobreza: [x(0.036), 602], notaCorta: true };
+      balanza: [x(0.17), 462], camino: [688, 39 / W], gente: [x(0.056), 21 * k], rotPobreza: [x(0.036), 602], notaCorta: true };
   }
   // En la PC el dibujo es más bajo (540) para que al escalarlo los objetos se vean grandes, no perdidos en la pantalla
   const H = 540, W = Math.round(H * Math.min(aspecto, 3)), x = (f) => Math.round(W * f);
@@ -329,23 +329,27 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       ${texto(ax, ay - 84, "ALERTAS", "p-mini", "middle")}`);
   }
 
-  // ---------- Balanza = superávit (monedas del lado que pesa) ----------
+  // ---------- Chanchito alcancía = superávit: con superávit le entran monedas por la ranura; con déficit se le escapan ----------
   const sup = k.resultado_financiero;
   if (sup) {
-    const [x, y] = L.balanza, vs = sup.puntos24.map((p) => p[1]), m = Math.max(...vs.map(Math.abs), Math.abs(sup.valorNum), 1e-9);
-    const aFavor = sup.valorNum >= 0, ang = Math.max(-14, Math.min(14, (Math.abs(sup.valorNum) / m) * 14)) * (aFavor ? 1 : -1);
-    const col = aFavor === (sup.mejor !== "baja") ? C.bueno : C.malo, metal = mezclar(C.arena, C.tinta2, 0.25);
-    const monedas = (px) => [0, 1, 2].map((j) => `<ellipse cx="${px}" cy="${y + 12 - j * 3.4}" rx="7" ry="2.6" fill="${mezclar(C.arena, "#ffffff", 0.2)}" stroke="${metal}" stroke-width=".8"/>`).join("");
-    const platillo = (px, conMonedas) => `<line x1="${px}" y1="${y}" x2="${px - 10}" y2="${y + 16}" stroke="${metal}"/><line x1="${px}" y1="${y}" x2="${px + 10}" y2="${y + 16}" stroke="${metal}"/>
-      ${conMonedas ? monedas(px) : ""}<path d="M${px - 15} ${y + 16} a15 6 0 0 0 30 0 z" fill="${conMonedas ? col : C.sup2}" stroke="${metal}" stroke-width="1"/>`;
-    frente += enlace(`#/indicador/${sup.id}`, "Superávit", `${sombra(x, y + 62, 30)}
-      <path d="M${x - 22} ${y + 62} h44 l-6 -8 h-32 z" fill="${metal}"/><rect x="${x - 2.5}" y="${y}" width="5" height="56" fill="${metal}"/>
-      <g transform="rotate(${f1(ang)} ${x} ${y})"><line x1="${x - 44}" y1="${y}" x2="${x + 44}" y2="${y}" stroke="${metal}" stroke-width="3.5" stroke-linecap="round"/>
-        <g transform="rotate(${f1(-ang)} ${x - 44} ${y})">${platillo(x - 44, !aFavor)}</g><g transform="rotate(${f1(-ang)} ${x + 44} ${y})">${platillo(x + 44, aFavor)}</g></g>
-      <circle cx="${x}" cy="${y}" r="5" fill="${metal}"/><circle cx="${x}" cy="${y}" r="2" fill="${C.sup}"/>
-      ${texto(x - 44, y + 40, "en contra", "p-escala", "middle")}${texto(x + 44, y + 40, "a favor", "p-escala", "middle")}
-      ${rotulo(x, y + 80, "superávit", sup, "middle")}`);
+    const [x, y] = L.balanza, base = y + 52, aFavor = sup.valorNum >= 0;
+    const rosa = oscuro ? "#d98ea0" : "#f4b3c2", rosaOsc = mezclar(rosa, "#000000", 0.25);
+    const moneda = (mx2, my, clase = "") => `<g class="${clase}"><ellipse cx="${f1(mx2)}" cy="${f1(my)}" rx="5.5" ry="5.5" fill="#f2c94c" stroke="#b8862b" stroke-width="1"/><text x="${f1(mx2)}" y="${f1(my + 2.6)}" text-anchor="middle" class="p-moneda">$</text></g>`;
+    const chancho = `${sombra(x, base + 1, 30)}
+      <path d="M${f1(x + 28)} ${f1(base - 22)} q8 -4 6 -10 q-1 -4 -4 -1" fill="none" stroke="${rosaOsc}" stroke-width="2" stroke-linecap="round"/>
+      <rect x="${f1(x - 18)}" y="${f1(base - 9)}" width="7" height="9" rx="2" fill="${rosaOsc}"/><rect x="${f1(x + 12)}" y="${f1(base - 9)}" width="7" height="9" rx="2" fill="${rosaOsc}"/>
+      <ellipse cx="${f1(x)}" cy="${f1(base - 22)}" rx="30" ry="20" fill="${rosa}" stroke="${rosaOsc}" stroke-width="1.2"/>
+      <path d="M${f1(x - 22)} ${f1(base - 38)} l4 -9 l6 7 z" fill="${rosa}" stroke="${rosaOsc}" stroke-width="1"/>
+      <ellipse cx="${f1(x - 30)}" cy="${f1(base - 22)}" rx="6" ry="7" fill="${mezclar(rosa, "#000000", 0.08)}" stroke="${rosaOsc}" stroke-width="1"/>
+      <circle cx="${f1(x - 31.5)}" cy="${f1(base - 24)}" r="1.2" fill="${rosaOsc}"/><circle cx="${f1(x - 28.5)}" cy="${f1(base - 24)}" r="1.2" fill="${rosaOsc}"/>
+      <circle cx="${f1(x - 17)}" cy="${f1(base - 29)}" r="1.8" fill="#2b2b2b"/>
+      <rect x="${f1(x - 6)}" y="${f1(base - 42.5)}" width="12" height="2.6" rx="1.3" fill="${rosaOsc}"/>`;
+    const monedas = aFavor
+      ? moneda(x, base - 58, "p-moneda-entra") + moneda(x + 14, base - 50, "p-moneda-entra dos")
+      : `<path d="M${f1(x + 4)} ${f1(base - 3)} l3 4 l-2 3" stroke="${rosaOsc}" stroke-width="1.2" fill="none"/>` + moneda(x + 6, base + 4, "p-moneda-sale") + moneda(x + 20, base + 2, "p-moneda-sale dos");
+    frente += enlace(`#/indicador/${sup.id}`, "Superávit", `${chancho}${monedas}${rotulo(x, base + 20, "superávit", sup, "middle")}`);
   }
+
 
   // El dibujo ocupa exactamente la pantalla: el margen extiende cielo y suelo hacia los bordes (sin depender de desbordes)
   return `<svg class="p-svg ${d.real ? (oscuro ? "noche" : "dia") : ""}" viewBox="${f1(-mx)} ${f1(-myArriba)} ${f1(W + 2 * mx)} ${f1(H + myArriba + myAbajo)}" width="${f1(W + 2 * mx)}" height="${f1(H + myArriba + myAbajo)}" role="img" aria-label="Paisaje: cómo viene el país"><defs>${defs}${defsExtra}</defs>${atras}${medio}${frente}${lluviaAdelante ? `<g pointer-events="none">${lluviaAdelante}</g>` : ""}</svg>`;

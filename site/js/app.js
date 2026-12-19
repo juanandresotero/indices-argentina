@@ -48,7 +48,7 @@ function marcarPestana(ruta, sub) {
 function ubicacion(ruta, sub) {
   const ind = ruta === "indicador" ? datos.indicadores.find((i) => i.id === sub) : null;
   const mapa = {
-    "": ["Argentina", "", null],
+    "": ["Argentina", "cómo viene el país", null],
     s: [SECCIONES[sub] || "", "Inicio", "#/"],
     area: [nombreArea(datos, sub), "Indicadores", "#/s/indicadores"],
     indicador: [ind?.nombre.replace(/ \(.*?\)/g, "") || "Indicador", ind ? nombreArea(datos, ind.area) : "", ind ? `#/area/${ind.area}` : "#/s/indicadores"],
