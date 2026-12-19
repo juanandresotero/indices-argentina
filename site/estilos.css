@@ -586,6 +586,16 @@ ul.enlaces, .reglas { padding-left: 18px; font-size: .86rem; }
 @media (prefers-reduced-motion: reduce) { .p-humo, .p-veleta, .p-ondas { animation: none; } }
 @media (min-width: 900px) { .escena-seccion { margin: 0 min(-24px, calc((1080px - 100vw) / 2 - 24px)) 8px; } }
 /* Elegir el clima a mano */
+.plegable { border-top: 1px solid var(--linea); }
+.plegable > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; cursor: pointer; }
+.plegable > summary::-webkit-details-marker { display: none; }
+.plegable > summary > span:first-child { display: flex; flex-direction: column; gap: 2px; }
+.pl-valor { color: var(--tinta-2); font-size: .82rem; }
+.pl-flecha { font-size: 1.3rem; color: var(--tinta-2); transition: rotate .2s; }
+.plegable[open] .pl-flecha { rotate: 90deg; }
+.pl-cuerpo { display: flex; flex-direction: column; padding: 0 var(--pad-ajuste, 14px) 12px; }
+.plegable > summary { padding-inline: var(--pad-ajuste, 14px); }
+.fila-ajuste.columna > .segmentos { margin-top: 10px; align-self: flex-start; flex-wrap: wrap; max-width: 100%; }
 .climas { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 8px 0 12px; }
 .clima-op { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border: 1.5px solid var(--linea); border-radius: 22px; background: none; cursor: pointer; color: var(--tinta); }
 .clima-op.activo { border-color: var(--pastel); background: var(--pastel-suave); }

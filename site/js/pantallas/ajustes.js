@@ -1,6 +1,6 @@
 /* Ajustes, Novedades y Buscar. */
 import { activarAvisos, desactivarAvisos, probarAviso } from "../avisos.js";
-import { climaDe, climaAutomatico, indicadoresDelClima, CLIMA_BASE, NIVELES, climaManual } from "../clima.js";
+import { climaDe, climaAutomatico, indicadoresDelClima, CLIMA_BASE, NIVELES, climaManual, PERIODOS_CLIMA, periodoClima } from "../clima.js";
 import { el, poner, prefs, guardarPrefs, RANGOS, aviso, periodo } from "../util.js";
 import { filaMenu } from "./menus.js";
 import { tarjeta } from "../tarjetas.js";
@@ -16,6 +16,14 @@ export function aplicarTema() {
   document.body.classList.toggle("sin-marcas", prefs().ocultarMarcas === true);
 }
 
+/** Sección que se abre y se cierra (recuerda si la dejaste abierta mientras cambiás cosas adentro). */
+const abiertos = new Set();
+const plegable = (id, resumen, ...contenido) => {
+  const d = el("details", { class: "plegable", ontoggle: (ev) => (ev.currentTarget.open ? abiertos.add(id) : abiertos.delete(id)) },
+    el("summary", {}, resumen, el("span", { class: "pl-flecha", "aria-hidden": "true", text: "›" })), el("div", { class: "pl-cuerpo" }, ...contenido));
+  d.open = abiertos.has(id);
+  return d;
+};
 const segmentos = (opciones, actual, alElegir) => el("div", { class: "segmentos" },
   opciones.map(([valor, texto]) => el("button", { type: "button", class: valor === actual ? "activo" : "", text: texto, onclick: () => alElegir(valor) })));
 const fila = (titulo, control, sub = "") => el("div", { class: "fila-ajuste" },
@@ -45,20 +53,24 @@ export function pantallaAjustes(contenedor, r, paisesDatos) {
       fila("Marcas M / C", interruptor(p.ocultarMarcas !== true, (v) => cambiar((q) => { q.ocultarMarcas = !v; })), "M = lo destaca Milei · C = contrapeso"),
     ]),
     (() => {
-      const clima = climaDe(visibles), elegidosClima = indicadoresDelClima();
+      const clima = climaDe(visibles), elegidosClima = indicadoresDelClima(), per = periodoClima();
+      const iconos = ["☀️", "🌤️", "☁️", "🌧️", "⛈️", "🌪️"];
+      const elegido = climaManual() == null ? `${iconos[clima.nivel]} Automático · hoy ${clima.nombre}` : `${iconos[climaManual()]} ${NIVELES[climaManual()].nombre} (a mano)`;
       return grupo("Clima del paisaje", [
         el("div", { class: "fila-ajuste columna" },
-          el("span", { class: "fm-titulo", text: `Hoy: ${clima.nombre}${clima.manual ? " (elegido a mano)" : ""}` }),
-          el("span", { class: "fm-sub", text: "Elegí el clima a mano o dejalo en automático (lo que dicen los datos). Se recuerda tu elección." }),
+          el("span", { class: "fm-titulo", text: "Comparar contra" }),
+          el("span", { class: "fm-sub", text: `cada dato clave cuenta como mejor o peor ${per.frase}` }),
+          segmentos(PERIODOS_CLIMA.map((x) => [x.id, x.nombre]), per.id, (v) => cambiar((q) => { if (v === "ultimo") delete q.climaPeriodo; else q.climaPeriodo = v; }))),
+        plegable("clima", el("span", {}, el("span", { class: "fm-titulo", text: "Clima" }), el("span", { class: "pl-valor", text: elegido })),
           el("div", { class: "climas" }, [
             ["auto", "Automático", `hoy: ${climaAutomatico(visibles).nombre}`, "⟳"],
-            ...NIVELES.map((n, i) => [i, n.nombre[0].toUpperCase() + n.nombre.slice(1), i === 0 ? "lo mejor" : i === NIVELES.length - 1 ? "lo peor" : "", ["☀️", "🌤️", "☁️", "🌧️", "⛈️", "🌪️"][i]]),
+            ...NIVELES.map((n, i) => [i, n.nombre[0].toUpperCase() + n.nombre.slice(1), i === 0 ? "lo mejor" : i === NIVELES.length - 1 ? "lo peor" : "", iconos[i]]),
           ].map(([v, nombre, ref, ic]) => el("button", {
             type: "button", class: `clima-op ${(v === "auto" ? climaManual() == null : climaManual() === v) ? "activo" : ""}`,
-            onclick: () => cambiar((q) => { if (v === "auto") delete q.climaManual; else q.climaManual = v; }),
-          }, el("span", { class: "clima-ic", text: ic }), el("span", { class: "clima-nombre", text: nombre }), ref ? el("span", { class: "clima-ref", text: ref }) : null))),
-          el("span", { class: "fm-sub", text: "Cada dato suma si su último movimiento fue para bien. De mejor a peor: despejado con pájaros · sol con nubes · gris · lluvia · tormenta · tornado." }),
-          el("span", { class: "fm-sub", text: `Indicadores que se miran (${elegidosClima.length}). Tocá para sumar o sacar:` }),
+            onclick: () => { abiertos.delete("clima"); cambiar((q) => { if (v === "auto") delete q.climaManual; else q.climaManual = v; }); },
+          }, el("span", { class: "clima-ic", text: ic }), el("span", { class: "clima-nombre", text: nombre }), ref ? el("span", { class: "clima-ref", text: ref }) : null)))),
+        plegable("indicadores", el("span", {}, el("span", { class: "fm-titulo", text: "Datos que se miran" }), el("span", { class: "pl-valor", text: `${elegidosClima.length} · ${clima.bien ?? 0} ${clima.bien === 1 ? "mejoró" : "mejoraron"}, ${clima.mal ?? 0} ${clima.mal === 1 ? "empeoró" : "empeoraron"}` })),
+          el("span", { class: "fm-sub", text: "Tocá para sumar o sacar:" }),
           el("div", { class: "chips" }, visibles.map((ind) => el("button", {
             type: "button", class: elegidosClima.includes(ind.id) ? "chip activo" : "chip", text: ind.nombre.replace(/ \(.*?\)/g, ""),
             onclick: () => cambiar((q) => {

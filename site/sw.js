@@ -1,7 +1,7 @@
 /* Modo sin conexión: la app abre aunque no haya señal, con lo último guardado.
    Todo (archivos de la app y datos) se pide primero a la red, así cada cambio se ve enseguida;
    lo guardado solo se usa si no hay señal. Al instalar, se baja todo de nuevo (sin copias viejas del navegador). */
-const VERSION = "en-numeros-v39";
+const VERSION = "en-numeros-v40";
 const BASE = ["./", "index.html", "estilos.css", "glosario.json", "manifest.webmanifest",
   "js/app.js", "js/util.js", "js/datos.js", "js/graficos.js", "js/glosario.js", "js/tarjetas.js", "js/buscador.js", "js/iconos.js",
   "js/pulso.js", "js/contadores.js", "js/guia.js", "js/formas.js", "js/navegacion.js", "js/pantallas/hoy.js", "js/comparar.js", "js/paisaje.js", "js/pantallas/inversiones.js", "js/escenas.js", "js/clima.js", "js/avisos.js", "js/valle.js", "instrumentos.json",
