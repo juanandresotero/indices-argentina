@@ -99,8 +99,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
   const montana2 = R ? R.cerca : [mezclar(C.cielo, C.fondo, oscuro ? 0.6 : 0.45), mezclar(C.cielo, C.fondo, 0.9)];
   const sueloC = R ? [R.suelo[0], R.suelo[1], mezclar(R.suelo[1], C.fondo, 0.45)] : [mezclar(C.sup2, C.arenaSuave, 0.35), C.sup2, mezclar(C.sup2, C.fondo, 0.5)];
   d.colorSuelo = sueloC[2]; // la hoja de abajo toma este color: es el mismo suelo
-  const defs = `<linearGradient id="p-cielo-real" gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="${L.montes[0] + 40}"><stop offset="0" stop-color="${R ? R.cieloArriba : css("--pastel-suave")}"/><stop offset="1" stop-color="${R ? R.cieloAbajo : C.fondo}"/></linearGradient>
-    <linearGradient id="p-montana" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${montana[0]}"/><stop offset="1" stop-color="${montana[1]}"/></linearGradient>
+  const defs = `<linearGradient id="p-montana" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${montana[0]}"/><stop offset="1" stop-color="${montana[1]}"/></linearGradient>
     <linearGradient id="p-montana2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${montana2[0]}"/><stop offset="1" stop-color="${montana2[1]}"/></linearGradient>
     <linearGradient id="p-suelo" gradientUnits="userSpaceOnUse" x1="0" y1="${L.colina[1] - 20}" x2="0" y2="${f1(H + myAbajo)}"><stop offset="0" stop-color="${sueloC[0]}"/><stop offset=".5" stop-color="${sueloC[1]}"/><stop offset="1" stop-color="${sueloC[2]}"/></linearGradient>
     <linearGradient id="p-futuro" gradientUnits="userSpaceOnUse" x1="${L.colina[0]}" y1="0" x2="${W + 330}" y2="0"><stop offset="0" stop-color="${C.lila}" stop-opacity=".55"/><stop offset="1" stop-color="${C.lila}" stop-opacity="0"/></linearGradient>
@@ -111,63 +110,11 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     <linearGradient id="p-camino" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${R ? R.camino[0] : mezclar(C.arenaSuave, C.sup2, 0.3)}"/><stop offset="1" stop-color="${R ? R.camino[1] : mezclar(C.arenaSuave, C.fondo, 0.4)}"/></linearGradient>`;
   let atras = "", medio = "", frente = "", defsExtra = "";
 
-  // ---------- Cielo: en colores reales, celeste o gris según cómo vienen los datos ----------
-  atras += `<rect x="-900" y="-400" width="${W + 1800}" height="${L.montes[0] + 460}" fill="url(#p-cielo-real)"/>`;
-  if (oscuro && (!R || R.estrellas > 0.15)) {
-    let semilla = 7; const azar = () => ((semilla = (semilla * 9301 + 49297) % 233280) / 233280);
-    for (let i = 0; i < Math.round(38 * (R ? R.estrellas : 1) * W / ANCHO); i++) atras += `<circle cx="${f1(azar() * W)}" cy="${f1(azar() * L.cieloAlto)}" r="${f1(0.5 + azar() * 1.1)}" fill="#fff" opacity="${f1(0.25 + azar() * 0.5)}"/>`;
-
-  }
-
-  // ---------- Clima: despejado con pájaros · sol con nubes · gris · lluvia · tormenta · tornado ----------
-  const nube = (nx, ny, sz, color, op) => `<g fill="${color}" opacity="${f1(op)}"><ellipse cx="${f1(nx)}" cy="${f1(ny)}" rx="${f1(46 * sz)}" ry="${f1(13 * sz)}"/><ellipse cx="${f1(nx - 16 * sz)}" cy="${f1(ny - 8 * sz)}" rx="${f1(22 * sz)}" ry="${f1(14 * sz)}"/><ellipse cx="${f1(nx + 14 * sz)}" cy="${f1(ny - 10 * sz)}" rx="${f1(26 * sz)}" ry="${f1(16 * sz)}"/></g>`;
-  const ancho = W + 2 * mx, x0 = -mx;
-  if (nivel === 1) [0.3, 0.58, 0.95].forEach((f, i) => { atras += nube(x0 + f * ancho, 52 + i * 34, 0.9 + (i % 2) * 0.3, "#ffffff", oscuro ? 0.25 : 0.85); });
-  if (nivel >= 2) {
-    const gris = oscuro ? ["#4e555f", "#3b4149", "#2a2e34"][Math.min(2, nivel - 2) | 0] : ["#a7b0ba", "#8b949e", "#6d757e"][Math.min(2, nivel - 2) | 0];
-    const cantidad = Math.round((4 + nivel * 2) * Math.max(1, ancho / ANCHO));
-    for (let i = 0; i < cantidad; i++) atras += nube(x0 + ((i * 0.37 + 0.11) % 1) * ancho, 20 + ((i * 53) % (90 + nivel * 20)), 0.8 + ((i * 29) % 10) / 12, gris, 0.55 + nivel * 0.07);
-  }
-  let lluviaAdelante = "";
-  if (nivel >= 3) { // lluvia (más fuerte en tormenta y tornado): gotas de distinto largo y brillo, en capas con distinta velocidad
-    const gota = oscuro ? "#b7c7d8" : "#6d8aa3", fuerte = nivel >= 4;
-    const capa = (id, tw, th, cant, largo, grosor, op, seg, semilla) => {
-      let r = semilla; const az = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
-      let gotas = "";
-      for (let i = 0; i < cant; i++) {
-        const gx = az() * tw, gy0 = az() * th, l = largo * (0.5 + az()), o = op * (0.4 + az() * 0.6);
-        for (const oy of [0, -th]) gotas += `<line x1="${f1(gx)}" y1="${f1(gy0 + oy)}" x2="${f1(gx - l * 0.18)}" y2="${f1(gy0 + oy + l)}" stroke-opacity="${f1(o)}"/>`;
-      }
-      defsExtra += `<pattern id="${id}" width="${tw}" height="${th}" patternUnits="userSpaceOnUse"><g stroke="${gota}" stroke-width="${grosor}" stroke-linecap="round">${gotas}</g></pattern>`;
-      return `<rect x="${f1(x0 - 200)}" y="-600" width="${f1(ancho + 400)}" height="${H + 1200}" fill="url(#${id})" class="p-lluvia" style="--dx:${f1(-th * 0.18)}px;--dy:${th}px;animation-duration:${seg}s"/>`;
-    };
-    atras += capa("p-ll1", 90, 160, fuerte ? 22 : 14, 9, 0.8, 0.45, 1.6, 11) + capa("p-ll2", 130, 220, fuerte ? 18 : 10, 15, 1.1, 0.6, 0.95, 23);
-    lluviaAdelante = capa("p-ll3", 170, 300, fuerte ? 12 : 6, 24, 1.4, fuerte ? 0.55 : 0.4, 0.6, 37);
-  }
-  if (nivel >= 4) atras += `<rect x="${f1(x0)}" y="-400" width="${f1(ancho)}" height="${L.montes[1] + 440}" fill="#fff" class="p-relampago"/>`;
-  if (nivel === 5) { // tornado: nube de pared que gira, embudo con volumen y bandas que rotan, polvo y escombros en la base
-    const tx = x0 + ancho * 0.6, ty0 = 92, ty1 = L.colina[1] - 2, alto = ty1 - ty0;
-    const base = oscuro ? ["#3a3f46", "#5d646d", "#8a929b"] : ["#4d545c", "#737b84", "#a3abb3"];
-    defsExtra += `<linearGradient id="p-embudo" x1="0" x2="1"><stop offset="0" stop-color="${base[0]}" stop-opacity=".95"/><stop offset=".45" stop-color="${base[2]}" stop-opacity=".9"/><stop offset="1" stop-color="${base[0]}" stop-opacity=".95"/></linearGradient>
-      <radialGradient id="p-polvo"><stop offset="0" stop-color="#9c7e5a" stop-opacity=".8"/><stop offset="1" stop-color="#9c7e5a" stop-opacity="0"/></radialGradient>`;
-    // Embudo en S: ancho arriba, finito abajo
-    const ancho0 = 62, punta = 5, curva = 14;
-    const izq = [], der = [];
-    for (let k = 0; k <= 10; k++) { const f = k / 10, y = ty0 + alto * f, w = punta + (ancho0 - punta) * Math.pow(1 - f, 1.6), cx2 = tx + Math.sin(f * Math.PI * 1.3) * curva; izq.push(`${f1(cx2 - w)} ${f1(y)}`); der.unshift(`${f1(cx2 + w)} ${f1(y)}`); }
-    const bandas = Array.from({ length: 9 }, (_, k) => { const f = (k + 0.5) / 9, y = ty0 + alto * f, w = punta + (ancho0 - punta) * Math.pow(1 - f, 1.6), cx2 = tx + Math.sin(f * Math.PI * 1.3) * curva;
-      return `<ellipse cx="${f1(cx2)}" cy="${f1(y)}" rx="${f1(w)}" ry="${f1(Math.max(1.5, w * 0.16))}" fill="none" stroke="${base[2]}" stroke-width="1.3" stroke-dasharray="${f1(w * 0.9)} ${f1(w * 0.5)}" class="p-banda" style="animation-duration:${f1(0.5 + f * 0.6)}s"/>`; }).join("");
-    const escombros = Array.from({ length: 10 }, (_, k) => `<rect x="${f1(tx + 22 + (k % 3) * 6)}" y="${f1(ty1 - 6 - (k % 4) * 5)}" width="${f1(2 + (k % 3))}" height="${f1(2 + (k % 2))}" fill="${k % 2 ? "#6b5136" : base[0]}" class="p-escombro" style="animation-delay:-${f1(k * 0.17)}s"/>`).join("");
-    atras += `<g class="p-tornado" style="transform-origin:${f1(tx)}px ${f1(ty1)}px">
-      <ellipse cx="${f1(tx)}" cy="${f1(ty0 - 4)}" rx="${ancho0 + 36}" ry="20" fill="${base[0]}" opacity=".9"/><ellipse cx="${f1(tx + 20)}" cy="${f1(ty0 - 14)}" rx="${ancho0 + 10}" ry="16" fill="${base[1]}" opacity=".7" class="p-pared"/>
-      <path d="M${izq.join(" L")} L${der.join(" L")} Z" fill="url(#p-embudo)"/>${bandas}
-      <ellipse cx="${f1(tx + 4)}" cy="${f1(ty1)}" rx="40" ry="11" fill="url(#p-polvo)" class="p-polvo"/>
-      <g style="transform-origin:${f1(tx + 4)}px ${f1(ty1 - 8)}px" class="p-giro">${escombros}</g></g>`;
-  }
-  // Pájaros: muchos si está despejado, algunos con nubes, ninguno con mal tiempo
-  if (nivel <= 1) {
-    const pajaros = nivel === 0 ? [[0, 0, 1], [28, -14, 0.8], [-20, 18, 0.7], [56, 8, 0.9], [84, -6, 0.7]] : [[0, 0, 0.9], [28, -14, 0.7], [-20, 18, 0.6]];
-    atras += `<g fill="none" stroke="${C.tinta2}" stroke-width="1.5" stroke-linecap="round" opacity=".7">${pajaros.map(([dx, dy, k2], i) => `<path class="p-pajaro" style="animation-delay:-${i * 0.4}s" d="M${f1(L.pajaros[0] + dx)} ${f1(L.pajaros[1] + dy)} q${f1(5 * k2)} ${f1(-5 * k2)} ${f1(10 * k2)} 0 q${f1(5 * k2)} ${f1(-5 * k2)} ${f1(10 * k2)} 0"/>`).join("")}</g>`;
-  }
+  // ---------- Cielo y clima (pieza compartida) ----------
+  const cc = cieloYClima({ W, H, mx, nivel, oscuro, R, cieloAlto: L.cieloAlto, montes: L.montes, baseTornado: L.colina[1] - 2, pajaros: L.pajaros, tinta2: C.tinta2,
+    cieloArriba: R ? R.cieloArriba : css("--pastel-suave"), cieloAbajo: R ? R.cieloAbajo : C.fondo });
+  atras += cc.atras; defsExtra += cc.defs;
+  const lluviaAdelante = cc.adelante;
 
   // ---------- Sol = nota ----------
   if (d.notaNum != null) {
@@ -402,6 +349,73 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
 
   // El dibujo ocupa exactamente la pantalla: el margen extiende cielo y suelo hacia los bordes (sin depender de desbordes)
   return `<svg class="p-svg ${d.real ? (oscuro ? "noche" : "dia") : ""}" viewBox="${f1(-mx)} ${f1(-myArriba)} ${f1(W + 2 * mx)} ${f1(H + myArriba + myAbajo)}" width="${f1(W + 2 * mx)}" height="${f1(H + myArriba + myAbajo)}" role="img" aria-label="Paisaje: cómo viene el país"><defs>${defs}${defsExtra}</defs>${atras}${medio}${frente}${lluviaAdelante ? `<g pointer-events="none">${lluviaAdelante}</g>` : ""}</svg>`;
+}
+
+/**
+ * Cielo y clima, compartidos por los paisajes (inicio y valle de las áreas):
+ * despejado con pájaros · sol con nubes · gris · lluvia · tormenta · tornado. Devuelve { atras, defs, adelante }.
+ */
+export function cieloYClima({ W, H, mx, nivel, oscuro, R, cieloAlto, montes, baseTornado, pajaros, tinta2, cieloArriba, cieloAbajo }) {
+  let atras = "", defsExtra = "", adelante = "";
+  defsExtra += `<linearGradient id="p-cielo-real" gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="${montes[0] + 40}"><stop offset="0" stop-color="${cieloArriba}"/><stop offset="1" stop-color="${cieloAbajo}"/></linearGradient>`;
+  // ---------- Cielo: en colores reales, celeste o gris según cómo vienen los datos ----------
+  atras += `<rect x="-900" y="-400" width="${W + 1800}" height="${montes[0] + 460}" fill="url(#p-cielo-real)"/>`;
+  if (oscuro && (!R || R.estrellas > 0.15)) {
+    let semilla = 7; const azar = () => ((semilla = (semilla * 9301 + 49297) % 233280) / 233280);
+    for (let i = 0; i < Math.round(38 * (R ? R.estrellas : 1) * W / ANCHO); i++) atras += `<circle cx="${f1(azar() * W)}" cy="${f1(azar() * cieloAlto)}" r="${f1(0.5 + azar() * 1.1)}" fill="#fff" opacity="${f1(0.25 + azar() * 0.5)}"/>`;
+
+  }
+
+  // ---------- Clima: despejado con pájaros · sol con nubes · gris · lluvia · tormenta · tornado ----------
+  const nube = (nx, ny, sz, color, op) => `<g fill="${color}" opacity="${f1(op)}"><ellipse cx="${f1(nx)}" cy="${f1(ny)}" rx="${f1(46 * sz)}" ry="${f1(13 * sz)}"/><ellipse cx="${f1(nx - 16 * sz)}" cy="${f1(ny - 8 * sz)}" rx="${f1(22 * sz)}" ry="${f1(14 * sz)}"/><ellipse cx="${f1(nx + 14 * sz)}" cy="${f1(ny - 10 * sz)}" rx="${f1(26 * sz)}" ry="${f1(16 * sz)}"/></g>`;
+  const ancho = W + 2 * mx, x0 = -mx;
+  if (nivel === 1) [0.3, 0.58, 0.95].forEach((f, i) => { atras += nube(x0 + f * ancho, 52 + i * 34, 0.9 + (i % 2) * 0.3, "#ffffff", oscuro ? 0.25 : 0.85); });
+  if (nivel >= 2) {
+    const gris = oscuro ? ["#4e555f", "#3b4149", "#2a2e34"][Math.min(2, nivel - 2) | 0] : ["#a7b0ba", "#8b949e", "#6d757e"][Math.min(2, nivel - 2) | 0];
+    const cantidad = Math.round((4 + nivel * 2) * Math.max(1, ancho / ANCHO));
+    for (let i = 0; i < cantidad; i++) atras += nube(x0 + ((i * 0.37 + 0.11) % 1) * ancho, 20 + ((i * 53) % (90 + nivel * 20)), 0.8 + ((i * 29) % 10) / 12, gris, 0.55 + nivel * 0.07);
+  }
+  if (nivel >= 3) { // lluvia (más fuerte en tormenta y tornado): gotas de distinto largo y brillo, en capas con distinta velocidad
+    const gota = oscuro ? "#b7c7d8" : "#6d8aa3", fuerte = nivel >= 4;
+    const capa = (id, tw, th, cant, largo, grosor, op, seg, semilla) => {
+      let r = semilla; const az = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+      let gotas = "";
+      for (let i = 0; i < cant; i++) {
+        const gx = az() * tw, gy0 = az() * th, l = largo * (0.5 + az()), o = op * (0.4 + az() * 0.6);
+        for (const oy of [0, -th]) gotas += `<line x1="${f1(gx)}" y1="${f1(gy0 + oy)}" x2="${f1(gx - l * 0.18)}" y2="${f1(gy0 + oy + l)}" stroke-opacity="${f1(o)}"/>`;
+      }
+      defsExtra += `<pattern id="${id}" width="${tw}" height="${th}" patternUnits="userSpaceOnUse"><g stroke="${gota}" stroke-width="${grosor}" stroke-linecap="round">${gotas}</g></pattern>`;
+      return `<rect x="${f1(x0 - 200)}" y="-600" width="${f1(ancho + 400)}" height="${H + 1200}" fill="url(#${id})" class="p-lluvia" style="--dx:${f1(-th * 0.18)}px;--dy:${th}px;animation-duration:${seg}s"/>`;
+    };
+    atras += capa("p-ll1", 90, 160, fuerte ? 22 : 14, 9, 0.8, 0.45, 1.6, 11) + capa("p-ll2", 130, 220, fuerte ? 18 : 10, 15, 1.1, 0.6, 0.95, 23);
+    adelante = capa("p-ll3", 170, 300, fuerte ? 12 : 6, 24, 1.4, fuerte ? 0.55 : 0.4, 0.6, 37);
+  }
+  if (nivel >= 4) atras += `<rect x="${f1(x0)}" y="-400" width="${f1(ancho)}" height="${montes[1] + 440}" fill="#fff" class="p-relampago"/>`;
+  if (nivel === 5) { // tornado: nube de pared que gira, embudo con volumen y bandas que rotan, polvo y escombros en la base
+    const tx = x0 + ancho * 0.6, ty0 = 92, ty1 = baseTornado, alto = ty1 - ty0;
+    const base = oscuro ? ["#3a3f46", "#5d646d", "#8a929b"] : ["#4d545c", "#737b84", "#a3abb3"];
+    defsExtra += `<linearGradient id="p-embudo" x1="0" x2="1"><stop offset="0" stop-color="${base[0]}" stop-opacity=".95"/><stop offset=".45" stop-color="${base[2]}" stop-opacity=".9"/><stop offset="1" stop-color="${base[0]}" stop-opacity=".95"/></linearGradient>
+      <radialGradient id="p-polvo"><stop offset="0" stop-color="#9c7e5a" stop-opacity=".8"/><stop offset="1" stop-color="#9c7e5a" stop-opacity="0"/></radialGradient>`;
+    // Embudo en S: ancho arriba, finito abajo
+    const ancho0 = 62, punta = 5, curva = 14;
+    const izq = [], der = [];
+    for (let k = 0; k <= 10; k++) { const f = k / 10, y = ty0 + alto * f, w = punta + (ancho0 - punta) * Math.pow(1 - f, 1.6), cx2 = tx + Math.sin(f * Math.PI * 1.3) * curva; izq.push(`${f1(cx2 - w)} ${f1(y)}`); der.unshift(`${f1(cx2 + w)} ${f1(y)}`); }
+    const bandas = Array.from({ length: 9 }, (_, k) => { const f = (k + 0.5) / 9, y = ty0 + alto * f, w = punta + (ancho0 - punta) * Math.pow(1 - f, 1.6), cx2 = tx + Math.sin(f * Math.PI * 1.3) * curva;
+      return `<ellipse cx="${f1(cx2)}" cy="${f1(y)}" rx="${f1(w)}" ry="${f1(Math.max(1.5, w * 0.16))}" fill="none" stroke="${base[2]}" stroke-width="1.3" stroke-dasharray="${f1(w * 0.9)} ${f1(w * 0.5)}" class="p-banda" style="animation-duration:${f1(0.5 + f * 0.6)}s"/>`; }).join("");
+    const escombros = Array.from({ length: 10 }, (_, k) => `<rect x="${f1(tx + 22 + (k % 3) * 6)}" y="${f1(ty1 - 6 - (k % 4) * 5)}" width="${f1(2 + (k % 3))}" height="${f1(2 + (k % 2))}" fill="${k % 2 ? "#6b5136" : base[0]}" class="p-escombro" style="animation-delay:-${f1(k * 0.17)}s"/>`).join("");
+    atras += `<g class="p-tornado" style="transform-origin:${f1(tx)}px ${f1(ty1)}px">
+      <ellipse cx="${f1(tx)}" cy="${f1(ty0 - 4)}" rx="${ancho0 + 36}" ry="20" fill="${base[0]}" opacity=".9"/><ellipse cx="${f1(tx + 20)}" cy="${f1(ty0 - 14)}" rx="${ancho0 + 10}" ry="16" fill="${base[1]}" opacity=".7" class="p-pared"/>
+      <path d="M${izq.join(" L")} L${der.join(" L")} Z" fill="url(#p-embudo)"/>${bandas}
+      <ellipse cx="${f1(tx + 4)}" cy="${f1(ty1)}" rx="40" ry="11" fill="url(#p-polvo)" class="p-polvo"/>
+      <g style="transform-origin:${f1(tx + 4)}px ${f1(ty1 - 8)}px" class="p-giro">${escombros}</g></g>`;
+  }
+  // Pájaros: muchos si está despejado, algunos con nubes, ninguno con mal tiempo
+  if (nivel <= 1) {
+    const bandada = nivel === 0 ? [[0, 0, 1], [28, -14, 0.8], [-20, 18, 0.7], [56, 8, 0.9], [84, -6, 0.7]] : [[0, 0, 0.9], [28, -14, 0.7], [-20, 18, 0.6]];
+    atras += `<g fill="none" stroke="${tinta2}" stroke-width="1.5" stroke-linecap="round" opacity=".7">${bandada.map(([dx, dy, k2], i) => `<path class="p-pajaro" style="animation-delay:-${i * 0.4}s" d="M${f1(pajaros[0] + dx)} ${f1(pajaros[1] + dy)} q${f1(5 * k2)} ${f1(-5 * k2)} ${f1(10 * k2)} 0 q${f1(5 * k2)} ${f1(-5 * k2)} ${f1(10 * k2)} 0"/>`).join("")}</g>`;
+  }
+
+  return { atras, defs: defsExtra, adelante };
 }
 
 /** Sol chico para el botón de navegación: 6 rayos, uno por dato clave, verdes o corales. */

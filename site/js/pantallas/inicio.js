@@ -36,7 +36,7 @@ const tonoNota = (n) => (n == null ? "quieto" : n >= 5.5 ? "bueno" : n <= 4.5 ? 
 
 
 /** Hoja de abajo con todos los datos, por área. Se sube tocándola o arrastrándola. */
-function hojaDatos(r, visibles, series) {
+export function hojaDatos(r, visibles, series) {
   const areas = r.areas.map((a) => {
     const inds = visibles.filter((i) => i.area === a.id);
     if (!inds.length) return "";

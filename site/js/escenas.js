@@ -52,9 +52,14 @@ const rotuloArea = (x, y, nombre, b, m) => texto(x, y, nombre, "p-nombre") +
   `<text x="${x}" y="${y + 15}" text-anchor="middle" class="p-cuenta-chica"><tspan class="bueno">↗${b}</tspan>  <tspan class="malo">↘${m}</tspan></text>`;
 
 /* ---------- Objetos de cada área (dibujados alrededor de x, con base en y) ---------- */
-const OBJ = {
-  precios: (x, y, c, P) => `${sombra(x, y, 12)}<rect x="${x - 5}" y="${y - 56}" width="10" height="52" rx="5" fill="${P.sup}" stroke="${P.tinta2}" stroke-width="1.3"/>
-    <rect x="${x - 2.2}" y="${y - 30}" width="4.4" height="24" rx="2" fill="${c}"/><circle cx="${x}" cy="${y - 6}" r="8" fill="${c}" stroke="${P.tinta2}" stroke-width="1.3"/><circle cx="${x - 3}" cy="${y - 9}" r="2" fill="#fff" opacity=".6"/>`,
+export const OBJ = {
+  // Precios = el almacén del barrio (el mismo del inicio): toldo verde/coral y pizarra
+  precios: (x, y, c, P) => `${sombra(x, y, 30)}<rect x="${x - 26}" y="${y - 30}" width="40" height="30" fill="${P.oscuro ? "#cdbf9f" : "#efe2c2"}" stroke="${P.tinta2}"/>
+    <rect x="${x - 28}" y="${y - 39}" width="44" height="9" fill="#a9896a" stroke="${P.tinta2}" stroke-width=".8"/>
+    ${[0, 1, 2, 3, 4].map((i) => `<path d="M${x - 29 + i * 9.2} ${y - 30} h9.2 v6 q-4.6 3 -9.2 0 z" fill="${i % 2 ? "#ffffff" : c}" stroke="${P.tinta2}" stroke-width=".5"/>`).join("")}
+    <rect x="${x - 21}" y="${y - 19}" width="12" height="9" fill="${P.oscuro ? "#ffd27a" : "#bfe0f0"}" stroke="${P.tinta2}" stroke-width=".6"/><rect x="${x - 2}" y="${y - 15}" width="9" height="15" fill="#7a5a3a"/>
+    <rect x="${x + 18}" y="${y - 22}" width="16" height="17" rx="1" fill="#26302b" stroke="#7a5a3a" stroke-width="1.3"/><path d="M${x + 20} ${y} l3 -5 M${x + 32} ${y} l-3 -5" stroke="#7a5a3a" stroke-width="1.3"/>
+    ${[0, 1, 2, 3].map((i) => `<rect x="${x + 21 + i * 3}" y="${y - 10 - i * 1.5}" width="2" height="${3 + i * 1.5}" fill="${i === 3 ? c : "#e8eee9"}"/>`).join("")}`,
   dinero: (x, y, c, P) => `${sombra(x, y, 26)}<path d="M${x - 26} ${y - 34} L${x} ${y - 50} L${x + 26} ${y - 34} Z" fill="${mezclar(P.arena, P.sup, 0.3)}" stroke="${P.tinta2}"/>
     ${[-18, -6, 6, 18].map((d) => `<rect x="${x + d - 3}" y="${y - 32}" width="6" height="26" fill="${P.sup}" stroke="${P.tinta2}" stroke-width=".8"/>`).join("")}
     <rect x="${x - 26}" y="${y - 6}" width="52" height="6" fill="${mezclar(P.arena, P.sup, 0.3)}" stroke="${P.tinta2}"/><circle cx="${x}" cy="${y - 41}" r="4" fill="${c}"/>`,

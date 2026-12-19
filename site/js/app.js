@@ -18,6 +18,7 @@ import { entendimiento } from "./tarjetas.js";
 import { seisDelInicio } from "./pantallas/inicio.js";
 import { pantallaHoy } from "./pantallas/hoy.js";
 import { pantallaInstrumento } from "./pantallas/inversiones.js";
+import { pantallaValle } from "./valle.js";
 import { pantallaAnalisis } from "./pantallas/analisis.js";
 import { pantallaFuturo } from "./pantallas/futuro.js";
 import { pantallaNota } from "./pantallas/nota.js";
@@ -80,7 +81,16 @@ function plegarTextos(raiz) {
   });
 }
 
+/** Recorrido dentro de la app (para que "atrás" vuelva adonde estabas). */
+const recorrido = [];
+function anotarRecorrido() {
+  const h = location.hash || "#/";
+  if (recorrido.length > 1 && recorrido.at(-2) === h) recorrido.pop(); // fue un "atrás"
+  else if (recorrido.at(-1) !== h) recorrido.push(h);
+}
+
 async function render() {
+  anotarRecorrido();
   document.querySelector(".burbuja")?.remove();
   const contenedor = $("#pantalla");
   const scrollAntes = window.scrollY;
@@ -94,7 +104,8 @@ async function render() {
   $("#miga").textContent = miga;
   $("#volver").hidden = !padre;
   $("#volver").dataset.padre = padre || "";
-  document.body.classList.toggle("es-inicio", ruta === "");
+  // El inicio y el valle de las áreas son paisajes a pantalla completa
+  document.body.classList.toggle("es-inicio", ruta === "" || (ruta === "s" && sub === "indicadores"));
   marcarPestana(ruta, sub);
   const nuevos = novedades(datos).length;
   ponerNumerito(nuevos);
@@ -103,6 +114,7 @@ async function render() {
   contenedor.classList.remove("entra"); void contenedor.offsetWidth; contenedor.classList.add("entra");
 
   if (pais() !== "ARG" && !["ajustes", "pais", "analisis", "buscar"].includes(ruta)) await panoramaPais(contenedor, pais(), paisesDatos);
+  else if (ruta === "s" && sub === "indicadores") await pantallaValle(contenedor, datos);
   else if (ruta === "s") await pantallaMenu(contenedor, datos, sub);
   else if (ruta === "area") pantallaArea(contenedor, datos, sub);
   else if (ruta === "indicador") await pantallaIndicador(contenedor, datos, sub);
@@ -140,7 +152,11 @@ async function iniciar() {
   $("#ir-buscar").append(icono("buscar"));
   $("#ir-novedades").prepend(icono("novedades"));
   $("#ir-ajustes").append(icono("ajustes"));
-  $("#volver").addEventListener("click", (e) => { location.hash = e.currentTarget.dataset.padre || "#/"; });
+  // "Atrás" vuelve a la pantalla de la que viniste (si no hay, a la sección de arriba)
+  $("#volver").addEventListener("click", (e) => {
+    if (recorrido.length > 1) history.back();
+    else location.hash = e.currentTarget.dataset.padre || "#/";
+  });
   $("#ir-compartir").append(icono("compartir"));
   // La barra de arriba gana una sombra suave cuando hay contenido debajo
   window.addEventListener("scroll", () => $("#barra").classList.toggle("con-sombra", window.scrollY > 4), { passive: true });
