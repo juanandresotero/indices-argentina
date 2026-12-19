@@ -224,7 +224,7 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
 .p-polvo { animation: polvo 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes polvo { 50% { transform: scale(1.25, 1.1); opacity: .7; } }
 .p-giro { animation: giro 1.6s linear infinite; } @keyframes giro { to { transform: rotate(360deg) scaleY(1); } }
 .p-pajaro { animation: pajaro 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes pajaro { 50% { transform: scaleY(.55) translateY(1px); } }
-@media (prefers-reduced-motion: reduce) { .p-lluvia, .p-relampago, .p-tornado, .p-banda, .p-pared, .p-polvo, .p-giro, .p-pajaro, .p-auto, .p-baliza, .p-faros, .p-cabeceo, .p-humo-rueda, .p-frenada, .p-triangulo, .p-rayo-nube, .p-globo, .v-onda, .v-barco, .p-moneda-entra, .p-moneda-sale, .v-auto, .v-grua, .v-gente, .v-globo, .v-llama, .v-tela, .p-tela, .h-tranquera svg, .v-molino, .v-vaca, .v-pato, .v-velero, .v-boya, .v-perro, .p-perro, .v-cola, .p-cola, .p-humo-ch, .p-ropa, .v-luciernaga, .v-barrilete, .v-bandera, .v-corre, .v-camina { animation: none; }
+@media (prefers-reduced-motion: reduce) { .p-lluvia, .p-relampago, .p-tornado, .p-banda, .p-pared, .p-polvo, .p-giro, .p-pajaro, .p-auto, .p-baliza, .p-faros, .p-cabeceo, .p-humo-rueda, .p-frenada, .p-triangulo, .p-rayo-nube, .p-globo, .v-onda, .v-barco, .p-moneda-entra, .p-moneda-sale, .v-auto, .v-grua, .v-gente, .v-globo, .v-llama, .v-tela, .p-tela, .v-molino, .v-vaca, .v-pato, .v-velero, .v-boya, .v-perro, .p-perro, .v-cola, .p-cola, .p-humo-ch, .p-ropa, .v-luciernaga, .v-barrilete, .v-bandera, .v-corre, .v-camina { animation: none; }
 .p-rayo-nube { opacity: 1; }
 .p-humo-rueda, .p-frenada { opacity: .5; } }
 .p-mini.oscuro { fill: #5b4a20; }
@@ -280,27 +280,31 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
 .h-titulo { display: block; text-align: center; } .h-titulo b { font-family: var(--display); font-size: 1.05rem; } .h-titulo span { font-size: .74rem; color: var(--tinta-2); }
 /* Hoja cerrada: no asoma el valle; abierta: el paisaje de atrás queda desenfocado */
 .hoja-datos:not(.abierta) .h-valle, .hoja-datos:not(.abierta) .h-accesos { visibility: hidden; }
-/* Con el valle: sin franja. Cerrada es una tranquera flotante sobre el paisaje; abierta, el valle ocupa toda la pantalla
-   y su cielo se funde con el del inicio (sin bordes); el título y los botones flotan encima. */
-.hoja-datos.con-valle { width: 100%; background: transparent; border-radius: 0; box-shadow: none; height: 100dvh; pointer-events: none;
-  translate: 0 calc(100% - 66px - env(safe-area-inset-bottom)); }
+/* La piedra: cerrada es una roca al pie del paisaje (con la rueda tallada adentro); tirada para arriba, es el techo del valle */
+.hoja-datos.con-valle { width: 100%; background: transparent; border-radius: 0; box-shadow: none; height: min(92dvh, 860px); pointer-events: none;
+  translate: 0 calc(100% - 84px - env(safe-area-inset-bottom)); }
 .hoja-datos.con-valle.abierta { translate: 0 0; pointer-events: auto; }
 .hoja-datos.con-valle .asa { display: none; }
-.hoja-datos.con-valle .h-tirador { pointer-events: auto; position: absolute; z-index: 3; left: 50%; top: 8px; translate: -50% 0; display: flex; align-items: center; gap: 10px;
-  padding: 9px 14px 9px 12px; border-radius: 999px; background: rgba(18, 22, 30, .6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 8px 24px rgba(0, 0, 0, .28); color: #ffffff; white-space: nowrap; transition: top .4s cubic-bezier(.2, .8, .2, 1), background .3s; }
-.hoja-datos.con-valle .h-tirador:hover { background: rgba(18, 22, 30, .72); }
-.hoja-datos.con-valle.abierta .h-tirador { top: calc(var(--alto-barra, 60px) + 6px); }
-/* Con la rueda del plazo a la izquierda, la tranquera cerrada se corre a la derecha */
-.hoja-datos.con-valle:not(.abierta) .h-tirador { left: auto; right: 12px; translate: 0 0; }
-@media (max-width: 520px) { .hoja-datos.con-valle:not(.abierta) .h-titulo span { display: none; } .hoja-datos.con-valle:not(.abierta) .h-tirador { gap: 8px; padding-inline: 10px 12px; } }
-/* La rueda del plazo: tambor de vidrio que gira hacia adentro */
-.rueda-periodo { position: fixed; z-index: 41; left: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); width: 116px; height: 50px; border-radius: 16px;
-  background: rgba(18, 22, 30, .6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, .16);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .28), inset 0 10px 12px -8px rgba(0, 0, 0, .7), inset 0 -10px 12px -8px rgba(0, 0, 0, .7);
+.hoja-datos.con-valle .h-tirador { pointer-events: auto; position: relative; z-index: 3; flex: none; display: block; height: 106px; padding: 0; filter: drop-shadow(0 -6px 12px rgba(0, 0, 0, .25)); }
+.piedra { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hoja-datos.con-valle .h-titulo { position: absolute; left: 0; right: 0; top: 36px; text-align: center; line-height: 1.15; }
+.hoja-datos.con-valle .h-titulo b { font-size: 1.1rem; color: #eee8dc; letter-spacing: .02em; text-shadow: 0 -1px 0 rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .2); }
+.hoja-datos.con-valle .h-titulo span { color: rgba(238, 232, 220, .72); text-shadow: 0 -1px 0 rgba(0, 0, 0, .5); }
+.h-flecha-piedra { position: absolute; left: 50%; top: 20px; translate: -50% 0; width: 22px; height: 10px; fill: none; stroke: rgba(238, 232, 220, .8); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  transition: rotate .35s; animation: empujar 2.4s ease-in-out infinite; }
+.hoja-datos.con-valle.abierta .h-flecha-piedra { rotate: 180deg; animation: none; }
+@keyframes empujar { 50% { translate: -50% -3px; } }
+@media (max-width: 520px) { .hoja-datos.con-valle:not(.abierta) .h-titulo { left: 136px; text-align: left; } .hoja-datos.con-valle:not(.abierta) .h-flecha-piedra { left: 210px; } }
+.hoja-datos.con-valle .h-valle { flex: 1; min-height: 0; margin-top: -22px; position: relative; z-index: 1; }
+.hoja-datos.con-valle .h-valle .escena { animation: aparecer-valle .5s ease both; } @keyframes aparecer-valle { from { opacity: 0; } }
+.hoja-datos.con-valle .h-accesos { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+.hoja-datos.con-valle .h-accesos a { background: rgba(18, 22, 30, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-color: rgba(255, 255, 255, .18); color: #ffffff; }
+/* La rueda del plazo: tambor tallado en la piedra, que gira hacia adentro */
+.rueda-periodo { position: fixed; z-index: 41; left: 12px; bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px)); width: 116px; height: 46px; border-radius: 14px;
+  background: linear-gradient(#45423c, #5a564f); box-shadow: inset 0 4px 9px rgba(0, 0, 0, .65), inset 0 -1px 0 rgba(255, 255, 255, .14), 0 1px 0 rgba(255, 255, 255, .2);
   color: #ffffff; touch-action: none; cursor: ns-resize; user-select: none; overflow: hidden; transition: opacity .3s; }
 .rueda-periodo:focus-visible { outline: 2px solid var(--pastel); outline-offset: 2px; }
-body.hoja-abierta .rueda-periodo { opacity: 0; pointer-events: none; }
+body.hoja-abierta .rueda-periodo { visibility: hidden; pointer-events: none; }
 .rueda-titulo { position: absolute; left: 8px; top: 4px; font: 800 7px var(--texto); letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .55); }
 .rueda-ventana { position: absolute; left: 0; right: 16px; top: 0; bottom: 0; perspective: 120px; }
 .rueda-ventana::before, .rueda-ventana::after { content: ""; position: absolute; left: 6px; right: 4px; height: 1px; background: rgba(255, 255, 255, .28); top: calc(50% - 9px); }
@@ -313,18 +317,6 @@ body.hoja-abierta .rueda-periodo { opacity: 0; pointer-events: none; }
 .rueda-estrias { position: absolute; right: 0; top: 0; bottom: 0; width: 14px; border-left: 1px solid rgba(255, 255, 255, .12);
   background: repeating-linear-gradient(rgba(255, 255, 255, .28) 0 1px, transparent 1px 9px), linear-gradient(90deg, rgba(0, 0, 0, .35), rgba(255, 255, 255, .08), rgba(0, 0, 0, .35));
   transition: background-position .25s; }
-.hoja-datos.con-valle .h-titulo { text-align: left; line-height: 1.1; }
-.hoja-datos.con-valle .h-titulo b { color: #ffffff; font-size: 1rem; }
-.hoja-datos.con-valle .h-titulo span { color: rgba(255, 255, 255, .72); }
-.h-tranquera svg { display: block; width: 30px; height: 20px; stroke: #e8c98f; fill: none; stroke-linecap: round; }
-.hoja-datos.con-valle:not(.abierta) .h-tranquera svg { animation: tranquera 3.2s ease-in-out infinite; transform-origin: 3px 50%; }
-@keyframes tranquera { 0%, 70%, 100% { transform: none; } 80% { transform: perspective(60px) rotateY(-28deg); } 90% { transform: perspective(60px) rotateY(-8deg); } }
-.h-chevron svg { display: block; width: 18px; height: 18px; stroke: #ffffff; transition: rotate .35s; }
-.hoja-datos.con-valle.abierta .h-chevron svg { rotate: 180deg; }
-.hoja-datos.con-valle .h-valle { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(transparent 0, #000 140px); mask-image: linear-gradient(transparent 0, #000 140px); }
-.hoja-datos.con-valle .h-valle .escena { animation: aparecer-valle .5s ease both; } @keyframes aparecer-valle { from { opacity: 0; transform: translateY(14px); } }
-.hoja-datos.con-valle .h-accesos { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
-.hoja-datos.con-valle .h-accesos a { background: rgba(18, 22, 30, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-color: rgba(255, 255, 255, .18); color: #ffffff; }
 .marco-escena { transition: filter .35s ease; }
 body.hoja-abierta .marco-escena { filter: blur(6px) brightness(.7); }
 .velo-hoja { position: fixed; left: 0; right: 0; top: -100vh; height: 100vh; display: none; }
