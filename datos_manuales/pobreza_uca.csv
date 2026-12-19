@@ -1,0 +1,12 @@
+periodo,fecha_iso,pobreza_pct,indigencia_pct,fuente_url,nota
+3T 2016,2016-07-01,32.8,6.6,https://repositorio.uca.edu.ar/bitstream/123456789/21210/4/balance-capacidades-consumo.pdf,"DT 2025/2 Tablas A.1.1 y A1.2. Serie EDSA-Bicentenario empalmada a EDSA-Equidad."
+3T 2017,2017-07-01,28.2,5.7,https://repositorio.uca.edu.ar/bitstream/123456789/21210/4/balance-capacidades-consumo.pdf,
+3T 2018,2018-07-01,33.6,6.1,https://repositorio.uca.edu.ar/bitstream/123456789/21210/4/balance-capacidades-consumo.pdf,
+3T 2019,2019-07-01,39.9,8.4,https://repositorio.uca.edu.ar/bitstream/123456789/21210/4/balance-capacidades-consumo.pdf,
+3T 2020,2020-07-01,44.7,9.9,https://repositorio.uca.edu.ar/bitstream/123456789/21210/4/balance-capacidades-consumo.pdf,"La UCA pide tomarlo con reserva (cambios por la pandemia)."
+3T 2021,2021-07-01,42.4,9.0,https://repositorio.uca.edu.ar/bitstream/123456789/21210/4/balance-capacidades-consumo.pdf,"La UCA pide tomarlo con reserva (pandemia)."
+3T 2022,2022-07-01,43.1,8.1,https://repositorio.uca.edu.ar/bitstream/123456789/21210/4/balance-capacidades-consumo.pdf,
+3T 2023,2023-07-01,44.7,9.6,https://repositorio.uca.edu.ar/bitstream/123456789/21210/4/balance-capacidades-consumo.pdf,
+3T 2024,2024-07-01,45.0,11.2,https://wadmin.uca.edu.ar/public/ckeditor/Prensa/Informes/2026-12-Prensa-ODSA-Informe-Pasado-Sin-Futuro.pdf,"Dato revisado varias veces por la UCA: 49,9 (dic-2024, provisorio), 45,8, 45,6 y 45,0 (dic-2026, el último)."
+3T 2025,2025-07-01,36.3,6.8,https://wadmin.uca.edu.ar/public/ckeditor/Prensa/Informes/2026-12-Prensa-ODSA-Informe-Pasado-Sin-Futuro.pdf,
+3T 2026,2026-07-01,43.4,9.8,https://wadmin.uca.edu.ar/public/ckeditor/Prensa/Informes/2026-12-Prensa-ODSA-Informe-Pasado-Sin-Futuro.pdf,"Informe 'Pasado sin futuro, presente frágil, porvenir incierto' (dic-2026)."

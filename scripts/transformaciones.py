@@ -1,0 +1,142 @@
+"""Cuentas que se le aplican a una serie antes de mostrarla.
+
+Una serie es una lista de puntos (fecha_iso, valor) ordenada por fecha.
+"""
+
+
+def a_inicio_de_mes(puntos):
+    """'2026-11-30' -> '2026-11-01' (el BCRA fecha los datos mensuales a fin de mes)."""
+    return [(fecha[:8] + "01", valor) for fecha, valor in puntos]
+
+
+def _mes_anterior(mes):
+    anio, m = int(mes[:4]), int(mes[5:7])
+    anio, m = (anio - 1, 12) if m == 1 else (anio, m - 1)
+    return f"{anio:04d}-{m:02d}"
+
+
+def encadenar_variaciones(puntos):
+    """Convierte variaciones % mensuales en un índice (primer mes = 100)."""
+    indice, salida = 100.0, []
+    for fecha, variacion in puntos:
+        indice *= 1 + variacion / 100
+        salida.append((fecha, indice))
+    return salida
+
+
+def variacion_pct(puntos):
+    """Variación % contra el período anterior (solo si es el mes inmediatamente anterior)."""
+    salida = []
+    for (f0, v0), (f1, v1) in zip(puntos, puntos[1:]):
+        if _mes_anterior(f1[:7]) == f0[:7] and v0:
+            salida.append((f1, (v1 / v0 - 1) * 100))
+    return salida
+
+
+def deflactar(puntos, ipc):
+    """Pasa valores nominales a 'pesos de hoy' (del último mes con IPC).
+
+    ipc: lista de (fecha, índice) mensual. Para meses posteriores al último IPC
+    se usa el último disponible.
+    """
+    if not ipc:
+        raise ValueError("No hay índice de precios para ajustar por inflación")
+    por_mes = {fecha[:7]: valor for fecha, valor in ipc}
+    meses = sorted(por_mes)
+    ultimo = por_mes[meses[-1]]
+    salida = []
+    for fecha, valor in puntos:
+        mes = fecha[:7]
+        if mes < meses[0]:
+            continue
+        if mes not in por_mes:
+            anteriores = [m for m in meses if m <= mes]
+            mes = anteriores[-1]
+        salida.append((fecha, valor * ultimo / por_mes[mes]))
+    return salida
+
+
+def suma_12m(puntos):
+    """Suma móvil de 12 meses; solo donde están los 12 meses consecutivos."""
+    por_mes = {fecha[:7]: valor for fecha, valor in puntos}
+    salida = []
+    for fecha, _ in puntos:
+        meses, mes = [], fecha[:7]
+        for _ in range(12):
+            meses.append(mes)
+            mes = _mes_anterior(mes)
+        if all(m in por_mes for m in meses):
+            salida.append((fecha, sum(por_mes[m] for m in meses)))
+    return salida
+
+
+def correr_meses(puntos, meses):
+    """Corre las fechas N meses (p.ej. -6 si la fuente fecha el dato al semestre siguiente)."""
+    salida = []
+    for fecha, valor in puntos:
+        total = int(fecha[:4]) * 12 + int(fecha[5:7]) - 1 + meses
+        salida.append((f"{total // 12:04d}-{total % 12 + 1:02d}{fecha[7:]}", valor))
+    return salida
+
+
+def escalar(puntos, factor):
+    return [(fecha, valor * factor) for fecha, valor in puntos]
+
+
+def base_100(puntos):
+    if not puntos:
+        return []
+    base = puntos[0][1]
+    return [(fecha, valor / base * 100) for fecha, valor in puntos]
+
+
+def combinar(a, b, operacion, tolerancia_dias=5):
+    """Combina dos series por fecha. Si b no tiene la fecha exacta, usa su
+    último valor dentro de 'tolerancia_dias' (p.ej. feriados distintos)."""
+    from datetime import date
+
+    def dia(f):
+        return date.fromisoformat(f)
+
+    b_ordenada = sorted(b)
+    salida, j = [], 0
+    for fecha, va in sorted(a):
+        while j + 1 < len(b_ordenada) and b_ordenada[j + 1][0] <= fecha:
+            j += 1
+        if not b_ordenada or b_ordenada[j][0] > fecha:
+            continue
+        fb, vb = b_ordenada[j]
+        if (dia(fecha) - dia(fb)).days > tolerancia_dias:
+            continue
+        if operacion == "resta":
+            salida.append((fecha, va - vb))
+        elif operacion == "brecha":
+            if vb:
+                salida.append((fecha, (va / vb - 1) * 100))
+        else:
+            raise ValueError(f"Operación desconocida: {operacion}")
+    return salida
+
+
+def aplicar(puntos, transformaciones, ipc=None):
+    """Aplica una lista de transformaciones por nombre, en orden."""
+    for nombre in transformaciones or []:
+        if nombre == "a_inicio_de_mes":
+            puntos = a_inicio_de_mes(puntos)
+        elif nombre == "encadenar_variaciones":
+            puntos = encadenar_variaciones(puntos)
+        elif nombre == "variacion_pct":
+            puntos = variacion_pct(puntos)
+        elif nombre == "deflactar":
+            puntos = deflactar(puntos, ipc)
+        elif nombre == "suma_12m":
+            puntos = suma_12m(puntos)
+        elif nombre == "base_100":
+            puntos = base_100(puntos)
+        elif nombre.startswith("correr_meses:"):
+            puntos = correr_meses(puntos, int(nombre.split(":", 1)[1]))
+        elif nombre.startswith("escalar:"):
+            puntos = escalar(puntos, float(nombre.split(":", 1)[1]))
+        else:
+            raise ValueError(f"Transformación desconocida: {nombre}")
+    return puntos

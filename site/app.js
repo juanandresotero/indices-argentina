@@ -1,0 +1,380 @@
+/* Argentina en números — arma la página a partir de data/resumen.json y data/series/*.json */
+"use strict";
+
+const REPO = "https://github.com/juanandresotero/indices-argentina/blob/main/";
+const GOBIERNOS = [
+  { nombre: "Macri", desde: "2015-12-10", hasta: "2019-12-10" },
+  { nombre: "Fernández", desde: "2019-12-10", hasta: "2023-12-10" },
+  { nombre: "Milei", desde: "2023-12-10", hasta: null },
+];
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+const estado = { resumen: null, porId: {}, series: {}, graficos: [], anios: 10 };
+
+/* ---------- utilidades ---------- */
+const $ = (sel, raiz = document) => raiz.querySelector(sel);
+const css = (nombre) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
+function el(tag, attrs = {}, ...hijos) {
+  const nodo = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") nodo.className = v;
+    else if (k === "text") nodo.textContent = v;
+    else nodo.setAttribute(k, v);
+  }
+  for (const h of hijos.flat()) if (h != null) nodo.append(h.nodeType ? h : document.createTextNode(h));
+  return nodo;
+}
+function numero(valor, decimales = 1) {
+  if (valor == null || Number.isNaN(valor)) return "—";
+  return valor.toLocaleString("es-AR", { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+}
+function periodo(fecha, frecuencia) {
+  const [a, m, d] = fecha.split("-").map(Number);
+  if (frecuencia === "diaria") return `${d} ${MESES[m - 1]} ${a}`;
+  if (frecuencia === "trimestral") return `${Math.floor((m - 1) / 3) + 1}º trim. ${a}`;
+  if (frecuencia === "semestral") return `${m <= 6 ? "1er" : "2º"} sem. ${a}`;
+  if (frecuencia === "anual") return String(a);
+  return `${MESES[m - 1]} ${a}`;
+}
+function esPorcentaje(ind) { return ind.unidad.trim().startsWith("%"); }
+
+/** Describe un cambio entre dos valores: texto, flecha y tono (bueno/malo/neutro). */
+function cambio(ind, desde, hasta) {
+  if (desde == null || hasta == null) return null;
+  const diff = hasta - desde;
+  let texto;
+  if (esPorcentaje(ind)) texto = `${diff >= 0 ? "+" : "−"}${numero(Math.abs(diff), 1)} pts`;
+  else if (desde > 0 && hasta > 0 && !ind.cambio_absoluto) texto = `${diff >= 0 ? "+" : "−"}${numero(Math.abs(diff / desde) * 100, 1)}%`;
+  else texto = `${diff >= 0 ? "+" : "−"}${numero(Math.abs(diff), ind.decimales ?? 1)} ${ind.unidad}`;
+  const direccion = diff > 0 ? "sube" : diff < 0 ? "baja" : null;
+  let tono = "neutro";
+  if (direccion && ind.mejor) tono = direccion === ind.mejor ? "bueno" : "malo";
+  const flecha = direccion === "sube" ? "▲" : direccion === "baja" ? "▼" : "＝";
+  const palabra = tono === "bueno" ? "mejoró" : tono === "malo" ? "empeoró" : "";
+  return { texto, tono, flecha, palabra };
+}
+function valorEn(puntos, fecha) {
+  let ultimo = null;
+  for (const p of puntos) { if (p[0] <= fecha) ultimo = p; else break; }
+  return ultimo;
+}
+async function cargarSerie(id) {
+  if (!estado.series[id]) {
+    estado.series[id] = fetch(`data/series/${id}.json`).then((r) => (r.ok ? r.json() : []));
+  }
+  return estado.series[id];
+}
+function enlaceCrudo(ind) {
+  if (!ind.datos_crudos) return null;
+  return ind.datos_crudos.startsWith("http") ? ind.datos_crudos : REPO + ind.datos_crudos;
+}
+
+/* ---------- encabezado, favoritos, destacados ---------- */
+function pintarEncabezado(r) {
+  const fecha = new Date(r.generado);
+  const atrasados = r.indicadores.filter((i) => !i.solo_comparacion && i.estado.atrasado).length;
+  $("#actualizado").textContent =
+    `Actualizado el ${fecha.toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" })} ` +
+    `a las ${fecha.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}` +
+    (atrasados ? ` · ${atrasados} indicadores con dato atrasado en la fuente` : "");
+}
+
+function marcaMC(ind) {
+  if (!ind.lo_destaca) return null;
+  const m = ind.lo_destaca === "M";
+  return el("span", { class: `marca ${m ? "m" : "c"}`, title: m ? "Lo destaca Milei" : "Contrapeso", text: ind.lo_destaca });
+}
+
+async function pintarFavoritos(r) {
+  const caja = $("#favoritos");
+  for (const id of r.favoritos) {
+    const ind = estado.porId[id];
+    if (!ind) continue;
+    const e = ind.estado;
+    const comparado = ind.frecuencia === "diaria" ? e.hace_un_anio?.[1] : e.anterior_valor;
+    const c = cambio(ind, comparado, e.ultimo_valor);
+    const lienzo = el("canvas", { "aria-hidden": "true" });
+    const tarjeta = el("a", { class: "tarjeta", href: `#g-${id}` },
+      el("span", { class: "nombre" }, ind.nombre, " ", marcaMC(ind)),
+      el("span", { class: "valor" }, numero(e.ultimo_valor, ind.decimales ?? 1), el("span", { class: "unidad", text: ind.unidad })),
+      c ? el("span", { class: `cambio ${c.tono}` },
+        `${c.flecha} ${c.texto} ${ind.frecuencia === "diaria" ? "vs. hace un año" : "vs. período anterior"}${c.palabra ? ` · ${c.palabra}` : ""}`) : null,
+      el("span", { class: "fecha" }, e.ultima_fecha ? periodo(e.ultima_fecha, ind.frecuencia) : "sin datos",
+        e.atrasado ? " · " : null, e.atrasado ? el("span", { class: "aviso-mini", text: "⚠ dato atrasado" }) : null),
+      el("div", { class: "mini" }, lienzo));
+    caja.append(tarjeta);
+    const puntos = await cargarSerie(id);
+    miniGrafico(lienzo, puntos);
+  }
+}
+
+function pintarDestacados(r) {
+  const lista = $("#destacados");
+  const iconos = { bueno: "▲", malo: "▼", alerta: "⚠", neutro: "•" };
+  const palabras = { bueno: "Mejora", malo: "Empeora", alerta: "Atención", neutro: "Dato" };
+  r.destacados.forEach((d, i) => {
+    const li = el("li", { class: d.tono, hidden: i >= 8 ? "" : null },
+      el("span", { class: "icono", "aria-label": palabras[d.tono], text: iconos[d.tono] }),
+      el("a", { href: `#g-${d.indicador}`, class: "texto-destacado", text: d.texto }));
+    lista.append(li);
+  });
+  if (r.destacados.length > 8) {
+    const boton = el("button", { class: "ver-mas", text: `Ver los ${r.destacados.length} destacados` });
+    boton.addEventListener("click", () => {
+      lista.querySelectorAll("li[hidden]").forEach((li) => li.removeAttribute("hidden"));
+      boton.remove();
+    });
+    lista.after(boton);
+  }
+}
+
+/* ---------- tarjetas de indicadores ---------- */
+function bloqueFuente(ind, fuentes) {
+  const f = fuentes[ind.fuente_id] || {};
+  const enlaces = (ind.enlaces || []).map((e) => el("li", {}, el("a", { href: e.url, target: "_blank", rel: "noopener", text: e.texto })));
+  const crudo = enlaceCrudo(ind);
+  if (crudo) enlaces.push(el("li", {}, el("a", { href: crudo, target: "_blank", rel: "noopener", text: "Datos crudos tal como los entrega la fuente" })));
+  return [
+    el("h4", { text: `Fuente: ${ind.fuente}` }),
+    el("p", {}, el("strong", { text: "Qué mide: " }), ind.que_mide || ind.descripcion),
+    ind.que_no_mide ? el("p", {}, el("strong", { text: "Qué NO mide / qué puede confundir: " }), ind.que_no_mide) : null,
+    f.nombre ? el("p", {}, el("strong", { text: `Qué tan confiable es: ${f.confiabilidad}. ` }), f.nota) : null,
+    enlaces.length ? el("ul", { class: "enlaces" }, enlaces) : null,
+  ];
+}
+
+function tablaGobiernos(ind, puntos, comparado) {
+  if (!puntos.length) return null;
+  const filas = GOBIERNOS.map((g) => {
+    let ini = valorEn(puntos, g.desde);
+    let aclaracion = "";
+    if (!ini && puntos[0][0] < (g.hasta || "9999")) { ini = puntos[0]; aclaracion = " primer dato"; }
+    const fin = g.hasta ? valorEn(puntos, g.hasta) : puntos[puntos.length - 1];
+    if (!ini || !fin || ini === fin) {
+      return el("tr", {}, el("td", { text: g.nombre }), el("td", { colspan: "3", class: "sin", text: "sin datos suficientes" }));
+    }
+    const c = cambio(ind, ini[1], fin[1]);
+    return el("tr", {},
+      el("td", { text: g.hasta ? g.nombre : `${g.nombre} (hasta hoy)` }),
+      el("td", { text: `${numero(ini[1], ind.decimales ?? 1)} (${periodo(ini[0], ind.frecuencia)}${aclaracion})` }),
+      el("td", { text: `${numero(fin[1], ind.decimales ?? 1)} (${periodo(fin[0], ind.frecuencia)})` }),
+      el("td", { class: `cambio ${c.tono}`, text: `${c.flecha} ${c.texto}${c.palabra ? ` ${c.palabra}` : ""}` }));
+  });
+  return el("details", { class: "tabla" },
+    el("summary", { text: "Cómo cambió con cada gobierno" }),
+    el("table", {},
+      el("thead", {}, el("tr", {}, el("th", { text: "Gobierno" }), el("th", { text: "Al asumir" }), el("th", { text: "Al irse / hoy" }), el("th", { text: "Cambio" }))),
+      el("tbody", {}, filas)),
+    el("p", { class: "nota", text: "Compara el último dato disponible al asumir con el último al irse. No dice cuánto del cambio se debe a cada gobierno: también influyen la economía mundial, sequías, pandemia, etc." }),
+    comparado);
+}
+
+function tablaDatos(ind, puntos) {
+  const ultimos = puntos.slice(-24).reverse();
+  return el("details", { class: "tabla" },
+    el("summary", { text: "Ver los números (últimos 24 datos)" }),
+    el("table", {},
+      el("thead", {}, el("tr", {}, el("th", { text: "Período" }), el("th", { text: ind.unidad }))),
+      el("tbody", {}, ultimos.map((p) => el("tr", {}, el("td", { text: periodo(p[0], ind.frecuencia) }), el("td", { text: numero(p[1], ind.decimales ?? 1) }))))));
+}
+
+function tarjetaIndicador(ind, fuentes) {
+  const e = ind.estado;
+  const otro = ind.comparar_con ? estado.porId[ind.comparar_con] : null;
+  const comparadoCon = ind.frecuencia === "diaria" ? e.hace_un_anio : null;
+  const c = cambio(ind, comparadoCon ? comparadoCon[1] : e.anterior_valor, e.ultimo_valor);
+  const lienzo = el("canvas", { role: "img", "aria-label": `Gráfico de ${ind.nombre}` });
+  const caja = el("article", { class: "grafico", id: `g-${ind.id}` },
+    el("h3", {}, ind.nombre, " ", marcaMC(ind), ind.no_oficial ? el("span", { class: "etiqueta", text: "no oficial" }) : null),
+    el("p", { class: "linea-valor" },
+      el("strong", { text: `${numero(e.ultimo_valor, ind.decimales ?? 1)} ${ind.unidad}` }),
+      e.ultima_fecha ? ` · ${periodo(e.ultima_fecha, ind.frecuencia)}` : " · sin datos",
+      c ? " · " : null,
+      c ? el("span", { class: `cambio ${c.tono}`, text: `${c.flecha} ${c.texto} ${comparadoCon ? "vs. hace un año" : "vs. anterior"}${c.palabra ? ` (${c.palabra})` : ""}` }) : null),
+    el("p", { class: "desc", text: ind.descripcion }),
+    e.atrasado ? el("p", { class: "aviso", text: `⚠ Dato atrasado: la fuente no publicó lo esperado para un dato ${ind.frecuencia}. Se muestra el último dato bueno.` }) : null,
+    e.error ? el("p", { class: "error", text: `No se pudo actualizar hoy (${e.error}). Se muestra lo guardado.` }) : null,
+    el("div", { class: "lienzo" }, lienzo),
+    el("div", { class: "leyenda", hidden: otro ? null : "" }),
+    el("p", { class: "fuente" }, "Fuente: ",
+      ind.enlaces?.[0] ? el("a", { href: ind.enlaces[0].url, target: "_blank", rel: "noopener", text: ind.fuente }) : ind.fuente,
+      otro ? " · Compara con: " : null,
+      otro && otro.enlaces?.[0] ? el("a", { href: otro.enlaces[0].url, target: "_blank", rel: "noopener", text: otro.fuente }) : null,
+      " · Confiabilidad: ", (fuentes[ind.fuente_id] || {}).confiabilidad || "—"),
+    el("details", { class: "ficha" },
+      el("summary", { text: "Ficha: qué mide, qué no, qué tan confiable" }),
+      bloqueFuente(ind, fuentes),
+      otro ? el("div", { class: "otra-fuente" }, bloqueFuente(otro, fuentes)) : null,
+      ind.otras_formas ? el("p", {}, el("strong", { text: "Otras formas de medirlo: " }), ind.otras_formas) : null));
+  caja._indicador = ind;
+  caja._lienzo = lienzo;
+  return caja;
+}
+
+async function completarTarjeta(caja) {
+  if (caja._completa) return;
+  caja._completa = true;
+  const ind = caja._indicador;
+  const otro = ind.comparar_con ? estado.porId[ind.comparar_con] : null;
+  const puntos = await cargarSerie(ind.id);
+  const puntosOtro = otro ? await cargarSerie(otro.id) : null;
+  const series = [{ nombre: ind.fuente.split(" (")[0].split(";")[0], puntos, color: css("--serie-1") }];
+  if (otro && puntosOtro?.length) {
+    series.push({ nombre: otro.fuente.split(" - ")[0].split(" (")[0], puntos: puntosOtro, color: css("--serie-2") });
+    const leyenda = $(".leyenda", caja);
+    leyenda.hidden = false;
+    leyenda.replaceChildren(...series.map((s) => el("span", {}, el("i", { style: `background:${s.color}` }), s.nombre)));
+  }
+  if (!puntos.length) {
+    caja._lienzo.parentElement.replaceChildren(el("div", { class: "sin-datos", text: "Todavía no hay datos para este indicador." }));
+  } else {
+    graficoPrincipal(caja._lienzo, ind, series);
+  }
+  const ficha = $(".ficha", caja);
+  ficha.before(tablaGobiernos(ind, puntos, null));
+  ficha.after(tablaDatos(ind, puntos));
+}
+
+function pintarAreas(r) {
+  const contenedor = $("#areas");
+  const saltos = $("#saltos");
+  const observador = new IntersectionObserver((entradas) => {
+    for (const en of entradas) {
+      if (en.isIntersecting) { observador.unobserve(en.target); completarTarjeta(en.target); }
+    }
+  }, { rootMargin: "400px" });
+  for (const area of r.areas) {
+    const inds = r.indicadores.filter((i) => i.area === area.id && !i.solo_comparacion);
+    if (!inds.length) continue;
+    saltos.append(el("a", { href: `#a-${area.id}`, text: area.nombre }));
+    const grilla = el("div", { class: "grilla" });
+    for (const ind of inds) {
+      const tarjeta = tarjetaIndicador(ind, r.fuentes);
+      grilla.append(tarjeta);
+      observador.observe(tarjeta);
+    }
+    contenedor.append(el("section", { class: "area", id: `a-${area.id}` }, el("h2", { text: area.nombre }), grilla));
+  }
+}
+
+/* ---------- gráficos ---------- */
+const pluginGobiernos = {
+  id: "gobiernos",
+  beforeDatasetsDraw(chart) {
+    const { ctx, chartArea: a, scales: { x } } = chart;
+    ctx.save();
+    GOBIERNOS.forEach((g, i) => {
+      const x0 = Math.max(x.getPixelForValue(new Date(g.desde).getTime()), a.left);
+      const x1 = Math.min(g.hasta ? x.getPixelForValue(new Date(g.hasta).getTime()) : a.right, a.right);
+      if (x1 <= a.left || x0 >= a.right) return;
+      if (i % 2 === 0) { ctx.fillStyle = css("--banda"); ctx.fillRect(x0, a.top, x1 - x0, a.bottom - a.top); }
+      if (x1 - x0 > 46) {
+        ctx.fillStyle = css("--texto-2");
+        ctx.font = "11px system-ui, sans-serif";
+        ctx.fillText(g.nombre, x0 + 5, a.top + 12);
+      }
+    });
+    ctx.restore();
+  },
+};
+
+function recortar(puntos, anios) {
+  if (!puntos.length) return puntos;
+  const ultimo = new Date(puntos[puntos.length - 1][0]);
+  const corte = new Date(ultimo); corte.setFullYear(corte.getFullYear() - anios);
+  const corteIso = corte.toISOString().slice(0, 10);
+  let r = puntos.filter((p) => p[0] >= corteIso);
+  if (r.length > 700) { const paso = Math.ceil(r.length / 700); r = r.filter((_, i) => i % paso === 0 || i === r.length - 1); }
+  return r;
+}
+
+function graficoPrincipal(lienzo, ind, series) {
+  const decimales = ind.decimales ?? 1;
+  const ralo = series[0].puntos.length < 60;
+  const conjuntos = () => series.map((s) => ({
+    label: s.nombre,
+    data: recortar(s.puntos, estado.anios).map((p) => ({ x: new Date(p[0] + "T12:00:00").getTime(), y: p[1], f: p[0] })),
+    borderColor: s.color, backgroundColor: s.color, borderWidth: 2, tension: 0,
+    pointRadius: ralo || s.puntos.length < 60 ? 3 : 0, pointHoverRadius: 5,
+    pointBorderColor: css("--superficie"), pointBorderWidth: 1.5, spanGaps: true,
+  }));
+  const grafico = new Chart(lienzo, {
+    type: "line",
+    data: { datasets: conjuntos() },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false, normalized: true,
+      interaction: { mode: "nearest", axis: "x", intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: css("--superficie"), titleColor: css("--texto"), bodyColor: css("--texto"),
+          borderColor: css("--borde"), borderWidth: 1, padding: 10, displayColors: series.length > 1,
+          callbacks: {
+            title: (items) => periodo(items[0].raw.f, series.length > 1 && items[0].datasetIndex === 1 ? estado.porId[ind.comparar_con].frecuencia : ind.frecuencia),
+            label: (item) => `${series.length > 1 ? item.dataset.label + ": " : ""}${numero(item.raw.y, decimales)} ${ind.unidad}`,
+          },
+        },
+      },
+      scales: {
+        x: {
+          type: "time", time: { tooltipFormat: "yyyy-MM-dd" },
+          grid: { display: false }, border: { color: css("--borde") },
+          ticks: { color: css("--texto-2"), maxRotation: 0, autoSkipPadding: 18, font: { size: 11 } },
+        },
+        y: {
+          grid: { color: (c) => (c.tick.value === 0 ? css("--texto-2") : css("--grilla")) },
+          border: { display: false },
+          ticks: { color: css("--texto-2"), font: { size: 11 }, maxTicksLimit: 6,
+            callback: (v) => numero(v, Math.abs(v) < 10 && decimales > 0 ? 1 : 0) },
+        },
+      },
+    },
+    plugins: [pluginGobiernos],
+  });
+  grafico._recalcular = () => { grafico.data.datasets = conjuntos(); grafico.update("none"); };
+  estado.graficos.push(grafico);
+}
+
+function miniGrafico(lienzo, puntos) {
+  const datos = recortar(puntos, 10).map((p) => ({ x: new Date(p[0]).getTime(), y: p[1] }));
+  new Chart(lienzo, {
+    type: "line",
+    data: { datasets: [{ data: datos, borderColor: css("--serie-1"), borderWidth: 1.5, pointRadius: 0, tension: 0 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false, events: [],
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: { x: { type: "time", display: false }, y: { display: false } },
+    },
+  });
+}
+
+function prepararPeriodos() {
+  document.querySelectorAll(".periodos button").forEach((b) => {
+    b.addEventListener("click", () => {
+      estado.anios = Number(b.dataset.anios);
+      document.querySelectorAll(".periodos button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      estado.graficos.forEach((g) => g._recalcular());
+    });
+  });
+}
+
+/* ---------- inicio ---------- */
+async function iniciar() {
+  try {
+    const r = await fetch("data/resumen.json", { cache: "no-cache" }).then((x) => x.json());
+    estado.resumen = r;
+    r.indicadores.forEach((i) => (estado.porId[i.id] = i));
+    pintarEncabezado(r);
+    pintarDestacados(r);
+    prepararPeriodos();
+    pintarAreas(r);
+    await pintarFavoritos(r);
+    // Completa en segundo plano las tarjetas que todavía no se vieron.
+    for (const caja of document.querySelectorAll(".grafico")) await completarTarjeta(caja);
+  } catch (e) {
+    $("#actualizado").textContent = "No se pudieron cargar los datos. Probá recargar la página.";
+    console.error(e);
+  }
+}
+iniciar();

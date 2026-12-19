@@ -1,0 +1,151 @@
+"""Actualiza todos los indicadores: busca → guarda historial → transforma → valida → publica.
+
+Uso:  python scripts/actualizar.py            (todo)
+      python scripts/actualizar.py --sin-red  (recalcula con lo guardado, sin pedir datos)
+"""
+import json
+import sys
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+import calidad
+import destacados
+import fuentes
+import transformaciones
+
+RAIZ = Path(__file__).resolve().parent.parent
+CRUDOS = RAIZ / "datos" / "crudos"          # tu copia propia del historial, nunca se borra
+SALIDA = RAIZ / "site" / "data"
+DESDE_CRUDO = "2015-01-01"                   # un año extra para poder calcular sumas de 12 meses
+DESDE_MOSTRAR = "2016-01-01"
+
+
+def leer_json(ruta, defecto):
+    return json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else defecto
+
+
+def escribir_json(ruta, datos):
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    ruta.write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def redondear(valor):
+    return float(f"{valor:.6g}")
+
+
+def actualizar_crudo(ind, con_red):
+    """Pide datos nuevos y los fusiona con el historial guardado. Devuelve (puntos, error)."""
+    ruta = CRUDOS / f"{ind['id']}.json"
+    guardados = [tuple(p) for p in leer_json(ruta, [])]
+    if not con_red or ind["origen"]["tipo"] == "derivado":
+        return guardados, None
+    try:
+        buscar = fuentes.BUSCADORES[ind["origen"]["tipo"]]
+        if ind["origen"]["tipo"] == "csv":
+            nuevos = buscar(ind["origen"], DESDE_CRUDO, RAIZ)
+        else:
+            nuevos = buscar(ind["origen"], DESDE_CRUDO)
+        if not nuevos and guardados:
+            raise RuntimeError("la fuente respondió vacía")
+    except Exception as e:  # noqa: BLE001 — una fuente caída no frena al resto
+        return guardados, str(e)
+    if ind["origen"]["tipo"] == "csv":
+        puntos = sorted(nuevos)  # la planilla manual manda: si se corrige un valor, se corrige
+    else:
+        puntos = calidad.fusionar(guardados, nuevos)
+    escribir_json(ruta, puntos)
+    return puntos, None
+
+
+def procesar(ind, crudo, calculadas):
+    """Aplica transformaciones (o combina series) y filtra valores absurdos."""
+    origen = ind["origen"]
+    if origen["tipo"] == "derivado":
+        a, b = (calculadas.get(x, []) for x in origen["de"])
+        puntos = transformaciones.combinar(a, b, origen["operacion"])
+    else:
+        puntos = transformaciones.aplicar(crudo, ind.get("transformaciones"), calculadas.get("ipc_indice"))
+    puntos = [(f, v) for f, v in puntos if f >= DESDE_MOSTRAR or ind.get("oculto")]
+    buenos, descartados = calidad.filtrar_rango(puntos, ind["rango"])
+    return buenos, descartados
+
+
+def enlace_crudo(origen):
+    """Link directo a los datos tal como los entrega la fuente (para verificar)."""
+    tipo = origen["tipo"]
+    if tipo == "datos_gob":
+        return f"https://apis.datos.gob.ar/series/api/series/?ids={origen['serie']}&format=csv&limit=1000"
+    if tipo == "bcra":
+        return f"https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/{origen['variable']}"
+    if tipo == "argentinadatos":
+        return f"https://api.argentinadatos.com/v1/{origen['ruta']}"
+    if tipo == "fmi":
+        return f"https://api.imf.org/external/sdmx/2.1/data/{origen['flujo']}/{origen['clave']}?startPeriod=2016-01"
+    if tipo == "finanzas":
+        return fuentes.PAGINA_FINANZAS
+    if tipo == "csv":
+        return origen["archivo"]  # el sitio lo resuelve contra el repositorio
+    return None
+
+
+def resumen_estado(ind, puntos, error, descartados, hoy):
+    ultimo = puntos[-1] if puntos else None
+    hace_un_anio = None
+    if ultimo:
+        objetivo = f"{int(ultimo[0][:4]) - 1}{ultimo[0][4:]}"
+        previos = [p for p in puntos if p[0] <= objetivo]
+        hace_un_anio = previos[-1] if previos else None
+    return {
+        "ultima_fecha": ultimo[0] if ultimo else None,
+        "ultimo_valor": redondear(ultimo[1]) if ultimo else None,
+        "anterior_valor": redondear(puntos[-2][1]) if len(puntos) > 1 else None,
+        "hace_un_anio": [hace_un_anio[0], redondear(hace_un_anio[1])] if hace_un_anio else None,
+        "atrasado": calidad.esta_atrasado(ultimo[0] if ultimo else None, ind["frecuencia"], hoy),
+        "error": error,
+        "descartados": [[f, redondear(v)] for f, v in descartados][:5],
+    }
+
+
+def main(con_red=True):
+    catalogo = json.loads((RAIZ / "indicadores.json").read_text(encoding="utf-8"))
+    hoy = date.today()
+    calculadas, estados = {}, {}
+    # Primero las series base (el IPC interno primero), después las derivadas.
+    orden = sorted(catalogo["indicadores"],
+                   key=lambda i: (i["id"] != "ipc_indice", i["origen"]["tipo"] == "derivado"))
+    for ind in orden:
+        crudo, error = actualizar_crudo(ind, con_red)
+        try:
+            puntos, descartados = procesar(ind, crudo, calculadas)
+        except Exception as e:  # noqa: BLE001
+            puntos, descartados, error = [], [], f"{error or ''} {e}".strip()
+        calculadas[ind["id"]] = puntos
+        estados[ind["id"]] = resumen_estado(ind, puntos, error, descartados, hoy)
+        marca = "ERROR" if error else ("atrasado" if estados[ind["id"]]["atrasado"] else "ok")
+        print(f"{ind['id']:28} {len(puntos):5} puntos  último={estados[ind['id']]['ultima_fecha']}  {marca}"
+              + (f"  ({error})" if error else ""))
+
+    visibles = [i for i in catalogo["indicadores"] if not i.get("oculto")]
+    for ind in visibles:
+        escribir_json(SALIDA / "series" / f"{ind['id']}.json",
+                      [[f, redondear(v)] for f, v in calculadas[ind["id"]]])
+    publico = [{k: v for k, v in ind.items() if k not in ("origen", "transformaciones", "rango")}
+               | {"estado": estados[ind["id"]], "datos_crudos": enlace_crudo(ind["origen"])}
+               for ind in visibles]
+    escribir_json(SALIDA / "resumen.json", {
+        "generado": datetime.now(timezone.utc).isoformat(timespec="minutes"),
+        "areas": catalogo["areas"],
+        "favoritos": catalogo["favoritos"],
+        "fuentes": catalogo["fuentes"],
+        "indicadores": publico,
+        "destacados": destacados.generar(visibles, calculadas,
+                                         {"pobreza": 3, "inflacion_mensual": 1}),
+    })
+    errores = [i for i, e in estados.items() if e["error"]]
+    print(f"\nListo. {len(visibles)} indicadores, {len(errores)} con error: {', '.join(errores) or 'ninguno'}")
+    # Si fallan muchas fuentes a la vez, que la tarea falle para que llegue el mail de aviso.
+    return 1 if len(errores) > len(visibles) // 3 else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(con_red="--sin-red" not in sys.argv))

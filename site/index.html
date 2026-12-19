@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Argentina en números</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="encabezado">
+    <div>
+      <h1>Argentina en números</h1>
+      <p class="sub" id="actualizado">Cargando datos…</p>
+    </div>
+    <p class="leyenda-mc">
+      <span class="marca m">M</span> lo destaca Milei
+      <span class="marca c">C</span> contrapeso
+    </p>
+  </header>
+
+  <main>
+    <p class="objetivo"><strong>Objetivo:</strong> ver si Argentina realmente mejora o empeora con datos verificables,
+      sin depender solo de los indicadores que elige un gobierno. Por eso se muestran juntos los que destaca Milei
+      <span class="marca m">M</span> y los que completan la imagen <span class="marca c">C</span>, con avances y retrocesos,
+      y cada dato tiene su fuente, qué mide, qué no mide y qué tan confiable es.</p>
+    <section aria-labelledby="t-fav">
+      <h2 id="t-fav">Lo principal</h2>
+      <div class="favoritos" id="favoritos"></div>
+    </section>
+
+    <section aria-labelledby="t-dest" class="destacados-caja">
+      <h2 id="t-dest">Datos destacados</h2>
+      <p class="nota">Frases calculadas automáticamente con los números. Sin opinión.</p>
+      <ul class="destacados" id="destacados"></ul>
+    </section>
+
+    <nav class="barra" aria-label="Período y áreas">
+      <div class="periodos" role="group" aria-label="Período de los gráficos">
+        <button data-anios="10" aria-pressed="true">10 años</button>
+        <button data-anios="5" aria-pressed="false">5 años</button>
+        <button data-anios="2" aria-pressed="false">2 años</button>
+        <button data-anios="1" aria-pressed="false">1 año</button>
+      </div>
+      <div class="saltos" id="saltos"></div>
+    </nav>
+
+    <div id="areas"></div>
+  </main>
+
+  <footer class="pie">
+    <p><strong>Cómo leer esto.</strong> Las franjas grises en los gráficos marcan cada gobierno.
+      Los montos en pesos están "en pesos de hoy" (descontada la inflación) para poder comparar años.
+      <span class="aviso-mini">⚠ Dato atrasado</span> = la fuente no publicó lo esperado; se muestra el último dato bueno.</p>
+    <p><strong>Fuentes.</strong> INDEC, Ministerio de Economía, ANSES y Ciudad de Buenos Aires vía la API oficial
+      de Series de Tiempo (datos.gob.ar); Banco Central (API oficial); UCA (carga manual).
+      Dólar blue y riesgo país vienen de argentinadatos.com, una fuente comunitaria no oficial.</p>
+    <p class="nota">Se actualiza solo todos los días a las 8:00. Uso personal.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
