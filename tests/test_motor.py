@@ -89,6 +89,10 @@ class Calidad(unittest.TestCase):
         self.assertTrue(calidad.esta_atrasado("2026-08-01", "mensual", hoy))
         self.assertTrue(calidad.esta_atrasado(None, "diaria", hoy))
 
+    def test_proximo_dato(self):
+        self.assertEqual(calidad.proximo_dato("2026-09-01", "mensual", 55), "2026-12-27")
+        self.assertIsNone(calidad.proximo_dato("2026-12-18", "diaria"))
+
     def test_atrasado_respeta_el_rezago_de_cada_fuente(self):
         hoy = date(2026, 12, 19)
         # EMAE de septiembre (sale ~55 días después) todavía es el último esperable

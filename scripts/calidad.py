@@ -34,3 +34,13 @@ def esta_atrasado(ultima_fecha, frecuencia, hoy=None, rezago_dias=None):
     margen = 5 if frecuencia == "diaria" else 15
     limite = DIAS_PERIODO[frecuencia] * 2 + rezago + margen
     return (hoy - date.fromisoformat(ultima_fecha)).days > limite
+
+
+def proximo_dato(ultima_fecha, frecuencia, rezago_dias=None):
+    """Fecha estimada en que la fuente publica el próximo dato (para el contador)."""
+    from datetime import timedelta
+    rezago = REZAGO_TIPICO[frecuencia] if rezago_dias is None else rezago_dias
+    if frecuencia == "diaria":
+        return None
+    estimada = date.fromisoformat(ultima_fecha) + timedelta(days=DIAS_PERIODO[frecuencia] * 2 + rezago)
+    return estimada.isoformat()

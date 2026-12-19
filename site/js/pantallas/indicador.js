@@ -1,0 +1,155 @@
+/* Todo sobre un indicador: gráfico con filtros de fecha, estadísticas del período,
+   comparación de fuentes, gobiernos, ficha, números y contador al próximo dato. */
+import { el, numero, periodo, cambio, css, valorEn, restarMeses, RANGOS, GOBIERNOS, diasHasta, prefs, poner } from "../util.js";
+import { lineaTiempo } from "../graficos.js";
+import { serie } from "../datos.js";
+import { conGlosario } from "../glosario.js";
+import { marcaMC, chipEstado, abrirMenu } from "../tarjetas.js";
+
+const REPO = "https://github.com/juanandresotero/indices-argentina/blob/main/";
+
+function variacionAnual(puntos, esPct) {
+  const salida = [];
+  for (const [f, v] of puntos) {
+    const antes = valorEn(puntos, `${Number(f.slice(0, 4)) - 1}${f.slice(4)}`);
+    if (!antes || antes[0] < `${Number(f.slice(0, 4)) - 1}${f.slice(4, 7)}`) continue;
+    if (esPct) salida.push([f, v - antes[1]]);
+    else if (antes[1] > 0 && v > 0) salida.push([f, (v / antes[1] - 1) * 100]);
+  }
+  return salida;
+}
+
+function bloqueFuente(ind, fuentes) {
+  const f = fuentes[ind.fuente_id] || {};
+  const crudo = ind.datos_crudos ? (ind.datos_crudos.startsWith("http") ? ind.datos_crudos : REPO + ind.datos_crudos) : null;
+  return el("div", { class: "ficha-bloque" },
+    el("h4", {}, conGlosario(ind.fuente)),
+    el("p", {}, el("strong", { text: "Qué mide. " }), conGlosario(ind.que_mide || ind.descripcion)),
+    ind.que_no_mide ? el("p", {}, el("strong", { text: "Qué no mide / qué puede confundir. " }), conGlosario(ind.que_no_mide)) : null,
+    f.nombre ? el("p", {}, el("strong", { text: `Confiabilidad: ${f.confiabilidad}. ` }), conGlosario(f.nota)) : null,
+    el("ul", { class: "enlaces" },
+      (ind.enlaces || []).map((e) => el("li", {}, el("a", { href: e.url, target: "_blank", rel: "noopener", text: e.texto }))),
+      crudo ? el("li", {}, el("a", { href: crudo, target: "_blank", rel: "noopener", text: "Datos crudos, tal como los entrega la fuente" })) : null));
+}
+
+export async function pantallaIndicador(contenedor, r, id) {
+  const ind = r.indicadores.find((i) => i.id === id);
+  if (!ind) { poner(contenedor, el("div", { class: "vacio", text: "No encontré ese indicador." })); return; }
+  const otro = ind.comparar_con ? r.indicadores.find((i) => i.id === ind.comparar_con) : null;
+  const puntos = await serie(ind.id);
+  const puntosOtro = otro ? await serie(otro.id) : [];
+  const esPct = ind.unidad.trim().startsWith("%");
+  const estado = {
+    // Rango inicial según cada cuánto sale el dato: los semestrales/anuales necesitan años para verse.
+    rango: ["semestral", "anual"].includes(ind.frecuencia) ? "10A" : ind.frecuencia === "trimestral" ? "5A"
+      : ["1M", "6M"].includes(prefs().rango) ? "2A" : (prefs().rango || "5A"), desde: null, hasta: null,
+    vista: "nivel", comparar: Boolean(otro), gobiernos: true,
+  };
+
+  const lienzo = el("canvas", { role: "img", "aria-label": `Gráfico de ${ind.nombre}` });
+  const estadisticas = el("div", { class: "estadisticas-rango" });
+  const leyenda = el("div", { class: "leyenda" });
+  const inputDesde = el("input", { type: "date", min: puntos[0]?.[0], max: puntos.at(-1)?.[0], "aria-label": "Desde" });
+  const inputHasta = el("input", { type: "date", min: puntos[0]?.[0], max: puntos.at(-1)?.[0], "aria-label": "Hasta" });
+  const botonesRango = el("div", { class: "rango" }, [...RANGOS, { id: "Todo", meses: 999 }].map((rg) =>
+    el("button", { type: "button", "data-rango": rg.id, text: rg.id, onclick: () => { estado.rango = rg.id; estado.desde = estado.hasta = null; inputDesde.value = inputHasta.value = ""; dibujar(); } })));
+  const opciones = el("div", { class: "opciones-vista" },
+    el("button", { type: "button", class: "suave", "data-op": "vista", onclick: () => { estado.vista = estado.vista === "nivel" ? "anual" : "nivel"; dibujar(); } }),
+    otro ? el("button", { type: "button", class: "suave", "data-op": "comparar", onclick: () => { estado.comparar = !estado.comparar; dibujar(); } }) : null,
+    el("button", { type: "button", class: "suave", "data-op": "gobiernos", onclick: () => { estado.gobiernos = !estado.gobiernos; dibujar(); } }));
+
+  [inputDesde, inputHasta].forEach((i) => i.addEventListener("change", () => {
+    estado.desde = inputDesde.value || null; estado.hasta = inputHasta.value || null; estado.rango = null; dibujar();
+  }));
+
+  function filtrar(pts) {
+    if (!pts.length) return pts;
+    const fin = estado.hasta || pts.at(-1)[0];
+    const rg = RANGOS.find((x) => x.id === estado.rango);
+    const inicio = estado.desde || (rg ? restarMeses(pts.at(-1)[0], rg.meses) : "0000");
+    const r2 = pts.filter((p) => p[0] >= inicio && p[0] <= fin);
+    return r2.length >= 2 ? r2 : pts.filter((p) => p[0] <= fin).slice(-2);
+  }
+
+  function dibujar() {
+    const anual = estado.vista === "anual";
+    const base = anual ? variacionAnual(puntos, esPct) : puntos;
+    const visibles = filtrar(base);
+    const unidad = anual ? (esPct ? "pts vs. un año antes" : "% vs. un año antes") : ind.unidad;
+    const series = [{ nombre: ind.fuente.split(" (")[0].split(";")[0], puntos: visibles, color: css("--serie-1"), agua: true, frecuencia: ind.frecuencia }];
+    if (otro && estado.comparar && !anual) {
+      series.push({ nombre: otro.fuente.split(" - ")[0].split(" (")[0], puntos: filtrar(puntosOtro), color: css("--serie-2"), frecuencia: otro.frecuencia });
+    }
+    lineaTiempo(lienzo, series, { unidad, decimales: anual ? 1 : (ind.decimales ?? 1), gobiernos: estado.gobiernos, frecuencia: ind.frecuencia });
+    leyenda.replaceChildren(...(series.length > 1 ? series.map((s) => el("span", {}, el("i", { style: `background:${s.color}` }), s.nombre)) : []));
+    botonesRango.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rango === estado.rango)));
+    opciones.querySelector('[data-op="vista"]').textContent = anual ? "ver nivel" : "ver cambio anual";
+    opciones.querySelector('[data-op="gobiernos"]').textContent = estado.gobiernos ? "sin franjas de gobierno" : "con franjas de gobierno";
+    const bc = opciones.querySelector('[data-op="comparar"]');
+    if (bc) { bc.textContent = estado.comparar ? `sin ${otro.fuente.split(" - ")[0].split(" (")[0]}` : `comparar con ${otro.fuente.split(" - ")[0].split(" (")[0]}`; bc.disabled = anual; }
+    // Estadísticas del período elegido
+    if (visibles.length >= 2) {
+      const vals = visibles.map((p) => p[1]);
+      const max = visibles.reduce((a, p) => (p[1] > a[1] ? p : a)), min = visibles.reduce((a, p) => (p[1] < a[1] ? p : a));
+      const prom = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const c = anual ? null : cambio(ind, visibles[0][1], visibles.at(-1)[1]);
+      const d = anual ? 1 : (ind.decimales ?? 1);
+      estadisticas.replaceChildren(
+        dato("En el período", c ? `${c.flecha} ${c.texto}` : "—", c?.tono),
+        dato("Máximo", `${numero(max[1], d)}`, null, periodo(max[0], ind.frecuencia)),
+        dato("Mínimo", `${numero(min[1], d)}`, null, periodo(min[0], ind.frecuencia)),
+        dato("Promedio", numero(prom, d), null, `${visibles.length} datos`));
+    }
+  }
+  const dato = (rotulo, valor, tono, sub) => el("div", { class: "dato" }, el("span", { class: "rotulo", text: rotulo }),
+    el("strong", { class: tono ? `cambio ${tono}` : "", text: valor }), sub ? el("span", { class: "sub", text: sub }) : null);
+
+  // Gobiernos
+  const filasGob = GOBIERNOS.map((g) => {
+    let ini = valorEn(puntos, g.desde), acl = "";
+    if (!ini && puntos.length && puntos[0][0] < (g.hasta || "9999")) { ini = puntos[0]; acl = ", primer dato"; }
+    const fin = g.hasta ? valorEn(puntos, g.hasta) : puntos.at(-1);
+    if (!ini || !fin || ini === fin) return el("tr", {}, el("td", { text: g.nombre }), el("td", { colspan: "3", class: "sin", text: "sin datos suficientes" }));
+    const c = cambio(ind, ini[1], fin[1]);
+    return el("tr", {}, el("td", { text: g.hasta ? g.nombre : `${g.nombre} (hoy)` }),
+      el("td", { text: `${numero(ini[1], ind.decimales ?? 1)} (${periodo(ini[0], ind.frecuencia)}${acl})` }),
+      el("td", { text: `${numero(fin[1], ind.decimales ?? 1)} (${periodo(fin[0], ind.frecuencia)})` }),
+      el("td", { class: `cambio ${c.tono}`, text: `${c.flecha} ${c.texto}` }));
+  });
+
+  const reglas = (r.reglas_cruce || []).filter((g) => g.a === ind.id || g.b === ind.id);
+  const proximo = ind.estado.proximo_dato;
+  const dias = proximo ? diasHasta(proximo) : null;
+
+  poner(contenedor, 
+    el("a", { href: "#/indicadores", class: "volver", text: "← indicadores" }),
+    el("div", { class: "cabecera-indicador" },
+      el("div", {},
+        el("h1", { class: "titulo-pantalla chico" }, ind.nombre, marcaMC(ind), ind.no_oficial ? el("span", { class: "etiqueta", text: "no oficial" }) : null),
+        el("p", { class: "valor-gigante" }, numero(ind.estado.ultimo_valor, ind.decimales ?? 1), el("span", { class: "unidad", text: ind.unidad })),
+        chipEstado(ind),
+        el("p", { class: "desc" }, conGlosario(ind.descripcion))),
+      el("div", { class: "lado" },
+        dias != null ? el("div", { class: "contador-grande" }, el("span", { class: "rotulo", text: "próximo dato" }),
+          el("strong", { text: dias > 0 ? `~${dias} días` : dias === 0 ? "hoy" : `demorado ${-dias} días` }),
+          el("span", { class: "sub", text: `estimado ${proximo}` })) : el("div", { class: "contador-grande" }, el("span", { class: "rotulo", text: "se actualiza" }), el("strong", { text: "todos los días" })),
+        el("button", { type: "button", class: "suave", text: "opciones ⋯", onclick: () => abrirMenu(ind) }))),
+    ind.estado.atrasado ? el("p", { class: "aviso", text: `Dato atrasado: la fuente no publicó lo esperado para un dato ${ind.frecuencia}. Se muestra el último dato bueno.` }) : null,
+    el("section", { class: "bloque grafico-grande" },
+      el("div", { class: "controles" }, botonesRango, el("div", { class: "fechas" }, "desde ", inputDesde, " hasta ", inputHasta)),
+      opciones,
+      el("div", { class: "lienzo alto" }, lienzo), leyenda, estadisticas),
+    el("section", { class: "bloque" }, el("h2", { text: "Con cada gobierno" }),
+      el("table", { class: "tabla" }, el("thead", {}, el("tr", {}, el("th"), el("th", { text: "Al asumir" }), el("th", { text: "Al irse / hoy" }), el("th", { text: "Cambio" }))), el("tbody", {}, filasGob)),
+      el("p", { class: "nota", text: "Último dato al asumir vs. último al irse. No dice cuánto se debe a cada gobierno: también pesan el mundo, las sequías, la pandemia." })),
+    el("section", { class: "bloque" }, el("h2", { text: "Ficha" }),
+      bloqueFuente(ind, r.fuentes),
+      otro ? el("div", { class: "otra-fuente" }, el("p", { class: "rotulo", text: "segunda fuente para chequear" }), bloqueFuente(otro, r.fuentes)) : null,
+      ind.otras_formas ? el("p", {}, el("strong", { text: "Otras formas de medirlo. " }), conGlosario(ind.otras_formas)) : null),
+    reglas.length ? el("section", { class: "bloque" }, el("h2", { text: "Se vigila junto con" }),
+      el("ul", { class: "reglas" }, reglas.map((g) => el("li", {}, el("a", { href: `#/indicador/${g.a === ind.id ? g.b : g.a}`, text: g.texto }))))) : null,
+    el("details", { class: "bloque mas" }, el("summary", { text: "Los números (últimos 36 datos)" }),
+      el("table", { class: "tabla" }, el("thead", {}, el("tr", {}, el("th", { text: "Período" }), el("th", { text: ind.unidad }))),
+        el("tbody", {}, puntos.slice(-36).reverse().map((p) => el("tr", {}, el("td", { text: periodo(p[0], ind.frecuencia) }), el("td", { text: numero(p[1], ind.decimales ?? 1) })))))));
+  dibujar();
+}

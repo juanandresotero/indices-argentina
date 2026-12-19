@@ -110,6 +110,7 @@ def resumen_estado(ind, puntos, error, descartados, hoy):
         "anterior_valor": redondear(puntos[-2][1]) if len(puntos) > 1 else None,
         "hace_un_anio": [hace_un_anio[0], redondear(hace_un_anio[1])] if hace_un_anio else None,
         "atrasado": calidad.esta_atrasado(ultimo[0] if ultimo else None, ind["frecuencia"], hoy, ind.get("rezago_dias")),
+        "proximo_dato": calidad.proximo_dato(ultimo[0], ind["frecuencia"], ind.get("rezago_dias")) if ultimo else None,
         "error": error,
         "descartados": [[f, redondear(v)] for f, v in descartados][:5],
     }
@@ -166,6 +167,7 @@ def main(con_red=True):
         "favoritos": catalogo["favoritos"],
         "fuentes": catalogo["fuentes"],
         "indicadores": publico,
+        "reglas_cruce": catalogo.get("contradicciones", []),
         "contradicciones": contradicciones.evaluar(catalogo.get("contradicciones", []), visibles, calculadas),
         "destacados": destacados.generar(visibles, calculadas,
                                          {"pobreza": 3, "inflacion_mensual": 1}),

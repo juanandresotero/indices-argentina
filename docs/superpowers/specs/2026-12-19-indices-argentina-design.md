@@ -58,3 +58,25 @@ fuentes cuando existen dos. Después se suman otros países.
 - datos.gob.ar va atrasado varios meses respecto del INDEC/Economía en algunas series
   (p.ej. fiscal): se ve como "dato atrasado". Mejora futura: leer INDEC/Economía directo.
 - Deuda pública detallada y pobreza UCA dependen de archivos no automatizables vía API.
+
+## v2 (2026-12-19, tarde) — de página larga a app
+Pedido del usuario: estilo app con menú, agua y piedra, gestos, detalle por indicador, pulso del país,
+nota por gobierno, zona roja, contradicciones, estadísticas con muestra configurable, botón de país,
+glosario tocable, futuro con IA e inversiones.
+
+- **Navegación**: menú inferior flotante (Resumen · Indicadores · Alertas · Análisis · Futuro), rutas por `#/...`.
+- **Pulso del país**: promedio de puntajes z (cada indicador guía vs. su propia historia desde 2016, con el signo
+  dado vuelta si "mejor" es bajar). Calculado en el navegador.
+- **Nota por gobierno** (0-10): cambio en desvíos de cada indicador entre inicio y fin (o hoy), recortado a ±2;
+  pesos ajustables por el usuario; desglose visible. Se calcula igual para Macri, Fernández y Milei.
+  Decisión: se aceptó hacerla con transparencia total, tras objetar una nota de pesos fijos.
+- **Gestos** en tarjetas: derecha = destacar; izquierda = bajar prioridad; mantener apretado = menú
+  (prioridad, fijar en resumen, contador al próximo dato, seguir desde hoy, ocultar, copiar con fuente).
+  Preferencias en localStorage del dispositivo.
+- **Estadísticas cruzadas**: muestra de 2 meses a 10 años; ranking de cambios en desvíos, correlaciones
+  ≥ 0,8 (con aviso de que no implican causa), contradicciones evaluadas en la ventana elegida.
+- **Futuro**: pronósticos FMI 1-5 años y REM; lectura con IA (scripts/ia.py, Claude Opus 5.5, salida estructurada,
+  solo si existe el secreto ANTHROPIC_API_KEY, una vez por día); "para pensar inversiones" con datos y escenarios
+  generales — explícitamente NO recomendaciones.
+- **Fuentes directas**: INDEC (EMAE, ICA, salarios, EPH), Trabajo (SIPA) y Hacienda completan lo que falta en
+  datos.gob.ar. Hacienda (mecon.gob.ar) no responde desde GitHub (EE.UU.): esos meses dependen de datos.gob.ar.

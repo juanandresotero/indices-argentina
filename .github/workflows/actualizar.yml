@@ -32,7 +32,7 @@ jobs:
           python-version: "3.12"
 
       - name: Instalar dependencias (para leer los Excel oficiales)
-        run: pip install openpyxl==3.1.5 xlrd==2.0.1
+        run: pip install openpyxl==3.1.5 xlrd==2.0.1 anthropic
 
       - name: Pruebas
         run: python -m unittest discover -s tests -v
@@ -40,6 +40,11 @@ jobs:
       - name: Buscar datos nuevos
         timeout-minutes: 25
         run: python scripts/actualizar.py
+
+      - name: Lectura con IA (solo si está cargada la clave ANTHROPIC_API_KEY)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python scripts/ia.py
 
       - name: Guardar historial en el repositorio
         run: |
