@@ -2,7 +2,7 @@
    Al tocarlo se abre en abanico con las secciones. En el inicio no aparece: ahí la escena ya lleva a todo. */
 import { el } from "./util.js";
 import { icono } from "./iconos.js";
-import { anillo } from "./formas.js";
+import { solChico } from "./paisaje.js";
 
 const DESTINOS = [["inicio", "Inicio", "#/"], ["indicadores", "Datos", "#/s/indicadores"], ["alertas", "Alertas", "#/s/alertas"],
   ["analisis", "Análisis", "#/s/analisis"], ["futuro", "Futuro", "#/s/futuro"]];
@@ -11,7 +11,7 @@ export function crearNavegacion(tonos, rojas) {
   const nav = el("nav", { class: "orbita", "aria-label": "Secciones" });
   const velo = el("div", { class: "o-velo", "aria-hidden": "true" });
   const orbe = el("button", { type: "button", class: "o-orbe", "aria-label": "Menú: secciones", "aria-expanded": "false" });
-  orbe.innerHTML = `<svg viewBox="0 0 56 56" aria-hidden="true">${anillo(tonos)}</svg>`;
+  orbe.innerHTML = `<svg viewBox="0 0 56 56" aria-hidden="true">${solChico(tonos)}</svg>`;
   const cerrar = () => { nav.classList.remove("abierta"); orbe.setAttribute("aria-expanded", "false"); };
   const petalos = DESTINOS.map(([ic, nombre, hash], i) => {
     const ang = (-72 + i * 36) * Math.PI / 180, R = 112;

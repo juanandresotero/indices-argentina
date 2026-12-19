@@ -2,6 +2,7 @@
 import { el, numero, prefs, RANGOS, css, periodo, recortar, poner } from "../util.js";
 import { registrarFavoritosBase, entendimiento, abrirMenu } from "../tarjetas.js";
 import { datoVisual, forma, trazo, colorTono } from "../formas.js";
+import { paisaje, ANCHO, ALTO } from "../paisaje.js";
 import { senalesRojas } from "./alertas.js";
 import { lineaTiempo, mini } from "../graficos.js";
 import { calcularPulso, calcularNotas, textoPulso } from "../pulso.js";
@@ -29,50 +30,7 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const tonoNota = (n) => (n == null ? "quieto" : n >= 5.5 ? "bueno" : n <= 4.5 ? "malo" : "neutro");
 
 /* La escena se diseña en 390 × 560 y se escala al tamaño de cada pantalla. */
-const ANCHO = 390, ALTO = 560;
 
-function etiqueta(x, lado, y) {
-  return `<a class="e-etq ${lado}" href="#/indicador/${x.id}" style="top:${y}px">
-    <span class="e-forma">${forma(x)}</span>
-    <span class="n">${esc(x.nombre)}</span>
-    <span class="v">${x.valor}<small> ${esc(x.unidadCorta)}</small></span>
-    <span class="c t-${x.tono}">${x.simbolo} ${esc(x.cambio)}</span></a>`;
-}
-
-function escena(d) {
-  const cx = ANCHO / 2, cy = 212, r = 56, filas = [cy - 134, cy, cy + 134];
-  const punto = (ang, rr) => [cx + rr * Math.sin(ang), cy - rr * Math.cos(ang)];
-  let gajos = "", etiquetas = "";
-  d.seis.forEach((x, i) => {
-    const paso = 360 / d.seis.length;
-    const a0 = (i * paso + 3) * Math.PI / 180, a1 = ((i + 1) * paso - 3) * Math.PI / 180;
-    const [x0, y0] = punto(a0, r), [x1, y1] = punto(a1, r);
-    gajos += `<a href="#/indicador/${x.id}" aria-label="${esc(x.nombre)}"><path class="gajo" d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="${colorTono(x.tono)}" stroke-width="18"/></a>`;
-    const der = i < 3;
-    etiquetas += etiqueta(x, der ? "der" : "izq", der ? filas[i] : filas[5 - i]);
-  });
-  // Pulso: el pasado llega a "hoy" y desde ahí se abre el abanico del futuro (incierto: no es un pronóstico)
-  const H = 120, hoyX = 262;
-  const t = trazo(d.pulso.map((p) => p[1]), "sube", 14, hoyX, 30, 92, 2.4);
-  const [hx, hy] = t.ultimo;
-  const lila = css("--pastel");
-  const linea = `<svg viewBox="0 0 ${ANCHO} ${H}" width="${ANCHO}" height="${H}">
-    <defs><linearGradient id="e-fut" x1="0" x2="1"><stop offset="0" stop-color="${lila}" stop-opacity=".45"/><stop offset="1" stop-color="${lila}" stop-opacity=".04"/></linearGradient></defs>
-    <a href="#/pulso" aria-label="Pulso del país"><rect x="0" y="0" width="${hx}" height="${H}" fill="transparent"/>${t.svg}</a>
-    <a href="#/s/futuro" aria-label="Futuro"><path d="M${hx} ${hy} L${ANCHO} ${hy - 44} L${ANCHO} ${hy + 44} Z" fill="url(#e-fut)"/>
-      <path d="M${hx} ${hy} L${ANCHO} ${hy - 6}" stroke="${lila}" stroke-width="2" stroke-dasharray="3 5" fill="none"/>
-      <text x="${hx + 30}" y="${hy - 26}" class="e-fut-txt">futuro ✦</text></a>
-    <circle cx="${hx}" cy="${hy}" r="5" fill="${css("--fondo")}" stroke="${css("--tinta")}" stroke-width="2"/>
-    <text x="${hx}" y="${hy + 20}" text-anchor="middle" class="e-hoy">hoy</text></svg>`;
-  return `<p class="e-sobre">cómo viene el país</p>
-    <svg class="e-rueda" viewBox="0 0 ${ANCHO} ${ALTO}" width="${ANCHO}" height="${ALTO}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${css("--superficie-2")}" stroke-width="8"/>${gajos}</svg>
-    <a class="e-centro" href="#/s/analisis" style="top:${cy}px"><span class="v t-${d.tonoNota}">${d.nota}</span><small>nota · ${esc(d.gobierno)}</small><em>análisis ›</em></a>
-    <a class="e-alerta" href="#/s/alertas" style="left:${cx}px;top:${cy - r - 44}px"><b>${d.rojas}</b><span>alertas</span></a>
-    <span class="e-hilo" style="left:${cx - 1}px;top:${cy - r - 20}px"></span>
-    ${etiquetas}
-    <a class="e-balance" href="#/balance" style="top:${cy + 196}px">en ${d.dias} días <b class="t-bueno">↗ ${d.buenos}</b> mejoraron · <b class="t-malo">↘ ${d.malos}</b> empeoraron</a>
-    <div class="e-linea" style="top:${cy + 224}px"><span class="e-linea-txt">pulso del país · <b>${esc(d.textoPulso)}</b></span>${linea}</div>`;
-}
 
 /** Hoja de abajo con todos los datos, por área. Se sube tocándola o arrastrándola. */
 function hojaDatos(r, visibles, series) {
@@ -129,14 +87,18 @@ export async function pantallaInicio(contenedor, r) {
     dias, buenos: g.bueno.length, malos: g.malo.length, rojas: senalesRojas(r).length,
     seis: [...fijos, ...extra].slice(0, 6).map((ind) => datoVisual(ind, series[ind.id] || [])),
   };
+  // Los datos que el paisaje dibuja, cada uno en su lugar
+  d.claves = Object.fromEntries(["inflacion_mensual", "riesgo_pais", "pobreza", "salario_real", "emae", "resultado_financiero"]
+    .map((id) => visibles.find((i) => i.id === id)).filter(Boolean).map((ind) => [ind.id, datoVisual(ind, series[ind.id] || [])]));
+  d.notaNum = n;
   const caja = el("div", { class: "escena" });
-  caja.innerHTML = escena(d);
+  caja.innerHTML = paisaje(d);
   const marco = el("div", { class: "marco-escena" }, caja);
   poner(contenedor, marco, hojaDatos(r, visibles, series));
   ajustarEscala(caja);
   cajaActual = caja;
-  // Mantener apretado una etiqueta abre sus opciones (destacar, fijar, contador…)
-  caja.querySelectorAll(".e-etq").forEach((a) => {
+  // Mantener apretado un dato del paisaje abre sus opciones (destacar, fijar, contador…)
+  caja.querySelectorAll('a[href^="#/indicador/"]').forEach((a) => {
     const ind = visibles.find((i) => a.getAttribute("href").endsWith(`/${i.id}`));
     let t = null;
     a.addEventListener("contextmenu", (e) => { e.preventDefault(); abrirMenu(ind); });

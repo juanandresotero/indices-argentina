@@ -13,6 +13,9 @@ export const paises = () => json("data/paises.json");
 export const ia = () => json("data/ia.json");
 export const serie = async (id) => (await json(`data/series/${id}.json`)) || [];
 
+/** Historia larga (un dato por mes desde 2002) si existe; si no, la serie normal. */
+export const historia = async (id) => (await json(`data/historia/${id}.json`)) || serie(id);
+
 /** Todas las series visibles (para el pulso y las estadísticas cruzadas). */
 export async function todasLasSeries(indicadores) {
   const pares = await Promise.all(indicadores.map(async (i) => [i.id, await serie(i.id)]));

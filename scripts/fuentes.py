@@ -50,10 +50,17 @@ def inicio_de_trimestre(d):
 
 def datos_gob(origen, desde):
     """API Series de Tiempo del gobierno (datos.gob.ar)."""
-    params = urllib.parse.urlencode({"ids": origen["serie"], "format": "json",
-                                     "limit": 1000, "start_date": desde})
-    d = pedir_json(f"https://apis.datos.gob.ar/series/api/series/?{params}")
-    return [(f, v) for f, v in d["data"] if v is not None]
+    # Devuelve hasta 1000 datos por pedido: las series diarias largas vienen en varias páginas.
+    puntos, inicio = [], 0
+    while True:
+        params = urllib.parse.urlencode({"ids": origen["serie"], "format": "json",
+                                         "limit": 1000, "start": inicio, "start_date": desde})
+        d = pedir_json(f"https://apis.datos.gob.ar/series/api/series/?{params}")
+        puntos += [(f, v) for f, v in d["data"] if v is not None]
+        if len(d["data"]) < 1000 or inicio > 20000:
+            break
+        inicio += 1000
+    return puntos
 
 
 def bcra(origen, desde):

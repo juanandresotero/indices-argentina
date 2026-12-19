@@ -19,8 +19,9 @@ import transformaciones
 RAIZ = Path(__file__).resolve().parent.parent
 CRUDOS = RAIZ / "datos" / "crudos"          # tu copia propia del historial, nunca se borra
 SALIDA = RAIZ / "site" / "data"
-DESDE_CRUDO = "2015-01-01"                   # un año extra para poder calcular sumas de 12 meses
-DESDE_MOSTRAR = "2016-01-01"
+DESDE_CRUDO = "2001-01-01"                   # historia larga (para comparar el mismo mes en distintos años desde 2002)
+DESDE_MOSTRAR = "2016-01-01"                 # lo que usa la app en gráficos, pulso y nota
+DESDE_HISTORIA = "2002-01-01"
 
 
 def leer_json(ruta, defecto):
@@ -66,17 +67,27 @@ def actualizar_crudo(ind, con_red):
     return puntos, None
 
 
-def procesar(ind, crudo, calculadas):
-    """Aplica transformaciones (o combina series) y filtra valores absurdos."""
+def procesar(ind, crudo, completas):
+    """Aplica transformaciones (o combina series) y filtra valores absurdos.
+    Devuelve (lo que se muestra desde 2016, la historia completa, descartados recientes)."""
     origen = ind["origen"]
     if origen["tipo"] == "derivado":
-        a, b = (calculadas.get(x, []) for x in origen["de"])
+        a, b = (completas.get(x, []) for x in origen["de"])
         puntos = transformaciones.combinar(a, b, origen["operacion"])
     else:
-        puntos = transformaciones.aplicar(crudo, ind.get("transformaciones"), calculadas.get("ipc_indice"))
-    puntos = [(f, v) for f, v in puntos if f >= DESDE_MOSTRAR or ind.get("oculto")]
-    buenos, descartados = calidad.filtrar_rango(puntos, ind["rango"])
-    return buenos, descartados
+        puntos = transformaciones.aplicar(crudo, ind.get("transformaciones"), completas.get("ipc_indice"))
+    todos, descartados = calidad.filtrar_rango(puntos, ind["rango"])
+    mostrar = [(f, v) for f, v in todos if f >= DESDE_MOSTRAR or ind.get("oculto")]
+    return mostrar, todos, [(f, v) for f, v in descartados if f >= DESDE_MOSTRAR]
+
+
+def historia_mensual(puntos):
+    """Un dato por mes (el último de cada mes), desde 2002: para comparar el mismo mes en distintos años."""
+    por_mes = {}
+    for f, v in puntos:
+        if f >= DESDE_HISTORIA:
+            por_mes[f[:7]] = (f, v)
+    return [[f, redondear(v)] for f, v in sorted(por_mes.values())]
 
 
 def enlace_crudo(origen):
@@ -140,17 +151,18 @@ def actualizar_extras():
 def main(con_red=True):
     catalogo = json.loads((RAIZ / "indicadores.json").read_text(encoding="utf-8"))
     hoy = date.today()
-    calculadas, estados = {}, {}
+    calculadas, completas, estados = {}, {}, {}
     # Primero las series base (el IPC interno primero), después las derivadas.
     orden = sorted(catalogo["indicadores"],
                    key=lambda i: (i["id"] != "ipc_indice", i["origen"]["tipo"] == "derivado"))
     for ind in orden:
         crudo, error = actualizar_crudo(ind, con_red)
         try:
-            puntos, descartados = procesar(ind, crudo, calculadas)
+            puntos, todos, descartados = procesar(ind, crudo, completas)
         except Exception as e:  # noqa: BLE001
-            puntos, descartados, error = [], [], f"{error or ''} {e}".strip()
+            puntos, todos, descartados, error = [], [], [], f"{error or ''} {e}".strip()
         calculadas[ind["id"]] = puntos
+        completas[ind["id"]] = todos
         estados[ind["id"]] = resumen_estado(ind, puntos, error, descartados, hoy)
         marca = "ERROR" if error else ("atrasado" if estados[ind["id"]]["atrasado"] else "ok")
         print(f"{ind['id']:28} {len(puntos):5} puntos  último={estados[ind['id']]['ultima_fecha']}  {marca}"
@@ -160,6 +172,10 @@ def main(con_red=True):
     for ind in visibles:
         escribir_json(SALIDA / "series" / f"{ind['id']}.json",
                       [[f, redondear(v)] for f, v in calculadas[ind["id"]]])
+        # Historia larga solo si llega más atrás que lo que ya se muestra
+        larga = completas[ind["id"]]
+        if larga and larga[0][0] < DESDE_MOSTRAR:
+            escribir_json(SALIDA / "historia" / f"{ind['id']}.json", historia_mensual(larga))
     publico = [{k: v for k, v in ind.items() if k not in ("origen", "transformaciones", "rango", "extra_archivo")}
                | {"estado": estados[ind["id"]], "datos_crudos": enlace_crudo(ind["origen"])}
                | ({"extra": leer_json(RAIZ / ind["extra_archivo"], None)} if ind.get("extra_archivo") else {})

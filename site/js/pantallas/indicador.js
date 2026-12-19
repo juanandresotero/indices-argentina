@@ -2,7 +2,8 @@
    comparación de fuentes, gobiernos, ficha, números y contador al próximo dato. */
 import { el, numero, periodo, cambio, css, valorEn, restarMeses, RANGOS, GOBIERNOS, diasHasta, prefs, poner } from "../util.js";
 import { lineaTiempo } from "../graficos.js";
-import { serie } from "../datos.js";
+import { serie, historia } from "../datos.js";
+import { vistaMismoMes } from "../comparar.js";
 import { conGlosario } from "../glosario.js";
 import { marcaMC, chipEstado, abrirMenu, entendimiento, sello } from "../tarjetas.js";
 import { datoVisual, formaGrande, porAnio } from "../formas.js";
@@ -159,6 +160,12 @@ export async function pantallaIndicador(contenedor, r, id) {
     (() => {
       const anios = porAnio(datoVisual(ind, puntos));
       return anios ? el("section", { class: "bloque" }, el("h2", { text: "Año por año" }), conSvg(anios.svg), el("p", { class: "pie-forma", text: anios.pie })) : null;
+    })(),
+    (() => {
+      // Mismo mes en distintos años (con la historia larga, que llega a 2002 si la fuente la tiene)
+      const s = el("section", { class: "bloque" }, el("h2", { text: "Mismo mes, distintos años" }), el("p", { class: "cargando", text: "buscando la historia…" }));
+      historia(ind.id).then((larga) => s.lastChild.replaceWith(vistaMismoMes(ind, larga)));
+      return s;
     })(),
     el("section", { class: "bloque" }, el("h2", { text: "Con cada gobierno" }),
       el("table", { class: "tabla" }, el("thead", {}, el("tr", {}, el("th"), el("th", { text: "Al asumir" }), el("th", { text: "Al irse / hoy" }), el("th", { text: "Cambio" }))), el("tbody", {}, filasGob)),
