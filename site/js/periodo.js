@@ -1,23 +1,23 @@
 /* El plazo con el que se mira todo: si un dato "mejoró" o "empeoró" se decide comparando el último valor
-   contra el de hace 1 mes, 1 año, 2 años, desde que asumió el gobierno, 5 o 10 años.
-   Lo eligen la rueda del inicio y Ajustes; mueve juntos las flechas, los colores, el valle y el clima. */
-import { prefs, restarMeses, valorEn, GOBIERNOS } from "./util.js";
+   contra otro anterior. Opciones de la rueda del inicio (también en Ajustes):
+   - Por defecto (de fábrica, como siempre): cada dato contra su dato anterior; los diarios, contra hace un año.
+   - Últimos datos: todos contra su dato anterior (también los diarios: contra el día anterior).
+   - 1 mes, y de 1 a 12 años.
+   Mueve juntos las flechas, los colores, el valle y el clima. */
+import { prefs, restarMeses, valorEn } from "./util.js";
 import { historia } from "./datos.js";
 
-const gob = GOBIERNOS.at(-1);
 export const PERIODOS = [
+  { id: "def", corto: "Por defecto", cuando: "frente al dato anterior" },
+  { id: "ult", corto: "Últimos datos", cuando: "frente al dato anterior", meses: 1 },
   { id: "1m", corto: "1 mes", cuando: "frente al dato anterior", meses: 1 },
-  { id: "12", corto: "1 año", cuando: "en un año", meses: 12 },
-  { id: "24", corto: "2 años", cuando: "en 2 años", meses: 24 },
-  { id: "gob", corto: `desde ${gob.nombre}`, cuando: `desde que asumió ${gob.nombre}`, desde: gob.desde },
-  { id: "60", corto: "5 años", cuando: "en 5 años", meses: 60 },
-  { id: "120", corto: "10 años", cuando: "en 10 años", meses: 120 },
+  ...Array.from({ length: 12 }, (_, i) => ({ id: String(12 * (i + 1)), corto: i ? `${i + 1} años` : "1 año", cuando: i ? `en ${i + 1} años` : "en un año", meses: 12 * (i + 1) })),
 ];
-// Nombres viejos de la preferencia del clima (antes era solo para el cielo)
-const VIEJOS = { ultimo: "1m", 1: "12", 2: "24", 5: "60", gobierno: "gob" };
+// Nombres viejos (antes el plazo era solo para el clima, y hubo un "desde que asumió")
+const VIEJOS = { ultimo: "ult", 1: "12", 2: "24", 5: "60", gobierno: "36", gob: "36" };
 
 export function periodoActual() {
-  const p = prefs(), id = p.periodo ?? VIEJOS[p.climaPeriodo] ?? "1m";
+  const p = prefs(), id = VIEJOS[p.periodo] ?? p.periodo ?? VIEJOS[p.climaPeriodo] ?? "def";
   return PERIODOS.find((x) => x.id === id) || PERIODOS[0];
 }
 
@@ -36,18 +36,22 @@ function pedir(id) {
   }, 0);
 }
 
+const ANTERIOR = (e) => ({ valor: e.anterior_valor, cuando: "frente al dato anterior", rotulo: "vs. anterior" });
+const UN_ANIO = (e) => ({ valor: e.hace_un_anio?.[1], cuando: "en un año", rotulo: "en 1 año" });
+
 /** Contra qué valor se compara el dato en el plazo elegido, y cómo se dice ("en un año"). */
 export function baseEnPeriodo(ind) {
   const e = ind.estado, per = periodoActual(), diaria = ind.frecuencia === "diaria";
+  if (per.id === "def") return diaria ? UN_ANIO(e) : ANTERIOR(e);
+  if (per.id === "ult") return ANTERIOR(e);
   // 1 mes: para los datos mensuales (o más lentos) es el dato anterior; para los diarios, hace un mes
-  if (per.id === "1m" && !diaria) return { valor: e.anterior_valor, cuando: per.cuando, rotulo: "vs. anterior" };
-  if (per.id === "12") return { valor: e.hace_un_anio?.[1], cuando: per.cuando, rotulo: "en un año" };
-  const fecha = per.desde || restarMeses(e.ultima_fecha, per.meses);
+  if (per.id === "1m" && !diaria) return ANTERIOR(e);
+  if (per.id === "12") return UN_ANIO(e);
+  const fecha = restarMeses(e.ultima_fecha, per.meses);
   if (!historias[ind.id]) {
     pedir(ind.id);
-    // Mientras llega la historia, se usa lo de siempre
-    return diaria ? { valor: e.hace_un_anio?.[1], cuando: "en un año", rotulo: "en un año" } : { valor: e.anterior_valor, cuando: "frente al dato anterior", rotulo: "vs. anterior" };
+    return diaria ? UN_ANIO(e) : ANTERIOR(e); // mientras llega la historia, lo de siempre
   }
   const punto = valorEn(historias[ind.id], fecha);
-  return { valor: punto ? punto[1] : null, cuando: per.id === "1m" ? "en un mes" : per.cuando, rotulo: per.id === "1m" ? "en un mes" : per.corto };
+  return { valor: punto ? punto[1] : null, cuando: per.id === "1m" ? "en un mes" : per.cuando, rotulo: `en ${per.corto}` };
 }

@@ -10,6 +10,7 @@
 import { css, numero, recortar, cambio, valorEn, GOBIERNOS } from "./util.js";
 import { coloresPorTramo } from "./graficos.js";
 import { entendimiento } from "./tarjetas.js";
+import { baseEnPeriodo } from "./periodo.js";
 
 const NS = 'xmlns="http://www.w3.org/2000/svg"';
 export const colorTono = (t) => css(t === "bueno" ? "--linea-bueno" : t === "malo" ? "--linea-malo" : "--neutro");
@@ -18,13 +19,15 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 /** Todo lo que hace falta para dibujar un dato. */
 export function datoVisual(ind, puntos = []) {
   const lec = entendimiento(ind);
-  const base = ind.frecuencia === "diaria" ? ind.estado.hace_un_anio?.[1] : ind.estado.anterior_valor;
+  const b = baseEnPeriodo(ind), base = b.valor;
   const c = cambio(ind, base, ind.estado.ultimo_valor);
   return {
     id: ind.id, ind, nombre: ind.nombre.replace(/ \(.*?\)/g, ""), unidad: ind.unidad, mejor: ind.mejor,
     valor: numero(ind.estado.ultimo_valor, ind.decimales ?? 1), valorNum: ind.estado.ultimo_valor,
     unidadCorta: ind.unidad.length <= 8 ? ind.unidad : "", tono: lec.tono, simbolo: lec.simbolo, frase: lec.fraseCorta,
     cambio: c ? c.texto.replace(/ (billones|miles|millones).*$/, "") : lec.sello,
+    // Cuánto se movió en el plazo de la rueda, para escribirlo en el dibujo ("−120 pts en 1 año")
+    variacion: c ? `${c.texto.replace(/ (billones|miles de millones|millones|miles)( de .*)?$/, " $1")} ${b.rotulo}` : `sin datos ${b.rotulo}`,
     puntos: recortar(puntos, 12), puntos24: recortar(puntos, 24), todos: puntos,
   };
 }

@@ -337,6 +337,9 @@ body.hoja-abierta .velo-hoja { display: block; }
 .h-accesos a:active, .h-accesos a:hover { background: rgba(255, 255, 255, .2); }
 .h-accesos .icono { width: 22px; height: 22px; stroke: var(--pastel); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 body.escena-dia .h-accesos a { background: rgba(255, 255, 255, .55); border-color: rgba(0, 0, 0, .08); color: #2b2a33; }
+.p-visor-v { fill: rgba(255, 255, 255, .7); font: 700 6.8px var(--texto); }
+.p-chico-claro { fill: #5a5048; font: 700 6.8px var(--texto); }
+.p-chico-fondo { fill: var(--tinta-2); font: 700 7.5px var(--texto); }
 .p-sol-mov { font: 900 9px var(--display); letter-spacing: .02em; }
 .p-arco { fill: var(--tinta-2); font: 800 8.5px var(--texto); letter-spacing: .22em; }
 .p-visor-n { fill: #9aa3ad; font: 800 6.5px var(--texto); letter-spacing: .18em; }
@@ -352,7 +355,7 @@ body.escena-dia .h-accesos a { background: rgba(255, 255, 255, .55); border-colo
 .p-techo { fill: #8a2a1a; font: 900 6px var(--texto); letter-spacing: .1em; }
 .p-lomo { font: 900 6.5px var(--display); letter-spacing: .14em; }
 .p-panza { font: 900 10.5px var(--display); }
-.p-svg text:is(.p-sol-mov, .p-visor-n, .p-visor, .p-cartel-n, .p-cartel-v, .p-tela-n, .p-tela-v, .p-pancarta, .p-pancarta-2, .p-pancarta-3, .p-techo, .p-lomo, .p-panza) { stroke: none; }
+.p-svg text:is(.p-visor-v, .p-chico-claro, .p-sol-mov, .p-visor-n, .p-visor, .p-cartel-n, .p-cartel-v, .p-tela-n, .p-tela-v, .p-pancarta, .p-pancarta-2, .p-pancarta-3, .p-techo, .p-lomo, .p-panza) { stroke: none; }
 .v-t { font: 800 8.5px var(--texto); letter-spacing: .06em; }
 .v-letra { font: 900 10px var(--display); }
 .v-num-k { font: 900 12px var(--display); paint-order: stroke; stroke: rgba(0, 0, 0, .35); stroke-width: 2px; }
@@ -641,6 +644,7 @@ ul.enlaces, .reglas { padding-left: 18px; font-size: .86rem; }
 @media (prefers-reduced-motion: reduce) { .p-humo, .p-veleta, .p-ondas { animation: none; } }
 @media (min-width: 900px) { .escena-seccion { margin: 0 min(-24px, calc((1080px - 100vw) / 2 - 24px)) 8px; } }
 /* Elegir el clima a mano */
+.selector-plazo { margin-top: 10px; align-self: flex-start; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--linea); background: var(--superficie-2); color: var(--tinta); font: 600 .9rem var(--texto); }
 .plegable { border-top: 1px solid var(--linea); }
 .plegable > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; cursor: pointer; }
 .plegable > summary::-webkit-details-marker { display: none; }

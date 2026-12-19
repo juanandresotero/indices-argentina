@@ -9,7 +9,7 @@ NOTA: para cada gobierno, cuánto se movió cada indicador (en desvíos) entre q
 (o hoy). Cada indicador va de 0 a 10 (5 = quedó igual; 10 = mejoró 2 desvíos o más). La nota es el
 promedio ponderado con los pesos que elige el usuario. Es transparente: se muestra el desglose.
 */
-import { GOBIERNOS, valorEn } from "./util.js";
+import { GOBIERNOS, valorEn, restarMeses } from "./util.js";
 
 export const GUIAS = [
   "inflacion_mensual", "salario_real", "emae", "desempleo", "pobreza", "resultado_financiero",
@@ -74,9 +74,9 @@ export function calcularPulso(indicadores, series) {
 }
 
 /** Nota 0-10 por gobierno, con desglose por indicador. pesos: {id: 0..3} (por defecto 1). */
-export function calcularNotas(calculo, indicadores, pesos = {}) {
+export function calcularNotas(calculo, indicadores, pesos = {}, gobiernos = GOBIERNOS) {
   const { puntajes } = calculo;
-  return GOBIERNOS.map((g) => {
+  return gobiernos.map((g) => {
     const desglose = [];
     for (const [id, mapa] of Object.entries(puntajes)) {
       const meses = [...mapa.keys()].sort();
@@ -95,6 +95,12 @@ export function calcularNotas(calculo, indicadores, pesos = {}) {
     const nota = totalPeso ? desglose.reduce((a, d) => a + d.nota * d.peso, 0) / totalPeso : null;
     return { ...g, nota, desglose: desglose.sort((a, b) => b.delta - a.delta) };
   });
+}
+
+/** La misma nota, pero para los últimos N meses (lo que marca la rueda), no para un gobierno. */
+export function notaDelPeriodo(calculo, indicadores, pesos, meses) {
+  const hoy = Object.values(calculo.puntajes).flatMap((m) => [...m.keys()]).sort().at(-1);
+  return calcularNotas(calculo, indicadores, pesos, [{ id: "periodo", nombre: "período", desde: restarMeses(hoy, meses), hasta: null }])[0];
 }
 
 export function textoPulso(valor) {

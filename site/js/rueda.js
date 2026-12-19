@@ -3,7 +3,7 @@
 import { el, prefs, guardarPrefs } from "./util.js";
 import { PERIODOS, periodoActual } from "./periodo.js";
 
-const GRADOS = 34, RADIO = 30, PASO_PX = 22;
+const GRADOS = 30, RADIO = 30, PASO_PX = 16;
 
 export function ruedaPeriodo() {
   let actual = PERIODOS.indexOf(periodoActual()), corrimiento = 0;

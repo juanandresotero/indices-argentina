@@ -60,8 +60,9 @@ export function pantallaAjustes(contenedor, r, paisesDatos) {
       return grupo("Clima del paisaje", [
         el("div", { class: "fila-ajuste columna" },
           el("span", { class: "fm-titulo", text: "Mirar con un plazo de" }),
-          el("span", { class: "fm-sub", text: `si un dato mejoró o empeoró se decide ${per.cuando}: cambia las flechas, los colores, el valle y el clima. Es la misma rueda de abajo a la izquierda del inicio.` }),
-          segmentos(PERIODOS.map((x) => [x.id, x.corto]), per.id, (v) => cambiar((q) => { q.periodo = v; delete q.climaPeriodo; }))),
+          el("span", { class: "fm-sub", text: `si un dato mejoró o empeoró se decide ${per.id === "def" ? "como siempre (contra el dato anterior; los diarios, contra hace un año)" : per.cuando}: cambia las flechas, los colores, el valle y el clima. Es la misma rueda de abajo a la izquierda del inicio.` }),
+          el("select", { class: "selector-plazo", "aria-label": "Plazo", onchange: (ev) => cambiar((q) => { q.periodo = ev.target.value; delete q.climaPeriodo; }) },
+            PERIODOS.map((x) => { const o = el("option", { value: x.id, text: x.corto }); o.selected = x.id === per.id; return o; }))),
         plegable("clima", el("span", {}, el("span", { class: "fm-titulo", text: "Clima" }), el("span", { class: "pl-valor", text: elegido })),
           el("div", { class: "climas" }, [
             ["auto", "Automático", `hoy: ${climaAutomatico(visibles).nombre}`, "⟳"],

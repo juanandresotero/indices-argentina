@@ -8,7 +8,8 @@ import { icono } from "../iconos.js";
 import { ruedaPeriodo } from "../rueda.js";
 import { senalesRojas } from "./alertas.js";
 import { lineaTiempo, mini } from "../graficos.js";
-import { calcularPulso, calcularNotas, textoPulso } from "../pulso.js";
+import { calcularPulso, calcularNotas, notaDelPeriodo, textoPulso } from "../pulso.js";
+import { periodoActual } from "../periodo.js";
 import { todasLasSeries } from "../datos.js";
 import { clasificar, contadores } from "../contadores.js";
 import { info } from "../glosario.js";
@@ -117,15 +118,21 @@ export async function pantallaInicio(contenedor, r) {
   const { fijos, extra } = seisDelInicio(r);
   const series = await todasLasSeries(visibles);
   const calculo = calcularPulso(visibles, series);
-  const notas = calcularNotas(calculo, visibles, prefs().pesos);
-  const actual = notas.at(-1);
-  const dias = prefs().diasContador || 30;
-  const g = clasificar(visibles, series, dias);
+  // La rueda del plazo manda. "Por defecto" es como siempre: nota de gestión y balance de 30 días
+  const per = periodoActual(), deFabrica = per.id === "def";
+  const actual = deFabrica ? calcularNotas(calculo, visibles, prefs().pesos).at(-1) : notaDelPeriodo(calculo, visibles, prefs().pesos, per.meses);
+  const dias = prefs().diasContador || 30, g30 = deFabrica ? clasificar(visibles, series, dias) : null;
+  const tonos = visibles.map((i) => entendimiento(i).tono);
   const n = actual.nota;
+  // Inflación acumulada en el plazo (los precios de hoy contra los de hace N meses)
+  const inflS = (series.inflacion_mensual || []).slice(-(per.meses || 1));
+  const inflAcum = per.meses > 1 && inflS.length ? (inflS.reduce((a, p) => a * (1 + p[1] / 100), 1) - 1) * 100 : null;
   const d = {
     nota: n == null ? "—" : numero(n, 1), tonoNota: tonoNota(n), gobierno: actual.nombre,
     pulso: recortar(calculo.pulso.map(([m, v]) => [m, v]), 36), textoPulso: textoPulso(calculo.pulso.at(-1)?.[1]),
-    dias, buenos: g.bueno.length, malos: g.malo.length, rojas: senalesRojas(r).length,
+    plazo: deFabrica ? "" : per.corto, dias,
+    buenos: g30 ? g30.bueno.length : tonos.filter((t) => t === "bueno").length, malos: g30 ? g30.malo.length : tonos.filter((t) => t === "malo").length, rojas: senalesRojas(r).length,
+    inflAcum: inflAcum == null ? null : `${numero(inflAcum, inflAcum >= 100 ? 0 : 1)}%`, inflDesde: inflS.length < per.meses && inflS[0] ? inflS[0][0].slice(0, 4) : null,
     seis: [...fijos, ...extra].slice(0, 6).map((ind) => datoVisual(ind, series[ind.id] || [])),
   };
   // Los datos que el paisaje dibuja, cada uno en su lugar
