@@ -1,3 +1,4 @@
+import { pantallaInversiones } from "./inversiones.js";
 /* Futuro: pronósticos oficiales (FMI, consenso de economistas), lectura de IA y datos para pensar inversiones. */
 import { el, numero, periodo, cambio, poner } from "../util.js";
 import { paises as cargarPaises, ia as cargarIa, radar as cargarRadar } from "../datos.js";
@@ -79,7 +80,8 @@ async function inversiones(contenedor, r) {
   const v = (id) => por[id]?.estado?.ultimo_valor;
   const p = await cargarPaises();
   const rd = await cargarRadar();
-  poner(contenedor, el("p", { class: "aviso", text: "Esto no es una recomendación de inversión: no soy asesor financiero. Son datos de la app ordenados para pensar, explicados en criollo. Antes de invertir, consultá a un asesor matriculado y mirá más fuentes." }));
+  await pantallaInversiones(contenedor, r);
+  poner(contenedor, el("h2", { class: "separado", text: "El panorama hoy" }));
 
   const tarjetas = [];
   // Tasa real esperada

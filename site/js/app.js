@@ -16,6 +16,7 @@ import { crearNavegacion } from "./navegacion.js";
 import { entendimiento } from "./tarjetas.js";
 import { seisDelInicio } from "./pantallas/inicio.js";
 import { pantallaHoy } from "./pantallas/hoy.js";
+import { pantallaInstrumento } from "./pantallas/inversiones.js";
 import { pantallaAnalisis } from "./pantallas/analisis.js";
 import { pantallaFuturo } from "./pantallas/futuro.js";
 import { pantallaNota } from "./pantallas/nota.js";
@@ -34,7 +35,7 @@ const SUB = {
 
 /** Qué pestaña del menú de abajo queda marcada en cada pantalla. */
 const PESTANA = { "": "inicio", area: "indicadores", indicador: "indicadores", buscar: "indicadores", serie: "indicadores",
-  alertas: "alertas", analisis: "analisis", gobiernos: "analisis", nota: "analisis", pulso: "inicio", balance: "inicio", futuro: "futuro" };
+  alertas: "alertas", analisis: "analisis", gobiernos: "analisis", nota: "analisis", pulso: "inicio", balance: "inicio", futuro: "futuro", inversion: "futuro" };
 let navegacion = null;
 function marcarPestana(ruta, sub) {
   navegacion?.cerrar();
@@ -61,6 +62,7 @@ function ubicacion(ruta, sub) {
     novedades: ["Novedades", "Inicio", "#/"],
     ajustes: ["Ajustes", "Inicio", "#/"],
     hoy: ["Argentina hoy", "Inicio", "#/"],
+    inversion: ["Instrumento", "Inversiones", "#/futuro/inversiones"],
     pais: ["País", "Ajustes", "#/ajustes"],
   };
   return mapa[ruta] || ["Argentina", "", null];
@@ -113,6 +115,7 @@ async function render() {
   else if (ruta === "buscar") pantallaBuscar(contenedor, datos);
   else if (ruta === "novedades") pantallaNovedades(contenedor, datos);
   else if (ruta === "hoy") await pantallaHoy(contenedor, datos);
+  else if (ruta === "inversion") await pantallaInstrumento(contenedor, datos, sub);
   else if (ruta === "ajustes") pantallaAjustes(contenedor, datos, paisesDatos);
   else if (ruta === "pais") pantallaPais(contenedor, paisesDatos);
   else await pantallaInicio(contenedor, datos);
