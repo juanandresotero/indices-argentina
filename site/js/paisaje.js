@@ -47,18 +47,18 @@ const rotulo = (x, y, nombre, d, ancla = "start") => d
   : "";
 const sombra = (x, y, rx, ry = rx * 0.22) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="#000" opacity=".16"/>`;
 /** Mezcla dos colores hex (t = 0 → a, 1 → b). */
-function mezclar(a, b, t) {
+export function mezclar(a, b, t) {
   const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
   const c = [16, 8, 0].map((s) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t));
   return `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
-const esOscuro = () => { const n = parseInt(css("--fondo").slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) < 100; };
+export const esOscuro = () => { const n = parseInt(css("--fondo").slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) < 100; };
 
 /**
  * Colores "reales": cielo, montañas, pasto y tierra. El cielo va de celeste despejado (los datos de la semana
  * vienen bien) a gris cubierto (vienen mal). De noche, de azul estrellado a gris nublado.
  */
-function coloresReales(puntaje, oscuro) {
+export function coloresReales(puntaje, oscuro) {
   const p = Math.max(0, Math.min(1, puntaje));
   if (oscuro) return {
     cieloArriba: mezclar("#24282e", "#0b1d3a", p), cieloAbajo: mezclar("#454b53", "#2a4a72", p),

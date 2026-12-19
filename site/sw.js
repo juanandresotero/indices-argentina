@@ -1,10 +1,10 @@
 /* Modo sin conexión: la app abre aunque no haya señal, con los últimos datos guardados.
    - Archivos de la app: primero lo guardado (rápido), y se actualiza en segundo plano.
    - Datos: primero la red (lo más nuevo); si no hay señal, lo guardado. */
-const VERSION = "en-numeros-v14";
+const VERSION = "en-numeros-v15";
 const BASE = ["./", "index.html", "estilos.css", "glosario.json", "manifest.webmanifest",
   "js/app.js", "js/util.js", "js/datos.js", "js/graficos.js", "js/glosario.js", "js/tarjetas.js", "js/buscador.js", "js/iconos.js",
-  "js/pulso.js", "js/contadores.js", "js/guia.js", "js/formas.js", "js/navegacion.js", "js/pantallas/hoy.js", "js/comparar.js", "js/paisaje.js", "js/pantallas/inversiones.js", "instrumentos.json",
+  "js/pulso.js", "js/contadores.js", "js/guia.js", "js/formas.js", "js/navegacion.js", "js/pantallas/hoy.js", "js/comparar.js", "js/paisaje.js", "js/pantallas/inversiones.js", "js/escenas.js", "instrumentos.json",
   "js/pantallas/resumen.js", "js/pantallas/inicio.js", "js/pantallas/menus.js", "js/pantallas/ajustes.js", "js/pantallas/indicador.js", "js/pantallas/alertas.js",
   "js/pantallas/analisis.js", "js/pantallas/futuro.js", "js/pantallas/nota.js", "js/pantallas/gobiernos.js", "js/pantallas/serie.js",
   "iconos/icono-192.png"];

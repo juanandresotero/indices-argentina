@@ -465,6 +465,16 @@ ul.enlaces, .reglas { padding-left: 18px; font-size: .86rem; }
 .mm-valor { font-size: .8rem; font-weight: 700; text-align: right; }
 .mm-fila.ultima .mm-anio { color: var(--tinta); font-weight: 800; } .mm-fila.ultima .mm-barra { opacity: 1; }
 .mm-fila.dudoso .mm-barra { opacity: .35; background-image: repeating-linear-gradient(45deg, transparent 0 3px, rgba(0, 0, 0, .25) 3px 5px); }
+/* Escenas de cada sección (mismo idioma que el paisaje del inicio) */
+.escena-seccion { margin: -4px -16px 4px; overflow: hidden; }
+.escena-seccion svg { display: block; }
+.p-nota.sol { fill: #3d2f10; }
+.p-cuenta-chica { font: 800 11px var(--display); } .p-cuenta-chica .bueno { fill: var(--bueno); } .p-cuenta-chica .malo { fill: var(--malo); }
+.p-humo { animation: humo 5s ease-in-out infinite; } @keyframes humo { 50% { transform: translateY(-4px); opacity: .2; } }
+.p-veleta { animation: veleta 3.2s ease-in-out infinite; } @keyframes veleta { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(22deg); } }
+.p-ondas { animation: ondas 2s ease-out infinite; } @keyframes ondas { 0% { opacity: .2; } 50% { opacity: 1; } 100% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .p-humo, .p-veleta, .p-ondas { animation: none; } }
+@media (min-width: 900px) { .escena-seccion { margin: 0 min(-24px, calc((1080px - 100vw) / 2 - 24px)) 8px; } }
 /* Inversiones: escenarios y referentes */
 .escenarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 18px; }
 .esc { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; border-left: 4px solid var(--neutro); }

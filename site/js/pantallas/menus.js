@@ -3,7 +3,10 @@ import { el, poner, cambio, prefs } from "../util.js";
 import { tarjeta, ordenar, entendimiento } from "../tarjetas.js";
 import { icono } from "../iconos.js";
 import { senalesRojas } from "./alertas.js";
-import { radar as cargarRadar } from "../datos.js";
+import { radar as cargarRadar, todasLasSeries } from "../datos.js";
+import { escenaDatos, escenaAlertas, escenaAnalisis, escenaFuturo, montarEscena } from "../escenas.js";
+import { climaDe } from "./inicio.js";
+import { calcularPulso, calcularNotas } from "../pulso.js";
 
 export function filaMenu(hash, ic, titulo, sub = "", insignia = null, clase = "") {
   return el("a", { class: `fila-menu ${clase}`, href: hash },
@@ -23,6 +26,27 @@ function estadoArea(inds) {
 
 export async function pantallaMenu(contenedor, r, seccion) {
   const visibles = r.indicadores.filter((i) => !i.solo_comparacion);
+  await listaMenu(contenedor, r, seccion, visibles);
+  // Arriba de cada sección, su escena: el mismo idioma del paisaje, cada tema en su lugar
+  const series = await todasLasSeries(visibles);
+  const puntaje = climaDe(visibles, series, prefs().diasContador || 30).puntaje;
+  if (!contenedor.isConnected) return;
+  if (seccion === "indicadores") {
+    const conteo = {};
+    for (const i of visibles) { const t = entendimiento(i).tono; conteo[i.area] ??= { b: 0, m: 0 }; if (t === "bueno") conteo[i.area].b++; if (t === "malo") conteo[i.area].m++; }
+    montarEscena(contenedor, escenaDatos(r, conteo, puntaje), "Las áreas del país");
+  } else if (seccion === "alertas") {
+    const rd = await cargarRadar();
+    montarEscena(contenedor, escenaAlertas({ rojas: senalesRojas(r).length, cruces: (r.contradicciones || []).length, radar: rd?.avisos?.length ?? 0 }, puntaje), "Tormenta de alertas");
+  } else if (seccion === "analisis") {
+    const calculo = calcularPulso(visibles, series);
+    montarEscena(contenedor, escenaAnalisis(calcularNotas(calculo, visibles, prefs().pesos), puntaje, calculo.pulso.slice(-36)), "Observatorio de análisis");
+  } else if (seccion === "futuro") {
+    montarEscena(contenedor, escenaFuturo(puntaje), "Amanecer del futuro");
+  }
+}
+
+async function listaMenu(contenedor, r, seccion, visibles) {
   if (seccion === "indicadores") {
     poner(contenedor, grupo("Áreas", r.areas.map((a) => {
       const inds = visibles.filter((i) => i.area === a.id);

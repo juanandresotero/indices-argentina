@@ -10,6 +10,16 @@ import { todasLasSeries } from "../datos.js";
 import { clasificar, contadores } from "../contadores.js";
 import { info } from "../glosario.js";
 
+/** Clima del cielo: de los datos que se movieron en la última semana, qué parte mejoró (si se movieron muy pocos, el período del contador). */
+export function climaDe(visibles, series, diasRespaldo = 30) {
+  let semana = clasificar(visibles, series, 7), diasClima = 7;
+  if (semana.bueno.length + semana.malo.length < 4) { semana = clasificar(visibles, series, diasRespaldo); diasClima = diasRespaldo; }
+  const movidos = semana.bueno.length + semana.malo.length;
+  const puntaje = movidos ? semana.bueno.length / movidos : 0.5;
+  const estado = puntaje >= 0.65 ? "despejado" : puntaje >= 0.5 ? "algo nublado" : puntaje >= 0.35 ? "nublado" : "tormentoso";
+  return { puntaje, texto: `cielo ${estado}: en ${diasClima} días mejoraron ${semana.bueno.length} de ${movidos}` };
+}
+
 /** Los 6 del inicio: los que elegiste (o los de fábrica), con 2 lugares para lo que se está moviendo si está activado. */
 export function seisDelInicio(r) {
   const p = prefs();
@@ -102,12 +112,7 @@ export async function pantallaInicio(contenedor, r) {
   d.notaNum = n;
   // Clima del cielo: de los datos que se movieron en la última semana, qué parte mejoró (si se movieron muy pocos, 30 días)
   d.real = prefs().colores !== "app";
-  let semana = clasificar(visibles, series, 7), diasClima = 7;
-  if (semana.bueno.length + semana.malo.length < 4) { semana = g; diasClima = dias; }
-  const movidos = semana.bueno.length + semana.malo.length;
-  const puntaje = movidos ? semana.bueno.length / movidos : 0.5;
-  const estado = puntaje >= 0.65 ? "despejado" : puntaje >= 0.5 ? "algo nublado" : puntaje >= 0.35 ? "nublado" : "tormentoso";
-  d.clima = { puntaje, texto: `cielo ${estado}: en ${diasClima} días mejoraron ${semana.bueno.length} de ${movidos}` };
+  d.clima = climaDe(visibles, series, dias);
   const caja = el("div", { class: "escena" });
   const marco = el("div", { class: "marco-escena" }, caja);
   poner(contenedor, marco, hojaDatos(r, visibles, series));
