@@ -282,10 +282,12 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
 .hoja-datos:not(.abierta) .h-valle, .hoja-datos:not(.abierta) .h-accesos { visibility: hidden; }
 /* La piedra: cerrada es una roca al pie del paisaje (con la rueda tallada adentro); tirada para arriba, es el techo del valle */
 .hoja-datos.con-valle { width: 100%; background: transparent; border-radius: 0; box-shadow: none; height: min(92dvh, 860px); pointer-events: none;
-  translate: 0 calc(100% - 84px - env(safe-area-inset-bottom)); }
+  translate: 0 calc(100% - 90px - env(safe-area-inset-bottom)); }
 .hoja-datos.con-valle.abierta { translate: 0 0; pointer-events: auto; }
 .hoja-datos.con-valle .asa { display: none; }
-.hoja-datos.con-valle .h-tirador { pointer-events: auto; position: relative; z-index: 3; flex: none; display: block; height: 106px; padding: 0; filter: drop-shadow(0 -6px 12px rgba(0, 0, 0, .25)); }
+.h-piedra { position: relative; z-index: 3; flex: none; height: 112px; pointer-events: auto; filter: drop-shadow(0 -6px 12px rgba(0, 0, 0, .25)); transition: height .4s cubic-bezier(.2, .8, .2, 1); }
+.hoja-datos.con-valle.abierta .h-piedra { height: 168px; }
+.hoja-datos.con-valle .h-tirador { position: absolute; left: 0; right: 0; top: 0; height: 92px; padding: 0; display: block; }
 .piedra { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hoja-datos.con-valle .h-titulo { position: absolute; left: 0; right: 0; top: 36px; text-align: center; line-height: 1.15; }
 .hoja-datos.con-valle .h-titulo b { font-size: 1.1rem; color: #eee8dc; letter-spacing: .02em; text-shadow: 0 -1px 0 rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .2); }
@@ -295,28 +297,34 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
 .hoja-datos.con-valle.abierta .h-flecha-piedra { rotate: 180deg; animation: none; }
 @keyframes empujar { 50% { translate: -50% -3px; } }
 @media (max-width: 520px) { .hoja-datos.con-valle:not(.abierta) .h-titulo { left: 136px; text-align: left; } .hoja-datos.con-valle:not(.abierta) .h-flecha-piedra { left: 210px; } }
-.hoja-datos.con-valle .h-valle { flex: 1; min-height: 0; margin-top: -22px; position: relative; z-index: 1; }
+.hoja-datos.con-valle .h-valle { flex: 1; min-height: 0; margin-top: -24px; position: relative; z-index: 1; }
 .hoja-datos.con-valle .h-valle .escena { animation: aparecer-valle .5s ease both; } @keyframes aparecer-valle { from { opacity: 0; } }
-.hoja-datos.con-valle .h-accesos { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
-.hoja-datos.con-valle .h-accesos a { background: rgba(18, 22, 30, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-color: rgba(255, 255, 255, .18); color: #ffffff; }
+.hoja-datos.con-valle .h-accesos { position: absolute; left: 0; right: 0; top: 86px; padding: 0 16px; gap: 10px; opacity: 0; transition: opacity .3s .15s; }
+.hoja-datos.con-valle.abierta .h-accesos { opacity: 1; }
+.hoja-datos.con-valle .h-accesos a { flex-direction: row; justify-content: center; gap: 7px; padding: 9px 10px; border: 0; border-radius: 16px 20px 15px 19px / 18px 14px 20px 15px;
+  background: linear-gradient(#57534c, #69645b); box-shadow: inset 0 3px 7px rgba(0, 0, 0, .55), inset 0 -1px 0 rgba(255, 255, 255, .14), 0 1px 0 rgba(255, 255, 255, .2);
+  color: #eee8dc; text-shadow: 0 -1px 0 rgba(0, 0, 0, .6); font-size: .8rem; }
+.hoja-datos.con-valle .h-accesos a:hover, .hoja-datos.con-valle .h-accesos a:active { background: linear-gradient(#4d4943, #5e5a52); }
+.hoja-datos.con-valle .h-accesos .icono { width: 18px; height: 18px; stroke: #e8c98f; }
 /* La rueda del plazo: tambor tallado en la piedra, que gira hacia adentro */
-.rueda-periodo { position: fixed; z-index: 41; left: 12px; bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px)); width: 116px; height: 46px; border-radius: 14px;
-  background: linear-gradient(#45423c, #5a564f); box-shadow: inset 0 4px 9px rgba(0, 0, 0, .65), inset 0 -1px 0 rgba(255, 255, 255, .14), 0 1px 0 rgba(255, 255, 255, .2);
-  color: #ffffff; touch-action: none; cursor: ns-resize; user-select: none; overflow: hidden; transition: opacity .3s; }
+.rueda-periodo { position: fixed; z-index: 41; left: 14px; bottom: max(20px, calc(env(safe-area-inset-bottom) + 14px)); width: 112px; height: 44px;
+  border-radius: 20px 14px 18px 12px / 14px 20px 12px 18px; background: radial-gradient(120% 90% at 50% 40%, #4f4b45, #3d3a35);
+  box-shadow: inset 0 5px 10px rgba(0, 0, 0, .7), inset 0 -2px 3px rgba(255, 255, 255, .1), 0 1px 0 rgba(255, 255, 255, .22), 0 -1px 0 rgba(0, 0, 0, .25);
+  color: #eee8dc; touch-action: none; cursor: ns-resize; user-select: none; overflow: hidden; transition: opacity .3s; }
 .rueda-periodo:focus-visible { outline: 2px solid var(--pastel); outline-offset: 2px; }
 body.hoja-abierta .rueda-periodo { visibility: hidden; pointer-events: none; }
 .rueda-titulo { position: absolute; left: 8px; top: 4px; font: 800 7px var(--texto); letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .55); }
 .rueda-ventana { position: absolute; left: 0; right: 16px; top: 0; bottom: 0; perspective: 120px; }
-.rueda-ventana::before, .rueda-ventana::after { content: ""; position: absolute; left: 6px; right: 4px; height: 1px; background: rgba(255, 255, 255, .28); top: calc(50% - 9px); }
+.rueda-ventana::before, .rueda-ventana::after { content: ""; position: absolute; left: 8px; right: 6px; height: 1px; background: rgba(0, 0, 0, .45); box-shadow: 0 1px 0 rgba(255, 255, 255, .12); top: calc(50% - 9px); }
 .rueda-ventana::after { top: calc(50% + 10px); }
 .rueda-tambor { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; transform-style: preserve-3d; }
 .rueda-tambor li { position: absolute; left: 0; right: 0; top: calc(50% - 8px); height: 18px; line-height: 18px; text-align: center; font: 700 11px var(--texto);
   backface-visibility: hidden; transition: transform .25s cubic-bezier(.2, .8, .2, 1), opacity .25s; color: rgba(255, 255, 255, .8); white-space: nowrap; }
 .rueda-periodo.girando .rueda-tambor li { transition: none; }
-.rueda-tambor li.activo { font: 900 12px var(--display); color: #ffffff; }
-.rueda-estrias { position: absolute; right: 0; top: 0; bottom: 0; width: 14px; border-left: 1px solid rgba(255, 255, 255, .12);
-  background: repeating-linear-gradient(rgba(255, 255, 255, .28) 0 1px, transparent 1px 9px), linear-gradient(90deg, rgba(0, 0, 0, .35), rgba(255, 255, 255, .08), rgba(0, 0, 0, .35));
-  transition: background-position .25s; }
+.rueda-tambor li.activo { font: 900 12px var(--display); color: #f3ede1; text-shadow: 0 -1px 0 rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .15); }
+.rueda-estrias { position: absolute; right: 2px; top: 4px; bottom: 4px; width: 12px; border-radius: 6px;
+  background: repeating-linear-gradient(rgba(0, 0, 0, .5) 0 2px, rgba(255, 255, 255, .1) 2px 3px, transparent 3px 9px), linear-gradient(90deg, #4a4640, #625d55, #4a4640);
+  box-shadow: inset 0 0 3px rgba(0, 0, 0, .6); transition: background-position .25s; }
 .marco-escena { transition: filter .35s ease; }
 body.hoja-abierta .marco-escena { filter: blur(6px) brightness(.7); }
 .velo-hoja { position: fixed; left: 0; right: 0; top: -100vh; height: 100vh; display: none; }
