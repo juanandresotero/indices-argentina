@@ -1,5 +1,5 @@
 /* Ajustes, Novedades y Buscar. */
-import { climaDe, indicadoresDelClima, CLIMA_BASE } from "../clima.js";
+import { climaDe, climaAutomatico, indicadoresDelClima, CLIMA_BASE, NIVELES, climaManual } from "../clima.js";
 import { el, poner, prefs, guardarPrefs, RANGOS, aviso, periodo } from "../util.js";
 import { filaMenu } from "./menus.js";
 import { tarjeta } from "../tarjetas.js";
@@ -47,7 +47,15 @@ export function pantallaAjustes(contenedor, r, paisesDatos) {
       const clima = climaDe(visibles), elegidosClima = indicadoresDelClima();
       return grupo("Clima del paisaje", [
         el("div", { class: "fila-ajuste columna" },
-          el("span", { class: "fm-titulo", text: `Hoy: ${clima.nombre}` }),
+          el("span", { class: "fm-titulo", text: `Hoy: ${clima.nombre}${clima.manual ? " (elegido a mano)" : ""}` }),
+          el("span", { class: "fm-sub", text: "Elegí el clima a mano o dejalo en automático (lo que dicen los datos). Se recuerda tu elección." }),
+          el("div", { class: "climas" }, [
+            ["auto", "Automático", `hoy: ${climaAutomatico(visibles).nombre}`, "⟳"],
+            ...NIVELES.map((n, i) => [i, n.nombre[0].toUpperCase() + n.nombre.slice(1), i === 0 ? "lo mejor" : i === NIVELES.length - 1 ? "lo peor" : "", ["☀️", "🌤️", "☁️", "🌧️", "⛈️", "🌪️"][i]]),
+          ].map(([v, nombre, ref, ic]) => el("button", {
+            type: "button", class: `clima-op ${(v === "auto" ? climaManual() == null : climaManual() === v) ? "activo" : ""}`,
+            onclick: () => cambiar((q) => { if (v === "auto") delete q.climaManual; else q.climaManual = v; }),
+          }, el("span", { class: "clima-ic", text: ic }), el("span", { class: "clima-nombre", text: nombre }), ref ? el("span", { class: "clima-ref", text: ref }) : null))),
           el("span", { class: "fm-sub", text: "Cada dato suma si su último movimiento fue para bien. De mejor a peor: despejado con pájaros · sol con nubes · gris · lluvia · tormenta · tornado." }),
           el("span", { class: "fm-sub", text: `Indicadores que se miran (${elegidosClima.length}). Tocá para sumar o sacar:` }),
           el("div", { class: "chips" }, visibles.map((ind) => el("button", {

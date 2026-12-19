@@ -145,11 +145,23 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     lluviaAdelante = capa("p-ll3", 170, 300, fuerte ? 12 : 6, 24, 1.4, fuerte ? 0.55 : 0.4, 0.6, 37);
   }
   if (nivel >= 4) atras += `<rect x="${f1(x0)}" y="-400" width="${f1(ancho)}" height="${L.montes[1] + 440}" fill="#fff" class="p-relampago"/>`;
-  if (nivel === 5) { // tornado sobre las lomas
-    const tx = x0 + ancho * 0.58, ty0 = 100, ty1 = L.montes[1] + 10;
-    const embudo = `M${f1(tx - 46)} ${ty0} Q${f1(tx - 20)} ${f1((ty0 + ty1) / 2)} ${f1(tx - 4)} ${ty1} L${f1(tx + 6)} ${ty1} Q${f1(tx + 22)} ${f1((ty0 + ty1) / 2)} ${f1(tx + 46)} ${ty0} Z`;
-    atras += `<g class="p-tornado" style="transform-origin:${f1(tx)}px ${ty1}px"><path d="${embudo}" fill="${oscuro ? "#5b626c" : "#7d858f"}" opacity=".85"/>
-      ${[0.2, 0.4, 0.6, 0.8].map((f) => { const y = ty0 + (ty1 - ty0) * f, w = 46 * (1 - f) + 6; return `<path d="M${f1(tx - w)} ${f1(y)} q${f1(w)} 6 ${f1(2 * w)} 0" stroke="${oscuro ? "#8a929c" : "#5c636b"}" fill="none" stroke-width="1.4"/>`; }).join("")}</g>`;
+  if (nivel === 5) { // tornado: nube de pared que gira, embudo con volumen y bandas que rotan, polvo y escombros en la base
+    const tx = x0 + ancho * 0.6, ty0 = 92, ty1 = L.colina[1] - 2, alto = ty1 - ty0;
+    const base = oscuro ? ["#3a3f46", "#5d646d", "#8a929b"] : ["#4d545c", "#737b84", "#a3abb3"];
+    defsExtra += `<linearGradient id="p-embudo" x1="0" x2="1"><stop offset="0" stop-color="${base[0]}" stop-opacity=".95"/><stop offset=".45" stop-color="${base[2]}" stop-opacity=".9"/><stop offset="1" stop-color="${base[0]}" stop-opacity=".95"/></linearGradient>
+      <radialGradient id="p-polvo"><stop offset="0" stop-color="#9c7e5a" stop-opacity=".8"/><stop offset="1" stop-color="#9c7e5a" stop-opacity="0"/></radialGradient>`;
+    // Embudo en S: ancho arriba, finito abajo
+    const ancho0 = 62, punta = 5, curva = 14;
+    const izq = [], der = [];
+    for (let k = 0; k <= 10; k++) { const f = k / 10, y = ty0 + alto * f, w = punta + (ancho0 - punta) * Math.pow(1 - f, 1.6), cx2 = tx + Math.sin(f * Math.PI * 1.3) * curva; izq.push(`${f1(cx2 - w)} ${f1(y)}`); der.unshift(`${f1(cx2 + w)} ${f1(y)}`); }
+    const bandas = Array.from({ length: 9 }, (_, k) => { const f = (k + 0.5) / 9, y = ty0 + alto * f, w = punta + (ancho0 - punta) * Math.pow(1 - f, 1.6), cx2 = tx + Math.sin(f * Math.PI * 1.3) * curva;
+      return `<ellipse cx="${f1(cx2)}" cy="${f1(y)}" rx="${f1(w)}" ry="${f1(Math.max(1.5, w * 0.16))}" fill="none" stroke="${base[2]}" stroke-width="1.3" stroke-dasharray="${f1(w * 0.9)} ${f1(w * 0.5)}" class="p-banda" style="animation-duration:${f1(0.5 + f * 0.6)}s"/>`; }).join("");
+    const escombros = Array.from({ length: 10 }, (_, k) => `<rect x="${f1(tx + 22 + (k % 3) * 6)}" y="${f1(ty1 - 6 - (k % 4) * 5)}" width="${f1(2 + (k % 3))}" height="${f1(2 + (k % 2))}" fill="${k % 2 ? "#6b5136" : base[0]}" class="p-escombro" style="animation-delay:-${f1(k * 0.17)}s"/>`).join("");
+    atras += `<g class="p-tornado" style="transform-origin:${f1(tx)}px ${f1(ty1)}px">
+      <ellipse cx="${f1(tx)}" cy="${f1(ty0 - 4)}" rx="${ancho0 + 36}" ry="20" fill="${base[0]}" opacity=".9"/><ellipse cx="${f1(tx + 20)}" cy="${f1(ty0 - 14)}" rx="${ancho0 + 10}" ry="16" fill="${base[1]}" opacity=".7" class="p-pared"/>
+      <path d="M${izq.join(" L")} L${der.join(" L")} Z" fill="url(#p-embudo)"/>${bandas}
+      <ellipse cx="${f1(tx + 4)}" cy="${f1(ty1)}" rx="40" ry="11" fill="url(#p-polvo)" class="p-polvo"/>
+      <g style="transform-origin:${f1(tx + 4)}px ${f1(ty1 - 8)}px" class="p-giro">${escombros}</g></g>`;
   }
   // Pájaros: muchos si está despejado, algunos con nubes, ninguno con mal tiempo
   if (nivel <= 1) {

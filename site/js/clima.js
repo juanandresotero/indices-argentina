@@ -17,7 +17,19 @@ export const NIVELES = [
 
 export const indicadoresDelClima = () => prefs().climaIndicadores || CLIMA_BASE;
 
+/** Clima elegido a mano (Ajustes → Clima): null = automático, si no el número de nivel (0 mejor … 5 peor). */
+export const climaManual = () => (Number.isInteger(prefs().climaManual) ? prefs().climaManual : null);
+const PUNTAJE_DE_NIVEL = [0.95, 0.75, 0.56, 0.42, 0.27, 0.1];
+
 export function climaDe(visibles) {
+  const auto = climaAutomatico(visibles), manual = climaManual();
+  if (manual == null) return auto;
+  const n = NIVELES[manual];
+  return { ...auto, puntaje: PUNTAJE_DE_NIVEL[manual], nivel: manual, nombre: n.nombre, manual: true,
+    texto: `clima ${n.nombre} (elegido a mano; según los datos sería ${auto.nombre})` };
+}
+
+export function climaAutomatico(visibles) {
   const ids = indicadoresDelClima();
   const detalle = ids.map((id) => visibles.find((i) => i.id === id)).filter(Boolean).map((ind) => ({ ind, tono: entendimiento(ind).tono }));
   const puntos = detalle.map((x) => (x.tono === "bueno" ? 1 : x.tono === "malo" ? 0 : 0.5));
