@@ -247,9 +247,11 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     // De atrás para adelante (las más lejanas primero), para que las cercanas tapen a las lejanas
     const casas = L.casas.map(([x, base, e], i) => ({ x, base, e, m: modelos[i % modelos.length] })).sort((a, b) => a.base - b.base);
     let n = 0, dibujo = "";
+    const geo = [];
     for (const { x, base, e, m: [w0, h0, pared, techo] } of casas) {
       const w = w0 * e, h = h0 * e, gy = base, techoH = w * 0.42, v = 9 * e;
       dibujo += sombra(x + w / 2, gy + 1, w * 0.62);
+      geo.push({ x, w, gy, h, chx: x + w * 0.68 + 3 * e, chy: gy - h - techoH * 0.9 });
       dibujo += `<rect x="${f1(x)}" y="${f1(gy - h)}" width="${f1(w)}" height="${f1(h)}" fill="${pared}" stroke="${C.tinta2}" stroke-width="1.1"/>
         <rect x="${f1(x + w * 0.68)}" y="${f1(gy - h - techoH * 0.9)}" width="${f1(6 * e)}" height="${f1(techoH * 0.7)}" fill="${techo}" stroke="${C.tinta2}" stroke-width="1"/>
         <path d="M${f1(x - 4 * e)} ${f1(gy - h)} L${f1(x + w / 2)} ${f1(gy - h - techoH)} L${f1(x + w + 4 * e)} ${f1(gy - h)} Z" fill="${techo}" stroke="${C.tinta2}" stroke-width="1.1" stroke-linejoin="round"/>
@@ -262,6 +264,13 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
           <path d="M${f1(vx + v / 2)} ${f1(vy)} v${f1(v)} M${f1(vx)} ${f1(vy + v / 2)} h${f1(v)}" stroke="${C.tinta2}" stroke-width=".6"/>`;
       }
     }
+    // Humo de las chimeneas (si hay salario, se cocina) y ropa colgada al sol
+    dibujo += geo.map((c, i) => [0, 1, 2].map((j) => `<circle cx="${f1(c.chx)}" cy="${f1(c.chy - 2)}" r="${f1(2.2 + j)}" fill="${oscuro ? "#8b8f99" : "#ffffff"}" class="p-humo-ch" style="animation-delay:-${f1(i * 0.7 + j * 1.1)}s"/>`).join("")).join("");
+    const ord = [...geo].sort((a, b) => a.x - b.x), par = ord.findIndex((a, i) => ord[i + 1] && ord[i + 1].x - (a.x + a.w) > 14 && ord[i + 1].x - (a.x + a.w) < 140);
+    if (par >= 0) { const a = ord[par], b = ord[par + 1], x1 = a.x + a.w, y1 = a.gy - a.h * 0.55, x2 = b.x, y2 = b.gy - b.h * 0.55, mx2 = (x1 + x2) / 2, my2 = (y1 + y2) / 2 + 6;
+      dibujo += `<path d="M${f1(x1)} ${f1(y1)} Q${f1(mx2)} ${f1(my2 + 6)} ${f1(x2)} ${f1(y2)}" stroke="${C.tinta2}" stroke-width=".7" fill="none"/>`
+        + [0.3, 0.5, 0.7].map((t, j) => { const px = x1 + (x2 - x1) * t, py = (1 - t) * (1 - t) * y1 + 2 * t * (1 - t) * (my2 + 6) + t * t * y2;
+          return `<g class="p-ropa" style="transform-origin:${f1(px)}px ${f1(py)}px;animation-delay:-${j * 0.6}s"><rect x="${f1(px - 3)}" y="${f1(py)}" width="6" height="${j === 1 ? 9 : 7}" rx="1" fill="${["#f29bb8", "#7fc0e8", "#f6c945"][j]}"/></g>`; }).join(""); }
     const [rx, ry] = L.rotCasas;
     const cw = 84, poste = rx - 6;
     const cartel = `<rect x="${f1(poste - 1.5)}" y="${f1(ry - 22)}" width="3" height="62" fill="#7a5a3a"/><rect x="${f1(poste)}" y="${f1(ry - 22)}" width="${cw + 8}" height="3" fill="#7a5a3a"/>
@@ -357,6 +366,12 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       ${texto(ax, ay - 58, String(d.rojas), "p-alertas", "middle")}</g>
 `);
   }
+
+  // ---------- Un perro que pasea por el camino (decorado) ----------
+  { const dx = L.gente[0] + 10 * L.gente[1] + 110, dy = camino(dx) + 4;
+    if (dx < W - 20) frente += `<g class="p-perro"><ellipse cx="${f1(dx)}" cy="${f1(dy - 7)}" rx="8" ry="4" fill="#b07a45"/><circle cx="${f1(dx - 8)}" cy="${f1(dy - 11)}" r="3.4" fill="#b07a45"/>
+      <path d="M${f1(dx - 9)} ${f1(dy - 14)} l-1 -3.5 l2.5 2.5 z" fill="#7a5230"/><path d="M${f1(dx + 8)} ${f1(dy - 8)} q5 -6 3 -9" stroke="#b07a45" stroke-width="2" fill="none" class="p-cola"/>
+      <path d="M${f1(dx - 5)} ${f1(dy - 4)} v4 M${f1(dx - 1)} ${f1(dy - 4)} v4 M${f1(dx + 3)} ${f1(dy - 4)} v4 M${f1(dx + 6)} ${f1(dy - 4)} v4" stroke="#7a5230" stroke-width="1.8" stroke-linecap="round"/></g>`; }
 
   // ---------- Chanchito alcancía = superávit: con superávit le entran monedas por la ranura; con déficit se le escapan ----------
   const sup = k.resultado_financiero;

@@ -224,7 +224,7 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
 .p-polvo { animation: polvo 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes polvo { 50% { transform: scale(1.25, 1.1); opacity: .7; } }
 .p-giro { animation: giro 1.6s linear infinite; } @keyframes giro { to { transform: rotate(360deg) scaleY(1); } }
 .p-pajaro { animation: pajaro 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes pajaro { 50% { transform: scaleY(.55) translateY(1px); } }
-@media (prefers-reduced-motion: reduce) { .p-lluvia, .p-relampago, .p-tornado, .p-banda, .p-pared, .p-polvo, .p-giro, .p-pajaro, .p-auto, .p-baliza, .p-faros, .p-cabeceo, .p-humo-rueda, .p-frenada, .p-triangulo, .p-rayo-nube, .p-globo, .v-onda, .v-barco, .p-moneda-entra, .p-moneda-sale, .v-auto, .v-grua, .v-gente, .v-globo, .v-llama, .v-tela, .p-tela, .v-luciernaga, .v-barrilete, .v-bandera, .v-corre, .v-camina { animation: none; }
+@media (prefers-reduced-motion: reduce) { .p-lluvia, .p-relampago, .p-tornado, .p-banda, .p-pared, .p-polvo, .p-giro, .p-pajaro, .p-auto, .p-baliza, .p-faros, .p-cabeceo, .p-humo-rueda, .p-frenada, .p-triangulo, .p-rayo-nube, .p-globo, .v-onda, .v-barco, .p-moneda-entra, .p-moneda-sale, .v-auto, .v-grua, .v-gente, .v-globo, .v-llama, .v-tela, .p-tela, .v-molino, .v-vaca, .v-pato, .v-velero, .v-boya, .v-perro, .p-perro, .v-cola, .p-cola, .p-humo-ch, .p-ropa, .v-luciernaga, .v-barrilete, .v-bandera, .v-corre, .v-camina { animation: none; }
 .p-rayo-nube { opacity: 1; }
 .p-humo-rueda, .p-frenada { opacity: .5; } }
 .p-mini.oscuro { fill: #5b4a20; }
@@ -275,6 +275,10 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
   background: var(--color-suelo, var(--superficie)); border-radius: 50% 50% 0 0 / 34px 34px 0 0; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .08);
   translate: 0 calc(100% - 92px - env(safe-area-inset-bottom)); transition: translate .4s cubic-bezier(.2, .8, .2, 1); display: flex; flex-direction: column; }
 .hoja-datos.abierta { translate: 0 0; }
+.hoja-datos.abierta:has(.h-valle) { overflow: hidden; box-shadow: 0 -10px 40px rgba(0, 0, 0, .35); }
+.hoja-datos.abierta:has(.h-valle) .h-tirador { position: absolute; inset: 0 0 auto 0; z-index: 2; background: linear-gradient(rgba(0, 0, 0, .28), transparent); }
+.hoja-datos.abierta:has(.h-valle) .h-titulo b, .hoja-datos.abierta:has(.h-valle) .h-titulo span { color: #ffffff; text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
+.hoja-datos.abierta:has(.h-valle) .asa { background: rgba(255, 255, 255, .75); }
 .h-tirador { border: 0; background: none; cursor: pointer; padding: 10px 20px 8px; touch-action: none; }
 .h-tirador .asa { margin: 0 auto 10px; }
 .h-titulo { display: block; text-align: center; } .h-titulo b { font-family: var(--display); font-size: 1.05rem; } .h-titulo span { font-size: .74rem; color: var(--tinta-2); }
@@ -308,8 +312,8 @@ body.escena-dia .h-accesos a { background: rgba(255, 255, 255, .55); border-colo
 .p-panza { font: 900 10.5px var(--display); }
 .p-svg text:is(.p-visor-n, .p-visor, .p-cartel-n, .p-cartel-v, .p-tela-n, .p-tela-v, .p-pancarta, .p-pancarta-2, .p-pancarta-3, .p-techo, .p-lomo, .p-panza) { stroke: none; }
 .v-t { font: 800 8.5px var(--texto); letter-spacing: .06em; }
-.v-letra { font: 900 7.5px var(--display); }
-.v-num-k { font: 900 10px var(--display); paint-order: stroke; stroke: rgba(0, 0, 0, .35); stroke-width: 2px; }
+.v-letra { font: 900 10px var(--display); }
+.v-num-k { font: 900 12px var(--display); paint-order: stroke; stroke: rgba(0, 0, 0, .35); stroke-width: 2px; }
 .v-pendon { font: 900 7.5px var(--display); }
 .v-friso { font: 900 7.5px var(--display); letter-spacing: .22em; }
 .v-ruta { font: 800 8.5px var(--texto); letter-spacing: .14em; }
@@ -318,6 +322,15 @@ body.escena-dia .h-accesos a { background: rgba(255, 255, 255, .55); border-colo
 .v-dialogo { font: 900 9px var(--display); letter-spacing: .1em; }
 .v-casco { font: 900 8.5px var(--display); letter-spacing: .08em; }
 .p-svg text:is(.v-t, .v-letra, .v-pendon, .v-friso, .v-ruta, .v-ruta-c, .v-sello, .v-dialogo, .v-casco) { stroke: none; }
+.v-molino { animation: giro-molino 5s linear infinite; } @keyframes giro-molino { to { rotate: 360deg; } }
+.v-vaca { animation: vaca 6s ease-in-out infinite; } @keyframes vaca { 50% { transform: translateX(2px); } }
+.v-pato { animation: pato 9s ease-in-out infinite; } @keyframes pato { 50% { transform: translate(6px, 8px); } }
+.v-velero { animation: velero 7s ease-in-out infinite; } @keyframes velero { 50% { transform: translate(-4px, 3px) rotate(-2deg); } }
+.v-boya { animation: boya 2s ease-in-out infinite; } @keyframes boya { 50% { transform: translateY(1.5px); } }
+.v-perro, .p-perro { animation: perro .45s ease-in-out infinite; } @keyframes perro { 50% { transform: translateY(-1.5px); } }
+.v-cola, .p-cola { animation: cola .3s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: left bottom; } @keyframes cola { to { rotate: 18deg; } }
+.p-humo-ch { opacity: 0; animation: humo-ch 4.5s ease-out infinite; } @keyframes humo-ch { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: .55; } 100% { opacity: 0; transform: translate(8px, -26px) scale(1.8); } }
+.p-ropa { animation: ropa 2.2s ease-in-out infinite; } @keyframes ropa { 50% { rotate: 8deg; } }
 .v-tela { animation: tela 2.4s ease-in-out infinite; } @keyframes tela { 50% { transform: translateY(1.5px) skewY(-1deg); } }
 .v-luciernaga { animation: luciernaga 3s ease-in-out infinite; } @keyframes luciernaga { 0%, 100% { opacity: .15; } 50% { opacity: 1; transform: translateY(-3px); } }
 .v-rot-n { font: 800 9.5px var(--texto); letter-spacing: .07em; text-transform: uppercase; }
