@@ -30,7 +30,7 @@ export function prepararInstalacion() {
 export function guiaPrimeraVez(forzar = false) {
   if (!forzar && localStorage.getItem(CLAVE_GUIA)) return;
   const pasos = [
-    { titulo: "Todo sale del inicio", texto: "El inicio es un paisaje y cada cosa es un dato: el sol es la nota, la nube es el riesgo país, el auto con balizas son las alertas, el globo es la inflación (se infla cuanto más alta), las casas el salario, los árboles la actividad, la gente la pobreza y la balanza el superávit. La colina es el pulso del país y sigue hacia el futuro. Tocá cualquier cosa; abajo se sube la hoja con todos los datos." },
+    { titulo: "Todo sale del inicio", texto: "El inicio es un paisaje y cada cosa es un dato: el sol es la nota, la nube es el riesgo país, el auto con balizas son las alertas, el almacén es la inflación (su pizarra marca los precios), las casas el salario, los árboles la actividad, la gente la pobreza y la balanza el superávit. La colina es el pulso del país y sigue hacia el futuro. Tocá cualquier cosa; abajo se sube la hoja con todos los datos." },
     { titulo: "Verde es bueno", texto: "Verde = mejoró y coral = empeoró, sin importar si el número subió o bajó (que baje la inflación es verde). Las explicaciones están detrás del botón ⓘ." },
     { titulo: "A tu gusto", texto: "En las listas, deslizá un indicador → para destacarlo y ← para bajarlo; mantenelo apretado para más opciones. En Ajustes elegís qué 6 indicadores ves en el inicio." },
   ];

@@ -205,7 +205,8 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
 .p-mini.oscuro { fill: #5b4a20; }
 .p-sol-nota { fill: #3d2f10; font: 800 9px var(--texto); letter-spacing: .06em; text-transform: uppercase; stroke: none; }
 .p-svg .p-nota.sol { fill: #3d2f10; stroke: none; }
-.p-globo { animation: globo 4s ease-in-out infinite; } @keyframes globo { 50% { transform: rotate(3deg) translateY(-3px); } }
+.p-svg .p-letrero { font: 800 7.5px var(--texto); letter-spacing: .12em; fill: #3d2f10; stroke: none; }
+.p-svg .p-tiza { font: 800 10.5px var(--display); fill: #f4f1e6; stroke: none; } .p-svg .p-tiza-chica { font: 700 6px var(--texto); fill: #cfd8d2; stroke: none; letter-spacing: .04em; }
 .p-rayos { animation: gira 60s linear infinite; }
 @keyframes gira { to { transform: rotate(360deg); } }
 .p-hoja { animation: cae 4s ease-in infinite; transform-box: fill-box; }

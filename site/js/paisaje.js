@@ -26,17 +26,17 @@ export function disposicion(anchoDisp, altoDisp) {
   if (aspecto < 0.95) {
     // Celu: alto fijo de 700 y el ancho acompaña la forma de la pantalla; todo se reparte de borde a borde
     const H = ALTO, W = Math.max(360, Math.round(H * aspecto)), x = (f) => Math.round(W * f), k = W / 390;
-    return { modo: "movil", W, H, cieloAlto: 280, pajaros: [x(0.52), 214], sol: [x(0.17), 50, 9], cartel: x(0.2), nube: [x(0.8), 76, 0.88],
-      montes: [360, 384], colina: [x(0.83), 372, 432], plano: 506, termo: [x(0.47), 34], arboles: [x(0.43), 2],
+    return { modo: "movil", W, H, cieloAlto: 280, pajaros: [x(0.52), 214], sol: [x(0.17), 50, 9], cartel: x(0.2), nube: [x(0.72), 80, 1],
+      montes: [360, 384], colina: [x(0.83), 372, 432], plano: 506, almacen: [x(0.3), 562], arboles: [x(0.43), 2],
       // Casas con perspectiva, repartidas por todo el lado derecho: [x, base, tamaño] (lejos = más chica y más arriba)
-      casas: [[x(0.48), 500, 0.85], [x(0.74), 464, 0.62], [x(0.83), 556, 1.25]], rotCasas: [x(0.585), 504],
+      casas: [[x(0.64), 494, 0.8], [x(0.8), 462, 0.6], [x(0.89), 552, 1.12]], rotCasas: [x(0.62), 514],
       balanza: [x(0.2), 458], camino: [688, 39 / W], gente: [x(0.056), 21 * k], rotPobreza: [x(0.036), 602], notaCorta: true };
   }
   // En la PC el dibujo es más bajo (540) para que al escalarlo los objetos se vean grandes, no perdidos en la pantalla
   const H = 540, W = Math.round(H * Math.min(aspecto, 3)), x = (f) => Math.round(W * f);
   return { modo: "ancho", W, H, cieloAlto: 250, pajaros: [x(0.42), 160], sol: [x(0.08), 50, 6], cartel: x(0.3), nube: [x(0.62), 70, 1],
-    montes: [292, 318], colina: [x(0.84), 284, 338], plano: 420, termo: [x(0.3), 26], arboles: [x(0.58), 4],
-    casas: [[x(0.34), 432, 1], [x(0.44), 404, 0.72], [x(0.53), 450, 1.1], [x(0.66), 410, 0.78], [x(0.76), 462, 1.3]], rotCasas: [x(0.585), 466],
+    montes: [292, 318], colina: [x(0.84), 284, 338], plano: 420, almacen: [x(0.85), 470], arboles: [x(0.58), 4],
+    casas: [[x(0.42), 432, 1], [x(0.5), 404, 0.72], [x(0.58), 450, 1.1], [x(0.68), 410, 0.78], [x(0.77), 462, 1.3]], rotCasas: [x(0.61), 466],
     balanza: [x(0.16), 372], camino: [522, 36 / W], gente: [x(0.05), 30], rotPobreza: [x(0.05) + 410, 498], notaCorta: false };
 }
 
@@ -256,23 +256,26 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       ${texto(cx, gy - 68, `balance · ${d.dias} días`, "p-mini", "middle")}`);
   }
 
-  // ---------- Globo = inflación mensual: se infla más cuanto más alta es; la silueta punteada es su tamaño en el pico ----------
+  // ---------- Almacén = inflación mensual: toldo verde si bajó, coral si subió; pizarra con el dato y los últimos meses ----------
   const inf = k.inflacion_mensual;
   if (inf) {
-    const x = L.termo[0], cy = L.termo[1] + 30;
-    const maxHist = Math.max(...inf.todos.map((p) => p[1]), inf.valorNum);
-    const radio = (v) => 9 + 27 * Math.sqrt(Math.max(0, v) / maxHist);
-    const r = radio(inf.valorNum), rMax = radio(maxHist), col = colorTono(inf.tono);
-    const abajo = cy + r * 1.15, hiloFin = cy + rMax * 1.15 + 22;
-    const linea = oscuro ? "#c9d2da" : C.tinta2;
-    medio += enlace(`#/indicador/${inf.id}`, "Inflación mensual", `<g class="p-globo" style="transform-origin:${f1(x)}px ${f1(hiloFin)}px">
-      <ellipse cx="${f1(x)}" cy="${f1(cy)}" rx="${f1(rMax)}" ry="${f1(rMax * 1.15)}" fill="none" stroke="${linea}" stroke-width="1.2" stroke-dasharray="3 4" opacity=".6"/>
-      <path d="M${f1(x)} ${f1(abajo + 4)} q-6 ${f1((hiloFin - abajo) / 3)} 0 ${f1((hiloFin - abajo) * 0.6)} q5 ${f1((hiloFin - abajo) / 5)} 0 ${f1((hiloFin - abajo) * 0.4)}" stroke="${linea}" stroke-width="1.2" fill="none"/>
-      <ellipse cx="${f1(x)}" cy="${f1(cy)}" rx="${f1(r)}" ry="${f1(r * 1.15)}" fill="${col}" stroke="${mezclar(col, "#000000", 0.25)}" stroke-width="1"/>
-      <path d="M${f1(x - 3.5)} ${f1(abajo + 5)} L${f1(x)} ${f1(abajo - 1)} L${f1(x + 3.5)} ${f1(abajo + 5)} Z" fill="${mezclar(col, "#000000", 0.2)}"/>
-      <ellipse cx="${f1(x - r * 0.35)}" cy="${f1(cy - r * 0.45)}" rx="${f1(r * 0.2)}" ry="${f1(r * 0.32)}" fill="#fff" opacity=".45" transform="rotate(-25 ${f1(x - r * 0.35)} ${f1(cy - r * 0.45)})"/></g>
-      ${texto(x + rMax + 4, cy - rMax * 0.8, `pico ${numero(maxHist, 1)}%`, "p-escala", "start")}
-      ${rotulo(x, hiloFin + 16, L.modo === "movil" ? "inflación" : "inflación del mes", inf, "middle")}`);
+    const [x, gy] = L.almacen, col = colorTono(inf.tono), w = 58, h = 38, pared = oscuro ? "#cdbf9f" : "#efe2c2";
+    const rayas = Array.from({ length: 7 }, (_, i) => `<path d="M${f1(x + i * (w + 8) / 7 - 4)} ${f1(gy - h)} h${f1((w + 8) / 7)} v9 q${f1(-(w + 8) / 14)} 5 ${f1(-(w + 8) / 7)} 0 z" fill="${i % 2 ? "#ffffff" : col}" stroke="${mezclar(col, "#000000", 0.3)}" stroke-width=".6"/>`).join("");
+    const ult = inf.puntos.slice(-6).map((p) => p[1]), mx = Math.max(...ult, 0.1);
+    const px = x + w + 10, py = gy - 34;
+    const barras = ult.map((v, i) => { const bh = Math.max(1.5, (v / mx) * 10); return `<rect x="${f1(px + 4 + i * 4.6)}" y="${f1(py + 27 - bh)}" width="3" height="${f1(bh)}" fill="${i === ult.length - 1 ? col : "#e8eee9"}" opacity="${i === ult.length - 1 ? 1 : 0.7}"/>`; }).join("");
+    medio += enlace(`#/indicador/${inf.id}`, "Inflación del mes", `${sombra(x + w / 2 + 8, gy + 1, w * 0.75)}
+      <rect x="${x}" y="${f1(gy - h)}" width="${w}" height="${h}" fill="${pared}" stroke="${C.tinta2}" stroke-width="1.1"/>
+      <rect x="${x - 3}" y="${f1(gy - h - 13)}" width="${w + 6}" height="13" fill="${mezclar(pared, "#7a5a3a", 0.35)}" stroke="${C.tinta2}" stroke-width="1"/>
+      <text x="${f1(x + w / 2)}" y="${f1(gy - h - 3.5)}" text-anchor="middle" class="p-letrero">ALMACÉN</text>
+      ${rayas}
+      <rect x="${x + 7}" y="${f1(gy - h + 14)}" width="18" height="14" fill="${oscuro ? "#ffd27a" : "#bfe0f0"}" stroke="${C.tinta2}" stroke-width=".8"/>
+      <path d="M${x + 9} ${f1(gy - h + 21)} h14 M${x + 9} ${f1(gy - h + 25)} h14" stroke="${mezclar(col, "#000000", 0.2)}" stroke-width="2"/>
+      <rect x="${x + 33}" y="${f1(gy - 20)}" width="13" height="20" fill="${mezclar(pared, "#5a3d22", 0.6)}"/>
+      <g class="p-pizarra"><path d="M${f1(px + 2)} ${f1(gy)} L${f1(px + 9)} ${f1(py)} M${f1(px + 30)} ${f1(gy)} L${f1(px + 23)} ${f1(py)}" stroke="#7a5a3a" stroke-width="2"/>
+      <rect x="${f1(px)}" y="${f1(py - 6)}" width="33" height="36" rx="2" fill="#26302b" stroke="#7a5a3a" stroke-width="2"/>
+      <text x="${f1(px + 16.5)}" y="${f1(py + 1.5)}" text-anchor="middle" class="p-tiza-chica">inflación</text>
+      <text x="${f1(px + 16.5)}" y="${f1(py + 13)}" text-anchor="middle" class="p-tiza">${esc(inf.valor)}% ${inf.simbolo}</text>${barras}</g>`);
   }
 
   // ---------- Barrio = salario real (ventanas prendidas = poder de compra) ----------
