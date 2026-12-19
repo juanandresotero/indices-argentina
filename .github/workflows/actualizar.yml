@@ -39,6 +39,8 @@ jobs:
 
       - name: Buscar datos nuevos
         timeout-minutes: 25
+        env:
+          SITIOS_A_SALTEAR: www.mecon.gob.ar   # no responde desde servidores fuera de Argentina
         run: python scripts/actualizar.py
 
       - name: Lectura con IA (solo si está cargada la clave ANTHROPIC_API_KEY)

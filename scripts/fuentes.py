@@ -12,7 +12,10 @@ from pathlib import Path
 AGENTE = "Mozilla/5.0 (indices-argentina; uso personal)"
 
 
-_SITIOS_CAIDOS = set()
+import os
+
+# Sitios que se sabe que no responden desde donde corre la tarea (p.ej. mecon.gob.ar desde GitHub, en EE.UU.).
+_SITIOS_CAIDOS = {x.strip() for x in os.environ.get("SITIOS_A_SALTEAR", "").split(",") if x.strip()}
 
 
 def pedir_bytes(url, intentos=2, aceptar="*/*"):
