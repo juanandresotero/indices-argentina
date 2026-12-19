@@ -26,6 +26,7 @@
       <h1 id="titulo">Argentina</h1>
     </div>
     <button type="button" class="instalar" id="instalar" hidden>instalar</button>
+    <a class="b-boton" href="#/hoy" id="ir-compartir" aria-label="Resumen para compartir"></a>
     <a class="b-boton" href="#/buscar" id="ir-buscar" aria-label="Buscar"></a>
     <a class="b-boton" href="#/novedades" id="ir-novedades" aria-label="Novedades"><span class="b-insignia" id="insignia-novedades" hidden></span></a>
     <a class="b-boton" href="#/ajustes" id="ir-ajustes" aria-label="Ajustes"></a>
@@ -33,13 +34,6 @@
 
   <main id="pantalla" class="pantalla" aria-live="polite"></main>
 
-  <nav class="tabbar" id="tabbar" aria-label="Secciones">
-    <a href="#/" data-tab="inicio" data-icono="inicio"><span class="t-nombre">Inicio</span></a>
-    <a href="#/s/indicadores" data-tab="indicadores" data-icono="indicadores"><span class="t-nombre">Datos</span></a>
-    <a href="#/s/alertas" data-tab="alertas" data-icono="alertas"><span class="t-insignia" id="insignia-alertas" hidden></span><span class="t-nombre">Alertas</span></a>
-    <a href="#/s/analisis" data-tab="analisis" data-icono="analisis"><span class="t-nombre">Análisis</span></a>
-    <a href="#/s/futuro" data-tab="futuro" data-icono="futuro"><span class="t-nombre">Futuro</span></a>
-  </nav>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>

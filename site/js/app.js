@@ -12,6 +12,10 @@ import { pantallaMenu, pantallaArea, nombreArea } from "./pantallas/menus.js";
 import { pantallaAjustes, pantallaPais, pantallaNovedades, pantallaBuscar, aplicarTema, novedades, marcarVisto } from "./pantallas/ajustes.js";
 import { pantallaIndicador } from "./pantallas/indicador.js";
 import { pantallaAlertas, senalesRojas } from "./pantallas/alertas.js";
+import { crearNavegacion } from "./navegacion.js";
+import { entendimiento } from "./tarjetas.js";
+import { seisDelInicio } from "./pantallas/inicio.js";
+import { pantallaHoy } from "./pantallas/hoy.js";
 import { pantallaAnalisis } from "./pantallas/analisis.js";
 import { pantallaFuturo } from "./pantallas/futuro.js";
 import { pantallaNota } from "./pantallas/nota.js";
@@ -31,11 +35,10 @@ const SUB = {
 /** Qué pestaña del menú de abajo queda marcada en cada pantalla. */
 const PESTANA = { "": "inicio", area: "indicadores", indicador: "indicadores", buscar: "indicadores", serie: "indicadores",
   alertas: "alertas", analisis: "analisis", gobiernos: "analisis", nota: "analisis", pulso: "inicio", balance: "inicio", futuro: "futuro" };
+let navegacion = null;
 function marcarPestana(ruta, sub) {
-  const activa = ruta === "s" ? sub : PESTANA[ruta] || null;
-  document.querySelectorAll("#tabbar a").forEach((a) => {
-    if (a.dataset.tab === activa) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-  });
+  navegacion?.cerrar();
+  navegacion?.marcar(ruta === "s" ? sub : PESTANA[ruta] || null);
 }
 
 /** Título, miga (de dónde viene) y a dónde vuelve cada pantalla. */
@@ -57,6 +60,7 @@ function ubicacion(ruta, sub) {
     buscar: ["Buscar", "Inicio", "#/"],
     novedades: ["Novedades", "Inicio", "#/"],
     ajustes: ["Ajustes", "Inicio", "#/"],
+    hoy: ["Argentina hoy", "Inicio", "#/"],
     pais: ["País", "Ajustes", "#/ajustes"],
   };
   return mapa[ruta] || ["Argentina", "", null];
@@ -108,6 +112,7 @@ async function render() {
   else if (ruta === "balance") await pantallaBalance(contenedor, datos);
   else if (ruta === "buscar") pantallaBuscar(contenedor, datos);
   else if (ruta === "novedades") pantallaNovedades(contenedor, datos);
+  else if (ruta === "hoy") await pantallaHoy(contenedor, datos);
   else if (ruta === "ajustes") pantallaAjustes(contenedor, datos, paisesDatos);
   else if (ruta === "pais") pantallaPais(contenedor, paisesDatos);
   else await pantallaInicio(contenedor, datos);
@@ -124,21 +129,15 @@ async function iniciar() {
   $("#ir-novedades").prepend(icono("novedades"));
   $("#ir-ajustes").append(icono("ajustes"));
   $("#volver").addEventListener("click", (e) => { location.hash = e.currentTarget.dataset.padre || "#/"; });
-  // Menú fijo de abajo: tocar la pestaña en la que ya estás te lleva arriba de todo
-  document.querySelectorAll("#tabbar a").forEach((a) => {
-    a.prepend(icono(a.dataset.icono));
-    a.addEventListener("click", (e) => {
-      if ((location.hash || "#/") === a.getAttribute("href")) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }
-    });
-  });
+  $("#ir-compartir").append(icono("compartir"));
   // La barra de arriba gana una sombra suave cuando hay contenido debajo
   window.addEventListener("scroll", () => $("#barra").classList.toggle("con-sombra", window.scrollY > 4), { passive: true });
   try {
     [datos, paisesDatos] = await Promise.all([cargarResumen(), cargarPaises(), cargarGlosario()]);
     if (!localStorage.getItem("indices-visto")) marcarVisto(datos); // la primera visita no cuenta como "novedad"
-    const rojas = senalesRojas(datos).length;
-    $("#insignia-alertas").hidden = !rojas;
-    $("#insignia-alertas").textContent = String(rojas);
+    const { fijos, extra } = seisDelInicio(datos);
+    navegacion = crearNavegacion([...fijos, ...extra].slice(0, 6).map((i) => entendimiento(i).tono), senalesRojas(datos).length);
+    document.body.append(navegacion.nav);
     prepararInstalacion();
     alCambiarPrefs(render);
     window.addEventListener("redibujar", render);

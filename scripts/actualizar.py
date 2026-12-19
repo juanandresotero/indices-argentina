@@ -44,7 +44,7 @@ def actualizar_crudo(ind, con_red):
         return guardados, None
     try:
         buscar = fuentes.BUSCADORES[ind["origen"]["tipo"]]
-        if ind["origen"]["tipo"] == "csv":
+        if ind["origen"]["tipo"] in ("csv", "rigi"):
             nuevos = buscar(ind["origen"], DESDE_CRUDO, RAIZ)
         else:
             nuevos = buscar(ind["origen"], DESDE_CRUDO)
@@ -58,7 +58,7 @@ def actualizar_crudo(ind, con_red):
                 print(f"  aviso: la fuente directa de {ind['id']} no respondió ({e})")
     except Exception as e:  # noqa: BLE001 — una fuente caída no frena al resto
         return guardados, str(e)
-    if ind["origen"]["tipo"] == "csv":
+    if ind["origen"]["tipo"] in ("csv", "rigi"):
         puntos = sorted(nuevos)  # la planilla manual manda: si se corrige un valor, se corrige
     else:
         puntos = calidad.fusionar(guardados, nuevos)
@@ -94,6 +94,8 @@ def enlace_crudo(origen):
         return fuentes.PAGINA_FINANZAS
     if tipo == "csv":
         return origen["archivo"]  # el sitio lo resuelve contra el repositorio
+    if tipo == "rigi":
+        return fuentes.ARCHIVO_RIGI
     return None
 
 
@@ -158,8 +160,9 @@ def main(con_red=True):
     for ind in visibles:
         escribir_json(SALIDA / "series" / f"{ind['id']}.json",
                       [[f, redondear(v)] for f, v in calculadas[ind["id"]]])
-    publico = [{k: v for k, v in ind.items() if k not in ("origen", "transformaciones", "rango")}
+    publico = [{k: v for k, v in ind.items() if k not in ("origen", "transformaciones", "rango", "extra_archivo")}
                | {"estado": estados[ind["id"]], "datos_crudos": enlace_crudo(ind["origen"])}
+               | ({"extra": leer_json(RAIZ / ind["extra_archivo"], None)} if ind.get("extra_archivo") else {})
                for ind in visibles]
     escribir_json(SALIDA / "resumen.json", {
         "generado": datetime.now(timezone.utc).isoformat(timespec="minutes"),

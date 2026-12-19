@@ -5,6 +5,9 @@ import { lineaTiempo } from "../graficos.js";
 import { serie } from "../datos.js";
 import { conGlosario } from "../glosario.js";
 import { marcaMC, chipEstado, abrirMenu, entendimiento, sello } from "../tarjetas.js";
+import { datoVisual, formaGrande, porAnio } from "../formas.js";
+
+const conSvg = (svg) => { const d = document.createElement("div"); d.className = "svg-caja"; d.innerHTML = svg; return d; };
 
 const REPO = "https://github.com/juanandresotero/indices-argentina/blob/main/";
 
@@ -141,11 +144,22 @@ export async function pantallaIndicador(contenedor, r, id) {
           el("strong", { text: dias > 0 ? `~${dias} días` : dias === 0 ? "hoy" : `demorado ${-dias} días` }),
           el("span", { class: "sub", text: `estimado ${proximo}` })) : el("div", { class: "contador-grande" }, el("span", { class: "rotulo", text: "se actualiza" }), el("strong", { text: "todos los días" })),
         el("button", { type: "button", class: "suave", text: "opciones ⋯", onclick: () => abrirMenu(ind) }))),
+    ...(() => {
+      const x = datoVisual(ind, puntos), grande = formaGrande(x);
+      return [grande ? el("section", { class: "bloque forma-dato" }, conSvg(grande.svg), el("p", { class: "pie-forma", text: grande.pie })) : null];
+    })(),
+    ind.extra?.monto_musd ? el("section", { class: "bloque" }, el("h2", { text: "Además, en evaluación" }),
+      el("p", { class: "cifra-extra" }, el("strong", { text: `${numero(ind.extra.cantidad, 0)} proyectos` }), ` por US$ ${numero(ind.extra.monto_musd / 1000, 1)} mil millones`),
+      el("p", { class: "fuente" }, `Todavía no aprobados: no están sumados arriba. Consultado el ${ind.extra.consultado} en `, el("a", { href: ind.extra.fuente, target: "_blank", rel: "noopener", text: "el portal oficial" }), ".")) : null,
     ind.estado.atrasado ? el("p", { class: "aviso", text: `Dato atrasado: la fuente no publicó lo esperado para un dato ${ind.frecuencia}. Se muestra el último dato bueno.` }) : null,
     el("section", { class: "bloque grafico-grande" },
       el("div", { class: "controles" }, botonesRango, el("div", { class: "fechas" }, "desde ", inputDesde, " hasta ", inputHasta)),
       opciones,
       el("div", { class: "lienzo alto" }, lienzo), leyenda, estadisticas),
+    (() => {
+      const anios = porAnio(datoVisual(ind, puntos));
+      return anios ? el("section", { class: "bloque" }, el("h2", { text: "Año por año" }), conSvg(anios.svg), el("p", { class: "pie-forma", text: anios.pie })) : null;
+    })(),
     el("section", { class: "bloque" }, el("h2", { text: "Con cada gobierno" }),
       el("table", { class: "tabla" }, el("thead", {}, el("tr", {}, el("th"), el("th", { text: "Al asumir" }), el("th", { text: "Al irse / hoy" }), el("th", { text: "Cambio" }))), el("tbody", {}, filasGob)),
       el("p", { class: "nota", text: "Último dato al asumir vs. último al irse. No dice cuánto se debe a cada gobierno: también pesan el mundo, las sequías, la pandemia." })),

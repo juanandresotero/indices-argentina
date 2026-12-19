@@ -1995,6 +1995,79 @@
         "sube": "Se debe más a organismos internacionales.",
         "baja": "Se debe menos a organismos internacionales."
       }
+    },
+    {
+      "area": "actividad",
+      "frecuencia": "mensual",
+      "mejor": "sube",
+      "lo_destaca": "M",
+      "fuente": "Ministerio de Economía (portal oficial del RIGI)",
+      "fuente_id": "economia",
+      "enlaces": [
+        {
+          "texto": "Portal oficial del RIGI (mapa y resolución de cada proyecto)",
+          "url": "https://www.argentina.gob.ar/economia/rigi"
+        }
+      ],
+      "rezago_dias": 10,
+      "sin_rachas": true,
+      "extra_archivo": "datos_manuales/rigi_evaluacion.json",
+      "id": "inversiones_rigi",
+      "nombre": "Inversiones aprobadas en el RIGI",
+      "unidad": "miles de millones de US$",
+      "decimales": 1,
+      "descripcion": "Cuánta inversión prometida tienen los proyectos aprobados en el Régimen de Incentivo para Grandes Inversiones, sumados desde el primero (enero 2025).",
+      "que_mide": "La suma de lo que cada empresa se comprometió a invertir en los proyectos aprobados por resolución del Ministerio de Economía publicada en el Boletín Oficial. Cada proyecto cuenta desde la fecha de su resolución.",
+      "que_no_mide": "Es inversión PROMETIDA, no ejecutada: se reparte en muchos años (Argentina LNG, por ejemplo, hasta 2031). Según el propio Gobierno, lo ya invertido era de unos US$ 9.000 millones a diciembre de 2026. Cuando un proyecto se amplía, el portal actualiza su monto y la serie lo refleja hacia atrás. No incluye los proyectos en evaluación (se muestran aparte).",
+      "otras_formas": "El Gobierno suele sumar aprobados + en evaluación (≈ US$ 231.000 millones a dic-2026): mezcla lo seguro con lo que todavía no se aprobó. Acá van separados.",
+      "origen": {
+        "tipo": "rigi",
+        "medida": "monto"
+      },
+      "rango": [
+        0,
+        5000
+      ],
+      "lectura": {
+        "sube": "Se aprobaron proyectos nuevos o se ampliaron los existentes.",
+        "baja": "Se dio de baja o se redujo algún proyecto."
+      }
+    },
+    {
+      "area": "actividad",
+      "frecuencia": "mensual",
+      "mejor": "sube",
+      "lo_destaca": "M",
+      "fuente": "Ministerio de Economía (portal oficial del RIGI)",
+      "fuente_id": "economia",
+      "enlaces": [
+        {
+          "texto": "Portal oficial del RIGI (mapa y resolución de cada proyecto)",
+          "url": "https://www.argentina.gob.ar/economia/rigi"
+        }
+      ],
+      "rezago_dias": 10,
+      "sin_rachas": true,
+      "id": "rigi_proyectos",
+      "nombre": "Proyectos aprobados en el RIGI",
+      "unidad": "proyectos",
+      "decimales": 0,
+      "descripcion": "Cuántos proyectos de inversión grande se aprobaron en el RIGI, sumados desde el primero.",
+      "que_mide": "La cantidad de proyectos con resolución de aprobación publicada en el Boletín Oficial.",
+      "que_no_mide": "No dice cuán grande es cada uno (van de US$ 200 millones a más de US$ 50.000 millones) ni si ya empezaron las obras.",
+      "origen": {
+        "tipo": "rigi",
+        "medida": "cantidad"
+      },
+      "rango": [
+        0,
+        2000
+      ],
+      "cambio_absoluto": true,
+      "lectura": {
+        "sube": "Se aprobaron proyectos nuevos.",
+        "baja": "Se dio de baja algún proyecto."
+      }
     }
   ],
   "contradicciones": [

@@ -160,8 +160,84 @@ def fmi(origen, desde):
     return sorted(puntos)
 
 
+# ---------------- RIGI (grandes inversiones aprobadas) ----------------
+# El portal oficial (argentina.gob.ar/economia/rigi) toma sus datos de esta planilla pública del Ministerio de Economía.
+PLANILLA_RIGI = "https://docs.google.com/spreadsheets/d/1eytHJrzUjIFOXI-P1Hx_wbmZiSqPxVle059Djdos6u8/gviz/tq?tqx=out:csv&sheet="
+PAGINA_RIGI = "https://www.argentina.gob.ar/economia/rigi"
+ARCHIVO_RIGI = "datos_manuales/rigi_aprobados.csv"
+ARCHIVO_RIGI_EVALUACION = "datos_manuales/rigi_evaluacion.json"
+_RIGI_LISTO = {}
+
+
+def _planilla_rigi(hoja):
+    texto = pedir_bytes(PLANILLA_RIGI + hoja).decode("utf-8")
+    filas = list(csv.DictReader(texto.splitlines()))
+    return filas[1:]  # la primera fila son los títulos "lindos"
+
+
+def sincronizar_rigi(raiz=Path("."), hoy=None):
+    """Trae la lista oficial y la fusiona con la planilla guardada (que tiene la fecha de cada resolución).
+    Proyecto nuevo: se agrega con la fecha en que se detectó. Monto cambiado (ampliación): se actualiza.
+    Devuelve las filas guardadas. Si el portal no responde, usa lo guardado."""
+    ruta = raiz / ARCHIVO_RIGI
+    with ruta.open(encoding="utf-8") as f:
+        guardadas = list(csv.DictReader(f))
+    if "filas" in _RIGI_LISTO:
+        return _RIGI_LISTO["filas"]
+    hoy = hoy or date.today().isoformat()
+    try:
+        oficiales = {}
+        for fila in _planilla_rigi("dataset"):  # un proyecto en varias provincias aparece repetido
+            oficiales.setdefault(fila["nombre"].strip(), fila)
+        por_nombre = {g["nombre_portal"]: g for g in guardadas}
+        for nombre, fila in oficiales.items():
+            monto = _numero(fila.get("inv-comprometida"))
+            if monto is None:
+                continue
+            if nombre in por_nombre:
+                por_nombre[nombre]["monto_musd"] = f"{monto:g}"
+            else:
+                guardadas.append({"fecha_iso": hoy, "nombre_portal": nombre, "proyecto": nombre, "empresas": fila.get("empresa", ""),
+                                  "sector": fila.get("sector", ""), "provincia": fila.get("provincia", ""), "monto_musd": f"{monto:g}",
+                                  "resolucion": "", "enlace": fila.get("enlace", ""), "fecha_es": "detección"})
+        with ruta.open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(guardadas[0].keys()))
+            w.writeheader()
+            w.writerows(guardadas)
+        # Proyectos en evaluación: la hoja trae una sola fila con totales (cantidad, inversión, …)
+        filas_ev = list(csv.reader(pedir_bytes(PLANILLA_RIGI + "evaluacion").decode("utf-8").splitlines()))
+        if len(filas_ev) > 1 and filas_ev[1][0].strip():
+            fila = filas_ev[1]
+            (raiz / ARCHIVO_RIGI_EVALUACION).write_text(json.dumps(
+                {"cantidad": int(float(fila[0])), "monto_musd": float(fila[1]), "consultado": hoy, "fuente": PAGINA_RIGI}), encoding="utf-8")
+    except Exception as e:  # noqa: BLE001 — sin portal, queda lo guardado
+        print(f"  aviso: el portal del RIGI no respondió ({e}); uso lo guardado")
+    _RIGI_LISTO["filas"] = guardadas
+    return guardadas
+
+
+def acumular_rigi(filas, medida, hasta):
+    """Serie mensual acumulada desde la primera aprobación: miles de millones de US$ o cantidad de proyectos."""
+    filas = sorted(filas, key=lambda f: f["fecha_iso"])
+    if not filas:
+        return []
+    puntos, a, m = [], int(filas[0]["fecha_iso"][:4]), int(filas[0]["fecha_iso"][5:7])
+    while f"{a:04d}-{m:02d}" <= hasta[:7]:
+        fin = f"{a:04d}-{m:02d}-31"
+        incluidas = [f for f in filas if f["fecha_iso"] <= fin]
+        valor = len(incluidas) if medida == "cantidad" else sum(float(f["monto_musd"]) for f in incluidas) / 1000
+        puntos.append((f"{a:04d}-{m:02d}-01", round(valor, 3)))
+        a, m = (a + 1, 1) if m == 12 else (a, m + 1)
+    return puntos
+
+
+def rigi(origen, desde, raiz=Path(".")):
+    filas = sincronizar_rigi(raiz)
+    return [p for p in acumular_rigi(filas, origen.get("medida", "monto"), date.today().isoformat()) if p[0] >= desde]
+
+
 BUSCADORES = {"datos_gob": datos_gob, "bcra": bcra, "argentinadatos": argentinadatos, "csv": csv_manual,
-              "finanzas": finanzas, "fmi": fmi}
+              "finanzas": finanzas, "fmi": fmi, "rigi": rigi}
 
 
 # ---------------- Fuentes directas (más frescas que datos.gob.ar) ----------------

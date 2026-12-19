@@ -187,3 +187,15 @@ class Radar(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ---------------- RIGI ----------------
+import fuentes  # noqa: E402
+
+def test_rigi_acumula_por_fecha_de_resolucion():
+    filas = [{"fecha_iso": "2025-01-07", "monto_musd": "211"}, {"fecha_iso": "2025-03-20", "monto_musd": "2900"},
+             {"fecha_iso": "2025-03-25", "monto_musd": "1000"}]
+    monto = fuentes.acumular_rigi(filas, "monto", "2025-04-02")
+    assert monto == [("2025-01-01", 0.211), ("2025-02-01", 0.211), ("2025-03-01", 4.111), ("2025-04-01", 4.111)]
+    assert fuentes.acumular_rigi(filas, "cantidad", "2025-03-31")[-1] == ("2025-03-01", 3)
+    assert fuentes.acumular_rigi([], "monto", "2025-03-31") == []

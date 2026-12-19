@@ -20,6 +20,7 @@ const TRAZOS = {
   ia: '<rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 4v3M9 12h.01M15 12h.01M9 15h6"/>',
   inversiones: '<path d="M4 18h16"/><path d="M6 15l4-4 3 3 5-6"/><circle cx="18" cy="8" r="1.5"/>',
   estadisticas: '<path d="M4 20V4M4 20h16"/><path d="M8 16l3-4 3 2 4-6"/>',
+  compartir: '<path d="M12 15V4M8 8l4-4 4 4"/><path d="M6 12v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6"/>',
   pais: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16"/>',
 };
 

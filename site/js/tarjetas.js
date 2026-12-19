@@ -6,6 +6,7 @@ import { el, numero, periodo, cambio, prefs, guardarPrefs, aviso, diasHasta, rec
 import { mini } from "./graficos.js";
 import { serie } from "./datos.js";
 import { info } from "./glosario.js";
+import { forma, datoVisual } from "./formas.js";
 
 let alCambiar = () => {};
 export function alCambiarPrefs(fn) { alCambiar = fn; }
@@ -71,7 +72,7 @@ export function tarjeta(ind, { etiqueta = null } = {}) {
   el("span", { class: "fondo-gesto derecha", text: destacado ? "quitar ★" : "★ destacar" }),
   el("span", { class: "fondo-gesto izquierda", text: "bajar ↓" }),
   el("div", { class: "contenido" },
-    el("span", { class: "r-flecha", "aria-hidden": "true", text: lec.simbolo }),
+    el("span", { class: "r-forma", "aria-hidden": "true" }),
     el("div", { class: "r-texto" },
       el("span", { class: "r-nombre" }, destacado ? el("span", { class: "estrella", text: "★ " }) : null, ind.nombre, marcaMC(ind)),
       el("span", { class: "r-fecha" }, etiqueta ? el("span", { class: "etiqueta-dinamica", text: `${etiqueta} · ` }) : null,
@@ -80,8 +81,11 @@ export function tarjeta(ind, { etiqueta = null } = {}) {
       extras(ind, p)),
     el("div", { class: "r-numero" },
       el("span", { class: "r-valor", text: numero(ind.estado.ultimo_valor, ind.decimales ?? 1) }),
-      el("span", { class: "r-unidad", text: ind.unidad })),
+      el("span", { class: "r-unidad", text: ind.unidad }),
+      el("span", { class: `r-cambio t-${lec.tono}`, text: `${lec.simbolo} ${lec.sello}` })),
     info(lec.frase, lec.sello[0].toUpperCase() + lec.sello.slice(1))));
+  // La forma propia del dato (personas, medidor, ritmo…) llega cuando carga su serie
+  serie(ind.id).then((pts) => { nodo.querySelector(".r-forma").innerHTML = forma(datoVisual(ind, pts), 64, 26); });
   activarGestos(nodo, ind);
   return nodo;
 }
