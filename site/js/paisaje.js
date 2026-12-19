@@ -27,15 +27,15 @@ export function disposicion(anchoDisp, altoDisp) {
     // Celu: alto fijo de 700 y el ancho acompaña la forma de la pantalla; todo se reparte de borde a borde
     const H = ALTO, W = Math.max(360, Math.round(H * aspecto)), x = (f) => Math.round(W * f), k = W / 390;
     return { modo: "movil", W, H, cieloAlto: 280, pajaros: [x(0.52), 214], sol: [x(0.17), 50, 9], cartel: x(0.2), nube: [x(0.72), 80, 1],
-      montes: [360, 384], colina: [x(0.83), 372, 432], plano: 506, almacen: [x(0.3), 562], arboles: [x(0.43), 2],
+      montes: [360, 384], colina: [x(0.83), 372, 432], plano: 506, almacen: [x(0.33), 540, 1.22], arboles: [x(0.43), 2],
       // Casas con perspectiva, repartidas por todo el lado derecho: [x, base, tamaño] (lejos = más chica y más arriba)
-      casas: [[x(0.64), 494, 0.8], [x(0.8), 462, 0.6], [x(0.89), 552, 1.12]], rotCasas: [x(0.62), 514],
-      balanza: [x(0.2), 458], camino: [688, 39 / W], gente: [x(0.056), 21 * k], rotPobreza: [x(0.036), 602], notaCorta: true };
+      casas: [[x(0.66), 494, 0.8], [x(0.82), 462, 0.6], [x(0.89), 552, 1.12]], rotCasas: [x(0.66), 516],
+      balanza: [x(0.18), 470], camino: [688, 39 / W], gente: [x(0.056), 21 * k], rotPobreza: [x(0.036), 602], notaCorta: true };
   }
   // En la PC el dibujo es más bajo (540) para que al escalarlo los objetos se vean grandes, no perdidos en la pantalla
   const H = 540, W = Math.round(H * Math.min(aspecto, 3)), x = (f) => Math.round(W * f);
   return { modo: "ancho", W, H, cieloAlto: 250, pajaros: [x(0.42), 160], sol: [x(0.08), 50, 6], cartel: x(0.3), nube: [x(0.62), 70, 1],
-    montes: [292, 318], colina: [x(0.84), 284, 338], plano: 420, almacen: [x(0.85), 470], arboles: [x(0.58), 4],
+    montes: [292, 318], colina: [x(0.84), 284, 338], plano: 420, almacen: [x(0.84), 470, 1.3], arboles: [x(0.58), 4],
     casas: [[x(0.42), 432, 1], [x(0.5), 404, 0.72], [x(0.58), 450, 1.1], [x(0.68), 410, 0.78], [x(0.77), 462, 1.3]], rotCasas: [x(0.61), 466],
     balanza: [x(0.16), 372], camino: [522, 36 / W], gente: [x(0.05), 30], rotPobreza: [x(0.05) + 410, 498], notaCorta: false };
 }
@@ -180,9 +180,9 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     atras += enlace("#/s/analisis", "Nota en datos y análisis", `<circle cx="${sx}" cy="${sy}" r="78" fill="url(#p-halo)"/>
       <g fill="${mezclar(C.arenaSuave, C.arena, 0.55)}" class="p-rayos" style="transform-origin:${sx}px ${sy}px">${rayos}</g>
       <circle cx="${sx}" cy="${sy}" r="${r}" fill="url(#p-sol)"/><circle cx="${sx}" cy="${sy}" r="${r}" fill="none" stroke="${C.arena}" stroke-opacity=".35"/>
-      ${texto(sx, sy + 6, d.nota, "p-nota sol", "middle")}${texto(sx, sy + 19, "nota", "p-sol-nota", "middle")}
+      ${texto(sx, sy + 8, d.nota, "p-nota sol", "middle")}
       ${texto(sx + r + 2, sy - r + 6, d.tonoNota === "bueno" ? "↗" : d.tonoNota === "malo" ? "↘" : "", `p-valor ${d.tonoNota}`, "start")}
-      ${texto(sx, sy + r + 34, d.gobierno ? `nota de ${d.gobierno} · análisis ›` : "análisis ›", "p-chico", "middle")}`);
+      ${texto(sx, sy + r + 34, "nota de gestión", "p-nombre", "middle")}`);
   }
 
   // ---------- Balance del período, arriba ----------
@@ -198,9 +198,16 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       return `<path d="M${f1(bx)} ${f1(by)} l-9 22 h9 l-11 28 l26 -36 h-11 l9 -16 z" fill="#ffe27a" stroke="#fff3b0" stroke-width="1" class="p-rayo-nube" style="animation-delay:${demora}s"/>`; }).join("") : "";
     atras += enlace(`#/indicador/${rp.id}`, "Riesgo país", `${rayos}<g transform="translate(0 6)" fill="#000" opacity=".12">${nube}</g>
       <g fill="url(#p-nube)">${nube}</g><g fill="${C.tinta2}" opacity="${f1(oscura)}">${nube}</g>
-      <circle cx="${cx}" cy="${cy + 4}" r="27" fill="${C.sup}" stroke="${mezclar(C.arena, C.tinta2, 0.3)}" stroke-width="3"/>
-      <circle cx="${cx}" cy="${cy + 4}" r="22" fill="none" stroke="${C.sup2}" stroke-width="1"/>
-      ${anidar(forma(rp, 60, 32), cx - 21, cy - 10, 42, 23)}
+      ${(() => { // dial oscuro: arco de color (cuánto riesgo contra su máximo) y aguja blanca bien visible
+        const max = Math.max(...rp.todos.map((p) => p[1]), rp.valorNum) * 1.05, fr = Math.min(1, rp.valorNum / max), a = Math.PI * (1 - fr);
+        const dx = cx, dy = cy + 10, R = 17, arco = `M${f1(dx - R)} ${f1(dy)} A${R} ${R} 0 0 1 ${f1(dx + R)} ${f1(dy)}`;
+        const marcas = [0, 0.25, 0.5, 0.75, 1].map((f) => { const b = Math.PI * (1 - f); return `<line x1="${f1(dx + 21 * Math.cos(b))}" y1="${f1(dy - 21 * Math.sin(b))}" x2="${f1(dx + 24 * Math.cos(b))}" y2="${f1(dy - 24 * Math.sin(b))}" stroke="#9aa3ad" stroke-width="1.2"/>`; }).join("");
+        return `<circle cx="${dx}" cy="${cy + 4}" r="28" fill="#20262c" stroke="${mezclar(C.arena, "#ffffff", 0.15)}" stroke-width="3"/>${marcas}
+          <path d="${arco}" fill="none" stroke="#3c444c" stroke-width="6" stroke-linecap="round"/>
+          <path d="${arco}" fill="none" stroke="${colorTono(rp.tono)}" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${f1(fr * 100)} 100"/>
+          <line x1="${dx}" y1="${dy}" x2="${f1(dx + 19 * Math.cos(a))}" y2="${f1(dy - 19 * Math.sin(a))}" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="${f1(dx + 19 * Math.cos(a))}" cy="${f1(dy - 19 * Math.sin(a))}" r="2.6" fill="#ff5a3c"/><circle cx="${dx}" cy="${dy}" r="3.4" fill="#ffffff"/>`;
+      })()}
       ${rotulo(cx, cy + 54 * s + 8, "riesgo país", rp, "middle")}`);
   }
 
@@ -237,7 +244,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
   medio += enlace("#/s/futuro", "Futuro", `<path d="M${hx} ${hy} L${W + 330} ${hy - 170} L${W + 330} ${hy + 60} Z" fill="url(#p-futuro)"/>
     <path d="M${hx} ${hy} L${W + 330} ${hy - 60}" stroke="${C.lila}" stroke-width="2" stroke-dasharray="3 5" fill="none"/>
     <path d="M${hx} ${hy} L${W + 330} ${hy - 130}" stroke="${C.lila}" stroke-width="1" stroke-dasharray="2 6" fill="none" opacity=".6"/>
-    ${texto(Math.min(hx + 40, W - 8), hy - 52, "futuro ✦", "p-futuro", hx + 40 > W - 90 ? "end" : "start")}${texto(Math.min(hx + 40, W - 8), hy - 38, "lo que se espera ›", "p-chico", hx + 40 > W - 90 ? "end" : "start")}`);
+    ${texto(Math.min(hx + 14, W - 8), hy - 16, "futuro ✦", "p-futuro grande", hx + 14 > W - 80 ? "end" : "start")}`);
   medio += enlace("#/pulso", "Pulso del país", `<path d="M${t.xy.map((p) => p.map(f1).join(" ")).join(" L")}" stroke="${R && !oscuro ? "#ffffff" : C.fondo}" stroke-width="9" fill="none" stroke-linejoin="round" opacity="${R ? 0.65 : 0.5}"/>${t.svg}
     ${texto(hx - 16, hy + 20, `pulso del país · ${d.textoPulso}`, "p-chico", "end")}`);
   medio += `<circle cx="${hx}" cy="${hy}" r="9" fill="${C.lila}" opacity=".25"/><circle cx="${hx}" cy="${hy}" r="5" fill="${C.fondo}" stroke="${C.tinta}" stroke-width="2"/>${texto(hx, hy + 20, "hoy", "p-hoy", "middle")}`;
@@ -259,12 +266,12 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
   // ---------- Almacén = inflación mensual: toldo verde si bajó, coral si subió; pizarra con el dato y los últimos meses ----------
   const inf = k.inflacion_mensual;
   if (inf) {
-    const [x, gy] = L.almacen, col = colorTono(inf.tono), w = 58, h = 38, pared = oscuro ? "#cdbf9f" : "#efe2c2";
+    const [x, gy, escala = 1] = L.almacen, col = colorTono(inf.tono), w = 58, h = 38, pared = oscuro ? "#cdbf9f" : "#efe2c2";
     const rayas = Array.from({ length: 7 }, (_, i) => `<path d="M${f1(x + i * (w + 8) / 7 - 4)} ${f1(gy - h)} h${f1((w + 8) / 7)} v9 q${f1(-(w + 8) / 14)} 5 ${f1(-(w + 8) / 7)} 0 z" fill="${i % 2 ? "#ffffff" : col}" stroke="${mezclar(col, "#000000", 0.3)}" stroke-width=".6"/>`).join("");
     const ult = inf.puntos.slice(-6).map((p) => p[1]), mx = Math.max(...ult, 0.1);
     const px = x + w + 10, py = gy - 34;
     const barras = ult.map((v, i) => { const bh = Math.max(1.5, (v / mx) * 10); return `<rect x="${f1(px + 4 + i * 4.6)}" y="${f1(py + 27 - bh)}" width="3" height="${f1(bh)}" fill="${i === ult.length - 1 ? col : "#e8eee9"}" opacity="${i === ult.length - 1 ? 1 : 0.7}"/>`; }).join("");
-    medio += enlace(`#/indicador/${inf.id}`, "Inflación del mes", `${sombra(x + w / 2 + 8, gy + 1, w * 0.75)}
+    medio += enlace(`#/indicador/${inf.id}`, "Inflación del mes", `<g transform="translate(${x} ${gy}) scale(${escala}) translate(${-x} ${-gy})">${sombra(x + w / 2 + 8, gy + 1, w * 0.75)}
       <rect x="${x}" y="${f1(gy - h)}" width="${w}" height="${h}" fill="${pared}" stroke="${C.tinta2}" stroke-width="1.1"/>
       <rect x="${x - 3}" y="${f1(gy - h - 13)}" width="${w + 6}" height="13" fill="${mezclar(pared, "#7a5a3a", 0.35)}" stroke="${C.tinta2}" stroke-width="1"/>
       <text x="${f1(x + w / 2)}" y="${f1(gy - h - 3.5)}" text-anchor="middle" class="p-letrero">ALMACÉN</text>
@@ -275,7 +282,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       <g class="p-pizarra"><path d="M${f1(px + 2)} ${f1(gy)} L${f1(px + 9)} ${f1(py)} M${f1(px + 30)} ${f1(gy)} L${f1(px + 23)} ${f1(py)}" stroke="#7a5a3a" stroke-width="2"/>
       <rect x="${f1(px)}" y="${f1(py - 6)}" width="33" height="36" rx="2" fill="#26302b" stroke="#7a5a3a" stroke-width="2"/>
       <text x="${f1(px + 16.5)}" y="${f1(py + 1.5)}" text-anchor="middle" class="p-tiza-chica">inflación</text>
-      <text x="${f1(px + 16.5)}" y="${f1(py + 13)}" text-anchor="middle" class="p-tiza">${esc(inf.valor)}% ${inf.simbolo}</text>${barras}</g>`);
+      <text x="${f1(px + 16.5)}" y="${f1(py + 13)}" text-anchor="middle" class="p-tiza">${esc(inf.valor)}% ${inf.simbolo}</text>${barras}</g></g>`);
   }
 
   // ---------- Barrio = salario real (ventanas prendidas = poder de compra) ----------
@@ -303,8 +310,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       }
     }
     const [rx, ry] = L.rotCasas;
-    medio += enlace(`#/indicador/${sal.id}`, "Salario real", `${dibujo}${rotulo(rx, ry, "salario real", sal)}
-      ${texto(rx, ry + 31, `luz en ${prendidas} de ${ventanas} ventanas`, "p-chico")}`);
+    medio += enlace(`#/indicador/${sal.id}`, "Salario real", `${dibujo}${rotulo(rx, ry, "salario real", sal)}`);
   }
 
   // ---------- Árboles = actividad (otoñales y perdiendo hojas si cae) ----------
