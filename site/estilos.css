@@ -174,11 +174,14 @@ body.es-inicio .barra #titulo { text-shadow: 0 1px 6px var(--halo-texto); }
 .p-late { animation: late 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .p-escala { fill: var(--tinta-2); font: 600 8.5px var(--texto); }
 /* Clima animado */
-.p-lluvia { animation: lluvia .5s linear infinite; } @keyframes lluvia { to { transform: translate(-5px, 28px); } }
+.p-lluvia { animation: lluvia 1s linear infinite; } @keyframes lluvia { to { transform: translate(var(--dx, -5px), var(--dy, 28px)); } }
+.p-auto { animation: auto 2.8s ease-in-out infinite; } @keyframes auto { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-18px); } 52% { transform: translate(-18px, -1px); } }
+.p-baliza { animation: baliza .5s steps(2, jump-none) infinite; } @keyframes baliza { 0% { fill: #ff5a3c; } 100% { fill: #ffd23c; } }
+.p-faros { animation: faros 1s ease-in-out infinite; } @keyframes faros { 50% { opacity: .15; } }
 .p-relampago { opacity: 0; animation: relampago 7s infinite; } @keyframes relampago { 0%, 91%, 95%, 100% { opacity: 0; } 92%, 94% { opacity: .35; } 93% { opacity: .05; } }
 .p-tornado { animation: tornado 2.6s ease-in-out infinite; } @keyframes tornado { 50% { transform: skewX(-6deg) translateX(6px); } }
 .p-pajaro { animation: pajaro 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes pajaro { 50% { transform: scaleY(.55) translateY(1px); } }
-@media (prefers-reduced-motion: reduce) { .p-lluvia, .p-relampago, .p-tornado, .p-pajaro { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .p-lluvia, .p-relampago, .p-tornado, .p-pajaro, .p-auto, .p-baliza, .p-faros { animation: none; } }
 .p-mini.oscuro { fill: #5b4a20; }
 .p-rayos { animation: gira 60s linear infinite; }
 @keyframes gira { to { transform: rotate(360deg); } }
