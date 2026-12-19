@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Tres inicios sin cajas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+  <style>
+    body { background: var(--superficie-2); }
+    .portada { max-width: 1300px; margin: 0 auto; padding: 22px 18px 8px; }
+    .portada h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); }
+    .portada p { color: var(--tinta-2); margin: 6px 0 0; }
+    .tira { display: flex; gap: 28px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 18px 18px 40px; justify-content: safe center; }
+    .opcion-mock { flex: none; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .opcion-mock h2 { font-size: 1.15rem; display: flex; align-items: baseline; gap: 10px; }
+    .opcion-mock h2 span { font-family: var(--texto); font-size: .8rem; color: var(--tinta-2); font-weight: 500; }
+    .letra { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--pastel); color: var(--sobre-pastel); font-size: .95rem; }
+    .telefono { position: relative; width: 390px; height: 780px; border-radius: 46px; overflow: hidden; background: var(--fondo); box-shadow: 0 0 0 9px #1c1c1e, 0 30px 60px -20px rgba(0,0,0,.5); isolation: isolate; }
+    .tope { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 22px 22px 0; }
+    .tope strong { font-family: var(--display); font-size: 1.5rem; letter-spacing: -0.02em; }
+    .tope .iconos { display: flex; gap: 14px; color: var(--tinta-2); }
+    .tope .icono { width: 21px; height: 21px; }
+    .sl { display: block; overflow: visible; }
+
+    /* Menú de abajo sin caja: íconos sueltos sobre un velo */
+    .menu-suelto { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; justify-content: space-around; padding: 34px 10px 22px;
+      background: linear-gradient(to bottom, transparent, var(--fondo) 55%); }
+    .menu-suelto a { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--tinta-2); text-decoration: none; font-size: .62rem; font-weight: 600; position: relative; }
+    .menu-suelto a.activo { color: var(--pastel); }
+    .menu-suelto a.activo::after { content: ""; position: absolute; bottom: -8px; width: 5px; height: 5px; border-radius: 50%; background: var(--pastel); }
+    .menu-suelto .icono { width: 24px; height: 24px; }
+    .menu-suelto .badge { position: absolute; top: -4px; left: 58%; font-size: .56rem; font-weight: 800; color: var(--malo); }
+
+    /* ---------- A · Flotante: nada encerrado, el texto y las líneas flotan sobre manchas de color ---------- */
+    .a-fondo::before, .a-fondo::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; filter: blur(50px); }
+    .a-fondo::before { width: 340px; height: 300px; left: -120px; top: -60px; background: var(--pastel-suave); opacity: .9; }
+    .a-fondo::after { width: 300px; height: 320px; right: -140px; top: 360px; background: var(--cielo-suave); opacity: .8; }
+    .a-cuerpo { position: absolute; inset: 70px 0 80px; }
+    .a-nota { display: flex; align-items: flex-end; gap: 12px; padding: 0 22px; }
+    .a-nota .grande { font-family: var(--display); font-weight: 800; font-size: 6.4rem; line-height: .82; letter-spacing: -0.06em; }
+    .a-nota .grande small { font-size: 1.4rem; color: var(--tinta-2); letter-spacing: 0; }
+    .a-nota .lado { font-size: .74rem; color: var(--tinta-2); line-height: 1.35; padding-bottom: 6px; }
+    .a-nota .lado b { display: block; color: var(--tinta); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; }
+    .a-pulso { position: relative; margin-top: 10px; height: 74px; }
+    .a-pulso .etq { position: absolute; right: 22px; top: -30px; font-size: .74rem; color: var(--tinta-2); text-align: right; }
+    .a-pulso .etq b { color: var(--tinta); font-family: var(--display); font-size: .95rem; display: block; }
+    .a-frase { padding: 8px 22px 0; font-family: var(--display); font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
+    .a-frase .b { color: var(--bueno); font-weight: 800; } .a-frase .m { color: var(--malo); font-weight: 800; }
+    .a-lista { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 22px; padding: 14px 22px 0; }
+    .a-item { display: block; text-decoration: none; color: inherit; padding: 9px 0 7px; }
+    .a-item:nth-child(even) { transform: translateY(34px); text-align: right; }
+    .a-item .n { font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-2); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .a-item .v { font-family: var(--display); font-weight: 800; font-size: 2.1rem; letter-spacing: -0.04em; line-height: 1; }
+    .a-item .u { font-size: .7rem; color: var(--tinta-2); font-family: var(--texto); letter-spacing: 0; }
+    .a-item .c { font-size: .74rem; font-weight: 700; display: block; margin-top: 2px; }
+    .a-item .sl { width: 100%; height: 26px; margin-top: 4px; }
+    .t-bueno { color: var(--bueno); } .t-malo { color: var(--malo); } .t-neutro, .t-quieto { color: var(--neutro); }
+
+    /* ---------- B · Burbujas: cada dato es una burbuja que flota; la nota es la más grande ---------- */
+    .b-campo { position: absolute; left: 0; right: 0; top: 66px; height: 560px; }
+    .burbuja-d { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; text-decoration: none; color: var(--tinta);
+      border-radius: 50%; padding: 10px; animation: flotar 6s ease-in-out infinite; box-shadow: 0 16px 30px -18px rgba(0,0,0,.45); }
+    @keyframes flotar { 50% { transform: translateY(-5px); } }
+    .burbuja-d.bueno { background: radial-gradient(circle at 30% 25%, var(--superficie) 0%, var(--bueno-suave) 70%); }
+    .burbuja-d.malo { background: radial-gradient(circle at 30% 25%, var(--superficie) 0%, var(--rojo-suave) 70%); }
+    .burbuja-d.neutro, .burbuja-d.quieto { background: radial-gradient(circle at 30% 25%, var(--superficie) 0%, var(--neutro-suave) 70%); }
+    .burbuja-d .n { font-size: .62rem; font-weight: 700; color: var(--tinta-2); line-height: 1.15; max-width: 86%; }
+    .burbuja-d .v { font-family: var(--display); font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin: 2px 0; }
+    .burbuja-d .c { font-size: .66rem; font-weight: 800; }
+    .burbuja-d.nota { background: conic-gradient(var(--color-nota) calc(var(--p) * 1%), var(--superficie-2) 0); padding: 0; }
+    .burbuja-d.nota .adentro { position: absolute; inset: 12px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, var(--superficie), var(--pastel-suave)); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .burbuja-d.nota .v { font-size: 3.6rem; }
+    .b-pie { position: absolute; left: 0; right: 0; bottom: 78px; padding: 0 22px; }
+    .b-pie .frase { font-size: .82rem; color: var(--tinta-2); display: flex; justify-content: space-between; }
+    .b-pie .frase b { font-family: var(--display); font-size: 1.05rem; }
+
+    /* ---------- C · Anillo: la nota en el centro, los 6 datos como gajos alrededor ---------- */
+    .c-cuerpo { position: absolute; inset: 66px 0 80px; }
+    .c-titulo { text-align: center; font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-2); margin-top: 6px; }
+    .c-rueda { position: relative; height: 360px; }
+    .c-rueda svg { position: absolute; left: 0; top: 0; width: 390px; height: 360px; overflow: visible; }
+    .c-centro { position: absolute; left: 50%; top: 180px; transform: translate(-50%, -50%); text-align: center; }
+    .c-centro .v { font-family: var(--display); font-weight: 800; font-size: 3.6rem; letter-spacing: -0.05em; line-height: .9; }
+    .c-centro small { display: block; font-size: .7rem; color: var(--tinta-2); margin-top: 4px; }
+    .c-etq { position: absolute; width: 90px; text-decoration: none; color: inherit; transform: translateY(-50%); }
+    .c-etq.izq { left: 12px; text-align: right; } .c-etq.der { right: 12px; }
+    .c-etq .n { display: block; font-size: .64rem; font-weight: 700; color: var(--tinta-2); line-height: 1.15; }
+    .c-etq .v { font-family: var(--display); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.03em; line-height: 1.05; }
+    .c-etq .c { font-size: .68rem; font-weight: 800; display: block; }
+    .c-balance { display: flex; justify-content: center; gap: 26px; margin-top: 2px; font-size: .78rem; color: var(--tinta-2); }
+    .c-balance b { font-family: var(--display); font-size: 1.6rem; margin-right: 4px; }
+    .c-pulso { position: relative; height: 92px; margin-top: 8px; }
+    .c-pulso .etq { position: absolute; left: 22px; top: 0; font-size: .72rem; color: var(--tinta-2); }
+    .c-pulso .etq b { color: var(--tinta); font-family: var(--display); font-size: .92rem; display: block; }
+    .gajo { transition: stroke-width .2s; cursor: pointer; } .gajo:hover { stroke-width: 28; }
+    .cargando-p { padding: 60px; color: var(--tinta-2); }
+    @media (max-width: 460px) { .tira { padding: 14px 0 30px; gap: 18px; justify-content: flex-start; } .opcion-mock { width: 100vw; } }
+  </style>
+</head>
+<body>
+  <header class="portada">
+    <h1>Tres inicios sin cajas</h1>
+    <p>Mismos datos reales en las tres. Deslizá para ver cada una y decime cuál seguimos (o qué mezclar).</p>
+  </header>
+  <main class="tira" id="tira"><p class="cargando-p">Cargando datos…</p></main>
+  <script type="module" src="js/propuestas.js"></script>
+</body>
+</html>
