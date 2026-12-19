@@ -76,16 +76,26 @@ window.addEventListener("resize", () => escenaActual?.caja.isConnected && dibuja
 /** Arma el paisaje según la forma de la pantalla (vertical en el celu, a lo ancho en la PC) y lo escala para que entre sin scroll. */
 function dibujarEscena(caja, d) {
   const marco = caja.parentElement;
+  // El dibujo va de arriba de todo (por detrás de la barra) hasta la hoja de abajo
+  const barra = document.getElementById("barra")?.offsetHeight || 60;
+  const asomaHoja = 92;
   const anchoDisp = marco?.clientWidth || innerWidth;
-  const altoDisp = Math.max(420, marco?.clientHeight || innerHeight - 160);
-  const L = disposicion(anchoDisp, altoDisp);
-  const escala = L.modo === "movil" ? Math.max(0.6, Math.min(1.45, (anchoDisp - 4) / L.W, altoDisp / L.H)) : altoDisp / L.H;
-  // Lo que sobra (a los costados o arriba/abajo) se completa con más cielo y más suelo
-  const margen = [Math.max(0, (anchoDisp / escala - L.W) / 2), Math.max(0, (altoDisp / escala - L.H) / 2)];
+  // El marco ocupa toda la pantalla: la hoja de abajo se apoya sobre el mismo suelo (sin huecos en sus esquinas curvas)
+  const altoTotal = Math.max(560, innerHeight);
+  const altoUtil = altoTotal - barra - asomaHoja;
+  marco.style.marginTop = `${-barra}px`;
+  marco.style.height = `${altoTotal}px`;
+  const L = disposicion(anchoDisp, altoUtil);
+  const escala = Math.min(anchoDisp / L.W, altoUtil / L.H);
+  const sobra = Math.max(0, (altoUtil / escala - L.H) / 2);
+  // Lo que sobra a los costados, arriba (incluida la barra) y abajo se completa con cielo y suelo
+  const margen = [Math.max(0, (anchoDisp / escala - L.W) / 2), barra / escala + sobra, sobra + asomaHoja / escala];
   caja.style.width = `${L.W + 2 * margen[0]}px`;
-  caja.style.height = `${L.H + 2 * margen[1]}px`;
+  caja.style.height = `${L.H + margen[1] + margen[2]}px`;
   caja.innerHTML = paisaje(d, L, margen);
   caja.style.zoom = String(escala);
+  const hoja = document.querySelector(".hoja-datos");
+  if (hoja && d.colorSuelo) hoja.style.setProperty("--color-suelo", d.colorSuelo);
   escenaActual = { caja, d };
 }
 

@@ -13,7 +13,7 @@
 import { css, valorEn, GOBIERNOS } from "./util.js";
 import { trazo, forma, colorTono } from "./formas.js";
 
-export const ANCHO = 390, ALTO = 770;
+export const ANCHO = 390, ALTO = 700;
 
 /**
  * Dónde va cada cosa. En el celu (pantalla vertical) el dibujo es de 390 × 700.
@@ -24,9 +24,11 @@ export function disposicion(anchoDisp, altoDisp) {
   // La colina (pulso) cruza casi todo el ancho y termina en el futuro. Los objetos van en el terreno
   // de adelante, en una fila fija ("plano"), así nunca tocan la línea aunque cambie mes a mes.
   if (aspecto < 0.95) {
-    return { modo: "movil", W: ANCHO, H: ALTO, cieloAlto: 300, pajaros: [168, 186], sol: [78, 78, 15], balance: 222, nube: [300, 132, 1],
-      montes: [400, 428], colina: [324, 412, 478], plano: 566, termo: [22, 72], casas: 100, nCasas: 3, separacion: 1, arboles: [262, 2],
-      balanza: [306, 626], camino: [748, 0.1], gente: [22, 21], rotPobreza: [14, 646], notaCorta: true };
+    // Celu: alto fijo de 700 y el ancho acompaña la forma de la pantalla; todo se reparte de borde a borde
+    const H = ALTO, W = Math.max(360, Math.round(H * aspecto)), x = (f) => Math.round(W * f), k = W / 390;
+    return { modo: "movil", W, H, cieloAlto: 280, pajaros: [x(0.43), 168], sol: [x(0.2), 66, 13], balance: x(0.57), nube: [x(0.77), 120, 1],
+      montes: [360, 384], colina: [x(0.83), 372, 432], plano: 506, termo: [x(0.056), 64], casas: x(0.26), nCasas: 3, separacion: k, arboles: [x(0.67), 2],
+      balanza: [x(0.785), 566], camino: [688, 39 / W], gente: [x(0.056), 21 * k], rotPobreza: [x(0.036), 584], notaCorta: true };
   }
   // En la PC el dibujo es más bajo (540) para que al escalarlo los objetos se vean grandes, no perdidos en la pantalla
   const H = 540, W = Math.round(H * Math.min(aspecto, 3)), x = (f) => Math.round(W * f);
@@ -72,7 +74,8 @@ export function coloresReales(puntaje, oscuro) {
   };
 }
 
-export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0]) {
+export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
+  const [mx, myArriba, myAbajo = myArriba] = margen;
   const k = d.claves, oscuro = esOscuro(), W = L.W, H = L.H;
   const R = d.real ? coloresReales(d.clima?.puntaje ?? 0.5, oscuro) : null;
   const C = {
@@ -83,11 +86,12 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0]) {
   const luzVentana = oscuro ? "#ffd27a" : "#f2b84b";
   const montana = R ? R.lejos : [mezclar(C.lila, C.fondo, oscuro ? 0.55 : 0.35), mezclar(C.lila, C.fondo, 0.85)];
   const montana2 = R ? R.cerca : [mezclar(C.cielo, C.fondo, oscuro ? 0.6 : 0.45), mezclar(C.cielo, C.fondo, 0.9)];
-  const sueloC = R ? [R.suelo[0], R.suelo[1], mezclar(R.suelo[1], C.fondo, 0.6)] : [mezclar(C.sup2, C.arenaSuave, 0.35), C.sup2, C.fondo];
+  const sueloC = R ? [R.suelo[0], R.suelo[1], mezclar(R.suelo[1], C.fondo, 0.45)] : [mezclar(C.sup2, C.arenaSuave, 0.35), C.sup2, mezclar(C.sup2, C.fondo, 0.5)];
+  d.colorSuelo = sueloC[2]; // la hoja de abajo toma este color: es el mismo suelo
   const defs = `<linearGradient id="p-cielo-real" gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="${L.montes[0] + 40}"><stop offset="0" stop-color="${R ? R.cieloArriba : css("--pastel-suave")}"/><stop offset="1" stop-color="${R ? R.cieloAbajo : C.fondo}"/></linearGradient>
     <linearGradient id="p-montana" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${montana[0]}"/><stop offset="1" stop-color="${montana[1]}"/></linearGradient>
     <linearGradient id="p-montana2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${montana2[0]}"/><stop offset="1" stop-color="${montana2[1]}"/></linearGradient>
-    <linearGradient id="p-suelo" gradientUnits="userSpaceOnUse" x1="0" y1="${L.colina[1] - 20}" x2="0" y2="${H + 60}"><stop offset="0" stop-color="${sueloC[0]}"/><stop offset=".5" stop-color="${sueloC[1]}"/><stop offset="1" stop-color="${sueloC[2]}"/></linearGradient>
+    <linearGradient id="p-suelo" gradientUnits="userSpaceOnUse" x1="0" y1="${L.colina[1] - 20}" x2="0" y2="${f1(H + myAbajo)}"><stop offset="0" stop-color="${sueloC[0]}"/><stop offset=".5" stop-color="${sueloC[1]}"/><stop offset="1" stop-color="${sueloC[2]}"/></linearGradient>
     <linearGradient id="p-futuro" gradientUnits="userSpaceOnUse" x1="${L.colina[0]}" y1="0" x2="${W + 330}" y2="0"><stop offset="0" stop-color="${C.lila}" stop-opacity=".55"/><stop offset="1" stop-color="${C.lila}" stop-opacity="0"/></linearGradient>
     <radialGradient id="p-halo"><stop offset="0" stop-color="${C.arenaSuave}" stop-opacity=".9"/><stop offset="1" stop-color="${C.arenaSuave}" stop-opacity="0"/></radialGradient>
     <radialGradient id="p-sol" cx=".38" cy=".35"><stop offset="0" stop-color="#fff6d8"/><stop offset=".6" stop-color="${mezclar(C.arenaSuave, C.arena, 0.35)}"/><stop offset="1" stop-color="${mezclar(C.arenaSuave, C.arena, 0.7)}"/></radialGradient>
@@ -191,7 +195,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0]) {
   medio += enlace("#/s/futuro", "Futuro", `<path d="M${hx} ${hy} L${W + 330} ${hy - 170} L${W + 330} ${hy + 60} Z" fill="url(#p-futuro)"/>
     <path d="M${hx} ${hy} L${W + 330} ${hy - 60}" stroke="${C.lila}" stroke-width="2" stroke-dasharray="3 5" fill="none"/>
     <path d="M${hx} ${hy} L${W + 330} ${hy - 130}" stroke="${C.lila}" stroke-width="1" stroke-dasharray="2 6" fill="none" opacity=".6"/>
-    ${texto(hx + 40, hy - 52, "futuro ✦", "p-futuro")}${texto(hx + 40, hy - 38, "lo que se espera ›", "p-chico")}`);
+    ${texto(Math.min(hx + 40, W - 8), hy - 52, "futuro ✦", "p-futuro", hx + 40 > W - 90 ? "end" : "start")}${texto(Math.min(hx + 40, W - 8), hy - 38, "lo que se espera ›", "p-chico", hx + 40 > W - 90 ? "end" : "start")}`);
   medio += enlace("#/pulso", "Pulso del país", `<path d="M${t.xy.map((p) => p.map(f1).join(" ")).join(" L")}" stroke="${R && !oscuro ? "#ffffff" : C.fondo}" stroke-width="9" fill="none" stroke-linejoin="round" opacity="${R ? 0.65 : 0.5}"/>${t.svg}
     ${texto(10, yArriba - 14, `pulso del país · ${d.textoPulso}`, "p-chico")}`);
   medio += `<circle cx="${hx}" cy="${hy}" r="9" fill="${C.lila}" opacity=".25"/><circle cx="${hx}" cy="${hy}" r="5" fill="${C.fondo}" stroke="${C.tinta}" stroke-width="2"/>${texto(hx, hy + 20, "hoy", "p-hoy", "middle")}`;
@@ -310,8 +314,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0]) {
   }
 
   // El dibujo ocupa exactamente la pantalla: el margen extiende cielo y suelo hacia los bordes (sin depender de desbordes)
-  const [mx, my] = margen;
-  return `<svg class="p-svg" viewBox="${f1(-mx)} ${f1(-my)} ${f1(W + 2 * mx)} ${f1(H + 2 * my)}" width="${f1(W + 2 * mx)}" height="${f1(H + 2 * my)}" role="img" aria-label="Paisaje: cómo viene el país"><defs>${defs}</defs>${atras}${medio}${frente}</svg>`;
+  return `<svg class="p-svg" viewBox="${f1(-mx)} ${f1(-myArriba)} ${f1(W + 2 * mx)} ${f1(H + myArriba + myAbajo)}" width="${f1(W + 2 * mx)}" height="${f1(H + myArriba + myAbajo)}" role="img" aria-label="Paisaje: cómo viene el país"><defs>${defs}</defs>${atras}${medio}${frente}</svg>`;
 }
 
 /** Sol chico para el botón de navegación: 6 rayos, uno por dato clave, verdes o corales. */
