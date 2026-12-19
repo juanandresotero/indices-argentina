@@ -65,13 +65,16 @@ window.addEventListener("resize", () => escenaActual?.caja.isConnected && dibuja
 
 /** Arma el paisaje según la forma de la pantalla (vertical en el celu, a lo ancho en la PC) y lo escala para que entre sin scroll. */
 function dibujarEscena(caja, d) {
-  const anchoDisp = caja.parentElement?.clientWidth || innerWidth;
-  const altoDisp = Math.max(420, innerHeight - 64 - 96);
+  const marco = caja.parentElement;
+  const anchoDisp = marco?.clientWidth || innerWidth;
+  const altoDisp = Math.max(420, marco?.clientHeight || innerHeight - 160);
   const L = disposicion(anchoDisp, altoDisp);
-  caja.style.width = `${L.W}px`;
-  caja.style.height = `${L.H}px`;
-  caja.innerHTML = paisaje(d, L);
-  const escala = L.modo === "movil" ? Math.max(0.72, Math.min(1.45, (anchoDisp - 4) / L.W, altoDisp / L.H)) : altoDisp / L.H;
+  const escala = L.modo === "movil" ? Math.max(0.6, Math.min(1.45, (anchoDisp - 4) / L.W, altoDisp / L.H)) : altoDisp / L.H;
+  // Lo que sobra (a los costados o arriba/abajo) se completa con más cielo y más suelo
+  const margen = [Math.max(0, (anchoDisp / escala - L.W) / 2), Math.max(0, (altoDisp / escala - L.H) / 2)];
+  caja.style.width = `${L.W + 2 * margen[0]}px`;
+  caja.style.height = `${L.H + 2 * margen[1]}px`;
+  caja.innerHTML = paisaje(d, L, margen);
   caja.style.zoom = String(escala);
   escenaActual = { caja, d };
 }

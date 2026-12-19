@@ -72,7 +72,7 @@ function coloresReales(puntaje, oscuro) {
   };
 }
 
-export function paisaje(d, L = disposicion(ANCHO, ALTO)) {
+export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0]) {
   const k = d.claves, oscuro = esOscuro(), W = L.W, H = L.H;
   const R = d.real ? coloresReales(d.clima?.puntaje ?? 0.5, oscuro) : null;
   const C = {
@@ -84,7 +84,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO)) {
   const montana = R ? R.lejos : [mezclar(C.lila, C.fondo, oscuro ? 0.55 : 0.35), mezclar(C.lila, C.fondo, 0.85)];
   const montana2 = R ? R.cerca : [mezclar(C.cielo, C.fondo, oscuro ? 0.6 : 0.45), mezclar(C.cielo, C.fondo, 0.9)];
   const sueloC = R ? [R.suelo[0], R.suelo[1], mezclar(R.suelo[1], C.fondo, 0.6)] : [mezclar(C.sup2, C.arenaSuave, 0.35), C.sup2, C.fondo];
-  const defs = `<linearGradient id="p-cielo-real" gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="${L.montes[0] + 40}"><stop offset="0" stop-color="${R ? R.cieloArriba : C.fondo}"/><stop offset="1" stop-color="${R ? R.cieloAbajo : C.fondo}"/></linearGradient>
+  const defs = `<linearGradient id="p-cielo-real" gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="${L.montes[0] + 40}"><stop offset="0" stop-color="${R ? R.cieloArriba : css("--pastel-suave")}"/><stop offset="1" stop-color="${R ? R.cieloAbajo : C.fondo}"/></linearGradient>
     <linearGradient id="p-montana" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${montana[0]}"/><stop offset="1" stop-color="${montana[1]}"/></linearGradient>
     <linearGradient id="p-montana2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${montana2[0]}"/><stop offset="1" stop-color="${montana2[1]}"/></linearGradient>
     <linearGradient id="p-suelo" gradientUnits="userSpaceOnUse" x1="0" y1="${L.colina[1] - 20}" x2="0" y2="${H + 60}"><stop offset="0" stop-color="${sueloC[0]}"/><stop offset=".5" stop-color="${sueloC[1]}"/><stop offset="1" stop-color="${sueloC[2]}"/></linearGradient>
@@ -97,7 +97,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO)) {
   let atras = "", medio = "", frente = "";
 
   // ---------- Cielo: en colores reales, celeste o gris según cómo vienen los datos ----------
-  if (R) atras += `<rect x="-900" y="-400" width="${W + 1800}" height="${L.montes[0] + 460}" fill="url(#p-cielo-real)"/>`;
+  atras += `<rect x="-900" y="-400" width="${W + 1800}" height="${L.montes[0] + 460}" fill="url(#p-cielo-real)"/>`;
   if (oscuro && (!R || R.estrellas > 0.15)) {
     let semilla = 7; const azar = () => ((semilla = (semilla * 9301 + 49297) % 233280) / 233280);
     for (let i = 0; i < Math.round(38 * (R ? R.estrellas : 1) * W / ANCHO); i++) atras += `<circle cx="${f1(azar() * W)}" cy="${f1(azar() * L.cieloAlto)}" r="${f1(0.5 + azar() * 1.1)}" fill="#fff" opacity="${f1(0.25 + azar() * 0.5)}"/>`;
@@ -309,7 +309,9 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO)) {
       ${rotulo(x, y + 80, "superávit", sup, "middle")}`);
   }
 
-  return `<svg class="p-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Paisaje: cómo viene el país"><defs>${defs}</defs>${atras}${medio}${frente}</svg>`;
+  // El dibujo ocupa exactamente la pantalla: el margen extiende cielo y suelo hacia los bordes (sin depender de desbordes)
+  const [mx, my] = margen;
+  return `<svg class="p-svg" viewBox="${f1(-mx)} ${f1(-my)} ${f1(W + 2 * mx)} ${f1(H + 2 * my)}" width="${f1(W + 2 * mx)}" height="${f1(H + 2 * my)}" role="img" aria-label="Paisaje: cómo viene el país"><defs>${defs}</defs>${atras}${medio}${frente}</svg>`;
 }
 
 /** Sol chico para el botón de navegación: 6 rayos, uno por dato clave, verdes o corales. */

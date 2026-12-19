@@ -146,8 +146,8 @@ details.mas > summary::after { content: " ›"; }
    la línea del país sigue hacia el futuro, y abajo asoma la hoja con todos los datos.
    Se diseña en 390 × 560 y se escala con zoom para entrar entera en cualquier pantalla.
    ===================================================================== */
-body.es-inicio .pantalla { padding-bottom: 0; max-width: none; }
-.marco-escena { display: flex; justify-content: center; overflow: hidden; margin: 0 -16px; background: linear-gradient(to bottom, var(--pastel-suave), transparent 48%); height: calc(100dvh - 64px - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 420px; }
+body.es-inicio .pantalla { padding: 0 16px; max-width: none; }
+.marco-escena { display: flex; justify-content: center; align-items: flex-start; overflow: hidden; margin: 0 -16px; height: calc(100dvh - 64px - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 420px; }
 .escena { position: relative; flex: none; }
 /* Paisaje: textos y zonas tocables */
 .p-svg { display: block; overflow: visible; }
