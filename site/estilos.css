@@ -296,6 +296,7 @@ body.hoja-abierta .velo-hoja { display: block; }
 .h-accesos a:active, .h-accesos a:hover { background: rgba(255, 255, 255, .2); }
 .h-accesos .icono { width: 22px; height: 22px; stroke: var(--pastel); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 body.escena-dia .h-accesos a { background: rgba(255, 255, 255, .55); border-color: rgba(0, 0, 0, .08); color: #2b2a33; }
+.p-sol-mov { font: 900 9px var(--display); letter-spacing: .02em; }
 .p-arco { fill: var(--tinta-2); font: 800 8.5px var(--texto); letter-spacing: .22em; }
 .p-visor-n { fill: #9aa3ad; font: 800 6.5px var(--texto); letter-spacing: .18em; }
 .p-visor { font: 900 12px var(--display); fill: #ffffff; } .p-visor.bueno { fill: #9fe3b4; } .p-visor.malo { fill: #ffb4a0; }
@@ -310,7 +311,7 @@ body.escena-dia .h-accesos a { background: rgba(255, 255, 255, .55); border-colo
 .p-techo { fill: #8a2a1a; font: 900 6px var(--texto); letter-spacing: .1em; }
 .p-lomo { font: 900 6.5px var(--display); letter-spacing: .14em; }
 .p-panza { font: 900 10.5px var(--display); }
-.p-svg text:is(.p-visor-n, .p-visor, .p-cartel-n, .p-cartel-v, .p-tela-n, .p-tela-v, .p-pancarta, .p-pancarta-2, .p-pancarta-3, .p-techo, .p-lomo, .p-panza) { stroke: none; }
+.p-svg text:is(.p-sol-mov, .p-visor-n, .p-visor, .p-cartel-n, .p-cartel-v, .p-tela-n, .p-tela-v, .p-pancarta, .p-pancarta-2, .p-pancarta-3, .p-techo, .p-lomo, .p-panza) { stroke: none; }
 .v-t { font: 800 8.5px var(--texto); letter-spacing: .06em; }
 .v-letra { font: 900 10px var(--display); }
 .v-num-k { font: 900 12px var(--display); paint-order: stroke; stroke: rgba(0, 0, 0, .35); stroke-width: 2px; }

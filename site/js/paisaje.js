@@ -130,8 +130,10 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     atras += enlace("#/s/analisis", "Nota en datos y análisis", `<circle cx="${sx}" cy="${sy}" r="78" fill="url(#p-halo)"/>
       <g fill="${mezclar(C.arenaSuave, C.arena, 0.55)}" class="p-rayos" style="transform-origin:${sx}px ${sy}px">${rayos}</g>
       <circle cx="${sx}" cy="${sy}" r="${r}" fill="url(#p-sol)"/><circle cx="${sx}" cy="${sy}" r="${r}" fill="none" stroke="${C.arena}" stroke-opacity=".35"/>
-      ${texto(sx, sy + 8, d.nota, "p-nota sol", "middle")}
-      ${texto(sx + r + 2, sy - r + 6, d.tonoNota === "bueno" ? "↗" : d.tonoNota === "malo" ? "↘" : "", `p-valor ${d.tonoNota}`, "start")}
+      ${(() => { // la flecha va adentro del sol, debajo del número: "↗ subió" / "↘ bajó"
+        const mov = d.tonoNota === "bueno" ? "↗ subió" : d.tonoNota === "malo" ? "↘ bajó" : "";
+        return mov ? `${texto(sx, sy + 3, d.nota, "p-nota sol", "middle")}<text x="${sx}" y="${f1(sy + 17)}" text-anchor="middle" class="p-sol-mov" fill="${tonoSobreClaro(d.tonoNota)}">${mov}</text>`
+          : texto(sx, sy + 8, d.nota, "p-nota sol", "middle"); })()}
       <path id="p-arco-sol" d="M${f1(sx - r - 26)} ${f1(sy)} A${r + 26} ${r + 26} 0 0 0 ${f1(sx + r + 26)} ${f1(sy)}" fill="none"/>
       <text class="p-arco"><textPath href="#p-arco-sol" startOffset="50%" text-anchor="middle">NOTA DE GESTIÓN</textPath></text>`);
   }
