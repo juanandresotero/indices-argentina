@@ -186,6 +186,7 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
 .p-cabeceo { animation: cabeceo 3.2s ease-in-out infinite; } @keyframes cabeceo { 0%, 50% { transform: rotate(0); } 60% { transform: rotate(-5deg); } 70% { transform: rotate(1.5deg); } 78%, 100% { transform: rotate(0); } }
 .p-humo-rueda { opacity: 0; animation: humo-rueda 3.2s ease-out infinite; } @keyframes humo-rueda { 0%, 45% { opacity: 0; transform: translateX(0); } 60% { opacity: .8; } 90%, 100% { opacity: 0; transform: translate(10px, -6px); } }
 .p-frenada { animation: frenada 3.2s linear infinite; } @keyframes frenada { 0%, 40% { opacity: 0; } 60%, 92% { opacity: .45; } 100% { opacity: 0; } }
+.p-rayo-nube { opacity: 0; animation: rayo-nube 3.4s infinite; } @keyframes rayo-nube { 0%, 70%, 78%, 100% { opacity: 0; } 72%, 76% { opacity: 1; } 74% { opacity: .3; } }
 .p-triangulo { animation: triangulo 1s steps(2, jump-none) infinite; } @keyframes triangulo { 50% { opacity: .55; } }
 .p-cartel { font: 800 12px var(--display); fill: #2b1d0e; stroke: none; } .p-cartel.bueno { fill: #0f4d2c; } .p-cartel.malo { fill: #7a2414; }
 .p-baliza { animation: baliza .5s steps(2, jump-none) infinite; } @keyframes baliza { 0% { fill: #ff5a3c; } 100% { fill: #ffd23c; } }
@@ -193,7 +194,8 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
 .p-relampago { opacity: 0; animation: relampago 7s infinite; } @keyframes relampago { 0%, 91%, 95%, 100% { opacity: 0; } 92%, 94% { opacity: .35; } 93% { opacity: .05; } }
 .p-tornado { animation: tornado 2.6s ease-in-out infinite; } @keyframes tornado { 50% { transform: skewX(-6deg) translateX(6px); } }
 .p-pajaro { animation: pajaro 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes pajaro { 50% { transform: scaleY(.55) translateY(1px); } }
-@media (prefers-reduced-motion: reduce) { .p-lluvia, .p-relampago, .p-tornado, .p-pajaro, .p-auto, .p-baliza, .p-faros, .p-cabeceo, .p-humo-rueda, .p-frenada, .p-triangulo { animation: none; }
+@media (prefers-reduced-motion: reduce) { .p-lluvia, .p-relampago, .p-tornado, .p-pajaro, .p-auto, .p-baliza, .p-faros, .p-cabeceo, .p-humo-rueda, .p-frenada, .p-triangulo, .p-rayo-nube { animation: none; }
+.p-rayo-nube { opacity: 1; }
 .p-humo-rueda, .p-frenada { opacity: .5; } }
 .p-mini.oscuro { fill: #5b4a20; }
 .p-rayos { animation: gira 60s linear infinite; }

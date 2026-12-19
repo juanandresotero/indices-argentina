@@ -26,16 +26,16 @@ export function disposicion(anchoDisp, altoDisp) {
   if (aspecto < 0.95) {
     // Celu: alto fijo de 700 y el ancho acompaña la forma de la pantalla; todo se reparte de borde a borde
     const H = ALTO, W = Math.max(360, Math.round(H * aspecto)), x = (f) => Math.round(W * f), k = W / 390;
-    return { modo: "movil", W, H, cieloAlto: 280, pajaros: [x(0.4), 196], sol: [x(0.17), 50, 9], cartel: x(0.2), nube: [x(0.7), 78, 1],
-      montes: [360, 384], colina: [x(0.83), 372, 432], plano: 506, termo: [x(0.08), 184, 92], arboles: [x(0.43), 2],
+    return { modo: "movil", W, H, cieloAlto: 280, pajaros: [x(0.52), 214], sol: [x(0.17), 50, 9], cartel: x(0.2), nube: [x(0.8), 76, 0.88],
+      montes: [360, 384], colina: [x(0.83), 372, 432], plano: 506, termo: [x(0.47), 44, 92], arboles: [x(0.43), 2],
       // Casas con perspectiva, repartidas por todo el lado derecho: [x, base, tamaño] (lejos = más chica y más arriba)
-      casas: [[x(0.48), 520, 0.85], [x(0.74), 484, 0.62], [x(0.83), 578, 1.25]], rotCasas: [x(0.585), 526],
+      casas: [[x(0.48), 500, 0.85], [x(0.74), 464, 0.62], [x(0.83), 556, 1.25]], rotCasas: [x(0.585), 504],
       balanza: [x(0.2), 458], camino: [688, 39 / W], gente: [x(0.056), 21 * k], rotPobreza: [x(0.036), 602], notaCorta: true };
   }
   // En la PC el dibujo es más bajo (540) para que al escalarlo los objetos se vean grandes, no perdidos en la pantalla
   const H = 540, W = Math.round(H * Math.min(aspecto, 3)), x = (f) => Math.round(W * f);
-  return { modo: "ancho", W, H, cieloAlto: 250, pajaros: [x(0.3), 150], sol: [x(0.08), 50, 6], cartel: x(0.3), nube: [x(0.62), 70, 1],
-    montes: [292, 318], colina: [x(0.84), 284, 338], plano: 420, termo: [x(0.08), 160, 84], arboles: [x(0.58), 4],
+  return { modo: "ancho", W, H, cieloAlto: 250, pajaros: [x(0.42), 160], sol: [x(0.08), 50, 6], cartel: x(0.3), nube: [x(0.62), 70, 1],
+    montes: [292, 318], colina: [x(0.84), 284, 338], plano: 420, termo: [x(0.3), 40, 90], arboles: [x(0.58), 4],
     casas: [[x(0.34), 432, 1], [x(0.44), 404, 0.72], [x(0.53), 450, 1.1], [x(0.66), 410, 0.78], [x(0.76), 462, 1.3]], rotCasas: [x(0.585), 466],
     balanza: [x(0.16), 372], camino: [522, 36 / W], gente: [x(0.05), 30], rotPobreza: [x(0.05) + 410, 498], notaCorta: false };
 }
@@ -178,14 +178,17 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
   if (rp) {
     const s = (0.82 + 0.5 * Math.min(1, rp.valorNum / 2500)) * L.nube[2], cx = L.nube[0], cy = L.nube[1];
     const bolas = [[-44, 14, 22], [-20, -6, 30], [12, -16, 32], [40, -2, 26], [56, 16, 18], [-4, 18, 28], [28, 20, 24]];
-    const oscura = Math.min(0.6, rp.valorNum / 3000);
+    // Si el riesgo país empeoró, la nube se oscurece y tira rayos; si mejoró, queda más clara
+    const oscura = rp.tono === "malo" ? 0.55 : rp.tono === "bueno" ? 0.04 : 0.25;
     const nube = bolas.map(([dx, dy, rr]) => `<circle cx="${f1(cx + dx * s)}" cy="${f1(cy + dy * s)}" r="${f1(rr * s)}"/>`).join("");
-    atras += enlace(`#/indicador/${rp.id}`, "Riesgo país", `<g transform="translate(0 6)" fill="#000" opacity=".12">${nube}</g>
+    const rayos = rp.tono === "malo" ? [[-46, 0], [50, 0.9]].map(([dx, demora]) => { const bx = cx + dx * s, by = cy + 22 * s;
+      return `<path d="M${f1(bx)} ${f1(by)} l-9 22 h9 l-11 28 l26 -36 h-11 l9 -16 z" fill="#ffe27a" stroke="#fff3b0" stroke-width="1" class="p-rayo-nube" style="animation-delay:${demora}s"/>`; }).join("") : "";
+    atras += enlace(`#/indicador/${rp.id}`, "Riesgo país", `${rayos}<g transform="translate(0 6)" fill="#000" opacity=".12">${nube}</g>
       <g fill="url(#p-nube)">${nube}</g><g fill="${C.tinta2}" opacity="${f1(oscura)}">${nube}</g>
       <circle cx="${cx}" cy="${cy + 4}" r="27" fill="${C.sup}" stroke="${mezclar(C.arena, C.tinta2, 0.3)}" stroke-width="3"/>
       <circle cx="${cx}" cy="${cy + 4}" r="22" fill="none" stroke="${C.sup2}" stroke-width="1"/>
       ${anidar(forma(rp, 60, 32), cx - 21, cy - 10, 42, 23)}
-      ${rotulo(cx - 40, cy + 54 * s + 6, "riesgo país", rp, "middle")}`);
+      ${rotulo(cx, cy + 54 * s + 8, "riesgo país", rp, "middle")}`);
   }
 
   // ---------- Montañas al fondo (decorado, sin datos) ----------
@@ -249,7 +252,9 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     const col = colorTono(inf.tono);
     const marcas = [0, 0.25, 0.5, 0.75, 1].map((f) => { const y = gy - 22 - f * (alto - 34);
       return `<line x1="${x + tubo / 2 + 2}" x2="${x + tubo / 2 + (f % 0.5 === 0 ? 9 : 6)}" y1="${f1(y)}" y2="${f1(y)}" stroke="${C.tinta2}" stroke-width="1.2"/>${f % 0.5 === 0 ? texto(x + tubo / 2 + 11, y + 3, `${Math.round(maxHist * f)}%`, "p-escala") : ""}`; }).join("");
-    medio += enlace(`#/indicador/${inf.id}`, "Inflación mensual", `
+    const nubecita = `<g fill="${oscuro ? "#cfd6de" : "#ffffff"}" opacity=".92"><ellipse cx="${f1(x)}" cy="${f1(top - 14)}" rx="22" ry="9"/><ellipse cx="${f1(x - 10)}" cy="${f1(top - 19)}" rx="11" ry="9"/><ellipse cx="${f1(x + 8)}" cy="${f1(top - 21)}" rx="13" ry="10"/></g>
+      <line x1="${f1(x)}" y1="${f1(top - 7)}" x2="${f1(x)}" y2="${f1(top + 1)}" stroke="${C.tinta2}" stroke-width="1.2"/>`;
+    medio += enlace(`#/indicador/${inf.id}`, "Inflación mensual", `${nubecita}
       <rect x="${x - tubo / 2}" y="${top}" width="${tubo}" height="${alto - 10}" rx="${tubo / 2}" fill="url(#p-vidrio)" stroke="${C.tinta2}" stroke-width="1.4"/>
       <rect x="${x - 2.6}" y="${f1(gy - 18 - merc)}" width="5.2" height="${f1(merc + 6)}" rx="2.6" fill="${col}"/>
       <circle cx="${x}" cy="${gy - 10}" r="12" fill="${col}" stroke="${C.tinta2}" stroke-width="1.4"/>
@@ -337,7 +342,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
 
   // ---------- Alertas = un auto que frena y no llega a parar, encima de la gente; el número va en un triángulo de emergencia ----------
   if (d.rojas) {
-    const ax = L.gente[0] + 10 * L.gente[1] + 34, ay = camino(ax) + 7, rojo = C.malo, oscuroAuto = mezclar(C.malo, "#000000", 0.35);
+    const ax = L.gente[0] + 10 * L.gente[1] + 44, ay = camino(ax) + 7, rojo = C.malo, oscuroAuto = mezclar(C.malo, "#000000", 0.35);
     frente += enlace("#/s/alertas", `Alertas: ${d.rojas}`, `
       <path d="M${f1(ax + 8)} ${f1(ay + 1)} l70 -4 M${f1(ax - 14)} ${f1(ay + 1)} l70 -4" stroke="#1c1c1c" stroke-width="2.4" opacity=".45" stroke-linecap="round" class="p-frenada"/>
       <g class="p-auto"><g class="p-cabeceo" style="transform-origin:${f1(ax - 12)}px ${f1(ay)}px">
