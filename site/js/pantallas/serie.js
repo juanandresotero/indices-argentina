@@ -35,7 +35,7 @@ export async function pantallaSerie(contenedor, id) {
     const rg = RANGOS.find((x) => x.id === rango);
     const desde = rg && ult ? restarMeses(ult[0], rg.meses) : "0000";
     const visibles = puntos.filter((p) => p[0] >= desde);
-    lineaTiempo(lienzo, [{ nombre: ind.nombre, puntos: visibles.length > 1 ? visibles : puntos.slice(-2), color: css("--serie-1"), agua: true, frecuencia }],
+    lineaTiempo(lienzo, [{ nombre: ind.nombre, puntos: visibles.length > 1 ? visibles : puntos.slice(-2), color: css("--pastel"), agua: true, frecuencia }],
       { unidad, decimales: ind.decimales, frecuencia });
     botones.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rango === rango)));
   }

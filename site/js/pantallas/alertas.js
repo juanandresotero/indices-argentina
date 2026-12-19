@@ -76,7 +76,7 @@ async function radar(contenedor) {
       el("p", { class: "texto-senal" }, conGlosario(a.texto)),
       el("p", { class: "fuente" }, conGlosario(a.fuente), " · ", el("a", { href: a.enlace, target: "_blank", rel: "noopener", text: "datos ↗" })),
       el("div", { class: "mini" }, lienzo))));
-    mini(lienzo, a.puntos, a.direccion === "baja" ? css("--malo") : css("--serie-1"));
+    mini(lienzo, a.puntos, css("--pastel")); // el radar no sabe si subir es bueno o malo: color neutro
   }
   poner(contenedor, caja);
   if (rd.otros?.length) {

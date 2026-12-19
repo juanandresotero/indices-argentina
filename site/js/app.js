@@ -1,4 +1,4 @@
-/* Armazón de la app: inicio → secciones → submenús → detalle. Barra con volver, título y accesos. */
+/* Armazón de la app: inicio → secciones → submenús → detalle. Barra con volver y título; menú fijo abajo. */
 import { el, $, prefs } from "./util.js";
 import { resumen as cargarResumen, paises as cargarPaises } from "./datos.js";
 import { cargarGlosario, info } from "./glosario.js";
@@ -11,7 +11,7 @@ import { pantallaInicio, pantallaPulso, pantallaBalance } from "./pantallas/inic
 import { pantallaMenu, pantallaArea, nombreArea } from "./pantallas/menus.js";
 import { pantallaAjustes, pantallaPais, pantallaNovedades, pantallaBuscar, aplicarTema, novedades, marcarVisto } from "./pantallas/ajustes.js";
 import { pantallaIndicador } from "./pantallas/indicador.js";
-import { pantallaAlertas } from "./pantallas/alertas.js";
+import { pantallaAlertas, senalesRojas } from "./pantallas/alertas.js";
 import { pantallaAnalisis } from "./pantallas/analisis.js";
 import { pantallaFuturo } from "./pantallas/futuro.js";
 import { pantallaNota } from "./pantallas/nota.js";
@@ -27,6 +27,16 @@ const SUB = {
   analisis: { cruces: "Estadísticas", region: "Región" },
   futuro: { pronosticos: "Pronósticos", ia: "Lectura con IA", inversiones: "Inversiones" },
 };
+
+/** Qué pestaña del menú de abajo queda marcada en cada pantalla. */
+const PESTANA = { "": "inicio", area: "indicadores", indicador: "indicadores", buscar: "indicadores", serie: "indicadores",
+  alertas: "alertas", analisis: "analisis", gobiernos: "analisis", nota: "analisis", pulso: "inicio", balance: "inicio", futuro: "futuro" };
+function marcarPestana(ruta, sub) {
+  const activa = ruta === "s" ? sub : PESTANA[ruta] || null;
+  document.querySelectorAll("#tabbar a").forEach((a) => {
+    if (a.dataset.tab === activa) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+}
 
 /** Título, miga (de dónde viene) y a dónde vuelve cada pantalla. */
 function ubicacion(ruta, sub) {
@@ -78,6 +88,7 @@ async function render() {
   $("#volver").hidden = !padre;
   $("#volver").dataset.padre = padre || "";
   document.body.classList.toggle("es-inicio", ruta === "");
+  marcarPestana(ruta, sub);
   const nuevos = novedades(datos).length;
   $("#insignia-novedades").hidden = !nuevos;
   $("#insignia-novedades").textContent = String(nuevos);
@@ -113,9 +124,21 @@ async function iniciar() {
   $("#ir-novedades").prepend(icono("novedades"));
   $("#ir-ajustes").append(icono("ajustes"));
   $("#volver").addEventListener("click", (e) => { location.hash = e.currentTarget.dataset.padre || "#/"; });
+  // Menú fijo de abajo: tocar la pestaña en la que ya estás te lleva arriba de todo
+  document.querySelectorAll("#tabbar a").forEach((a) => {
+    a.prepend(icono(a.dataset.icono));
+    a.addEventListener("click", (e) => {
+      if ((location.hash || "#/") === a.getAttribute("href")) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    });
+  });
+  // La barra de arriba gana una sombra suave cuando hay contenido debajo
+  window.addEventListener("scroll", () => $("#barra").classList.toggle("con-sombra", window.scrollY > 4), { passive: true });
   try {
     [datos, paisesDatos] = await Promise.all([cargarResumen(), cargarPaises(), cargarGlosario()]);
     if (!localStorage.getItem("indices-visto")) marcarVisto(datos); // la primera visita no cuenta como "novedad"
+    const rojas = senalesRojas(datos).length;
+    $("#insignia-alertas").hidden = !rojas;
+    $("#insignia-alertas").textContent = String(rojas);
     prepararInstalacion();
     alCambiarPrefs(render);
     window.addEventListener("redibujar", render);

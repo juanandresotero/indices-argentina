@@ -4,10 +4,8 @@ import { mosaico, registrarFavoritosBase } from "../tarjetas.js";
 import { lineaTiempo, mini } from "../graficos.js";
 import { calcularPulso, calcularNotas, textoPulso } from "../pulso.js";
 import { todasLasSeries } from "../datos.js";
-import { senalesRojas } from "./alertas.js";
 import { clasificar, contadores } from "../contadores.js";
 import { info } from "../glosario.js";
-import { icono } from "../iconos.js";
 
 /** Los 6 del inicio: los que elegiste (o los de fábrica), con 2 lugares para lo que se está moviendo si está activado. */
 export function seisDelInicio(r) {
@@ -25,55 +23,64 @@ export function seisDelInicio(r) {
   return { fijos, extra };
 }
 
+/** Medidor curvo de la nota (0 a 10), con un puntito por cada gobierno anterior. */
+function medidor(nota, anteriores) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 120 66");
+  svg.setAttribute("aria-hidden", "true");
+  svg.classList.add("medidor");
+  const arco = "M10 60 A50 50 0 0 1 110 60";
+  const punto = (n) => { const a = Math.PI * (1 - n / 10); return [60 + 50 * Math.cos(a), 60 - 50 * Math.sin(a)]; };
+  let html = `<path d="${arco}" class="m-pista" pathLength="100"/>`;
+  if (nota != null) html += `<path d="${arco}" class="m-valor-arco" pathLength="100" stroke-dasharray="${Math.max(0.5, nota * 10)} 100"/>`;
+  for (const a of anteriores) if (a.nota != null) { const [x, y] = punto(a.nota); html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" class="m-otro"><title>${a.nombre}: ${numero(a.nota, 1)}</title></circle>`; }
+  svg.innerHTML = html;
+  return svg;
+}
+const tonoNota = (n) => (n == null ? "quieto" : n >= 5.5 ? "bueno" : n <= 4.5 ? "malo" : "neutro");
+
 export async function pantallaInicio(contenedor, r) {
   const p = prefs();
   const rango = RANGOS.find((x) => x.id === p.rango) || RANGOS[2];
   const visibles = r.indicadores.filter((i) => !i.solo_comparacion);
   registrarFavoritosBase(r.favoritos);
   const { fijos, extra } = seisDelInicio(r);
-  const rojas = senalesRojas(r).length;
 
-  const tNota = el("a", { class: "panel panel-nota", href: "#/nota" }, el("span", { class: "p-rotulo", text: "Nota en datos" }), el("span", { class: "p-cargando", text: "…" }));
-  const tPulso = el("a", { class: "panel panel-pulso", href: "#/pulso" }, el("span", { class: "p-rotulo", text: "Pulso del país" }), el("span", { class: "p-cargando", text: "…" }));
-  const tBalance = el("a", { class: "panel panel-balance", href: "#/balance" }, el("span", { class: "p-cargando", text: "contando…" }));
-  const menu = (hash, ic, nombre, insignia = null, clase = "") => el("a", { class: `acceso ${clase}`, href: hash },
-    el("span", { class: "a-icono" }, icono(ic), insignia ? el("span", { class: "insignia", text: String(insignia) }) : null),
-    el("span", { class: "a-nombre", text: nombre }));
+  const tNota = el("a", { class: "h-nota", href: "#/nota" }, el("span", { class: "p-rotulo", text: "Nota en datos" }), el("span", { class: "p-cargando", text: "…" }));
+  const tPulso = el("a", { class: "h-pulso", href: "#/pulso" }, el("span", { class: "p-rotulo", text: "Pulso del país" }), el("span", { class: "p-cargando", text: "…" }));
+  const tBalance = el("a", { class: "h-balance", href: "#/balance" }, el("span", { class: "p-cargando", text: "contando…" }));
 
   poner(contenedor, el("div", { class: "inicio" },
-    el("div", { class: "fila-paneles" }, tNota, tPulso),
-    tBalance,
+    el("section", { class: "hero" }, tNota, tPulso, tBalance),
     el("div", { class: "mosaicos" },
       fijos.map((ind) => mosaico(ind, { rangoMeses: rango.meses })),
-      extra.map((ind) => mosaico(ind, { rangoMeses: rango.meses, etiqueta: "se mueve" }))),
-    el("nav", { class: "accesos", "aria-label": "Secciones" },
-      menu("#/s/indicadores", "indicadores", "Indicadores", visibles.length),
-      menu("#/s/alertas", "alertas", "Alertas", rojas, "rojo"),
-      menu("#/s/analisis", "analisis", "Análisis"),
-      menu("#/s/futuro", "futuro", "Futuro"))));
+      extra.map((ind) => mosaico(ind, { rangoMeses: rango.meses, etiqueta: "se mueve" })))));
 
   // Lo que necesita todas las series
   const series = await todasLasSeries(visibles);
   const calculo = calcularPulso(visibles, series);
   const notas = calcularNotas(calculo, visibles, prefs().pesos);
   const actual = notas.at(-1);
+  tNota.classList.add(`tono-${tonoNota(actual.nota)}`);
   tNota.replaceChildren(
-    el("span", { class: "p-rotulo" }, "Nota en datos", info("Promedio de cómo cambió cada indicador guía desde que asumió el gobierno (5 = igual, 10 = mejoró mucho). Tocá para ver el desglose y cambiar los pesos.")),
-    el("span", { class: "p-grande" }, actual.nota == null ? "—" : numero(actual.nota, 1), el("small", { text: "/10" })),
+    el("span", { class: "p-rotulo" }, "Nota en datos", info("Promedio de cómo cambió cada indicador guía desde que asumió el gobierno (5 = igual, 10 = mejoró mucho). Los puntitos son los gobiernos anteriores. Tocá para ver el desglose y cambiar los pesos.")),
+    el("span", { class: "h-medidor" }, medidor(actual.nota, notas.slice(0, -1)),
+      el("span", { class: "h-nota-numero" }, actual.nota == null ? "—" : numero(actual.nota, 1), el("small", { text: "/10" }))),
     el("span", { class: "p-pie", text: `${actual.nombre} · ${notas.slice(0, -1).map((n) => `${n.nombre} ${n.nota == null ? "—" : numero(n.nota, 1)}`).join(" · ")}` }));
   const ultimo = calculo.pulso.at(-1);
   const lienzo = el("canvas", { "aria-hidden": "true" });
   tPulso.replaceChildren(
-    el("span", { class: "p-rotulo" }, "Pulso del país", info("Una sola línea que promedia 12 indicadores guía, cada uno comparado con su propia historia desde 2016. Arriba de cero = mejor que lo habitual.")),
+    el("span", { class: "p-rotulo" }, "Pulso del país", info("Una sola línea que promedia 12 indicadores guía, cada uno comparado con su propia historia desde 2016. Verde donde viene mejorando, coral donde empeora.")),
     el("span", { class: "p-medio", text: textoPulso(ultimo?.[1]) }),
     el("div", { class: "p-mini" }, lienzo));
-  mini(lienzo, recortar(calculo.pulso.map(([m, v]) => [m, v]), 36), css("--serie-1"));
+  mini(lienzo, recortar(calculo.pulso.map(([m, v]) => [m, v]), 36), { mejor: "sube" });
 
   const dias = prefs().diasContador || 30;
   const g = clasificar(visibles, series, dias);
   const total = g.bueno.length + g.malo.length || 1;
   tBalance.replaceChildren(
-    el("span", { class: "b-texto" }, `En ${dias} días`),
+    el("span", { class: "b-texto", text: `${dias} días` }),
     el("span", { class: "b-cifra bueno" }, el("strong", { text: String(g.bueno.length) }), " mejoraron"),
     el("span", { class: "b-cifra malo" }, el("strong", { text: String(g.malo.length) }), " empeoraron"),
     el("span", { class: "b-barra" }, el("span", { class: "b-bueno", style: `width:${(g.bueno.length / total) * 100}%` })),
@@ -92,7 +99,7 @@ export async function pantallaPulso(contenedor, r) {
     onclick: () => { meses = m; dibujar(); } })));
   const dibujar = () => {
     botones.querySelectorAll("button").forEach((b) => b.classList.toggle("activo", Number(b.dataset.m) === meses));
-    lineaTiempo(lienzo, [{ nombre: "Pulso", puntos: recortar(calculo.pulso.map(([m, v]) => [m, v]), meses, 400), color: css("--serie-1"), agua: true }], { unidad: "desvíos", decimales: 2 });
+    lineaTiempo(lienzo, [{ nombre: "Pulso", puntos: recortar(calculo.pulso.map(([m, v]) => [m, v]), meses, 400), color: css("--pastel"), mejor: "sube", agua: true }], { unidad: "desvíos", decimales: 2 });
   };
   poner(contenedor,
     el("div", { class: "cabeza-dato" }, el("span", { class: "cd-valor", text: textoPulso(ultimo?.[1]) }),

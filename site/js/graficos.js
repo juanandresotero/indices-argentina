@@ -8,7 +8,7 @@ export function destruirTodos() {
   graficos.clear();
 }
 
-const hex = (c) => (c && c.startsWith("#") && c.length === 7 ? c : "#0086a0");
+const hex = (c) => (c && c.startsWith("#") && c.length === 7 ? c : "#888888");
 
 /** Relleno tipo agua: degradé que se aclara hacia el fondo. */
 export function rellenoAgua(color, fuerza = "44") {
@@ -20,6 +20,38 @@ export function rellenoAgua(color, fuerza = "44") {
     g.addColorStop(1, hex(color) + "00");
     return g;
   };
+}
+
+/**
+ * Color por tramo según si el cambio fue bueno o malo (no según si sube o baja).
+ * mejor: "sube" | "baja". modo "tendencia": mira hacia dónde va la línea (suavizado para que
+ * no parpadee mes a mes); modo "signo": arriba de cero es bueno si mejor = "sube".
+ * Devuelve un color por tramo (entre el punto i y el i+1).
+ */
+export function coloresPorTramo(valores, mejor, { modo = "tendencia", ventana = null } = {}) {
+  const bueno = css("--linea-bueno"), malo = css("--linea-malo"), neutro = css("--neutro");
+  const n = valores.length;
+  if (!mejor || n < 2) return Array(Math.max(n - 1, 0)).fill(neutro);
+  if (modo === "signo") {
+    return valores.slice(1).map((v, i) => {
+      const m = (valores[i] + v) / 2;
+      return m === 0 ? neutro : (m > 0) === (mejor === "sube") ? bueno : malo;
+    });
+  }
+  const w = ventana || Math.max(1, Math.round(n / 30));
+  const prom = (a, b) => { let t = 0, k = 0; for (let j = Math.max(0, a); j <= Math.min(n - 1, b); j++) { t += valores[j]; k++; } return t / k; };
+  const rango = Math.max(...valores) - Math.min(...valores) || 1;
+  const salida = [];
+  let ultimo = neutro;
+  for (let i = 0; i < n - 1; i++) {
+    const t = prom(i + 1, i + w) - prom(i - w + 1, i);
+    if (Math.abs(t) > rango * 0.002) ultimo = (t > 0) === (mejor === "sube") ? bueno : malo;
+    salida.push(ultimo);
+  }
+  // Los primeros tramos sin dirección toman la del primero que la tiene
+  const primero = salida.find((c) => c !== neutro) || neutro;
+  for (let i = 0; i < salida.length && salida[i] === neutro; i++) salida[i] = primero;
+  return salida;
 }
 
 /** Franjas de gobierno con bordes que se desvanecen. */
@@ -67,15 +99,21 @@ export function lineaTiempo(lienzo, series, { unidad = "", decimales = 1, gobier
   const g = new Chart(lienzo, {
     type: "line",
     data: {
-      datasets: series.map((s) => ({
-        label: s.nombre,
-        data: s.puntos.map((p) => ({ x: new Date(p[0] + "T12:00:00").getTime(), y: p[1], f: p[0] })),
-        borderColor: s.color, backgroundColor: s.agua ? rellenoAgua(s.color) : s.color,
-        fill: s.agua ? "start" : false, borderWidth: s.grosor || 2, tension: 0,
-        pointRadius: s.puntos.length < 40 ? 3 : 0, pointHoverRadius: 5,
-        pointBackgroundColor: s.color, pointBorderColor: css("--fondo"), pointBorderWidth: 1.5, spanGaps: true,
-        _frecuencia: s.frecuencia || frecuencia,
-      })),
+      datasets: series.map((s) => {
+        const tramos = s.mejor !== undefined ? coloresPorTramo(s.puntos.map((p) => p[1]), s.mejor, { modo: s.modo }) : null;
+        const colorPunto = (c) => (tramos ? tramos[Math.max(0, Math.min(tramos.length - 1, c.dataIndex - 1))] : s.color);
+        return {
+          label: s.nombre,
+          data: s.puntos.map((p) => ({ x: new Date(p[0] + "T12:00:00").getTime(), y: p[1], f: p[0] })),
+          borderColor: tramos ? css("--neutro") : s.color,
+          segment: tramos ? { borderColor: (c) => tramos[c.p0DataIndex] } : undefined,
+          backgroundColor: s.agua ? rellenoAgua(tramos ? css("--neutro") : s.color, tramos ? "22" : "44") : s.color,
+          fill: s.agua ? "start" : false, borderWidth: s.grosor || (tramos ? 2.4 : 2), tension: 0,
+          pointRadius: s.puntos.length < 40 ? 3 : 0, pointHoverRadius: 5,
+          pointBackgroundColor: colorPunto, pointHoverBackgroundColor: colorPunto, pointBorderColor: css("--fondo"), pointBorderWidth: 1.5, spanGaps: true,
+          _frecuencia: s.frecuencia || frecuencia,
+        };
+      }),
     },
     options: {
       responsive: true, maintainAspectRatio: false, animation: { duration: 500, easing: "easeOutQuart" }, normalized: true,
@@ -109,12 +147,20 @@ export function lineaTiempo(lienzo, series, { unidad = "", decimales = 1, gobier
   return g;
 }
 
-export function mini(lienzo, puntos, color = css("--serie-1")) {
+/**
+ * Mini curva. Segundo argumento: un color fijo, o { mejor } para pintar cada tramo
+ * de verde (mejoró) o coral (empeoró).
+ */
+export function mini(lienzo, puntos, opcion = css("--neutro")) {
   graficos.get(lienzo)?.destroy();
+  const semantico = typeof opcion === "object" && opcion !== null;
+  const tramos = semantico ? coloresPorTramo(puntos.map((p) => p[1]), opcion.mejor, { ventana: Math.max(1, Math.round(puntos.length / 10)) }) : null;
+  const final = tramos?.at(-1) || (semantico ? css("--neutro") : opcion);
   const g = new Chart(lienzo, {
     type: "line",
     data: { datasets: [{ data: puntos.map((p) => ({ x: new Date(p[0]).getTime(), y: p[1] })),
-      borderColor: color, backgroundColor: rellenoAgua(color, "55"), fill: "start", borderWidth: 1.6, pointRadius: 0, tension: 0 }] },
+      borderColor: final, segment: tramos ? { borderColor: (c) => tramos[c.p0DataIndex] } : undefined,
+      backgroundColor: rellenoAgua(final, "40"), fill: "start", borderWidth: 1.8, pointRadius: 0, tension: 0 }] },
     options: {
       responsive: true, maintainAspectRatio: false, animation: false, events: [],
       plugins: { legend: { display: false }, tooltip: { enabled: false } },

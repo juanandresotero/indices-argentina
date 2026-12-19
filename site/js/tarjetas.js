@@ -97,8 +97,9 @@ export function mosaico(ind, { rangoMeses = 12, etiqueta = null } = {}) {
     el("span", { class: "m-valor" }, numero(ind.estado.ultimo_valor, ind.decimales ?? 1), el("span", { class: "m-unidad", text: ind.unidad.length <= 6 ? ` ${ind.unidad}` : "" })),
     el("span", { class: "m-cambio" }, `${lec.simbolo} ${c ? c.texto.replace(/ (billones|miles|millones).*$/, "") : lec.sello}`),
     etiqueta ? el("span", { class: "m-etiqueta", text: etiqueta }) : null,
+    el("span", { class: "m-marca", "aria-hidden": "true", text: lec.simbolo }),
     el("div", { class: "m-mini" }, lienzo));
-  serie(ind.id).then((pts) => mini(lienzo, recortar(pts, rangoMeses), lec.tono === "malo" ? css("--malo") : css("--serie-1")));
+  serie(ind.id).then((pts) => mini(lienzo, recortar(pts, rangoMeses), ind.mejor ? { mejor: ind.mejor } : css("--neutro")));
   nodo.addEventListener("contextmenu", (e) => { e.preventDefault(); abrirMenu(ind); });
   return nodo;
 }

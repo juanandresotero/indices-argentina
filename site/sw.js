@@ -1,7 +1,7 @@
 /* Modo sin conexión: la app abre aunque no haya señal, con los últimos datos guardados.
    - Archivos de la app: primero lo guardado (rápido), y se actualiza en segundo plano.
    - Datos: primero la red (lo más nuevo); si no hay señal, lo guardado. */
-const VERSION = "en-numeros-v5";
+const VERSION = "en-numeros-v6";
 const BASE = ["./", "index.html", "estilos.css", "glosario.json", "manifest.webmanifest",
   "js/app.js", "js/util.js", "js/datos.js", "js/graficos.js", "js/glosario.js", "js/tarjetas.js", "js/buscador.js", "js/iconos.js",
   "js/pulso.js", "js/contadores.js", "js/guia.js",

@@ -76,12 +76,16 @@ export async function pantallaIndicador(contenedor, r, id) {
     const base = anual ? variacionAnual(puntos, esPct) : puntos;
     const visibles = filtrar(base);
     const unidad = anual ? (esPct ? "pts vs. un año antes" : "% vs. un año antes") : ind.unidad;
-    const series = [{ nombre: ind.fuente.split(" (")[0].split(";")[0], puntos: visibles, color: css("--serie-1"), agua: true, frecuencia: ind.frecuencia }];
+    // Verde = tramo en que mejoró, coral = en que empeoró (sea subiendo o bajando, según el indicador)
+    const series = [{ nombre: ind.fuente.split(" (")[0].split(";")[0], puntos: visibles, color: css("--pastel"), agua: true, frecuencia: ind.frecuencia,
+      ...(ind.mejor ? { mejor: ind.mejor, modo: anual ? "signo" : "tendencia" } : {}) }];
     if (otro && estado.comparar && !anual) {
       series.push({ nombre: otro.fuente.split(" - ")[0].split(" (")[0], puntos: filtrar(puntosOtro), color: css("--serie-2"), frecuencia: otro.frecuencia });
     }
     lineaTiempo(lienzo, series, { unidad, decimales: anual ? 1 : (ind.decimales ?? 1), gobiernos: estado.gobiernos, frecuencia: ind.frecuencia });
-    leyenda.replaceChildren(...(series.length > 1 ? series.map((s) => el("span", {}, el("i", { style: `background:${s.color}` }), s.nombre)) : []));
+    leyenda.replaceChildren(
+      ...(ind.mejor ? [el("span", {}, el("i", { style: `background:${css("--linea-bueno")}` }), "↗ mejora"), el("span", {}, el("i", { style: `background:${css("--linea-malo")}` }), "↘ empeora")] : []),
+      ...(series.length > 1 ? [el("span", {}, el("i", { style: `background:${series[1].color}` }), series[1].nombre)] : []));
     botonesRango.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rango === estado.rango)));
     opciones.querySelector('[data-op="vista"]').textContent = anual ? "ver nivel" : "ver cambio anual";
     opciones.querySelector('[data-op="gobiernos"]').textContent = estado.gobiernos ? "sin franjas de gobierno" : "con franjas de gobierno";

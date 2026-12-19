@@ -86,7 +86,7 @@ export async function pantallaGobiernos(contenedor, r, elegido = "todos") {
           el("div", { class: "estado" }, el("span", { class: "fecha", text: `${periodo(x.ini[0], ind.frecuencia)}${x.primerDato ? " (primer dato)" : ""} → ${periodo(x.fin[0], ind.frecuencia)}` })),
           el("div", { class: "mini" }, lienzo)));
         const pts = series[ind.id].filter((p) => p[0] >= x.ini[0] && p[0] <= x.fin[0]);
-        setTimeout(() => mini(lienzo, pts, x.l.tono === "malo" ? css("--malo") : css("--serie-1")), 0);
+        setTimeout(() => mini(lienzo, pts, ind.mejor ? { mejor: ind.mejor } : css("--neutro")), 0);
         return tarjeta;
       }))));
   }
