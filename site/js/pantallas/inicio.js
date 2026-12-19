@@ -5,6 +5,7 @@ import { datoVisual, forma, trazo, colorTono } from "../formas.js";
 import { paisaje, disposicion } from "../paisaje.js";
 import { dibujarValleEn } from "../valle.js";
 import { icono } from "../iconos.js";
+import { ruedaPeriodo } from "../rueda.js";
 import { senalesRojas } from "./alertas.js";
 import { lineaTiempo, mini } from "../graficos.js";
 import { calcularPulso, calcularNotas, textoPulso } from "../pulso.js";
@@ -136,7 +137,7 @@ export async function pantallaInicio(contenedor, r) {
   d.clima = climaDe(visibles);
   const caja = el("div", { class: "escena" });
   const marco = el("div", { class: "marco-escena" }, caja);
-  poner(contenedor, marco, hojaDatos(r, visibles, series, true));
+  poner(contenedor, marco, hojaDatos(r, visibles, series, true), ruedaPeriodo());
   dibujarEscena(caja, d);
   // Mantener apretado un dato del paisaje abre sus opciones (destacar, fijar, contador…)
   caja.querySelectorAll('a[href^="#/indicador/"]').forEach((a) => {

@@ -7,15 +7,13 @@ import { mini } from "./graficos.js";
 import { serie } from "./datos.js";
 import { info } from "./glosario.js";
 import { forma, datoVisual } from "./formas.js";
+import { baseEnPeriodo } from "./periodo.js";
 
 let alCambiar = () => {};
 export function alCambiarPrefs(fn) { alCambiar = fn; }
 
-function comparacionBase(ind) {
-  const e = ind.estado;
-  const diaria = ind.frecuencia === "diaria";
-  return { valor: diaria ? e.hace_un_anio?.[1] : e.anterior_valor, rotulo: diaria ? "en un año" : "vs. anterior" };
-}
+/** Contra qué se compara: lo decide el plazo elegido con la rueda (1 mes, 1 año, 2 años…). */
+const comparacionBase = (ind) => baseEnPeriodo(ind);
 
 export function marcaMC(ind) {
   if (!ind.lo_destaca) return null;
@@ -36,8 +34,7 @@ export function chipEstado(ind) {
 /** Lo que la app entiende del último movimiento: sello simbólico + frase simple. */
 export function entendimiento(ind) {
   const base = comparacionBase(ind);
-  const cuando = ind.frecuencia === "diaria" ? "en un año" : "frente al dato anterior";
-  return lectura(ind, base.valor, ind.estado.ultimo_valor, cuando);
+  return lectura(ind, base.valor, ind.estado.ultimo_valor, base.cuando);
 }
 
 export function sello(l) {

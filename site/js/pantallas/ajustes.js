@@ -1,6 +1,7 @@
 /* Ajustes, Novedades y Buscar. */
 import { activarAvisos, desactivarAvisos, probarAviso } from "../avisos.js";
-import { climaDe, climaAutomatico, indicadoresDelClima, CLIMA_BASE, NIVELES, climaManual, PERIODOS_CLIMA, periodoClima } from "../clima.js";
+import { climaDe, climaAutomatico, indicadoresDelClima, CLIMA_BASE, NIVELES, climaManual } from "../clima.js";
+import { PERIODOS, periodoActual } from "../periodo.js";
 import { el, poner, prefs, guardarPrefs, RANGOS, aviso, periodo } from "../util.js";
 import { filaMenu } from "./menus.js";
 import { tarjeta } from "../tarjetas.js";
@@ -53,14 +54,14 @@ export function pantallaAjustes(contenedor, r, paisesDatos) {
       fila("Marcas M / C", interruptor(p.ocultarMarcas !== true, (v) => cambiar((q) => { q.ocultarMarcas = !v; })), "M = lo destaca Milei · C = contrapeso"),
     ]),
     (() => {
-      const clima = climaDe(visibles), elegidosClima = indicadoresDelClima(), per = periodoClima();
+      const clima = climaDe(visibles), elegidosClima = indicadoresDelClima(), per = periodoActual();
       const iconos = ["☀️", "🌤️", "☁️", "🌧️", "⛈️", "🌪️"];
       const elegido = climaManual() == null ? `${iconos[clima.nivel]} Automático · hoy ${clima.nombre}` : `${iconos[climaManual()]} ${NIVELES[climaManual()].nombre} (a mano)`;
       return grupo("Clima del paisaje", [
         el("div", { class: "fila-ajuste columna" },
-          el("span", { class: "fm-titulo", text: "Comparar contra" }),
-          el("span", { class: "fm-sub", text: `cada dato clave cuenta como mejor o peor ${per.frase}` }),
-          segmentos(PERIODOS_CLIMA.map((x) => [x.id, x.nombre]), per.id, (v) => cambiar((q) => { if (v === "ultimo") delete q.climaPeriodo; else q.climaPeriodo = v; }))),
+          el("span", { class: "fm-titulo", text: "Mirar con un plazo de" }),
+          el("span", { class: "fm-sub", text: `si un dato mejoró o empeoró se decide ${per.cuando}: cambia las flechas, los colores, el valle y el clima. Es la misma rueda de abajo a la izquierda del inicio.` }),
+          segmentos(PERIODOS.map((x) => [x.id, x.corto]), per.id, (v) => cambiar((q) => { q.periodo = v; delete q.climaPeriodo; }))),
         plegable("clima", el("span", {}, el("span", { class: "fm-titulo", text: "Clima" }), el("span", { class: "pl-valor", text: elegido })),
           el("div", { class: "climas" }, [
             ["auto", "Automático", `hoy: ${climaAutomatico(visibles).nombre}`, "⟳"],
