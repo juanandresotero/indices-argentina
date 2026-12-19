@@ -48,6 +48,18 @@
       <ul class="destacados" id="destacados"></ul>
     </section>
 
+    <section class="cruces-caja" id="cruces-caja" aria-labelledby="t-cruces" hidden>
+      <h2 id="t-cruces">Señales cruzadas</h2>
+      <p class="nota">Cuando dos datos relacionados cuentan historias opuestas en el último año.</p>
+      <ul class="cruces" id="cruces"></ul>
+    </section>
+
+    <section class="radar-caja" id="radar-caja" aria-labelledby="t-radar" hidden>
+      <h2 id="t-radar">Radar</h2>
+      <p class="nota" id="radar-nota"></p>
+      <div class="radar" id="radar"></div>
+    </section>
+
     <nav class="barra" aria-label="Período y áreas">
       <div class="periodos" role="group" aria-label="Período de los gráficos">
         <button data-anios="10" aria-pressed="true">10 años</button>
@@ -59,6 +71,21 @@
     </nav>
 
     <div id="areas"></div>
+
+    <svg class="ola" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44C200 14 330 60 540 36S860 8 1010 38S1150 58 1200 30"/></svg>
+
+    <section class="paises-caja" id="a-paises" aria-labelledby="t-paises">
+      <h2 id="t-paises">Argentina y la región</h2>
+      <div class="selector" id="paises-indicadores" role="group" aria-label="Indicador"></div>
+      <div class="selector suave" id="paises-lista" role="group" aria-label="Países para comparar (hasta 3)"></div>
+      <article class="grafico pais-grafico">
+        <h3 id="pais-titulo"></h3>
+        <div class="lienzo alto"><canvas id="pais-lienzo" role="img" aria-label="Comparación entre países"></canvas></div>
+        <div class="leyenda" id="pais-leyenda"></div>
+        <p class="fuente" id="pais-fuente"></p>
+        <details class="mas" id="pais-mas"><summary>Entender este dato</summary></details>
+      </article>
+    </section>
   </main>
 
   <footer class="pie">
@@ -71,7 +98,7 @@
         (vía datos.gob.ar y archivos oficiales); Banco Central y FMI (APIs oficiales); UCA (carga manual).
         Dólar blue y riesgo país: argentinadatos.com, fuente comunitaria no oficial.</p>
     </details>
-    <p class="nota">Se actualiza solo todos los días a las 8:00.</p>
+    <p class="nota">Se actualiza sola dos veces por día (8:00 y 17:30).</p>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>

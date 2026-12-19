@@ -112,7 +112,8 @@
       "rango": [
         1,
         1000000000.0
-      ]
+      ],
+      "rezago_dias": 15
     },
     {
       "id": "inflacion_mensual",
@@ -150,7 +151,8 @@
       "rango": [
         -5,
         60
-      ]
+      ],
+      "rezago_dias": 15
     },
     {
       "id": "inflacion_mensual_caba",
@@ -183,7 +185,8 @@
       "rango": [
         -5,
         60
-      ]
+      ],
+      "rezago_dias": 12
     },
     {
       "id": "inflacion_interanual",
@@ -215,7 +218,8 @@
       "rango": [
         -5,
         400
-      ]
+      ],
+      "rezago_dias": 15
     },
     {
       "id": "inflacion_esperada",
@@ -247,7 +251,8 @@
       "rango": [
         -5,
         400
-      ]
+      ],
+      "rezago_dias": 10
     },
     {
       "id": "dolar_oficial",
@@ -488,11 +493,21 @@
         {
           "texto": "Economía - Informe mensual de ingresos y gastos",
           "url": "https://www.argentina.gob.ar/economia/sechacienda/informe-mensual-de-ingresos-y-gastos"
+        },
+        {
+          "texto": "Hacienda - ejecución base caja del año",
+          "url": "https://www.mecon.gob.ar/onp/ejecucion/2026"
         }
       ],
       "origen": {
         "tipo": "datos_gob",
-        "serie": "452.3_RESULTADO_RIO_0_M_18_54"
+        "serie": "452.3_RESULTADO_RIO_0_M_18_54",
+        "frescos": [
+          {
+            "tipo": "mecon_fiscal",
+            "fila": "RESULTADO PRIMARIO"
+          }
+        ]
       },
       "transformaciones": [
         "deflactar",
@@ -503,7 +518,8 @@
         -1000,
         1000
       ],
-      "cambio_absoluto": true
+      "cambio_absoluto": true,
+      "rezago_dias": 20
     },
     {
       "id": "resultado_financiero",
@@ -523,12 +539,22 @@
         {
           "texto": "Economía - Informe mensual de ingresos y gastos",
           "url": "https://www.argentina.gob.ar/economia/sechacienda/informe-mensual-de-ingresos-y-gastos"
+        },
+        {
+          "texto": "Hacienda - ejecución base caja del año",
+          "url": "https://www.mecon.gob.ar/onp/ejecucion/2026"
         }
       ],
       "otras_formas": "Se suele expresar como % del PBI (así lo comunica el gobierno). Acá se muestra en pesos de hoy porque el PBI nominal mensual no está disponible en forma automática.",
       "origen": {
         "tipo": "datos_gob",
-        "serie": "452.3_RESULTADO_ERO_0_M_20_25"
+        "serie": "452.3_RESULTADO_ERO_0_M_20_25",
+        "frescos": [
+          {
+            "tipo": "mecon_fiscal",
+            "fila": "RESULTADO FINANCIERO"
+          }
+        ]
       },
       "transformaciones": [
         "deflactar",
@@ -539,7 +565,8 @@
         -1000,
         1000
       ],
-      "cambio_absoluto": true
+      "cambio_absoluto": true,
+      "rezago_dias": 20
     },
     {
       "id": "deuda_total",
@@ -569,7 +596,8 @@
       "rango": [
         50,
         2000
-      ]
+      ],
+      "rezago_dias": 80
     },
     {
       "id": "deuda_pbi",
@@ -603,7 +631,8 @@
         10,
         300
       ],
-      "sin_rachas": true
+      "sin_rachas": true,
+      "rezago_dias": 80
     },
     {
       "id": "deuda_fmi",
@@ -636,7 +665,8 @@
       "rango": [
         0,
         200
-      ]
+      ],
+      "rezago_dias": 20
     },
     {
       "id": "deuda_moneda_extranjera",
@@ -670,7 +700,8 @@
         5,
         100
       ],
-      "sin_rachas": true
+      "sin_rachas": true,
+      "rezago_dias": 80
     },
     {
       "id": "vencimientos_2_anios",
@@ -704,7 +735,8 @@
         1,
         100
       ],
-      "sin_rachas": true
+      "sin_rachas": true,
+      "rezago_dias": 80
     },
     {
       "id": "intereses_deuda",
@@ -724,11 +756,21 @@
         {
           "texto": "Economía - Informe mensual de ingresos y gastos",
           "url": "https://www.argentina.gob.ar/economia/sechacienda/informe-mensual-de-ingresos-y-gastos"
+        },
+        {
+          "texto": "Hacienda - ejecución base caja del año",
+          "url": "https://www.mecon.gob.ar/onp/ejecucion/2026"
         }
       ],
       "origen": {
         "tipo": "datos_gob",
-        "serie": "452.3_INTERESES_TOS_0_M_15_62"
+        "serie": "452.3_INTERESES_TOS_0_M_15_62",
+        "frescos": [
+          {
+            "tipo": "mecon_fiscal",
+            "fila": "Intereses Netos"
+          }
+        ]
       },
       "transformaciones": [
         "deflactar",
@@ -739,7 +781,8 @@
         -100,
         1000
       ],
-      "cambio_absoluto": true
+      "cambio_absoluto": true,
+      "rezago_dias": 20
     },
     {
       "id": "emae",
@@ -759,16 +802,28 @@
         {
           "texto": "INDEC - EMAE",
           "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-9-48"
+        },
+        {
+          "texto": "INDEC - archivo directo del EMAE (Excel)",
+          "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_mensual_base2004.xls"
         }
       ],
       "origen": {
         "tipo": "datos_gob",
-        "serie": "143.3_NO_PR_2004_A_31"
+        "serie": "143.3_NO_PR_2004_A_31",
+        "frescos": [
+          {
+            "tipo": "indec_mensual_xls",
+            "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_mensual_base2004.xls",
+            "columna": 4
+          }
+        ]
       },
       "rango": [
         50,
         400
-      ]
+      ],
+      "rezago_dias": 55
     },
     {
       "id": "exportaciones",
@@ -788,11 +843,23 @@
         {
           "texto": "INDEC - Intercambio comercial argentino",
           "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-2-40"
+        },
+        {
+          "texto": "INDEC - archivo directo del intercambio comercial (Excel)",
+          "url": "https://www.indec.gob.ar/ftp/cuadros/economia/balanmensual.xls"
         }
       ],
       "origen": {
         "tipo": "datos_gob",
-        "serie": "74.3_IET_0_M_16"
+        "serie": "74.3_IET_0_M_16",
+        "frescos": [
+          {
+            "tipo": "indec_mensual_xls",
+            "url": "https://www.indec.gob.ar/ftp/cuadros/economia/balanmensual.xls",
+            "hoja": "FOB-CIF",
+            "columna": 2
+          }
+        ]
       },
       "transformaciones": [
         "suma_12m",
@@ -801,7 +868,8 @@
       "rango": [
         10,
         300
-      ]
+      ],
+      "rezago_dias": 20
     },
     {
       "id": "importaciones",
@@ -821,11 +889,23 @@
         {
           "texto": "INDEC - Intercambio comercial argentino",
           "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-2-40"
+        },
+        {
+          "texto": "INDEC - archivo directo del intercambio comercial (Excel)",
+          "url": "https://www.indec.gob.ar/ftp/cuadros/economia/balanmensual.xls"
         }
       ],
       "origen": {
         "tipo": "datos_gob",
-        "serie": "74.3_IIT_0_M_25"
+        "serie": "74.3_IIT_0_M_25",
+        "frescos": [
+          {
+            "tipo": "indec_mensual_xls",
+            "url": "https://www.indec.gob.ar/ftp/cuadros/economia/balanmensual.xls",
+            "hoja": "FOB-CIF",
+            "columna": 7
+          }
+        ]
       },
       "transformaciones": [
         "suma_12m",
@@ -834,7 +914,8 @@
       "rango": [
         10,
         300
-      ]
+      ],
+      "rezago_dias": 20
     },
     {
       "id": "saldo_comercial",
@@ -868,7 +949,8 @@
         -100,
         100
       ],
-      "cambio_absoluto": true
+      "cambio_absoluto": true,
+      "rezago_dias": 20
     },
     {
       "id": "pobreza",
@@ -903,7 +985,8 @@
       "rango": [
         5,
         80
-      ]
+      ],
+      "rezago_dias": 90
     },
     {
       "id": "pobreza_uca",
@@ -942,7 +1025,8 @@
       "rango": [
         5,
         80
-      ]
+      ],
+      "rezago_dias": 150
     },
     {
       "id": "desempleo",
@@ -966,7 +1050,14 @@
       ],
       "origen": {
         "tipo": "datos_gob",
-        "serie": "45.2_ECTDT_0_T_33"
+        "serie": "45.2_ECTDT_0_T_33",
+        "frescos": [
+          {
+            "tipo": "indec_eph",
+            "fila": "Desocupación",
+            "factor": 0.01
+          }
+        ]
       },
       "transformaciones": [
         "escalar:100"
@@ -974,7 +1065,8 @@
       "rango": [
         1,
         40
-      ]
+      ],
+      "rezago_dias": 80
     },
     {
       "id": "informalidad",
@@ -1007,7 +1099,8 @@
       "rango": [
         10,
         80
-      ]
+      ],
+      "rezago_dias": 80
     },
     {
       "id": "empleo_registrado",
@@ -1027,11 +1120,22 @@
         {
           "texto": "Secretaría de Trabajo - Situación y evolución del trabajo registrado",
           "url": "https://www.argentina.gob.ar/trabajo/estadisticas"
+        },
+        {
+          "texto": "Trabajo - situación y evolución del trabajo registrado",
+          "url": "https://www.argentina.gob.ar/trabajo/estadisticas/situacion-y-evolucion-del-trabajo-registrado"
         }
       ],
       "origen": {
         "tipo": "datos_gob",
-        "serie": "151.1_TL_SIN_TAC_2012_M_15"
+        "serie": "151.1_TL_SIN_TAC_2012_M_15",
+        "frescos": [
+          {
+            "tipo": "trabajo_sipa",
+            "hoja": "T.2.2",
+            "columna": 7
+          }
+        ]
       },
       "transformaciones": [
         "escalar:0.001"
@@ -1039,7 +1143,8 @@
       "rango": [
         5,
         30
-      ]
+      ],
+      "rezago_dias": 75
     },
     {
       "id": "asalariados_privados",
@@ -1059,11 +1164,22 @@
         {
           "texto": "Secretaría de Trabajo - Situación y evolución del trabajo registrado",
           "url": "https://www.argentina.gob.ar/trabajo/estadisticas"
+        },
+        {
+          "texto": "Trabajo - situación y evolución del trabajo registrado",
+          "url": "https://www.argentina.gob.ar/trabajo/estadisticas/situacion-y-evolucion-del-trabajo-registrado"
         }
       ],
       "origen": {
         "tipo": "datos_gob",
-        "serie": "151.1_AARIADOTAC_2012_M_26"
+        "serie": "151.1_AARIADOTAC_2012_M_26",
+        "frescos": [
+          {
+            "tipo": "trabajo_sipa",
+            "hoja": "T.2.2",
+            "columna": 1
+          }
+        ]
       },
       "transformaciones": [
         "escalar:0.001"
@@ -1071,7 +1187,8 @@
       "rango": [
         3,
         15
-      ]
+      ],
+      "rezago_dias": 75
     },
     {
       "id": "salario_real",
@@ -1091,12 +1208,22 @@
         {
           "texto": "INDEC - Índice de salarios",
           "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-4-31-61"
+        },
+        {
+          "texto": "INDEC - índice de salarios (CSV directo)",
+          "url": "https://www.indec.gob.ar/ftp/cuadros/sociedad/indice_salarios.csv"
         }
       ],
       "otras_formas": "Otra medida es el RIPTE (salario promedio de trabajadores estables registrados) o el salario de convenio por sector.",
       "origen": {
         "tipo": "datos_gob",
-        "serie": "149.1_TL_INDIIOS_OCTU_0_21"
+        "serie": "149.1_TL_INDIIOS_OCTU_0_21",
+        "frescos": [
+          {
+            "tipo": "indec_salarios_csv",
+            "columna": "IS_indice_total"
+          }
+        ]
       },
       "transformaciones": [
         "deflactar",
@@ -1105,7 +1232,8 @@
       "rango": [
         20,
         300
-      ]
+      ],
+      "rezago_dias": 45
     },
     {
       "id": "jubilacion_minima_real",
@@ -1137,7 +1265,668 @@
       "rango": [
         1000,
         100000000.0
+      ],
+      "rezago_dias": 10
+    },
+    {
+      "id": "pbi",
+      "nombre": "PBI (producción total del país)",
+      "area": "actividad",
+      "frecuencia": "trimestral",
+      "unidad": "índice, 1er trim. 2016 = 100",
+      "decimales": 1,
+      "mejor": "sube",
+      "lo_destaca": "M",
+      "fuente": "INDEC (cuentas nacionales)",
+      "fuente_id": "indec",
+      "rezago_dias": 80,
+      "descripcion": "Todo lo que produce la economía en un trimestre, descontada la inflación y la estacionalidad.",
+      "que_mide": "El Producto Bruto Interno a precios constantes, desestacionalizado. 100 = nivel del 1er trimestre de 2016.",
+      "que_no_mide": "No dice cómo se reparte entre la gente: el PBI puede crecer mientras la mayoría está igual o peor. Tampoco cuenta el trabajo no pago ni la economía informal completa. Se revisa varias veces después de publicado.",
+      "enlaces": [
+        {
+          "texto": "INDEC - Cuentas nacionales",
+          "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-9-47"
+        }
+      ],
+      "origen": {
+        "tipo": "datos_gob",
+        "serie": "3.2_OGP_D_2004_T_17"
+      },
+      "transformaciones": [
+        "base_100"
+      ],
+      "rango": [
+        50,
+        200
       ]
+    },
+    {
+      "id": "pbi_per_capita",
+      "nombre": "PBI por habitante",
+      "area": "actividad",
+      "frecuencia": "anual",
+      "unidad": "índice 2004 = 100",
+      "decimales": 1,
+      "mejor": "sube",
+      "lo_destaca": "C",
+      "fuente": "INDEC y Secretaría de Política Económica",
+      "fuente_id": "indec",
+      "rezago_dias": 120,
+      "descripcion": "Lo que produce el país dividido por la cantidad de habitantes: si la economía crece menos que la población, cae.",
+      "que_mide": "Índice del PBI per cápita en dólares constantes (2004 = 100), anual.",
+      "que_no_mide": "Es un promedio: no dice nada de la desigualdad. Es anual, así que reacciona tarde.",
+      "enlaces": [
+        {
+          "texto": "INDEC - Cuentas nacionales",
+          "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-9-47"
+        }
+      ],
+      "origen": {
+        "tipo": "datos_gob",
+        "serie": "9.1_IPC_2004_A_25"
+      },
+      "rango": [
+        50,
+        300
+      ]
+    },
+    {
+      "id": "industria",
+      "nombre": "Producción industrial",
+      "area": "actividad",
+      "frecuencia": "mensual",
+      "unidad": "índice 2004 = 100",
+      "decimales": 1,
+      "mejor": "sube",
+      "lo_destaca": "C",
+      "fuente": "INDEC (IPI manufacturero)",
+      "fuente_id": "indec",
+      "rezago_dias": 40,
+      "descripcion": "Cuánto producen las fábricas, sin estacionalidad.",
+      "que_mide": "Índice de Producción Industrial Manufacturero desestacionalizado.",
+      "que_no_mide": "Solo industria manufacturera: no incluye minería, energía, campo ni servicios. Mezcla sectores que pueden ir en direcciones opuestas (alimentos vs. autos vs. textiles).",
+      "enlaces": [
+        {
+          "texto": "INDEC - Índice de producción industrial manufacturero",
+          "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-6-18"
+        }
+      ],
+      "origen": {
+        "tipo": "datos_gob",
+        "serie": "453.1_SERIE_DESEADA_0_0_24_58"
+      },
+      "rango": [
+        30,
+        300
+      ]
+    },
+    {
+      "id": "construccion",
+      "nombre": "Actividad de la construcción",
+      "area": "actividad",
+      "frecuencia": "mensual",
+      "unidad": "índice 2004 = 100",
+      "decimales": 1,
+      "mejor": "sube",
+      "lo_destaca": "C",
+      "fuente": "INDEC (ISAC)",
+      "fuente_id": "indec",
+      "rezago_dias": 40,
+      "descripcion": "Cuánto se construye, medido por los materiales que se usan, sin estacionalidad.",
+      "que_mide": "Indicador Sintético de la Actividad de la Construcción (ISAC) desestacionalizado: se calcula con la venta de insumos (cemento, hierro, ladrillos, etc.).",
+      "que_no_mide": "Mide insumos, no obras terminadas ni metros construidos. Junta obra pública y privada sin separarlas.",
+      "enlaces": [
+        {
+          "texto": "INDEC - Construcción",
+          "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-3-42"
+        }
+      ],
+      "origen": {
+        "tipo": "datos_gob",
+        "serie": "33.2_ISAC_SIN_EDAD_0_M_23_56"
+      },
+      "rango": [
+        30,
+        400
+      ]
+    },
+    {
+      "id": "consumo",
+      "nombre": "Consumo de los hogares",
+      "area": "actividad",
+      "frecuencia": "trimestral",
+      "unidad": "índice, 1er trim. 2016 = 100",
+      "decimales": 1,
+      "mejor": "sube",
+      "lo_destaca": "C",
+      "fuente": "INDEC (cuentas nacionales)",
+      "fuente_id": "indec",
+      "rezago_dias": 80,
+      "descripcion": "Todo lo que gastan las familias en bienes y servicios, descontada la inflación.",
+      "que_mide": "Consumo privado a precios constantes, desestacionalizado. 100 = 1er trimestre de 2016.",
+      "que_no_mide": "Es el total del país: no dice si consumen más todos o solo algunos. Incluye compras con deuda o ahorros, no solo con ingresos.",
+      "enlaces": [
+        {
+          "texto": "INDEC - Cuentas nacionales",
+          "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-9-47"
+        }
+      ],
+      "origen": {
+        "tipo": "datos_gob",
+        "serie": "3.2_DGCP_D_2004_T_27"
+      },
+      "transformaciones": [
+        "base_100"
+      ],
+      "rango": [
+        50,
+        200
+      ]
+    },
+    {
+      "id": "ventas_supermercados",
+      "nombre": "Ventas en supermercados",
+      "area": "bolsillo",
+      "frecuencia": "mensual",
+      "unidad": "índice 2017 = 100",
+      "decimales": 1,
+      "mejor": "sube",
+      "lo_destaca": "C",
+      "fuente": "INDEC (encuesta de supermercados)",
+      "fuente_id": "indec",
+      "rezago_dias": 55,
+      "descripcion": "Cuánto venden los supermercados, descontada la inflación y la estacionalidad: un termómetro del consumo diario.",
+      "que_mide": "Ventas a precios constantes de las grandes cadenas de supermercados, desestacionalizadas.",
+      "que_no_mide": "No incluye almacenes de barrio, ferias ni compras online de otros canales: si la gente cambia de canal, este dato puede engañar. Arranca en 2017.",
+      "enlaces": [
+        {
+          "texto": "INDEC - Supermercados y autoservicios mayoristas",
+          "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-1-34"
+        }
+      ],
+      "origen": {
+        "tipo": "datos_gob",
+        "serie": "455.1_VENTAS_PREADA_0_M_44_44"
+      },
+      "rango": [
+        30,
+        300
+      ]
+    },
+    {
+      "id": "inversion",
+      "nombre": "Inversión (máquinas, equipos y construcciones)",
+      "area": "actividad",
+      "frecuencia": "trimestral",
+      "unidad": "índice, 1er trim. 2016 = 100",
+      "decimales": 1,
+      "mejor": "sube",
+      "lo_destaca": "C",
+      "fuente": "INDEC (cuentas nacionales)",
+      "fuente_id": "indec",
+      "rezago_dias": 80,
+      "descripcion": "Lo que se invierte en el país para producir más en el futuro, descontada la inflación.",
+      "que_mide": "Formación bruta de capital fijo (inversión pública y privada) a precios constantes, desestacionalizada.",
+      "que_no_mide": "No separa inversión pública de privada ni nacional de extranjera. Incluye importación de máquinas, que puede subir por cambios de reglas aunque no haya más proyectos.",
+      "enlaces": [
+        {
+          "texto": "INDEC - Cuentas nacionales",
+          "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-9-47"
+        }
+      ],
+      "origen": {
+        "tipo": "datos_gob",
+        "serie": "3.2_DGI_D_2004_T_19"
+      },
+      "transformaciones": [
+        "base_100"
+      ],
+      "rango": [
+        30,
+        250
+      ]
+    },
+    {
+      "id": "cuenta_corriente",
+      "nombre": "Cuenta corriente (últimos 4 trimestres)",
+      "area": "comercio",
+      "frecuencia": "trimestral",
+      "unidad": "miles de millones de US$",
+      "decimales": 1,
+      "mejor": "sube",
+      "lo_destaca": "C",
+      "fuente": "INDEC (balance de pagos)",
+      "fuente_id": "indec",
+      "rezago_dias": 80,
+      "cambio_absoluto": true,
+      "descripcion": "El saldo de todos los dólares que entran y salen por comercio, servicios, turismo, intereses y utilidades.",
+      "que_mide": "Saldo de la cuenta corriente del balance de pagos, suma del último año. Positivo = el país genera más dólares de los que gasta con el exterior.",
+      "que_no_mide": "No incluye préstamos ni inversiones financieras (eso es la cuenta financiera). Un superávit puede venir de una economía que importa poco porque está frenada.",
+      "enlaces": [
+        {
+          "texto": "INDEC - Balanza de pagos",
+          "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-35-45"
+        }
+      ],
+      "origen": {
+        "tipo": "datos_gob",
+        "serie": "160.2_TL_CUENNTE_0_T_22"
+      },
+      "transformaciones": [
+        "suma_4_trimestres",
+        "escalar:0.001"
+      ],
+      "rango": [
+        -80,
+        80
+      ]
+    },
+    {
+      "id": "gini",
+      "nombre": "Desigualdad (coeficiente de Gini)",
+      "area": "social",
+      "frecuencia": "trimestral",
+      "unidad": "Gini (0 a 1)",
+      "decimales": 3,
+      "mejor": "baja",
+      "lo_destaca": "C",
+      "fuente": "INDEC (EPH)",
+      "fuente_id": "indec",
+      "rezago_dias": 80,
+      "descripcion": "Qué tan repartido está el ingreso: 0 = todos ganan lo mismo; 1 = uno se queda con todo.",
+      "que_mide": "Coeficiente de Gini del ingreso per cápita familiar, en las 31 ciudades de la encuesta del INDEC.",
+      "que_no_mide": "Solo ingresos declarados: no mide riqueza (propiedades, ahorros). Los ingresos más altos suelen estar subdeclarados, así que la desigualdad real probablemente es mayor. Varía de un trimestre a otro por estacionalidad (aguinaldos, etc.).",
+      "enlaces": [
+        {
+          "texto": "INDEC - Distribución del ingreso",
+          "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-4-31-60"
+        }
+      ],
+      "origen": {
+        "tipo": "datos_gob",
+        "serie": "65.1_CGI_0_0_21"
+      },
+      "rango": [
+        0.2,
+        0.8
+      ]
+    },
+    {
+      "id": "tasa_actividad",
+      "nombre": "Gente que trabaja o busca trabajo (tasa de actividad)",
+      "area": "social",
+      "frecuencia": "trimestral",
+      "unidad": "% de la población",
+      "decimales": 1,
+      "mejor": null,
+      "lo_destaca": "C",
+      "fuente": "INDEC (EPH)",
+      "fuente_id": "indec",
+      "rezago_dias": 80,
+      "descripcion": "De cada 100 personas, cuántas trabajan o buscan trabajo. Sirve para leer bien el desempleo.",
+      "que_mide": "Población económicamente activa sobre población total, 31 aglomerados urbanos.",
+      "que_no_mide": "Que baje puede ser bueno (más jóvenes estudiando) o malo (gente que se desanimó y dejó de buscar). Por eso se lee junto al desempleo.",
+      "enlaces": [
+        {
+          "texto": "INDEC - Mercado de trabajo (EPH)",
+          "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-4-31-58"
+        }
+      ],
+      "origen": {
+        "tipo": "datos_gob",
+        "serie": "43.2_ECTAT_0_T_33",
+        "frescos": [
+          {
+            "tipo": "indec_eph",
+            "fila": "Actividad",
+            "factor": 0.01
+          }
+        ]
+      },
+      "transformaciones": [
+        "escalar:100"
+      ],
+      "rango": [
+        30,
+        70
+      ]
+    },
+    {
+      "id": "tasa_empleo",
+      "nombre": "Gente con trabajo (tasa de empleo)",
+      "area": "social",
+      "frecuencia": "trimestral",
+      "unidad": "% de la población",
+      "decimales": 1,
+      "mejor": "sube",
+      "lo_destaca": "C",
+      "fuente": "INDEC (EPH)",
+      "fuente_id": "indec",
+      "rezago_dias": 80,
+      "descripcion": "De cada 100 personas, cuántas tienen algún trabajo.",
+      "que_mide": "Ocupados sobre población total, 31 aglomerados urbanos.",
+      "que_no_mide": "Cuenta igual una changa de pocas horas que un empleo de tiempo completo, y empleo en blanco o en negro.",
+      "enlaces": [
+        {
+          "texto": "INDEC - Mercado de trabajo (EPH)",
+          "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-4-31-58"
+        }
+      ],
+      "origen": {
+        "tipo": "datos_gob",
+        "serie": "44.2_ECTET_0_T_30",
+        "frescos": [
+          {
+            "tipo": "indec_eph",
+            "fila": "Empleo",
+            "factor": 0.01
+          }
+        ]
+      },
+      "transformaciones": [
+        "escalar:100"
+      ],
+      "rango": [
+        30,
+        70
+      ]
+    },
+    {
+      "id": "empleo_publico",
+      "nombre": "Empleados públicos registrados",
+      "area": "social",
+      "frecuencia": "mensual",
+      "unidad": "millones de personas",
+      "decimales": 2,
+      "mejor": null,
+      "lo_destaca": "M",
+      "fuente": "Secretaría de Trabajo (SIPA)",
+      "fuente_id": "trabajo",
+      "rezago_dias": 75,
+      "descripcion": "Asalariados del Estado (nación, provincias y municipios), sin estacionalidad.",
+      "que_mide": "Asalariados registrados del sector público en todos los niveles de gobierno.",
+      "que_no_mide": "Que baje no es bueno ni malo por sí solo: depende de qué funciones se recortan. Incluye provincias y municipios, que no dependen del gobierno nacional.",
+      "enlaces": [
+        {
+          "texto": "Secretaría de Trabajo - Situación y evolución del trabajo registrado",
+          "url": "https://www.argentina.gob.ar/trabajo/estadisticas"
+        }
+      ],
+      "origen": {
+        "tipo": "datos_gob",
+        "serie": "151.1_AARIADOTAC_2012_M_25",
+        "frescos": [
+          {
+            "tipo": "trabajo_sipa",
+            "hoja": "T.2.2",
+            "columna": 2
+          }
+        ]
+      },
+      "transformaciones": [
+        "escalar:0.001"
+      ],
+      "rango": [
+        1,
+        6
+      ]
+    },
+    {
+      "id": "inversion_publica",
+      "nombre": "Inversión pública nacional (últimos 12 meses)",
+      "area": "estado",
+      "frecuencia": "mensual",
+      "unidad": "billones de $ de hoy",
+      "decimales": 1,
+      "mejor": "sube",
+      "lo_destaca": "C",
+      "fuente": "Ministerio de Economía; ajustado por inflación",
+      "fuente_id": "economia",
+      "rezago_dias": 20,
+      "cambio_absoluto": true,
+      "descripcion": "Lo que el Estado nacional gasta en obras, rutas, edificios y equipos, descontada la inflación.",
+      "que_mide": "Gastos de capital del Sector Público Nacional (base caja), suma de 12 meses en pesos de hoy.",
+      "que_no_mide": "No incluye obras de provincias ni municipios. Incluye transferencias de capital a provincias, que luego ejecutan ellas.",
+      "enlaces": [
+        {
+          "texto": "Economía - Información fiscal",
+          "url": "https://www.argentina.gob.ar/economia/sechacienda/informe-mensual-de-ingresos-y-gastos"
+        }
+      ],
+      "origen": {
+        "tipo": "datos_gob",
+        "serie": "379.9_GTOS_CAP_2017__13_60",
+        "frescos": [
+          {
+            "tipo": "mecon_fiscal",
+            "fila": "Gastos de capital"
+          }
+        ]
+      },
+      "transformaciones": [
+        "deflactar",
+        "suma_12m",
+        "escalar:0.000001"
+      ],
+      "rango": [
+        0,
+        200
+      ]
+    },
+    {
+      "area": "deuda",
+      "frecuencia": "trimestral",
+      "unidad": "miles de millones de US$",
+      "decimales": 1,
+      "fuente": "Secretaría de Finanzas (carga trimestral)",
+      "fuente_id": "finanzas",
+      "rezago_dias": 100,
+      "enlaces": [
+        {
+          "texto": "Finanzas - Datos trimestrales de la deuda (presentaciones gráficas)",
+          "url": "https://www.argentina.gob.ar/economia/finanzas/datos-trimestrales-de-la-deuda"
+        }
+      ],
+      "transformaciones": [
+        "escalar:0.001"
+      ],
+      "rango": [
+        0,
+        800
+      ],
+      "id": "deuda_privados",
+      "nombre": "Deuda con privados (bonistas)",
+      "mejor": "baja",
+      "lo_destaca": "M",
+      "descripcion": "Lo que el Estado nacional le debe a inversores privados: la deuda con más riesgo de crisis.",
+      "que_mide": "Deuda bruta de la Administración Central en manos del sector privado (bonos y letras), en dólares. Incluye la deuda pendiente de reestructurar (holdouts).",
+      "que_no_mide": "Se carga a mano desde las presentaciones trimestrales de Finanzas. Los valores de diciembre a veces se corrigen en boletines posteriores: se usa el valor que publicó cada boletín.",
+      "origen": {
+        "tipo": "csv",
+        "archivo": "datos_manuales/deuda_acreedores.csv",
+        "columna": "sector_privado"
+      }
+    },
+    {
+      "area": "deuda",
+      "frecuencia": "trimestral",
+      "unidad": "miles de millones de US$",
+      "decimales": 1,
+      "fuente": "Secretaría de Finanzas (carga trimestral)",
+      "fuente_id": "finanzas",
+      "rezago_dias": 100,
+      "enlaces": [
+        {
+          "texto": "Finanzas - Datos trimestrales de la deuda (presentaciones gráficas)",
+          "url": "https://www.argentina.gob.ar/economia/finanzas/datos-trimestrales-de-la-deuda"
+        }
+      ],
+      "transformaciones": [
+        "escalar:0.001"
+      ],
+      "rango": [
+        0,
+        800
+      ],
+      "id": "deuda_sector_publico",
+      "nombre": "Deuda del Estado consigo mismo",
+      "mejor": null,
+      "lo_destaca": "C",
+      "descripcion": "Lo que el Tesoro le debe al Banco Central, a la ANSES (FGS), al Banco Nación y otros organismos del propio Estado.",
+      "que_mide": "Deuda bruta de la Administración Central en manos de agencias del sector público, en dólares.",
+      "que_no_mide": "Es plata que el Estado se debe a sí mismo: no implica pagar afuera, pero sí puede comprometer el ahorro de los jubilados (FGS) o el balance del Banco Central. Se carga a mano cada trimestre.",
+      "origen": {
+        "tipo": "csv",
+        "archivo": "datos_manuales/deuda_acreedores.csv",
+        "columna": "sector_publico"
+      }
+    },
+    {
+      "area": "deuda",
+      "frecuencia": "trimestral",
+      "unidad": "miles de millones de US$",
+      "decimales": 1,
+      "fuente": "Secretaría de Finanzas (carga trimestral)",
+      "fuente_id": "finanzas",
+      "rezago_dias": 100,
+      "enlaces": [
+        {
+          "texto": "Finanzas - Datos trimestrales de la deuda (presentaciones gráficas)",
+          "url": "https://www.argentina.gob.ar/economia/finanzas/datos-trimestrales-de-la-deuda"
+        }
+      ],
+      "transformaciones": [
+        "escalar:0.001"
+      ],
+      "rango": [
+        0,
+        800
+      ],
+      "id": "deuda_organismos",
+      "nombre": "Deuda con organismos (FMI, BID, Banco Mundial, Club de París)",
+      "mejor": "baja",
+      "lo_destaca": "C",
+      "descripcion": "Lo que se le debe a organismos internacionales y a otros países.",
+      "que_mide": "Deuda bruta con multilaterales (FMI, BID, Banco Mundial, CAF) y bilaterales (Club de París, otros países), en dólares.",
+      "que_no_mide": "Suele tener tasas más bajas y plazos más largos que la deuda privada, pero con condiciones (metas del FMI). Se carga a mano cada trimestre.",
+      "origen": {
+        "tipo": "csv",
+        "archivo": "datos_manuales/deuda_acreedores.csv",
+        "columna": "multilaterales_bilaterales"
+      }
+    }
+  ],
+  "contradicciones": [
+    {
+      "a": "emae",
+      "b": "asalariados_privados",
+      "si": [
+        "sube",
+        "baja"
+      ],
+      "texto": "La economía crece, pero se pierde empleo privado en blanco.",
+      "explicacion": "Puede pasar si crecen sectores que usan poca mano de obra (campo, energía, minería) mientras caen los que emplean mucha (industria, construcción, comercio), o si el empleo nuevo es informal o monotributo."
+    },
+    {
+      "a": "salario_real",
+      "b": "pobreza",
+      "si": [
+        "sube",
+        "sube"
+      ],
+      "texto": "Sube el salario real, pero también la pobreza.",
+      "explicacion": "El índice de salarios es un promedio y pesa mucho el trabajo registrado; la pobreza mira a todos los hogares, incluidos desocupados, informales y jubilados. También pueden medir períodos distintos."
+    },
+    {
+      "a": "inflacion_interanual",
+      "b": "salario_real",
+      "si": [
+        "baja",
+        "baja"
+      ],
+      "texto": "Baja la inflación, pero el salario sigue perdiendo contra los precios.",
+      "explicacion": "Que la inflación baje significa que los precios suben más lento, no que bajen. Si los sueldos suben todavía más lento, el poder de compra cae igual."
+    },
+    {
+      "a": "desempleo",
+      "b": "informalidad",
+      "si": [
+        "baja",
+        "sube"
+      ],
+      "texto": "Baja el desempleo, pero sube el trabajo en negro.",
+      "explicacion": "Más gente consigue trabajo, pero una parte creciente sin aportes ni derechos laborales: la cantidad mejora y la calidad empeora."
+    },
+    {
+      "a": "desempleo",
+      "b": "tasa_actividad",
+      "si": [
+        "baja",
+        "baja"
+      ],
+      "texto": "Baja el desempleo, pero también baja la gente que busca trabajo.",
+      "explicacion": "Si muchos dejan de buscar trabajo (desaliento), ya no cuentan como desocupados y el desempleo baja sin que haya más empleo."
+    },
+    {
+      "a": "reservas",
+      "b": "deuda_fmi",
+      "si": [
+        "sube",
+        "sube"
+      ],
+      "texto": "Suben las reservas, pero en parte con plata prestada del FMI.",
+      "explicacion": "Las reservas brutas incluyen los desembolsos del FMI. Crecer en reservas con deuda no es lo mismo que acumular dólares propios."
+    },
+    {
+      "a": "riesgo_pais",
+      "b": "emae",
+      "si": [
+        "baja",
+        "baja"
+      ],
+      "texto": "Los inversores confían más, pero la actividad cae.",
+      "explicacion": "El riesgo país mide la confianza en que se pague la deuda; puede mejorar con superávit fiscal aunque la economía real esté floja."
+    },
+    {
+      "a": "resultado_primario",
+      "b": "inversion_publica",
+      "si": [
+        "sube",
+        "baja"
+      ],
+      "texto": "Mejora el superávit, pero cae la inversión pública.",
+      "explicacion": "Parte del ahorro fiscal puede venir de recortar obras e infraestructura, lo que mejora las cuentas hoy pero puede costar crecimiento mañana."
+    },
+    {
+      "a": "exportaciones",
+      "b": "consumo",
+      "si": [
+        "sube",
+        "baja"
+      ],
+      "texto": "Crecen las exportaciones, pero cae el consumo interno.",
+      "explicacion": "Al país le entra más por vender afuera mientras la gente compra menos adentro: los sectores exportadores y el mercado interno van a velocidades distintas."
+    },
+    {
+      "a": "pobreza",
+      "b": "gini",
+      "si": [
+        "baja",
+        "sube"
+      ],
+      "texto": "Baja la pobreza, pero aumenta la desigualdad.",
+      "explicacion": "Menos gente bajo la línea de pobreza, pero la distancia entre los que más y menos ganan se agranda."
+    },
+    {
+      "a": "emae",
+      "b": "consumo",
+      "si": [
+        "sube",
+        "baja"
+      ],
+      "texto": "La economía crece, pero el consumo cae.",
+      "explicacion": "El crecimiento puede venir de exportaciones, energía o inversión, sin llegar todavía al bolsillo de la gente."
     }
   ]
 }

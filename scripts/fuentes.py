@@ -147,3 +147,156 @@ def fmi(origen, desde):
 
 BUSCADORES = {"datos_gob": datos_gob, "bcra": bcra, "argentinadatos": argentinadatos, "csv": csv_manual,
               "finanzas": finanzas, "fmi": fmi}
+
+
+# ---------------- Fuentes directas (más frescas que datos.gob.ar) ----------------
+MESES_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+
+
+def bajar_archivo(url):
+    """Baja un Excel y verifica que lo sea: INDEC devuelve una página HTML (con código 200) si no existe."""
+    contenido = pedir_bytes(url.replace("://back.", "://www."))
+    if not (contenido[:4] == b"\xd0\xcf\x11\xe0" or contenido[:2] == b"PK"):
+        raise RuntimeError(f"no es un archivo Excel: {url}")
+    return contenido
+
+
+def _numero(celda):
+    if isinstance(celda, (int, float)):
+        return float(celda)
+    texto = str(celda).strip().replace("*", "")
+    if not texto or texto.upper() in ("NA", "-", "///", "S/D"):
+        return None
+    return float(texto.replace(".", "").replace(",", ".") if "," in texto else texto)
+
+
+def _hoja_xls(contenido, nombre):
+    import xlrd  # solo para los .xls viejos del INDEC
+    libro = xlrd.open_workbook(file_contents=contenido)
+    hoja = libro.sheet_by_name(nombre) if nombre else libro.sheet_by_index(0)
+    return [hoja.row_values(i) for i in range(hoja.nrows)]
+
+
+def indec_mensual_xls(origen, desde):
+    """Planillas mensuales del INDEC con el año en la columna A (solo en enero) y el mes en la B."""
+    filas = _hoja_xls(bajar_archivo(origen["url"]), origen.get("hoja"))
+    puntos, anio = [], None
+    for fila in filas:
+        a = str(fila[0]).replace("*", "").strip()
+        if a[:4].isdigit():
+            anio = int(float(a))
+        mes = str(fila[1]).strip().lower()[:3]
+        if anio and mes in MESES_ES:
+            valor = _numero(fila[origen["columna"]])
+            if valor is not None:
+                puntos.append((f"{anio:04d}-{MESES_ES.index(mes) + 1:02d}-01", valor * origen.get("factor", 1)))
+    return [p for p in puntos if p[0] >= desde]
+
+
+def indec_salarios_csv(origen, desde):
+    texto = pedir_bytes("https://www.indec.gob.ar/ftp/cuadros/sociedad/indice_salarios.csv").decode("utf-8-sig", "ignore")
+    lineas = [l.split(";") for l in texto.splitlines() if l.strip()]
+    columna = lineas[0].index(origen["columna"])
+    puntos = []
+    for fila in lineas[1:]:
+        d, m, a = fila[0].split("/")
+        valor = _numero(fila[columna])
+        if valor is not None:
+            puntos.append((f"{int(a):04d}-{int(m):02d}-01", valor))
+    return sorted(p for p in puntos if p[0] >= desde)
+
+
+def indec_eph(origen, desde):
+    """Cuadro 1.1 del informe trimestral de la EPH: trimestres en columnas, tasas en filas."""
+    hoy = date.today()
+    candidatos = []
+    for atras in range(0, 15):
+        total = hoy.year * 12 + hoy.month - 1 - atras
+        a, m = divmod(total, 12)
+        if m + 1 in (3, 6, 9, 12):
+            candidatos.append(f"https://www.indec.gob.ar/ftp/cuadros/sociedad/cuadros_eph_informe_{m + 1:02d}_{a % 100:02d}.xls")
+    for url in candidatos:
+        try:
+            filas = _hoja_xls(bajar_archivo(url), "Cuadro 1.1")
+            break
+        except Exception:  # noqa: BLE001 — probamos el informe anterior
+            continue
+    else:
+        raise RuntimeError("no encontré el informe de la EPH")
+    fila_anios = next(f for f in filas if sum(bool(re.match(r"\s*A\S*o\s+20\d\d", str(c))) for c in f) >= 2)
+    fila_trim = next(f for f in filas if sum("trimestre" in str(c) for c in f) >= 3)
+    fila_valor = next(f for f in filas if str(f[0]).strip().lower().startswith(origen["fila"].lower()))
+    puntos, anio = [], None
+    for col in range(1, len(fila_trim)):
+        a = re.search(r"(20\d\d)", str(fila_anios[col]))
+        if a:
+            anio = int(a.group(1))
+        t = re.match(r"\s*(\d)", str(fila_trim[col]))
+        valor = _numero(fila_valor[col]) if col < len(fila_valor) else None
+        if anio and t and valor is not None:
+            puntos.append((f"{anio:04d}-{(int(t.group(1)) - 1) * 3 + 1:02d}-01", valor * origen.get("factor", 1)))
+    return [p for p in puntos if p[0] >= desde]
+
+
+def trabajo_sipa(origen, desde):
+    """Planilla mensual de trabajo registrado (Secretaría de Trabajo). Cambia de nombre cada mes."""
+    import io
+    import openpyxl
+    pagina = pedir_bytes("https://www.argentina.gob.ar/trabajo/estadisticas/situacion-y-evolucion-del-trabajo-registrado").decode("utf-8", "ignore")
+    nombres = sorted(set(re.findall(r"trabajoregistrado_(\d{4})_estadisticas\.xlsx", pagina)))
+    if not nombres:
+        raise RuntimeError("no encontré la planilla de trabajo registrado")
+    url = f"https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_{nombres[-1]}_estadisticas.xlsx"
+    if "sipa" not in _CACHE_FINANZAS:
+        _CACHE_FINANZAS["sipa"] = openpyxl.load_workbook(io.BytesIO(bajar_archivo(url)), read_only=True, data_only=True)
+    hoja = _CACHE_FINANZAS["sipa"][origen["hoja"]]
+    puntos = []
+    for fila in hoja.iter_rows(max_col=origen["columna"] + 1, values_only=True):
+        fecha, valor = fila[0], fila[origen["columna"]] if len(fila) > origen["columna"] else None
+        if hasattr(fecha, "year"):
+            clave = f"{fecha.year:04d}-{fecha.month:02d}-01"
+        else:
+            m = re.match(r"([a-z]{3})-(\d\d)", str(fecha or "").strip().lower())
+            if not m or m.group(1) not in MESES_ES:
+                continue
+            clave = f"20{m.group(2)}-{MESES_ES.index(m.group(1)) + 1:02d}-01"
+        if isinstance(valor, (int, float)):
+            puntos.append((clave, float(valor)))
+    return [p for p in puntos if p[0] >= desde]
+
+
+def mecon_fiscal(origen, desde):
+    """Ejecución base caja del año en curso (Secretaría de Hacienda). Solo trae el año actual."""
+    import io
+    import openpyxl
+    if "fiscal" not in _CACHE_FINANZAS:
+        anio = date.today().year
+        libro = None
+        for a in (anio, anio - 1):
+            pagina = pedir_bytes(f"https://www.mecon.gob.ar/onp/ejecucion/{a}").decode("utf-8", "ignore")
+            enlaces = set(re.findall(rf"c{a}/([A-Za-z]{{3}})(\d\d)\.xlsx", pagina))
+            orden = sorted(enlaces, key=lambda x: MESES_ES.index(x[0].lower()) if x[0].lower() in MESES_ES else -1, reverse=True)
+            for mes, aa in orden:
+                try:
+                    contenido = bajar_archivo(f"https://www.mecon.gob.ar/onp/documentos/resultado/caja/c{a}/{mes}{aa}.xlsx")
+                    libro = openpyxl.load_workbook(io.BytesIO(contenido), read_only=True, data_only=True)
+                    break
+                except Exception:  # noqa: BLE001 — la página lista meses que todavía no subieron
+                    continue
+            if libro:
+                break
+        if not libro:
+            raise RuntimeError("no encontré la ejecución fiscal mensual")
+        _CACHE_FINANZAS["fiscal"] = [list(f) for f in libro["Mensualizacion"].iter_rows(max_col=30, values_only=True)]
+    filas = _CACHE_FINANZAS["fiscal"]
+    encabezado = next(f for f in filas if sum(hasattr(c, "year") for c in f) >= 1)
+    fila = next(f for f in filas if any(isinstance(c, str) and c.strip().upper() == origen["fila"].upper() for c in f[:6]))
+    puntos = []
+    for titulo, valor in zip(encabezado, fila):
+        if hasattr(titulo, "year") and isinstance(valor, (int, float)):
+            puntos.append((f"{titulo.year:04d}-{titulo.month:02d}-01", float(valor)))
+    return [p for p in puntos if p[0] >= desde]
+
+
+FRESCOS = {"indec_mensual_xls": indec_mensual_xls, "indec_salarios_csv": indec_salarios_csv,
+           "indec_eph": indec_eph, "trabajo_sipa": trabajo_sipa, "mecon_fiscal": mecon_fiscal}

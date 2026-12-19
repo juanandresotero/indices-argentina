@@ -2,7 +2,8 @@ name: Actualizar datos y publicar
 
 on:
   schedule:
-    - cron: "0 11 * * *"   # todos los días a las 8:00 de Argentina
+    - cron: "0 11 * * *"    # 8:00 de Argentina (Banco Central, dólar, riesgo país)
+    - cron: "30 20 * * *"   # 17:30 de Argentina (el INDEC publica a las 16:00)
   workflow_dispatch:        # botón "Run workflow" para correrlo a mano
   push:
     branches: [main]
@@ -29,8 +30,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Instalar dependencia (solo para leer los Excel de deuda)
-        run: pip install openpyxl==3.1.5
+      - name: Instalar dependencias (para leer los Excel oficiales)
+        run: pip install openpyxl==3.1.5 xlrd==2.0.1
 
       - name: Pruebas
         run: python -m unittest discover -s tests -v

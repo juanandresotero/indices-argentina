@@ -79,6 +79,21 @@ def correr_meses(puntos, meses):
     return salida
 
 
+def suma_4_trimestres(puntos):
+    """Suma móvil de los últimos 4 trimestres (año móvil) para series trimestrales."""
+    por_mes = {fecha[:7]: valor for fecha, valor in puntos}
+    salida = []
+    for fecha, _ in puntos:
+        meses, mes = [], fecha[:7]
+        for _ in range(4):
+            meses.append(mes)
+            for _ in range(3):
+                mes = _mes_anterior(mes)
+        if all(m in por_mes for m in meses):
+            salida.append((fecha, sum(por_mes[m] for m in meses)))
+    return salida
+
+
 def escalar(puntos, factor):
     return [(fecha, valor * factor) for fecha, valor in puntos]
 
@@ -131,6 +146,8 @@ def aplicar(puntos, transformaciones, ipc=None):
             puntos = deflactar(puntos, ipc)
         elif nombre == "suma_12m":
             puntos = suma_12m(puntos)
+        elif nombre == "suma_4_trimestres":
+            puntos = suma_4_trimestres(puntos)
         elif nombre == "base_100":
             puntos = base_100(puntos)
         elif nombre.startswith("correr_meses:"):

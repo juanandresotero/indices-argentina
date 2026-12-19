@@ -1,8 +1,9 @@
 """Controles de calidad: rango plausible, fusión con el historial y frescura."""
 from datetime import date
 
-# Días máximos entre el inicio del último período y hoy antes de avisar "dato atrasado".
-UMBRAL_DIAS = {"diaria": 10, "mensual": 100, "trimestral": 280, "semestral": 470, "anual": 730}
+# Duración aproximada de cada período y cuánto tarda normalmente la fuente en publicarlo.
+DIAS_PERIODO = {"diaria": 1, "mensual": 31, "trimestral": 92, "semestral": 184, "anual": 366}
+REZAGO_TIPICO = {"diaria": 3, "mensual": 45, "trimestral": 90, "semestral": 90, "anual": 365}
 
 
 def filtrar_rango(puntos, rango):
@@ -20,9 +21,16 @@ def fusionar(guardados, nuevos):
     return sorted(union.items())
 
 
-def esta_atrasado(ultima_fecha, frecuencia, hoy=None):
+def esta_atrasado(ultima_fecha, frecuencia, hoy=None, rezago_dias=None):
+    """¿Ya debería haber salido un dato más nuevo?
+
+    El período siguiente al último termina en inicio + 2 períodos; la fuente lo publica
+    'rezago_dias' después. Se da un margen antes de avisar.
+    """
     if ultima_fecha is None:
         return True
     hoy = hoy or date.today()
-    dias = (hoy - date.fromisoformat(ultima_fecha)).days
-    return dias > UMBRAL_DIAS[frecuencia]
+    rezago = REZAGO_TIPICO[frecuencia] if rezago_dias is None else rezago_dias
+    margen = 5 if frecuencia == "diaria" else 15
+    limite = DIAS_PERIODO[frecuencia] * 2 + rezago + margen
+    return (hoy - date.fromisoformat(ultima_fecha)).days > limite

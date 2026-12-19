@@ -64,6 +64,10 @@ class Transformaciones(unittest.TestCase):
         self.assertEqual(t.correr_meses([("2017-01-01", 1)], -6), [("2016-07-01", 1)])
         self.assertEqual(t.correr_meses([("2016-12-01", 1)], 1), [("2017-01-01", 1)])
 
+    def test_suma_4_trimestres(self):
+        trimestres = [("2020-01-01", 1), ("2020-04-01", 2), ("2020-07-01", 3), ("2020-10-01", 4), ("2021-01-01", 5)]
+        self.assertEqual(t.suma_4_trimestres(trimestres), [("2020-10-01", 10), ("2021-01-01", 14)])
+
     def test_aplicar_desconocida_falla(self):
         with self.assertRaises(ValueError):
             t.aplicar([], ["inventada"])
@@ -84,6 +88,15 @@ class Calidad(unittest.TestCase):
         self.assertFalse(calidad.esta_atrasado("2026-11-01", "mensual", hoy))
         self.assertTrue(calidad.esta_atrasado("2026-08-01", "mensual", hoy))
         self.assertTrue(calidad.esta_atrasado(None, "diaria", hoy))
+
+    def test_atrasado_respeta_el_rezago_de_cada_fuente(self):
+        hoy = date(2026, 12, 19)
+        # EMAE de septiembre (sale ~55 días después) todavía es el último esperable
+        self.assertFalse(calidad.esta_atrasado("2026-09-01", "mensual", hoy, rezago_dias=55))
+        # El fiscal sale a los ~18 días: septiembre ya es viejo en diciembre
+        self.assertTrue(calidad.esta_atrasado("2026-09-01", "mensual", hoy, rezago_dias=18))
+        # Pobreza del 1er semestre 2026 es la última esperable en diciembre
+        self.assertFalse(calidad.esta_atrasado("2026-01-01", "semestral", hoy, rezago_dias=90))
 
 
 IND = {"id": "x", "nombre": "Inflación", "frecuencia": "mensual", "mejor": "baja", "fuente": "INDEC"}
@@ -116,6 +129,56 @@ class Destacados(unittest.TestCase):
         d = destacados.divergencia(a, [("2024-01-01", 38)], b, [("2024-01-01", 49)], 3)
         self.assertEqual(d["tono"], "alerta")
         self.assertIn("NO coinciden", d["texto"])
+
+
+
+import contradicciones  # noqa: E402
+
+
+class Contradicciones(unittest.TestCase):
+    def test_direccion_anual(self):
+        puntos = mensual([100] * 12 + [110])
+        self.assertEqual(contradicciones.direccion_anual(puntos, False)[0], "sube")
+        self.assertEqual(contradicciones.direccion_anual(mensual([5.0] * 12 + [5.1]), True)[0], "estable")
+
+    def test_regla_se_cumple(self):
+        catalogo = [{"id": "a", "unidad": "índice"}, {"id": "b", "unidad": "millones"}]
+        series = {"a": mensual([100] * 12 + [110]), "b": mensual([10] * 12 + [9])}
+        reglas = [{"a": "a", "b": "b", "si": ["sube", "baja"], "texto": "t", "explicacion": "e"}]
+        self.assertEqual(len(contradicciones.evaluar(reglas, catalogo, series)), 1)
+        reglas[0]["si"] = ["baja", "baja"]
+        self.assertEqual(contradicciones.evaluar(reglas, catalogo, series), [])
+
+    def test_regla_con_indicador_faltante_se_saltea(self):
+        reglas = [{"a": "x", "b": "y", "si": ["sube", "baja"], "texto": "t", "explicacion": "e"}]
+        self.assertEqual(contradicciones.evaluar(reglas, [], {}), [])
+
+
+
+import radar  # noqa: E402
+
+
+class Radar(unittest.TestCase):
+    SERIE = {"nombre": "Serie"}
+    HOY = date(2026, 12, 19)
+
+    def test_record_confirmado(self):
+        puntos = mensual([10 + (i % 3) for i in range(80)] + [30, 31], desde="2020-03")
+        aviso = radar.evaluar(self.SERIE, puntos, self.HOY)
+        self.assertEqual(aviso["tipo"], "récord")
+
+    def test_record_aislado_no_avisa_pero_salto_si(self):
+        puntos = mensual([10 + (i % 3) for i in range(80)] + [11, 40], desde="2020-03")
+        aviso = radar.evaluar(self.SERIE, puntos, self.HOY)
+        self.assertEqual(aviso["tipo"], "salto")
+
+    def test_serie_normal_no_avisa(self):
+        puntos = mensual([10 + (i % 3) for i in range(82)], desde="2020-03")
+        self.assertIsNone(radar.evaluar(self.SERIE, puntos, self.HOY))
+
+    def test_serie_vieja_no_avisa(self):
+        puntos = mensual([10 + (i % 3) for i in range(80)] + [30, 31], desde="2010-01")
+        self.assertIsNone(radar.evaluar(self.SERIE, puntos, self.HOY))
 
 
 if __name__ == "__main__":

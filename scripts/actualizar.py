@@ -9,8 +9,11 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import calidad
+import contradicciones
 import destacados
 import fuentes
+import paises
+import radar
 import transformaciones
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -47,6 +50,12 @@ def actualizar_crudo(ind, con_red):
             nuevos = buscar(ind["origen"], DESDE_CRUDO)
         if not nuevos and guardados:
             raise RuntimeError("la fuente respondió vacía")
+        # Fuente directa más fresca (INDEC, Trabajo, Hacienda): completa y corrige los últimos meses.
+        for fresco in ind["origen"].get("frescos", []):
+            try:
+                nuevos = calidad.fusionar(nuevos, fuentes.FRESCOS[fresco["tipo"]](fresco, DESDE_CRUDO))
+            except Exception as e:  # noqa: BLE001 — si falla, queda el dato del servicio del gobierno
+                print(f"  aviso: la fuente directa de {ind['id']} no respondió ({e})")
     except Exception as e:  # noqa: BLE001 — una fuente caída no frena al resto
         return guardados, str(e)
     if ind["origen"]["tipo"] == "csv":
@@ -100,10 +109,29 @@ def resumen_estado(ind, puntos, error, descartados, hoy):
         "ultimo_valor": redondear(ultimo[1]) if ultimo else None,
         "anterior_valor": redondear(puntos[-2][1]) if len(puntos) > 1 else None,
         "hace_un_anio": [hace_un_anio[0], redondear(hace_un_anio[1])] if hace_un_anio else None,
-        "atrasado": calidad.esta_atrasado(ultimo[0] if ultimo else None, ind["frecuencia"], hoy),
+        "atrasado": calidad.esta_atrasado(ultimo[0] if ultimo else None, ind["frecuencia"], hoy, ind.get("rezago_dias")),
         "error": error,
         "descartados": [[f, redondear(v)] for f, v in descartados][:5],
     }
+
+
+def actualizar_extras():
+    """Radar y comparación entre países: si fallan, queda lo del día anterior."""
+    try:
+        lista = json.loads((RAIZ / "radar_series.json").read_text(encoding="utf-8"))
+        resultado = radar.correr(lista)
+        resultado["generado"] = datetime.now(timezone.utc).isoformat(timespec="minutes")
+        escribir_json(SALIDA / "radar.json", resultado)
+        print(f"radar: {resultado['revisadas']} series revisadas, {resultado['total_avisos']} señales, {resultado['fallidas']} sin respuesta")
+    except Exception as e:  # noqa: BLE001
+        print(f"radar: ERROR ({e}); queda el del día anterior")
+    try:
+        anterior = leer_json(SALIDA / "paises.json", None)
+        comparacion = paises.generar(anterior)
+        escribir_json(SALIDA / "paises.json", comparacion)
+        print(f"países: {len(comparacion['indicadores'])} indicadores, errores: {comparacion['errores'] or 'ninguno'}")
+    except Exception as e:  # noqa: BLE001
+        print(f"países: ERROR ({e}); queda lo del día anterior")
 
 
 def main(con_red=True):
@@ -138,9 +166,12 @@ def main(con_red=True):
         "favoritos": catalogo["favoritos"],
         "fuentes": catalogo["fuentes"],
         "indicadores": publico,
+        "contradicciones": contradicciones.evaluar(catalogo.get("contradicciones", []), visibles, calculadas),
         "destacados": destacados.generar(visibles, calculadas,
                                          {"pobreza": 3, "inflacion_mensual": 1}),
     })
+    if con_red:
+        actualizar_extras()
     errores = [i for i, e in estados.items() if e["error"]]
     print(f"\nListo. {len(visibles)} indicadores, {len(errores)} con error: {', '.join(errores) or 'ninguno'}")
     # Si fallan muchas fuentes a la vez, que la tarea falle para que llegue el mail de aviso.

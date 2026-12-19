@@ -379,6 +379,156 @@ function prepararPeriodos() {
   });
 }
 
+/* ---------- Señales cruzadas ---------- */
+function pintarCruces(r) {
+  const lista = r.contradicciones || [];
+  if (!lista.length) return;
+  $("#cruces-caja").hidden = false;
+  for (const c of lista) {
+    const a = estado.porId[c.a], b = estado.porId[c.b];
+    $("#cruces").append(el("li", {},
+      el("strong", { text: c.texto }),
+      el("span", { class: "nota" }, "Último año · ",
+        el("a", { href: `#g-${c.a}`, text: a?.nombre || c.a }), " y ", el("a", { href: `#g-${c.b}`, text: b?.nombre || c.b })),
+      el("details", {}, el("summary", { text: "¿Cómo puede ser?" }), el("p", { text: c.explicacion }))));
+  }
+}
+
+/* ---------- Radar ---------- */
+function pintarRadar(rd) {
+  if (!rd || !rd.avisos?.length) return;
+  $("#radar-caja").hidden = false;
+  $("#radar-nota").textContent = `Vigila ${rd.revisadas} series oficiales y avisa solo si algo se sale de lo normal: récords de 5 años o más, o saltos muy fuera de lo habitual.`;
+  const caja = $("#radar");
+  for (const a of rd.avisos) {
+    const lienzo = el("canvas", { "aria-hidden": "true" });
+    caja.append(el("article", { class: "senal" },
+      el("span", { class: "tipo", text: `${a.tipo} · ${periodo(a.ultima_fecha, a.frecuencia)}` }),
+      el("p", { text: a.texto }),
+      el("p", { class: "fuente" }, el("a", { href: a.enlace, target: "_blank", rel: "noopener", text: `${(a.fuente || "datos.gob.ar").split(" (")[0]} ↗` })),
+      el("span", { class: "sin-revisar", text: "detectado automáticamente, sin revisar" }),
+      el("div", { class: "mini" }, lienzo)));
+    miniGrafico(lienzo, a.puntos);
+  }
+  if (rd.otros?.length) {
+    $("#radar-caja").append(el("details", { class: "radar-otros" },
+      el("summary", { text: `otras ${rd.total_avisos - rd.avisos.length} señales más débiles` }),
+      el("ul", {}, rd.otros.map((o) => el("li", {}, el("a", { href: o.enlace, target: "_blank", rel: "noopener", text: o.texto }))))));
+  }
+}
+
+/* ---------- Países ---------- */
+const comparacion = { datos: null, indicador: "crecimiento", elegidos: ["BRA", "CHL", "URY"], grafico: null };
+
+function colorPais(i) { return css(`--pais-${i + 1}`); }
+
+function pintarPaises(p) {
+  if (!p) { $("#a-paises").hidden = true; return; }
+  comparacion.datos = p;
+  $("#saltos").append(el("a", { href: "#a-paises", text: "Región" }));
+  const botonesInd = $("#paises-indicadores");
+  for (const ind of p.indicadores) {
+    const b = el("button", { "aria-pressed": String(ind.id === comparacion.indicador), text: ind.nombre });
+    b.addEventListener("click", () => {
+      comparacion.indicador = ind.id;
+      botonesInd.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      dibujarPaises();
+    });
+    botonesInd.append(b);
+  }
+  const botonesPais = $("#paises-lista");
+  for (const [codigo, nombre] of Object.entries(p.paises)) {
+    if (codigo === "ARG") continue;
+    const b = el("button", { "aria-pressed": String(comparacion.elegidos.includes(codigo)), "data-pais": codigo }, el("i"), nombre);
+    b.addEventListener("click", () => {
+      const ya = comparacion.elegidos.includes(codigo);
+      if (ya) comparacion.elegidos = comparacion.elegidos.filter((c) => c !== codigo);
+      else {
+        comparacion.elegidos.push(codigo);
+        if (comparacion.elegidos.length > 3) comparacion.elegidos.shift(); // máximo 3 para que los colores se distingan
+      }
+      dibujarPaises();
+    });
+    botonesPais.append(b);
+  }
+  dibujarPaises();
+}
+
+function dibujarPaises() {
+  const p = comparacion.datos;
+  const ind = p.indicadores.find((i) => i.id === comparacion.indicador);
+  const codigos = ["ARG", ...comparacion.elegidos];
+  // Color fijo por lugar en la lista elegida: Argentina siempre el primero.
+  $("#paises-lista").querySelectorAll("button").forEach((b) => {
+    const pos = codigos.indexOf(b.dataset.pais);
+    b.setAttribute("aria-pressed", String(pos > 0));
+    b.querySelector("i").style.background = pos > 0 ? colorPais(pos) : "transparent";
+  });
+  const conjuntos = codigos.map((c, i) => {
+    const ultimoRealPais = Math.max(...(ind.series[c] || []).filter((x) => !x[2]).map((x) => x[0]));
+    const puntos = (ind.series[c] || []).filter((x) => x[0] >= 2010 && x[0] <= ultimoRealPais + 3);
+    return {
+      label: p.paises[c], data: puntos.map((x) => ({ x: x[0], y: x[1], proyectado: x[2] })),
+      borderColor: colorPais(i), backgroundColor: colorPais(i), borderWidth: c === "ARG" ? 3 : 2, tension: 0,
+      pointRadius: 2.5, pointHoverRadius: 5, pointBorderColor: css("--fondo"), pointBorderWidth: 1,
+      segment: { borderDash: (s) => (s.p1.raw?.proyectado ? [5, 5] : undefined) },
+    };
+  });
+  const ultimoReal = Math.max(...conjuntos.flatMap((d) => d.data.filter((x) => !x.proyectado).map((x) => x.x)));
+  $("#pais-titulo").textContent = `${ind.nombre} · ${ind.unidad}`;
+  $("#pais-leyenda").replaceChildren(...conjuntos.map((d) => el("span", {}, el("i", { style: `background:${d.borderColor}` }), d.label)),
+    el("span", {}, "- - - pronóstico del FMI"));
+  $("#pais-fuente").textContent = `${ind.fuente}${ind.fuente.startsWith("FMI") && p.edicion_fmi ? ` · edición ${p.edicion_fmi}` : ""}`;
+  const mas = $("#pais-mas");
+  mas.replaceChildren(el("summary", { text: "Entender este dato" }), el("p", { text: ind.explicacion }),
+    el("p", { text: "Las líneas punteadas son pronósticos del FMI, no datos reales. Cada país mide con sus propios métodos: las comparaciones son aproximadas." }),
+    el("details", { class: "subtabla" }, el("summary", { text: "Los números" }),
+      el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Año" }), ...codigos.map((c) => el("th", { text: p.paises[c] })))),
+        el("tbody", {}, [...new Set(conjuntos.flatMap((d) => d.data.map((x) => x.x)))].sort().reverse().slice(0, 12).map((anio) =>
+          el("tr", {}, el("td", { text: String(anio) }), ...conjuntos.map((d) => {
+            const v = d.data.find((x) => x.x === anio);
+            return el("td", { text: v ? `${numero(v.y, Math.abs(v.y) >= 1000 ? 0 : 1)}${v.proyectado ? "*" : ""}` : "—" });
+          })))))));
+  if (comparacion.grafico) comparacion.grafico.destroy();
+  comparacion.grafico = new Chart($("#pais-lienzo"), {
+    type: "line", data: { datasets: conjuntos },
+    plugins: [{
+      id: "pronostico",
+      beforeDatasetsDraw(chart) {
+        const { ctx, chartArea: a, scales: { x } } = chart;
+        const x0 = x.getPixelForValue(ultimoReal + 0.5);
+        if (x0 >= a.right) return;
+        const g = ctx.createLinearGradient(x0, 0, a.right, 0);
+        g.addColorStop(0, "transparent"); g.addColorStop(0.15, css("--banda")); g.addColorStop(1, css("--banda"));
+        ctx.save(); ctx.fillStyle = g; ctx.fillRect(x0, a.top, a.right - x0, a.bottom - a.top);
+        ctx.fillStyle = css("--tinta-2"); ctx.font = "italic 11px Fraunces, Georgia, serif";
+        ctx.fillText("pronóstico", x0 + 10, a.top + 12); ctx.restore();
+      },
+    }],
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: css("--fondo"), titleColor: css("--tinta"), bodyColor: css("--tinta"),
+          borderColor: css("--piedra-borde"), borderWidth: 1, padding: 10, cornerRadius: 12,
+          callbacks: {
+            title: (items) => `${items[0].raw.x}${items[0].raw.proyectado ? " (pronóstico)" : ""}`,
+            label: (item) => `${item.dataset.label}: ${numero(item.raw.y, Math.abs(item.raw.y) >= 1000 ? 0 : 1)} ${ind.unidad}`,
+          },
+        },
+      },
+      scales: {
+        x: { type: "linear", grid: { display: false }, border: { display: false },
+          ticks: { stepSize: 2, color: css("--tinta-2"), callback: (v) => String(v), font: { size: 11 } } },
+        y: { grid: { color: (c) => (c.tick.value === 0 ? css("--tinta-2") : css("--grilla")), drawTicks: false }, border: { display: false },
+          ticks: { color: css("--tinta-2"), font: { size: 11 }, maxTicksLimit: 6, padding: 6, callback: (v) => numero(v, Math.abs(v) >= 100 ? 0 : 1) } },
+      },
+    },
+  });
+}
+
 /* ---------- inicio ---------- */
 async function iniciar() {
   try {
@@ -387,6 +537,9 @@ async function iniciar() {
     r.indicadores.forEach((i) => (estado.porId[i.id] = i));
     pintarEncabezado(r);
     pintarDestacados(r);
+    pintarCruces(r);
+    fetch("data/radar.json", { cache: "no-cache" }).then((x) => (x.ok ? x.json() : null)).then(pintarRadar).catch(() => {});
+    fetch("data/paises.json", { cache: "no-cache" }).then((x) => (x.ok ? x.json() : null)).then(pintarPaises).catch(() => {});
     prepararPeriodos();
     pintarAreas(r);
     await pintarFavoritos(r);
