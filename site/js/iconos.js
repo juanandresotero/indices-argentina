@@ -4,6 +4,7 @@ const TRAZOS = {
   alertas: '<path d="M12 4 3 19h18L12 4z"/><path d="M12 10v4M12 16.5v.5"/>',
   analisis: '<circle cx="8" cy="9" r="4"/><circle cx="15" cy="14" r="5"/>',
   futuro: '<path d="M4 17 9 12l3 3 7-8"/><path d="M15 7h4v4"/>',
+  lista: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6"/><circle cx="4.5" cy="12" r=".6"/><circle cx="4.5" cy="18" r=".6"/>',
   buscar: '<circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/>',
   ajustes: '<path d="M10.3 2.8h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8-2.6-.5v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4 2.2 1.5 1.8-.8z"/><circle cx="12" cy="12" r="3.2"/>',
   novedades: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16z"/><path d="M10 20a2 2 0 0 0 4 0"/>',

@@ -4,6 +4,7 @@ import { registrarFavoritosBase, entendimiento, abrirMenu } from "../tarjetas.js
 import { datoVisual, forma, trazo, colorTono } from "../formas.js";
 import { paisaje, disposicion } from "../paisaje.js";
 import { dibujarValleEn } from "../valle.js";
+import { icono } from "../iconos.js";
 import { senalesRojas } from "./alertas.js";
 import { lineaTiempo, mini } from "../graficos.js";
 import { calcularPulso, calcularNotas, textoPulso } from "../pulso.js";
@@ -47,10 +48,10 @@ export function hojaDatos(r, visibles, series, conValle = false) {
     return `<a class="h-area" href="#/area/${a.id}"><span class="h-forma">${forma(muestra, 44, 18)}</span><span class="n">${esc(a.nombre)}</span>
       <span class="h-prop"><i style="width:${pb}%;background:${css("--linea-bueno")}"></i><i style="width:${pm}%;background:${css("--linea-malo")}"></i></span><span class="cuenta">${n}</span></a>`;
   }).join("");
-  const hoja = el("div", { class: "hoja-datos", role: "region", "aria-label": "Todos los datos" });
+  const hoja = el("div", { class: "hoja-datos", role: "region", "aria-label": "El país por áreas" });
   hoja.innerHTML = `<button type="button" class="h-tirador" aria-expanded="false"><span class="asa"></span>
-      <span class="h-titulo"><b>Todos los datos</b> <span>${visibles.length} · ${r.areas.length} áreas</span></span></button>
-    ${conValle ? `<div class="h-valle" aria-label="El país por áreas"></div><nav class="h-accesos"><a href="#/area/todos">lista completa</a><a href="#/area/destacados">destacados ★</a><a href="#/buscar">buscar</a></nav>` : ""}
+      <span class="h-titulo"><b>El país por áreas</b> <span>${visibles.length} datos</span></span></button>
+    ${conValle ? `<div class="h-valle" aria-label="El país por áreas"></div><nav class="h-accesos" aria-label="Otras formas de ver los datos"><a href="#/area/todos">${icono("lista").outerHTML}<span>Lista</span></a><a href="#/area/destacados">${icono("nota").outerHTML}<span>Destacados</span></a><a href="#/buscar">${icono("buscar").outerHTML}<span>Buscar</span></a></nav>` : ""}
     <div class="h-areas" ${conValle ? "hidden" : ""}>${areas}
       <a class="h-area extra" href="#/area/todos"><span class="h-forma"></span><span class="n">Todos en una lista</span><span></span><span class="cuenta">›</span></a>
       <a class="h-area extra" href="#/area/destacados"><span class="h-forma"></span><span class="n">Tus destacados ★</span><span></span><span class="cuenta">›</span></a>
