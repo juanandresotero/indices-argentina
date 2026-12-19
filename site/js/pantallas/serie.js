@@ -2,7 +2,6 @@
    No tiene la ficha revisada de los indicadores principales: se avisa. */
 import { el, numero, periodo, css, restarMeses, RANGOS, lectura, poner } from "../util.js";
 import { lineaTiempo } from "../graficos.js";
-import { piedra } from "../forma.js";
 import { conGlosario } from "../glosario.js";
 
 const FRECUENCIAS = { "R/P1D": "diaria", "R/P1M": "mensual", "R/P3M": "trimestral", "R/P6M": "semestral", "R/P1Y": "anual" };
@@ -45,7 +44,7 @@ export async function pantallaSerie(contenedor, id) {
     el("h1", { class: "titulo-pantalla chico", text: ind.nombre }),
     el("p", { class: "sub" }, conGlosario(`${conjunto.title || ""} · ${conjunto.source || conjunto.publisher?.name || "datos.gob.ar"}`)),
     ult ? el("div", { class: `valor-con-piedra tono-${l.tono}` },
-      el("span", { class: "piedra-forma", style: `clip-path:${piedra(id)}` }, el("span", { class: "simbolo", text: l.simbolo })),
+      el("span", { class: "flecha-grande", "aria-hidden": "true", text: l.simbolo }),
       el("p", { class: "valor-gigante" }, numero(ult[1], ind.decimales), el("span", { class: "unidad", text: unidad }))) : null,
     ult ? el("p", { class: "frase-grande" }, `${l.fraseCorta} Dato de ${periodo(ult[0], frecuencia)}.`) : el("p", { class: "vacio", text: "Esta serie no tiene datos desde 2010." }),
     el("p", { class: "aviso", text: "Serie del catálogo oficial, leída en vivo. No tiene la ficha revisada de los indicadores principales: la app no sabe si que suba es bueno o malo." }),

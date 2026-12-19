@@ -8,10 +8,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <title>Argentina en números</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 6C33 30 20 46 20 63a30 30 0 0 0 60 0C80 46 67 30 50 6z' fill='%23a8e6bf'/></svg>">
+  <link rel="icon" href="iconos/icono-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..700,100&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19,33 +19,38 @@
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-  <svg class="grano" aria-hidden="true"><filter id="ruido"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .05 0"/></filter><rect width="100%" height="100%" filter="url(#ruido)"/></svg>
-
-  <header class="barra-superior">
-    <a href="#/" class="marca-app" aria-label="Inicio">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 30l5-9 10-2 7 6-2 8-12 3z"/><path class="p2" d="M14 17l4-8 9-1 5 6-4 6-9 1z"/><path class="p3" d="M24 6l4-3 5 2-1 4-5 1z"/></svg>
-      <span>en números</span>
-    </a>
-    <button type="button" id="boton-pais" class="boton-pais" aria-label="Cambiar de país"></button>
-    <button type="button" class="instalar" id="instalar" hidden>instalar</button>
-    <span class="sub" id="actualizado"></span>
+  <!-- Cabezal: el título de la sección ES el menú (tocalo para abrir el índice; deslizalo para cambiar de sección) -->
+  <header class="cabezal" id="cabezal">
+    <div class="fila-cabezal">
+      <span class="cabecera-marca">Argentina<span> en números</span></span>
+      <button type="button" class="instalar" id="instalar" hidden>instalar</button>
+      <button type="button" class="pais" id="boton-pais" aria-label="Cambiar de país"></button>
+    </div>
+    <button type="button" class="titulo-seccion" id="titulo-seccion" aria-haspopup="dialog" aria-controls="indice">
+      <span class="num-seccion" id="num-seccion">01</span>
+      <span class="nombre-seccion" id="nombre-seccion">Resumen</span>
+      <span class="abrir-indice" aria-hidden="true">índice ↓</span>
+    </button>
+    <div class="progreso-secciones" id="progreso" aria-hidden="true"></div>
   </header>
 
   <main id="pantalla" class="pantalla" aria-live="polite"></main>
 
-  <!-- Menú: una piedra al alcance del pulgar; las secciones se abren en arco -->
-  <button type="button" class="piedra-menu" id="piedra-menu" aria-expanded="false" aria-controls="abanico" aria-label="Abrir secciones">
-    <span class="piedra-forma grande-menu"></span>
-    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="9" cy="10" r="3"/><circle cx="21" cy="8" r="2.6"/><circle cx="14" cy="19" r="3.2"/><circle cx="24" cy="20" r="2.4"/></svg>
-  </button>
-  <span class="donde" id="donde" aria-hidden="true"></span>
-  <nav class="abanico" id="abanico" aria-label="Secciones">
-    <a href="#/" data-ruta="" class="" style="--i:0"><span class="guijarro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 22l4-10 10-4 7 6-2 10-11 3z"/></svg></span><span class="rotulo-menu">Resumen</span></a>
-    <a href="#/indicadores" data-ruta="indicadores" class="" style="--i:1"><span class="guijarro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 21c0-4 4-7 9-7s8 3 8 6-4 6-9 6-8-2-8-5z"/><path d="M17 10c0-3 3-5 6-5s5 2 5 5-3 5-6 5"/></svg></span><span class="rotulo-menu">Indicadores</span></a>
-    <a href="#/alertas/roja" data-ruta="alertas" class="rojo" style="--i:2"><span class="guijarro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5c7 0 11 4 11 9s-5 8-10 8-8-3-8-6 3-5 6-5 4 2 4 3"/></svg></span><span class="rotulo-menu">Alertas</span></a>
-    <a href="#/analisis/cruces" data-ruta="analisis" class="" style="--i:3"><span class="guijarro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24C10 8 22 8 28 24"/><path d="M4 8c6 16 18 16 24 0"/></svg></span><span class="rotulo-menu">Análisis</span></a>
-    <a href="#/futuro/pronosticos" data-ruta="futuro" class="" style="--i:4"><span class="guijarro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22c6-2 10-10 16-10 4 0 7 3 10 5"/><path d="M24 7l4 3-4 3"/></svg></span><span class="rotulo-menu">Futuro</span></a>
-  </nav>
+  <!-- Acceso con el pulgar: abre el mismo índice -->
+  <button type="button" class="pulgar" id="pulgar" aria-label="Abrir índice"><span id="pulgar-texto">01 Resumen</span> ↑</button>
+
+  <!-- Índice: como el de una revista, con el buscador de todo adentro -->
+  <div class="indice" id="indice" role="dialog" aria-label="Índice y buscador" hidden>
+    <div class="indice-cuerpo">
+      <div class="indice-arriba">
+        <input type="search" id="buscar-todo" placeholder="Buscar cualquier índice…" aria-label="Buscar cualquier índice">
+        <button type="button" class="cerrar-indice" id="cerrar-indice" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="resultados-indice"></div>
+      <nav class="capitulos" id="capitulos" aria-label="Secciones"></nav>
+      <p class="indice-pie"><button type="button" class="enlace" id="ver-guia">ver cómo se usa</button> · <span id="actualizado"></span></p>
+    </div>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>

@@ -1,11 +1,10 @@
-/* Tarjetas "piedra" de indicadores, con gestos:
+/* Renglones de indicadores, con gestos:
    - deslizar a la derecha  → destacar (o quitar el destacado)
    - deslizar a la izquierda → bajar prioridad (se va al fondo)
    - mantener apretado      → menú con todas las opciones */
 import { el, numero, periodo, cambio, prefs, guardarPrefs, aviso, diasHasta, recortar, css, lectura } from "./util.js";
 import { mini } from "./graficos.js";
 import { serie } from "./datos.js";
-import { piedra } from "./forma.js";
 
 let alCambiar = () => {};
 export function alCambiarPrefs(fn) { alCambiar = fn; }
@@ -59,34 +58,36 @@ function extras(ind, p) {
   return nodos.length ? el("div", { class: "extras" }, nodos) : null;
 }
 
-/** Un indicador como piedra única + texto libre a su lado (sin caja). modo: "grande" (resumen) o "normal". */
-export function tarjeta(ind, { modo = "normal", rangoMeses = 12, etiqueta = null } = {}) {
+/** Un indicador como renglón de pizarra: flecha de color, nombre y frase, número grande a la derecha.
+    Tocar abre las historias (la lista entera, empezando por este). */
+export function tarjeta(ind, { modo = "normal", lista = null, etiqueta = null } = {}) {
   const p = prefs();
   const lec = entendimiento(ind);
   const destacado = p.destacados.includes(ind.id);
-  const lienzo = el("canvas", { "aria-hidden": "true" });
-  const roca = el("span", { class: "piedra-forma", style: `clip-path:${piedra(ind.id, { puntas: 8 + (ind.id.length % 4) })}` },
-    el("span", { class: "simbolo", text: lec.simbolo }));
   const nodo = el("a", {
-    class: `orilla ${modo} tono-${lec.tono} ${destacado ? "destacada" : ""}`,
+    class: `renglon ${modo} tono-${lec.tono} ${destacado ? "destacada" : ""}`,
     href: `#/indicador/${ind.id}`, "data-id": ind.id, "aria-label": `${ind.nombre}: ${lec.frase}`,
   },
   el("span", { class: "fondo-gesto derecha", text: destacado ? "quitar ★" : "★ destacar" }),
   el("span", { class: "fondo-gesto izquierda", text: "bajar ↓" }),
   el("div", { class: "contenido" },
-    el("div", { class: "roca-y-sello" }, roca, el("span", { class: `sello ${lec.tono}`, text: lec.sello })),
-    el("div", { class: "texto" },
+    el("span", { class: "r-flecha", "aria-hidden": "true", text: lec.simbolo }),
+    el("div", { class: "r-texto" },
       etiqueta ? el("span", { class: "etiqueta-dinamica", text: etiqueta }) : null,
-      el("span", { class: "nombre" }, destacado ? el("span", { class: "estrella", text: "★ " }) : null, ind.nombre, marcaMC(ind)),
-      el("span", { class: "valor" }, numero(ind.estado.ultimo_valor, ind.decimales ?? 1), el("span", { class: "unidad", text: ind.unidad })),
-      el("p", { class: "frase", text: lec.fraseCorta }),
-      el("span", { class: "meta" },
-        ind.estado.ultima_fecha ? periodo(ind.estado.ultima_fecha, ind.frecuencia) : "sin datos",
-        ind.estado.atrasado ? el("span", { class: "aviso-mini", text: "atrasado" }) : null),
-      extras(ind, p),
-      modo === "grande" ? el("div", { class: "mini" }, lienzo) : null)));
-  if (modo === "grande") serie(ind.id).then((pts) => mini(lienzo, recortar(pts, rangoMeses), lec.tono === "malo" ? css("--malo") : css("--serie-1")));
-  activarGestos(nodo, ind);
+      el("span", { class: "r-nombre" }, destacado ? el("span", { class: "estrella", text: "★ " }) : null, ind.nombre, marcaMC(ind)),
+      el("span", { class: "r-frase", text: lec.fraseCorta }),
+      extras(ind, p)),
+    el("div", { class: "r-numero" },
+      el("span", { class: "r-valor", text: numero(ind.estado.ultimo_valor, ind.decimales ?? 1) }),
+      el("span", { class: "r-unidad", text: ind.unidad }),
+      el("span", { class: "r-fecha" }, ind.estado.ultima_fecha ? periodo(ind.estado.ultima_fecha, ind.frecuencia) : "sin datos",
+        ind.estado.atrasado ? el("span", { class: "aviso-mini", text: "atrasado" }) : null))));
+  activarGestos(nodo, ind); // primero los gestos: si fue un arrastre, cancelan el toque
+  nodo.addEventListener("click", (e) => {
+    if (e.defaultPrevented || !lista) return;
+    e.preventDefault();
+    import("./historias.js").then((h) => h.abrirHistorias(lista, Math.max(0, lista.indexOf(ind))));
+  });
   return nodo;
 }
 

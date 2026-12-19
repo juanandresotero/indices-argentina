@@ -1,7 +1,7 @@
 /* Instalación como app y guía de primera vez. */
 import { el, $, aviso } from "./util.js";
 
-const CLAVE_GUIA = "indices-guia-vista-v1";
+const CLAVE_GUIA = "indices-guia-vista-v2";
 
 export function prepararInstalacion() {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -24,10 +24,11 @@ export function prepararInstalacion() {
 export function guiaPrimeraVez(forzar = false) {
   if (!forzar && localStorage.getItem(CLAVE_GUIA)) return;
   const pasos = [
-    { titulo: "Moverte", texto: "Tocá la piedra de abajo a la derecha: se abren las secciones en espiral. Al lado siempre ves en qué sección estás.", apunta: "#piedra-menu" },
-    { titulo: "Leer las piedras", texto: "Cada indicador es una piedra con forma propia. Verde = mejoró, coral = empeoró, gris = sin cambios. La flecha dice si subió o bajó. Tocala para ver todo sobre ese dato." },
-    { titulo: "Ordenar a tu gusto", texto: "Deslizá una piedra a la derecha para destacarla (va primera), a la izquierda para bajarla. Mantenela apretada para más: fijarla en el resumen, contador al próximo dato, seguirla desde hoy." },
+    { titulo: "Moverte", texto: "Tocá el título de arriba (o el botón de abajo a la izquierda): se abre el índice, que también busca entre todos los índices del Estado. Deslizá el título a los costados para pasar de sección.", apunta: "#titulo-seccion" },
+    { titulo: "Leer cada dato", texto: "Cada renglón es un indicador. Flecha verde = mejoró, coral = empeoró, gris = sin cambios. Tocalo y se abre a pantalla completa: tocá a la derecha para el siguiente y a la izquierda para el anterior, como en las historias." },
+    { titulo: "Ordenar a tu gusto", texto: "Deslizá un renglón a la derecha para destacarlo (va primero), a la izquierda para bajarlo. Mantenelo apretado para más: fijarlo en el resumen, contador al próximo dato, seguirlo desde hoy." },
   ];
+
   let i = 0;
   const capa = el("div", { class: "guia", role: "dialog", "aria-label": "Cómo usar la app" });
   const dibujar = () => {
