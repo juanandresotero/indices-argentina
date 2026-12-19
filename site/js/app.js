@@ -71,7 +71,7 @@ function ubicacion(ruta, sub) {
 /** Menos texto: los párrafos explicativos largos se pliegan en un botón ⓘ (salvo que en Ajustes pidas verlos). */
 function plegarTextos(raiz) {
   if (prefs().textosCompletos) return;
-  raiz.querySelectorAll("p.nota, p.bajada, p.desc, p.pista-larga, p.aviso:not(.ia)").forEach((p) => {
+  raiz.querySelectorAll("p.nota, p.bajada, p.desc, p.pista-larga, p.aviso:not(.ia):not(.fijo)").forEach((p) => {
     if (p.dataset.plegado || p.closest(".burbuja, .hoja, details") || p.textContent.length < 90) return;
     p.dataset.plegado = "1";
     const aviso = p.classList.contains("aviso");

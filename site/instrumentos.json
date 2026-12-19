@@ -1,0 +1,563 @@
+{
+ "revisado": "2026-12-19",
+ "instrumentos": [
+  {
+   "id": "lecap",
+   "grupo": "estado",
+   "icono": "gobiernos",
+   "nombre": "LECAP y BONCAP (tasa fija en pesos)",
+   "corto": "le prestás al Estado a tasa fija",
+   "que_es": "Le prestás pesos al Estado nacional a una tasa fija; al vencimiento cobrás todo junto.",
+   "emisor": "Tesoro nacional",
+   "moneda": "Pesos",
+   "plazo": "LECAP hasta ~1 año; BONCAP más largos. En la última licitación del año (11/12/2026) salieron LECAP a abril y agosto de 2027.",
+   "como_paga": "Tasa fija que se capitaliza: sabés de entrada cuánto cobrás al final.",
+   "minimo": "Desde $10.000 nominales en la licitación (tramo no competitivo); en la bolsa, desde 1 lámina.",
+   "donde": "Con un ALyC (broker) o el banco, en la licitación o comprándolo en la bolsa (BYMA).",
+   "riesgos": "Si la inflación o las tasas suben, perdés contra ellas; si vendés antes de que venza, el precio puede haber bajado.",
+   "fuente": "https://www.argentina.gob.ar/economia/finanzas/licitaciones",
+   "tipo": "tasa_fija_pesos",
+   "area": "inflacion",
+   "indicadores": [
+    "inflacion_esperada",
+    "inflacion_mensual",
+    "tasa_plazo_fijo",
+    "resultado_financiero"
+   ],
+   "por_que": "Gana si la inflación termina más baja que la tasa que te pagan. Por eso lo clave es la inflación esperada contra la tasa, y que el Estado tenga superávit (le da crédito para pagar)."
+  },
+  {
+   "id": "boncer",
+   "grupo": "estado",
+   "icono": "gobiernos",
+   "nombre": "Bonos CER (ajustan por inflación)",
+   "corto": "siguen a la inflación",
+   "que_es": "Bono del Estado en pesos que se ajusta por inflación (índice CER) y paga una tasa real chica encima.",
+   "emisor": "Tesoro nacional",
+   "moneda": "Pesos ajustados por inflación",
+   "plazo": "De meses a años; por ejemplo TZXY7 (mayo 2027), TZXO7 (octubre 2027) y TZX28 (junio 2028).",
+   "como_paga": "Inflación (CER) + una tasa real que puede ser positiva o negativa según el precio al que lo compres.",
+   "minimo": "Igual que las LECAP.",
+   "donde": "ALyC o banco.",
+   "riesgos": "Riesgo de que el Estado no pague; el precio se mueve; el CER sigue a la inflación con un poco de atraso.",
+   "fuente": "https://www.argentina.gob.ar/economia/finanzas/licitaciones",
+   "tipo": "cer",
+   "tasa_real_supuesta": 1,
+   "area": "inflacion",
+   "indicadores": [
+    "inflacion_mensual",
+    "inflacion_interanual",
+    "inflacion_esperada",
+    "riesgo_pais"
+   ],
+   "por_que": "Te protege si la inflación sorprende para arriba. Si la inflación baja más de lo esperado, suele rendir menos que la tasa fija."
+  },
+  {
+   "id": "dolar_linked",
+   "grupo": "estado",
+   "icono": "gobiernos",
+   "nombre": "Bonos dólar linked",
+   "corto": "pesos que siguen al dólar oficial",
+   "que_es": "Ponés pesos y cobrás pesos, pero lo que cobrás sigue al dólar oficial.",
+   "emisor": "Tesoro nacional",
+   "moneda": "Pesos atados al dólar oficial",
+   "plazo": "Por ejemplo D31M7 (marzo 2027) y D10Y7 (mayo 2027).",
+   "como_paga": "Lo que sube el dólar oficial más una tasa chica.",
+   "minimo": "Igual que las LECAP.",
+   "donde": "ALyC o banco.",
+   "riesgos": "Si el dólar no sube, rinde poco; se cobra en pesos, no en dólares.",
+   "fuente": "https://www.argentina.gob.ar/economia/finanzas/licitaciones",
+   "tipo": "dolar",
+   "area": "dolar",
+   "indicadores": [
+    "dolar_oficial",
+    "brecha",
+    "reservas",
+    "saldo_comercial",
+    "inflacion_mensual"
+   ],
+   "por_que": "Sirve para cubrirse de una suba del dólar oficial sin comprar dólares. Lo que lo mueve: reservas, comercio exterior y la brecha con los otros dólares."
+  },
+  {
+   "id": "tamar",
+   "grupo": "estado",
+   "icono": "gobiernos",
+   "nombre": "Letras TAMAR y bonos duales",
+   "corto": "pagan según la tasa de los bancos",
+   "que_es": "Instrumentos en pesos que pagan según la tasa que los bancos grandes dan por depósitos grandes (TAMAR), o lo mejor entre dos índices (duales).",
+   "emisor": "Tesoro nacional",
+   "moneda": "Pesos",
+   "plazo": "Letra TAMAR a mayo 2027; duales CER/TAMAR a 2028-2029; dual TAMAR/dólar linked a enero 2028.",
+   "como_paga": "TAMAR + un margen, o el máximo entre dos índices.",
+   "minimo": "Igual que las LECAP.",
+   "donde": "ALyC.",
+   "riesgos": "Más difíciles de entender; si las tasas bajan, rinden menos.",
+   "fuente": "https://www.argentina.gob.ar/economia/finanzas/licitaciones",
+   "tipo": "tasa_fija_pesos",
+   "area": "inflacion",
+   "indicadores": [
+    "tasa_plazo_fijo",
+    "inflacion_esperada",
+    "inflacion_mensual"
+   ],
+   "por_que": "Se mueven con las tasas de los bancos, que a su vez siguen a la inflación esperada."
+  },
+  {
+   "id": "soberanos_usd",
+   "grupo": "estado",
+   "icono": "gobiernos",
+   "nombre": "Bonos del Estado en dólares (Globales y Bonares)",
+   "corto": "el Estado te paga en dólares",
+   "que_es": "Bonos del Estado que pagan intereses y capital en dólares. Los Globales (GD) son de ley de Nueva York; los Bonares (AL), de ley argentina.",
+   "emisor": "Tesoro nacional",
+   "moneda": "Dólares",
+   "plazo": "Hasta 2046. Globales: GD29, GD30, GD35, GD38, GD41, GD46.",
+   "como_paga": "Cupón fijo en dólares (que va subiendo) y devolución del capital en cuotas.",
+   "minimo": "Desde 1 lámina (cerca de 1 dólar nominal).",
+   "donde": "ALyC.",
+   "riesgos": "Argentina ya reestructuró su deuda varias veces; el precio es muy volátil y depende del riesgo país.",
+   "fuente": "https://www.byma.com.ar",
+   "tipo": "bonos_usd",
+   "area": "deuda",
+   "indicadores": [
+    "riesgo_pais",
+    "reservas",
+    "vencimientos_2_anios",
+    "deuda_fmi",
+    "resultado_primario"
+   ],
+   "por_que": "Cuando baja el riesgo país, suben los precios de estos bonos (y al revés). El riesgo país depende de si el Estado va a poder pagar: reservas, superávit y cuánta deuda vence pronto."
+  },
+  {
+   "id": "bonares_ahorristas",
+   "grupo": "estado",
+   "icono": "gobiernos",
+   "nombre": "Bonares para ahorristas (AO27, AO28, AO29)",
+   "corto": "dólares con interés todos los meses",
+   "que_es": "Bonos en dólares de ley argentina pensados para el pequeño ahorrista: pagan interés todos los meses.",
+   "emisor": "Tesoro nacional",
+   "moneda": "Dólares",
+   "plazo": "AO27 (octubre 2027) y AO29 (octubre 2029); el AO28 cotiza, pero no pude verificar su vencimiento.",
+   "como_paga": "6% anual, con un cupón mensual de 0,5%.",
+   "minimo": "En la licitación, desde 1.000 dólares nominales (no verificado para el AO29).",
+   "donde": "Licitación con un ALyC o banco, o comprándolo en la bolsa.",
+   "riesgos": "Mismo riesgo que el resto de la deuda del Estado; en diciembre 2026 el Tesoro no salió a ofrecer AO29 porque el mercado pedía una tasa mucho más alta.",
+   "fuente": "https://www.argentina.gob.ar/economia/finanzas/licitaciones",
+   "tipo": "bonos_usd",
+   "area": "deuda",
+   "indicadores": [
+    "riesgo_pais",
+    "reservas",
+    "vencimientos_2_anios"
+   ],
+   "por_que": "Igual que los otros bonos en dólares: el riesgo país manda."
+  },
+  {
+   "id": "bopreal",
+   "grupo": "estado",
+   "icono": "gobiernos",
+   "nombre": "BOPREAL (Banco Central)",
+   "corto": "bono en dólares del BCRA",
+   "que_es": "Bono en dólares del Banco Central, creado para importadores con deudas viejas; hoy solo se compra en la bolsa.",
+   "emisor": "Banco Central (BCRA)",
+   "moneda": "Dólares",
+   "plazo": "Serie 1 (2027) y Serie 4 (2028).",
+   "como_paga": "Cupón en dólares.",
+   "minimo": "Desde 1 lámina.",
+   "donde": "ALyC, en la bolsa (ya no se emite nuevo).",
+   "riesgos": "Se compra y vende poco; no fue pensado para ahorristas.",
+   "fuente": "https://www.afip.gob.ar/comoPagarImpuestos/bopreal/que-son.asp",
+   "tipo": "bonos_usd",
+   "area": "deuda",
+   "indicadores": [
+    "reservas",
+    "riesgo_pais",
+    "base_monetaria_real"
+   ],
+   "por_que": "Depende sobre todo de las reservas del Banco Central."
+  },
+  {
+   "id": "plazo_fijo",
+   "grupo": "bancos",
+   "icono": "inicio",
+   "nombre": "Plazo fijo tradicional",
+   "corto": "tasa fija en el banco",
+   "que_es": "Le prestás pesos al banco por un tiempo fijo y te devuelve lo que pusiste más un interés que sabés de antemano.",
+   "emisor": "Bancos",
+   "moneda": "Pesos (también hay en dólares)",
+   "plazo": "Mínimo 30 días. Hay bancos con plazos de 365 días o más (el Banco Provincia tenía un tramo de 365 días en 2026; también hay en dólares a 365 días).",
+   "como_paga": "Tasa fija anual (TNA).",
+   "minimo": "Lo fija cada banco.",
+   "donde": "Home banking o app del banco. Con el comparador del Banco Central podés hacerlo en un banco donde no sos cliente.",
+   "riesgos": "Si la inflación supera la tasa, perdés poder de compra. Los depósitos tienen garantía hasta un tope (no verifiqué el monto vigente).",
+   "fuente": "https://www2.bcra.gob.ar/BCRAyVos/Plazos_fijos_online.asp",
+   "tipo": "tasa_fija_pesos",
+   "area": "inflacion",
+   "indicadores": [
+    "tasa_plazo_fijo",
+    "inflacion_esperada",
+    "inflacion_mensual"
+   ],
+   "por_que": "Le gana a la inflación si la tasa es más alta que la inflación de los próximos meses. Compará la tasa con la inflación esperada."
+  },
+  {
+   "id": "plazo_fijo_uva",
+   "grupo": "bancos",
+   "icono": "inicio",
+   "nombre": "Plazo fijo UVA",
+   "corto": "sigue a la inflación",
+   "que_es": "Plazo fijo que sigue a la inflación (a través de la UVA) y encima paga un poquito de interés.",
+   "emisor": "Bancos",
+   "moneda": "Pesos en UVA",
+   "plazo": "Mínimo 90 días por norma del Banco Central (algunos bancos piden 180). La versión precancelable se puede cortar desde el día 30, cobrando una tasa fija más baja.",
+   "como_paga": "Inflación + una tasa chica.",
+   "minimo": "Lo fija cada banco.",
+   "donde": "Home banking.",
+   "riesgos": "La inflación se aplica con uno o dos meses de atraso; si cancelás antes, cobrás menos.",
+   "fuente": "https://www.bcra.gob.ar/archivos/Pdfs/Texord/t-depinv.pdf",
+   "tipo": "cer",
+   "tasa_real_supuesta": 1,
+   "area": "inflacion",
+   "indicadores": [
+    "inflacion_mensual",
+    "inflacion_esperada",
+    "inflacion_interanual"
+   ],
+   "por_que": "Protege si la inflación sube. Si la inflación baja mucho, un plazo fijo común puede rendir más."
+  },
+  {
+   "id": "money_market",
+   "grupo": "bancos",
+   "icono": "inicio",
+   "nombre": "Cuentas remuneradas y fondos money market",
+   "corto": "la plata disponible, con interés diario",
+   "que_es": "Dejás la plata disponible y te paga un interés todos los días.",
+   "emisor": "Bancos (cuenta remunerada) o fondos comunes de inversión (FCI)",
+   "moneda": "Pesos (también hay fondos en dólares)",
+   "plazo": "Ninguno: sacás la plata cuando quieras.",
+   "como_paga": "Tasa variable diaria (en 2026 rondaba 15-18% anual; la de diciembre no la verifiqué).",
+   "minimo": "Casi nada (desde $1).",
+   "donde": "Apps de bancos y billeteras virtuales, o un ALyC.",
+   "riesgos": "La tasa baja sin aviso; un fondo NO es un depósito y no tiene garantía.",
+   "fuente": "https://www.argentina.gob.ar/cnv",
+   "tipo": "tasa_fija_pesos",
+   "area": "inflacion",
+   "indicadores": [
+    "tasa_plazo_fijo",
+    "inflacion_mensual"
+   ],
+   "por_que": "Rinde menos que el plazo fijo pero tenés la plata siempre disponible."
+  },
+  {
+   "id": "caucion",
+   "grupo": "mercado",
+   "icono": "estadisticas",
+   "nombre": "Caución bursátil",
+   "corto": "prestás pesos por pocos días en la bolsa",
+   "que_es": "Prestás pesos por pocos días dentro de la bolsa, con garantía, a una tasa que sabés al entrar.",
+   "emisor": "Mercado (BYMA garantiza la operación)",
+   "moneda": "Pesos (también dólares)",
+   "plazo": "De 1 a 120 días; lo común es de 1 a 7.",
+   "como_paga": "Tasa fija por el plazo (cerca de 24% anual en diciembre 2026, dato no oficial).",
+   "minimo": "Bajo; depende del ALyC.",
+   "donde": "ALyC (broker).",
+   "riesgos": "La tasa cambia mucho de un día para otro; comisiones del broker.",
+   "fuente": "https://www.byma.com.ar",
+   "tipo": "tasa_fija_pesos",
+   "area": "mercado",
+   "indicadores": [
+    "tasa_plazo_fijo",
+    "inflacion_mensual"
+   ],
+   "por_que": "Es para plata de muy corto plazo; compite con el money market."
+  },
+  {
+   "id": "ons",
+   "grupo": "mercado",
+   "icono": "estadisticas",
+   "nombre": "Obligaciones negociables (bonos de empresas)",
+   "corto": "le prestás dólares a una empresa",
+   "que_es": "Le prestás dólares a una empresa (YPF, Pampa, etc.) y te paga intereses.",
+   "emisor": "Empresas privadas",
+   "moneda": "Dólares (o pesos)",
+   "plazo": "De 1 a 10 años.",
+   "como_paga": "Cupón fijo o variable según cada emisión.",
+   "minimo": "Muy variable: desde 1 dólar nominal hasta 1.000 o más.",
+   "donde": "ALyC.",
+   "riesgos": "Que la empresa no pague; algunas se compran y venden poco.",
+   "fuente": "https://www.cnv.gov.ar/descargas/web/blob/589A17B9-66AD-4A68-9E99-361741629077",
+   "tipo": "ons",
+   "tasa_usd_supuesta": 7,
+   "area": "mercado",
+   "indicadores": [
+    "riesgo_pais",
+    "emae",
+    "exportaciones"
+   ],
+   "por_que": "Dependen de la empresa, pero también del país: con riesgo país alto, a las empresas les cuesta más financiarse."
+  },
+  {
+   "id": "acciones",
+   "grupo": "mercado",
+   "icono": "estadisticas",
+   "nombre": "Acciones argentinas (Merval)",
+   "corto": "un pedacito de una empresa",
+   "que_es": "Comprás un pedacito de una empresa argentina que cotiza en la bolsa.",
+   "emisor": "Empresas",
+   "moneda": "Pesos",
+   "plazo": "Sin vencimiento.",
+   "como_paga": "Si sube el precio, más los dividendos que reparta (nada garantizado).",
+   "minimo": "1 acción.",
+   "donde": "ALyC.",
+   "riesgos": "Pueden caer fuerte; el Merval es muy volátil y está concentrado en energía, bancos y servicios públicos.",
+   "fuente": "https://www.byma.com.ar",
+   "tipo": "acciones",
+   "area": "mercado",
+   "indicadores": [
+    "emae",
+    "riesgo_pais",
+    "inversion",
+    "consumo",
+    "industria"
+   ],
+   "por_que": "Suelen subir cuando baja el riesgo país y crece la economía. Pero el mercado se adelanta: cuando la buena noticia ya se sabe, ya está en el precio."
+  },
+  {
+   "id": "cedears",
+   "grupo": "mercado",
+   "icono": "estadisticas",
+   "nombre": "CEDEARs",
+   "corto": "acciones de afuera, compradas en pesos",
+   "que_es": "Certificados que se compran en pesos en Argentina y representan acciones o fondos de afuera (Apple, el S&P 500...).",
+   "emisor": "Bancos locales, sobre acciones extranjeras",
+   "moneda": "Pesos (siguen al dólar contado con liquidación)",
+   "plazo": "Sin vencimiento.",
+   "como_paga": "Lo que haga la acción de afuera + lo que suba el dólar.",
+   "minimo": "1 CEDEAR.",
+   "donde": "ALyC o banco.",
+   "riesgos": "Riesgo de la acción, del tipo de cambio y del banco que los emite (lo advierte la CNV).",
+   "fuente": "https://www.argentina.gob.ar/noticias/cedears-la-cnv-suma-instrumentos-para-abrir-el-mercado-de-capitales",
+   "tipo": "cedears",
+   "area": "mercado",
+   "indicadores": [
+    "dolar_oficial",
+    "brecha",
+    "inflacion_mensual"
+   ],
+   "por_que": "Mezcla dos cosas: la empresa de afuera (que no depende de Argentina) y el dólar en Argentina."
+  },
+  {
+   "id": "dolar",
+   "grupo": "dolar",
+   "icono": "region",
+   "nombre": "Comprar dólares (oficial o MEP)",
+   "corto": "no rinde: protege si sube el dólar",
+   "que_es": "Comprar dólares en el banco al precio oficial, o en la bolsa a través de bonos (dólar MEP).",
+   "emisor": "—",
+   "moneda": "Dólares",
+   "plazo": "—",
+   "como_paga": "No paga interés: gana si el dólar sube más que los precios.",
+   "minimo": "Sin tope mensual para personas desde abril 2025.",
+   "donde": "Home banking (oficial); ALyC o banco (MEP).",
+   "riesgos": "Sigue la 'restricción cruzada': si comprás dólar oficial, no podés operar MEP por 90 días (último dato confirmado: febrero 2026). El oficial se mueve dentro de bandas.",
+   "fuente": "https://www.bcra.gob.ar",
+   "tipo": "dolar",
+   "area": "dolar",
+   "indicadores": [
+    "dolar_oficial",
+    "dolar_blue",
+    "brecha",
+    "reservas",
+    "saldo_comercial",
+    "inflacion_mensual"
+   ],
+   "por_que": "El dólar tiende a subir más rápido cuando caen las reservas, se achica el superávit comercial o la inflación se acelera."
+  }
+ ],
+ "areas_referentes": {
+  "inflacion": "Inflación y precios",
+  "deuda": "Deuda, bonos y riesgo país",
+  "dolar": "Dólar y reservas",
+  "actividad": "Actividad y empleo",
+  "social": "Pobreza y social",
+  "mercado": "Mercado e inversiones"
+ },
+ "referentes": {
+  "inflacion": [
+   {
+    "nombre": "Lorenzo Sigaut Gravina",
+    "afiliacion": "Equilibra",
+    "mirada": "Crítico moderado: dice que la baja de la inflación se estancó.",
+    "donde": "columnas en Infobae",
+    "url": "https://www.infobae.com/autor/lorenzo-sigaut-gravina/"
+   },
+   {
+    "nombre": "Marina Dal Poggetto",
+    "afiliacion": "EcoGo",
+    "mirada": "Crítica: bajar del 30% a un dígito es más difícil por servicios e indexación.",
+    "donde": "entrevistas en Infobae",
+    "url": "https://www.infobae.com/economia/2026/12/10/marina-dal-poggetto-el-programa-economico-depende-de-que-milei-gane-la-eleccion/"
+   },
+   {
+    "nombre": "Fernando Marull",
+    "afiliacion": "FMyA",
+    "mirada": "De mercado, moderado: espera 1,5-2% mensual en 2027.",
+    "donde": "entrevistas en medios"
+   },
+   {
+    "nombre": "Camilo Tiscornia",
+    "afiliacion": "C&T Asesores Económicos (afiliación 2026 sin confirmar)",
+    "mirada": "Técnico: mide su propio índice de precios en el Gran Buenos Aires.",
+    "donde": "informes de C&T en medios"
+   }
+  ],
+  "deuda": [
+   {
+    "nombre": "Miguel Kiguel",
+    "afiliacion": "Econviews",
+    "mirada": "Ortodoxo moderado: la prioridad es juntar reservas para bajar el riesgo país.",
+    "donde": "econviews.com",
+    "url": "https://econviews.com"
+   },
+   {
+    "nombre": "Hernán Lacunza",
+    "afiliacion": "Empiria, exministro de Economía (afiliación 2026 sin confirmar)",
+    "mirada": "Crítico moderado: alerta por los vencimientos de 2027.",
+    "donde": "entrevistas en medios"
+   },
+   {
+    "nombre": "Christian Buteler",
+    "afiliacion": "analista independiente",
+    "mirada": "Explica bonos para el ahorrista; crítico del manejo del dólar.",
+    "donde": "columnas en El Cronista",
+    "url": "https://www.cronista.com/tema/christian-buteler/"
+   },
+   {
+    "nombre": "Fernando Marull",
+    "afiliacion": "FMyA",
+    "mirada": "Sigue de cerca los Bonares de ley local.",
+    "donde": "entrevistas en medios"
+   }
+  ],
+  "dolar": [
+   {
+    "nombre": "Ricardo Arriazu",
+    "afiliacion": "Arriazu Macroanalistas",
+    "mirada": "Cercano al oficialismo: no quiere devaluar, pero critica que comprar reservas frene el crédito.",
+    "donde": "notas en DolarHoy",
+    "url": "https://dolarhoy.com/economia/arriazu-advirtio-que-la-compra-de-reservas-del-bcra-destruye-credito-y-puede-provocar-una-corrida-en-2027-2026102914330"
+   },
+   {
+    "nombre": "Emmanuel Álvarez Agis",
+    "afiliacion": "PxQ",
+    "mirada": "Heterodoxo, crítico: ve el dólar atrasado y presión hasta 2027.",
+    "donde": "columnas en Perfil",
+    "url": "https://www.perfil.com/autores/ealvarezagis"
+   },
+   {
+    "nombre": "Domingo Cavallo",
+    "afiliacion": "independiente, exministro",
+    "mirada": "Liberal crítico: pide eliminar las bandas y el cepo del todo.",
+    "donde": "su blog personal"
+   },
+   {
+    "nombre": "Salvador Vitelli",
+    "afiliacion": "Romano Group (afiliación 2026 sin confirmar)",
+    "mirada": "De mercado: sigue las reservas netas del Banco Central.",
+    "donde": "redes y medios"
+   },
+   {
+    "nombre": "Marina Dal Poggetto",
+    "afiliacion": "EcoGo",
+    "mirada": "Dice que las reservas netas siguen negativas.",
+    "donde": "entrevistas en medios"
+   }
+  ],
+  "actividad": [
+   {
+    "nombre": "Martín Rapetti",
+    "afiliacion": "Equilibra, UBA y CONICET",
+    "mirada": "Académico: crece el PBI pero cae el empleo formal; ve el dólar demasiado bajo.",
+    "donde": "columnas en El Cronista",
+    "url": "https://www.cronista.com/tema/martin-rapetti/"
+   },
+   {
+    "nombre": "Daniel Schteingart",
+    "afiliacion": "Fundar",
+    "mirada": "Desarrollista crítico: sigue el cierre de empresas y el empleo industrial.",
+    "donde": "Fundar",
+    "url": "https://fund.ar"
+   },
+   {
+    "nombre": "Gabriel Caamaño",
+    "afiliacion": "Outlier (afiliación 2026 sin confirmar)",
+    "mirada": "Independiente: recuperación acotada; pide reforma laboral y más reservas.",
+    "donde": "entrevistas en medios"
+   },
+   {
+    "nombre": "Ricardo Arriazu",
+    "afiliacion": "Arriazu Macroanalistas",
+    "mirada": "Dice que la economía podría crecer mucho más si hubiera crédito.",
+    "donde": "notas en medios"
+   }
+  ],
+  "social": [
+   {
+    "nombre": "Agustín Salvia",
+    "afiliacion": "Observatorio de la Deuda Social (UCA)",
+    "mirada": "Crítico de cómo mide el INDEC: estima una pobreza más alta con su metodología.",
+    "donde": "repositorio de la UCA",
+    "url": "https://repositorio.uca.edu.ar"
+   },
+   {
+    "nombre": "Martín González-Rozada",
+    "afiliacion": "Universidad Torcuato Di Tella",
+    "mirada": "Académico, neutral: estima la pobreza mes a mes antes del dato oficial.",
+    "donde": "Universidad Di Tella",
+    "url": "https://www.utdt.edu"
+   },
+   {
+    "nombre": "Leopoldo Tornarolli",
+    "afiliacion": "CEDLAS, Universidad de La Plata (afiliación 2026 sin confirmar)",
+    "mirada": "Académico: estudia pobreza y desigualdad.",
+    "donde": "CEDLAS",
+    "url": "https://www.cedlas.econo.unlp.edu.ar"
+   },
+   {
+    "nombre": "Daniel Schteingart",
+    "afiliacion": "Fundar",
+    "mirada": "Une empleo, industria y distribución del ingreso.",
+    "donde": "Fundar",
+    "url": "https://fund.ar"
+   }
+  ],
+  "mercado": [
+   {
+    "nombre": "Christian Buteler",
+    "afiliacion": "analista independiente",
+    "mirada": "Pide cautela al ahorrista con los bonos en pesos.",
+    "donde": "columnas en El Cronista",
+    "url": "https://www.cronista.com/tema/christian-buteler/"
+   },
+   {
+    "nombre": "Gustavo Neffa",
+    "afiliacion": "Research for Traders",
+    "mirada": "De mercado: analiza acciones y Bonares.",
+    "donde": "entrevistas en medios"
+   },
+   {
+    "nombre": "Miguel Kiguel",
+    "afiliacion": "Econviews",
+    "mirada": "Ortodoxo moderado, mirada de largo plazo.",
+    "donde": "econviews.com",
+    "url": "https://econviews.com"
+   },
+   {
+    "nombre": "Salvador Vitelli",
+    "afiliacion": "Romano Group (afiliación 2026 sin confirmar)",
+    "mirada": "De mercado: reservas y bonos.",
+    "donde": "redes y medios"
+   }
+  ]
+ }
+}

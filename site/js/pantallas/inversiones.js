@@ -97,7 +97,7 @@ const GRUPOS = [["estado", "Del Estado (Tesoro y Banco Central)"], ["bancos", "E
 
 export async function pantallaInversiones(contenedor, r) {
   const datos = await cargarInstrumentos();
-  poner(contenedor, el("p", { class: "aviso", text: AVISO }));
+  poner(contenedor, el("p", { class: "aviso fijo", text: AVISO }));
   if (!datos) { poner(contenedor, el("p", { class: "vacio", text: "No se pudo cargar la lista de instrumentos." })); return; }
   for (const [g, titulo] of GRUPOS) {
     const lista = datos.instrumentos.filter((i) => i.grupo === g);
@@ -131,7 +131,7 @@ export async function pantallaInstrumento(contenedor, r, id) {
       el("div", { class: "lista-menu renglones" }, indicadores.map((i) => tarjeta(i)))) : null,
     escenariosDe(inst, s),
     seccionReferentes(datos, inst.area),
-    el("p", { class: "aviso", text: AVISO }));
+    el("p", { class: "aviso fijo", text: AVISO }));
 }
 
 function seccionReferentes(datos, area) {
@@ -147,6 +147,6 @@ function seccionReferentes(datos, area) {
   }).filter(Boolean);
   if (!bloques.length) return null;
   return el("section", { class: "bloque" }, el("h2", { text: area ? "A quién escuchar sobre esto" : "A quién escuchar (máximo 5 por tema)" }),
-    el("p", { class: "nota", text: "Miradas distintas a propósito: algunos cercanos al Gobierno, otros críticos, otros académicos. Ninguno es palabra santa." }),
+    el("p", { class: "nota", text: "Miradas distintas a propósito: hay uno cercano al Gobierno, varios críticos y otros académicos. Hoy en los medios aparecen más críticos que oficialistas. No incluí funcionarios. Ninguno es palabra santa." }),
     ...bloques);
 }
