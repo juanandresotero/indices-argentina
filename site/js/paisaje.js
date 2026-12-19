@@ -329,6 +329,14 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       ${texto(ax, ay - 84, "ALERTAS", "p-mini", "middle")}`);
   }
 
+  // ---------- Cartel al final del camino: lleva al valle de las áreas ----------
+  {
+    const sx = L.modo === "movil" ? W - 34 : W * 0.5, sy = camino(sx) - 12;
+    frente += enlace("#/s/indicadores", "El país por áreas", `<rect x="${f1(sx - 1.5)}" y="${f1(sy - 4)}" width="3" height="26" fill="#6b5136"/>
+      <path d="M${f1(sx - 30)} ${f1(sy - 22)} h52 l8 9 l-8 9 h-52 z" fill="${C.lila}" stroke="${mezclar(C.lila, "#000000", 0.3)}" stroke-width="1"/>
+      <text x="${f1(sx - 4)}" y="${f1(sy - 9.5)}" text-anchor="middle" class="p-cartel">por áreas ›</text>`);
+  }
+
   // ---------- Chanchito alcancía = superávit: con superávit le entran monedas por la ranura; con déficit se le escapan ----------
   const sup = k.resultado_financiero;
   if (sup) {

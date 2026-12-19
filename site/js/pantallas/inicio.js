@@ -49,7 +49,7 @@ export function hojaDatos(r, visibles, series) {
   const hoja = el("div", { class: "hoja-datos", role: "region", "aria-label": "Todos los datos" });
   hoja.innerHTML = `<button type="button" class="h-tirador" aria-expanded="false"><span class="asa"></span>
       <span class="h-titulo"><b>Todos los datos</b> <span>${visibles.length} · ${r.areas.length} áreas</span></span></button>
-    <div class="h-areas">${areas}
+    <div class="h-areas"><a class="h-area extra destacada" href="#/s/indicadores"><span class="h-forma">🏞️</span><span class="n">El país por áreas (el valle)</span><span></span><span class="cuenta">›</span></a>${areas}
       <a class="h-area extra" href="#/area/todos"><span class="h-forma"></span><span class="n">Todos en una lista</span><span></span><span class="cuenta">›</span></a>
       <a class="h-area extra" href="#/area/destacados"><span class="h-forma"></span><span class="n">Tus destacados ★</span><span></span><span class="cuenta">›</span></a>
       <a class="h-area extra" href="#/buscar"><span class="h-forma"></span><span class="n">Buscar en ~30.000 series oficiales</span><span></span><span class="cuenta">›</span></a></div>`;
