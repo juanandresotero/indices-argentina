@@ -188,16 +188,19 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
 .p-frenada { animation: frenada 3.2s linear infinite; } @keyframes frenada { 0%, 40% { opacity: 0; } 60%, 92% { opacity: .45; } 100% { opacity: 0; } }
 .p-rayo-nube { opacity: 0; animation: rayo-nube 3.4s infinite; } @keyframes rayo-nube { 0%, 70%, 78%, 100% { opacity: 0; } 72%, 76% { opacity: 1; } 74% { opacity: .3; } }
 .p-triangulo { animation: triangulo 1s steps(2, jump-none) infinite; } @keyframes triangulo { 50% { opacity: .55; } }
-.p-cartel { font: 800 12px var(--display); fill: #2b1d0e; stroke: none; } .p-cartel.bueno { fill: #0f4d2c; } .p-cartel.malo { fill: #7a2414; }
+.p-svg .p-cartel { font: 800 12.5px var(--display); fill: #ffffff; stroke: none; }
 .p-baliza { animation: baliza .5s steps(2, jump-none) infinite; } @keyframes baliza { 0% { fill: #ff5a3c; } 100% { fill: #ffd23c; } }
 .p-faros { animation: faros 1s ease-in-out infinite; } @keyframes faros { 50% { opacity: .15; } }
 .p-relampago { opacity: 0; animation: relampago 7s infinite; } @keyframes relampago { 0%, 91%, 95%, 100% { opacity: 0; } 92%, 94% { opacity: .35; } 93% { opacity: .05; } }
 .p-tornado { animation: tornado 2.6s ease-in-out infinite; } @keyframes tornado { 50% { transform: skewX(-6deg) translateX(6px); } }
 .p-pajaro { animation: pajaro 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes pajaro { 50% { transform: scaleY(.55) translateY(1px); } }
-@media (prefers-reduced-motion: reduce) { .p-lluvia, .p-relampago, .p-tornado, .p-pajaro, .p-auto, .p-baliza, .p-faros, .p-cabeceo, .p-humo-rueda, .p-frenada, .p-triangulo, .p-rayo-nube { animation: none; }
+@media (prefers-reduced-motion: reduce) { .p-lluvia, .p-relampago, .p-tornado, .p-pajaro, .p-auto, .p-baliza, .p-faros, .p-cabeceo, .p-humo-rueda, .p-frenada, .p-triangulo, .p-rayo-nube, .p-globo { animation: none; }
 .p-rayo-nube { opacity: 1; }
 .p-humo-rueda, .p-frenada { opacity: .5; } }
 .p-mini.oscuro { fill: #5b4a20; }
+.p-sol-nota { fill: #3d2f10; font: 800 9px var(--texto); letter-spacing: .06em; text-transform: uppercase; stroke: none; }
+.p-svg .p-nota.sol { fill: #3d2f10; stroke: none; }
+.p-globo { animation: globo 4s ease-in-out infinite; } @keyframes globo { 50% { transform: rotate(3deg) translateY(-3px); } }
 .p-rayos { animation: gira 60s linear infinite; }
 @keyframes gira { to { transform: rotate(360deg); } }
 .p-hoja { animation: cae 4s ease-in infinite; transform-box: fill-box; }
