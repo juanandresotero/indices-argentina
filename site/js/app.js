@@ -13,6 +13,7 @@ import { pantallaAjustes, pantallaPais, pantallaNovedades, pantallaBuscar, aplic
 import { pantallaIndicador } from "./pantallas/indicador.js";
 import { pantallaAlertas, senalesRojas } from "./pantallas/alertas.js";
 import { crearNavegacion } from "./navegacion.js";
+import { ponerNumerito } from "./avisos.js";
 import { entendimiento } from "./tarjetas.js";
 import { seisDelInicio } from "./pantallas/inicio.js";
 import { pantallaHoy } from "./pantallas/hoy.js";
@@ -96,6 +97,7 @@ async function render() {
   document.body.classList.toggle("es-inicio", ruta === "");
   marcarPestana(ruta, sub);
   const nuevos = novedades(datos).length;
+  ponerNumerito(nuevos);
   $("#insignia-novedades").hidden = !nuevos;
   $("#insignia-novedades").textContent = String(nuevos);
   contenedor.classList.remove("entra"); void contenedor.offsetWidth; contenedor.classList.add("entra");

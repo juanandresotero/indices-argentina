@@ -1,4 +1,5 @@
 /* Ajustes, Novedades y Buscar. */
+import { activarAvisos, desactivarAvisos, probarAviso } from "../avisos.js";
 import { climaDe, climaAutomatico, indicadoresDelClima, CLIMA_BASE, NIVELES, climaManual } from "../clima.js";
 import { el, poner, prefs, guardarPrefs, RANGOS, aviso, periodo } from "../util.js";
 import { filaMenu } from "./menus.js";
@@ -69,6 +70,17 @@ export function pantallaAjustes(contenedor, r, paisesDatos) {
           el("button", { type: "button", class: "suave", style: "align-self:flex-start;margin-top:8px", text: "volver a los de fábrica", onclick: () => cambiar((q) => { delete q.climaIndicadores; }) })),
       ]);
     })(),
+    grupo("Avisos", [
+      fila("Avisarme de muy buenas noticias", interruptor(p.avisos === true, async (v) => {
+        const q = prefs(); q.avisos = v; guardarPrefs(q);
+        aviso(v ? await activarAvisos() : "Avisos apagados");
+        if (!v) await desactivarAvisos();
+        redibujar();
+      }), "un récord bueno, o 3 o más datos nuevos que vinieron mejor"),
+      el("div", { class: "fila-ajuste" },
+        el("span", { class: "fa-texto" }, el("span", { class: "fm-sub", text: "Android decide cada cuánto revisa (más o menos una vez por día). En iPhone solo se ve al abrir la app." })),
+        el("button", { type: "button", class: "suave", text: "probar", onclick: async () => aviso(await probarAviso()) })),
+    ]),
     grupo("Tus datos principales", [
       fila("Lugares que se mueven solos", interruptor(p.dinamicos !== false, (v) => cambiar((q) => { q.dinamicos = v; })), "2 de los 6 muestran lo que se está moviendo fuerte"),
       el("div", { class: "fila-ajuste columna" },
