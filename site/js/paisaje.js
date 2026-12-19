@@ -27,17 +27,17 @@ export function disposicion(anchoDisp, altoDisp) {
     // Celu: alto fijo de 700 y el ancho acompaña la forma de la pantalla; todo se reparte de borde a borde
     const H = ALTO, W = Math.max(360, Math.round(H * aspecto)), x = (f) => Math.round(W * f), k = W / 390;
     return { modo: "movil", W, H, cieloAlto: 280, pajaros: [x(0.52), 214], sol: [x(0.17), 50, 9], cartel: x(0.2), nube: [x(0.72), 80, 1],
-      montes: [360, 384], colina: [x(0.83), 372, 432], plano: 506, almacen: [x(0.33), 540, 1.22], arboles: [x(0.43), 2],
+      montes: [360, 384], colina: [x(0.83), 372, 432], plano: 506, almacen: [x(0.05), 540, 1.15], arboles: [x(0.43), 2],
       // Casas con perspectiva, repartidas por todo el lado derecho: [x, base, tamaño] (lejos = más chica y más arriba)
       casas: [[x(0.66), 494, 0.8], [x(0.82), 462, 0.6], [x(0.89), 552, 1.12]], rotCasas: [x(0.66), 516],
-      balanza: [x(0.17), 462], camino: [688, 39 / W], gente: [x(0.056), 21 * k], rotPobreza: [x(0.036), 602], notaCorta: true };
+      balanza: [x(0.47), 462], camino: [688, 39 / W], gente: [x(0.056), 21 * k], rotPobreza: [x(0.036), 602], notaCorta: true };
   }
   // En la PC el dibujo es más bajo (540) para que al escalarlo los objetos se vean grandes, no perdidos en la pantalla
   const H = 540, W = Math.round(H * Math.min(aspecto, 3)), x = (f) => Math.round(W * f);
   return { modo: "ancho", W, H, cieloAlto: 250, pajaros: [x(0.42), 160], sol: [x(0.08), 50, 6], cartel: x(0.3), nube: [x(0.62), 70, 1],
-    montes: [292, 318], colina: [x(0.84), 284, 338], plano: 420, almacen: [x(0.84), 470, 1.3], arboles: [x(0.58), 4],
+    montes: [292, 318], colina: [x(0.84), 284, 338], plano: 420, almacen: [x(0.1), 474, 1.3], arboles: [x(0.58), 4],
     casas: [[x(0.42), 432, 1], [x(0.5), 404, 0.72], [x(0.58), 450, 1.1], [x(0.68), 410, 0.78], [x(0.77), 462, 1.3]], rotCasas: [x(0.61), 466],
-    balanza: [x(0.16), 372], camino: [522, 36 / W], gente: [x(0.05), 30], rotPobreza: [x(0.05) + 410, 498], notaCorta: false };
+    balanza: [x(0.86), 372], camino: [522, 36 / W], gente: [x(0.05), 30], rotPobreza: [x(0.05) + 410, 498], notaCorta: false };
 }
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -227,9 +227,9 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       <path d="M${x + 9} ${f1(gy - h + 21)} h14 M${x + 9} ${f1(gy - h + 25)} h14" stroke="${mezclar(col, "#000000", 0.2)}" stroke-width="2"/>
       <rect x="${x + 33}" y="${f1(gy - 20)}" width="13" height="20" fill="${mezclar(pared, "#5a3d22", 0.6)}"/>
       <g class="p-pizarra"><path d="M${f1(px + 2)} ${f1(gy)} L${f1(px + 9)} ${f1(py)} M${f1(px + 30)} ${f1(gy)} L${f1(px + 23)} ${f1(py)}" stroke="#7a5a3a" stroke-width="2"/>
-      <rect x="${f1(px)}" y="${f1(py - 6)}" width="33" height="36" rx="2" fill="#26302b" stroke="#7a5a3a" stroke-width="2"/>
-      <text x="${f1(px + 16.5)}" y="${f1(py + 1.5)}" text-anchor="middle" class="p-tiza-chica">inflación</text>
-      <text x="${f1(px + 16.5)}" y="${f1(py + 13)}" text-anchor="middle" class="p-tiza">${esc(inf.valor)}% ${inf.simbolo}</text>${barras}</g></g>`);
+      <rect x="${f1(px - 2)}" y="${f1(py - 6)}" width="40" height="36" rx="2" fill="#26302b" stroke="#7a5a3a" stroke-width="2"/>
+      <text x="${f1(px + 18)}" y="${f1(py + 1.5)}" text-anchor="middle" class="p-tiza-chica">inflación</text>
+      <text x="${f1(px + 18)}" y="${f1(py + 13)}" text-anchor="middle" class="p-tiza">${esc(inf.valor)}%${inf.simbolo}</text>${barras}</g></g>`);
   }
 
   // ---------- Barrio = salario real (ventanas prendidas = poder de compra) ----------
@@ -327,14 +327,6 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       <g class="p-triangulo"><path d="M${f1(ax)} ${f1(ay - 78)} L${f1(ax + 20)} ${f1(ay - 44)} L${f1(ax - 20)} ${f1(ay - 44)} Z" fill="#fff4d6" stroke="${rojo}" stroke-width="4" stroke-linejoin="round"/>
       ${texto(ax, ay - 50, String(d.rojas), "p-alertas", "middle")}</g>
       ${texto(ax, ay - 84, "ALERTAS", "p-mini", "middle")}`);
-  }
-
-  // ---------- Cartel al final del camino: lleva al valle de las áreas ----------
-  {
-    const sx = L.modo === "movil" ? W - 34 : W * 0.5, sy = camino(sx) - 12;
-    frente += enlace("#/s/indicadores", "El país por áreas", `<rect x="${f1(sx - 1.5)}" y="${f1(sy - 4)}" width="3" height="26" fill="#6b5136"/>
-      <path d="M${f1(sx - 30)} ${f1(sy - 22)} h52 l8 9 l-8 9 h-52 z" fill="${C.lila}" stroke="${mezclar(C.lila, "#000000", 0.3)}" stroke-width="1"/>
-      <text x="${f1(sx - 4)}" y="${f1(sy - 9.5)}" text-anchor="middle" class="p-cartel">por áreas ›</text>`);
   }
 
   // ---------- Chanchito alcancía = superávit: con superávit le entran monedas por la ranura; con déficit se le escapan ----------

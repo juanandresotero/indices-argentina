@@ -3,6 +3,7 @@ import { el, numero, prefs, RANGOS, css, periodo, recortar, poner } from "../uti
 import { registrarFavoritosBase, entendimiento, abrirMenu } from "../tarjetas.js";
 import { datoVisual, forma, trazo, colorTono } from "../formas.js";
 import { paisaje, disposicion } from "../paisaje.js";
+import { dibujarValleEn } from "../valle.js";
 import { senalesRojas } from "./alertas.js";
 import { lineaTiempo, mini } from "../graficos.js";
 import { calcularPulso, calcularNotas, textoPulso } from "../pulso.js";
@@ -36,7 +37,7 @@ const tonoNota = (n) => (n == null ? "quieto" : n >= 5.5 ? "bueno" : n <= 4.5 ? 
 
 
 /** Hoja de abajo con todos los datos, por área. Se sube tocándola o arrastrándola. */
-export function hojaDatos(r, visibles, series) {
+export function hojaDatos(r, visibles, series, conValle = false) {
   const areas = r.areas.map((a) => {
     const inds = visibles.filter((i) => i.area === a.id);
     if (!inds.length) return "";
@@ -49,12 +50,17 @@ export function hojaDatos(r, visibles, series) {
   const hoja = el("div", { class: "hoja-datos", role: "region", "aria-label": "Todos los datos" });
   hoja.innerHTML = `<button type="button" class="h-tirador" aria-expanded="false"><span class="asa"></span>
       <span class="h-titulo"><b>Todos los datos</b> <span>${visibles.length} · ${r.areas.length} áreas</span></span></button>
-    <div class="h-areas"><a class="h-area extra destacada" href="#/s/indicadores"><span class="h-forma">🏞️</span><span class="n">El país por áreas (el valle)</span><span></span><span class="cuenta">›</span></a>${areas}
+    ${conValle ? `<div class="h-valle" aria-label="El país por áreas"></div><nav class="h-accesos"><a href="#/area/todos">lista completa</a><a href="#/area/destacados">destacados ★</a><a href="#/buscar">buscar</a></nav>` : ""}
+    <div class="h-areas" ${conValle ? "hidden" : ""}>${areas}
       <a class="h-area extra" href="#/area/todos"><span class="h-forma"></span><span class="n">Todos en una lista</span><span></span><span class="cuenta">›</span></a>
       <a class="h-area extra" href="#/area/destacados"><span class="h-forma"></span><span class="n">Tus destacados ★</span><span></span><span class="cuenta">›</span></a>
       <a class="h-area extra" href="#/buscar"><span class="h-forma"></span><span class="n">Buscar en ~30.000 series oficiales</span><span></span><span class="cuenta">›</span></a></div>`;
   const boton = hoja.querySelector(".h-tirador");
-  const alternar = (abrir = !hoja.classList.contains("abierta")) => { hoja.classList.toggle("abierta", abrir); boton.setAttribute("aria-expanded", String(abrir)); };
+  const alternar = (abrir = !hoja.classList.contains("abierta")) => {
+    hoja.classList.toggle("abierta", abrir); boton.setAttribute("aria-expanded", String(abrir));
+    // Al abrirla, adentro está el valle de las áreas (se dibuja cuando ya tiene su tamaño)
+    if (abrir && conValle) setTimeout(() => dibujarValleEn(hoja.querySelector(".h-valle"), r), 420);
+  };
   boton.addEventListener("click", () => alternar());
   // Arrastrar hacia arriba o abajo
   let y0 = null;
@@ -120,7 +126,7 @@ export async function pantallaInicio(contenedor, r) {
   d.clima = climaDe(visibles);
   const caja = el("div", { class: "escena" });
   const marco = el("div", { class: "marco-escena" }, caja);
-  poner(contenedor, marco, hojaDatos(r, visibles, series));
+  poner(contenedor, marco, hojaDatos(r, visibles, series, true));
   dibujarEscena(caja, d);
   // Mantener apretado un dato del paisaje abre sus opciones (destacar, fijar, contador…)
   caja.querySelectorAll('a[href^="#/indicador/"]').forEach((a) => {
