@@ -91,6 +91,7 @@ function anotarRecorrido() {
 
 async function render() {
   anotarRecorrido();
+  document.body.classList.remove("hoja-abierta");
   document.querySelector(".burbuja")?.remove();
   const contenedor = $("#pantalla");
   const scrollAntes = window.scrollY;

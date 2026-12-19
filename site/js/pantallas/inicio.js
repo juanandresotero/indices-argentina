@@ -58,10 +58,15 @@ export function hojaDatos(r, visibles, series, conValle = false) {
   const boton = hoja.querySelector(".h-tirador");
   const alternar = (abrir = !hoja.classList.contains("abierta")) => {
     hoja.classList.toggle("abierta", abrir); boton.setAttribute("aria-expanded", String(abrir));
+    document.body.classList.toggle("hoja-abierta", abrir); // lo de atrás queda desenfocado
     // Al abrirla, adentro está el valle de las áreas (se dibuja cuando ya tiene su tamaño)
     if (abrir && conValle) setTimeout(() => dibujarValleEn(hoja.querySelector(".h-valle"), r), 420);
   };
   boton.addEventListener("click", () => alternar());
+  // Tocar afuera (el paisaje desenfocado) cierra la hoja
+  const velo = el("div", { class: "velo-hoja", "aria-hidden": "true" });
+  velo.addEventListener("click", () => alternar(false));
+  hoja.prepend(velo);
   // Arrastrar hacia arriba o abajo
   let y0 = null;
   boton.addEventListener("pointerdown", (e) => { y0 = e.clientY; });

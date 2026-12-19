@@ -1,5 +1,5 @@
 /* Alertas: zona roja (lo negativo), contradicciones (datos que se contradicen) y radar. */
-import { el, numero, periodo, cambio, css, poner } from "../util.js";
+import { el, numero, periodo, cambio, css, poner, prefs, guardarPrefs } from "../util.js";
 import { mini } from "../graficos.js";
 import { radar as cargarRadar } from "../datos.js";
 import { conGlosario } from "../glosario.js";
@@ -31,7 +31,7 @@ export async function pantallaAlertas(contenedor, r, sub = "roja") {
     subpestanas(sub, [["roja", "Zona roja", "#/alertas/roja"], ["cruces", "Contradicciones", "#/alertas/cruces"], ["radar", "Radar", "#/alertas/radar"]]));
   if (sub === "roja") zonaRoja(contenedor, r);
   else if (sub === "cruces") contradicciones(contenedor, r);
-  else await radar(contenedor);
+  else await radar(contenedor, r);
 }
 
 function zonaRoja(contenedor, r) {
@@ -64,10 +64,25 @@ function contradicciones(contenedor, r) {
     el("ul", { class: "reglas" }, (r.reglas_cruce || []).map((g) => el("li", { text: g.texto })))));
 }
 
-async function radar(contenedor) {
+async function radar(contenedor, r) {
   const rd = await cargarRadar();
-  if (!rd?.avisos?.length) { poner(contenedor, el("div", { class: "vacio", text: "El radar no encontró nada fuera de lo normal hoy." })); return; }
-  poner(contenedor, el("p", { class: "nota", text: `Vigila ${rd.revisadas} series oficiales y avisa solo si algo se sale de lo normal: récords de 5 años o más, o saltos muy fuera de lo habitual. Son detecciones automáticas, sin revisión humana.` }));
+  // Récords y rachas de los indicadores de la app: buenos y malos, ordenados por importancia
+  const filtro = prefs().radarFiltro || "ambos";
+  const marcas = (r.destacados || []).filter((d) => (d.tipo === "extremo" || d.tipo === "racha") && (d.tono === "bueno" || d.tono === "malo"))
+    .filter((d) => filtro === "ambos" || (filtro === "buenos" ? d.tono === "bueno" : d.tono === "malo"))
+    .sort((a, b) => b.peso - a.peso || (a.tipo === "extremo" ? -1 : 1));
+  const elegir = (v) => { const q = prefs(); q.radarFiltro = v; guardarPrefs(q); window.dispatchEvent(new Event("redibujar")); };
+  poner(contenedor,
+    el("div", { class: "segmentos radar-filtro" }, [["ambos", "Ambos"], ["buenos", "Buenos"], ["malos", "Malos"]].map(([v, t]) =>
+      el("button", { type: "button", class: v === filtro ? "activo" : "", text: t, onclick: () => elegir(v) }))),
+    el("section", { class: "bloque" }, el("h2", { text: "Récords y rachas de los indicadores" }),
+      marcas.length ? el("ul", { class: "marcas-radar" }, marcas.map((d) => el("li", { class: d.tono },
+        el("a", { href: `#/indicador/${d.indicador}` },
+          el("span", { class: "mr-icono", text: d.tono === "bueno" ? "↗" : "↘" }),
+          el("span", { class: "mr-texto" }, el("span", { class: "mr-tipo", text: `${d.tipo === "extremo" ? "récord" : "racha"} · ${d.tono === "bueno" ? "bueno" : "malo"}` }), d.texto)))))
+        : el("p", { class: "vacio", text: "Nada de este tipo por ahora." })));
+  if (filtro !== "ambos" || !rd?.avisos?.length) return; // las señales automáticas no saben si son buenas o malas: solo en "Ambos"
+  poner(contenedor, el("h2", { class: "separado", text: "Señales automáticas de otras series del Estado" }), el("p", { class: "nota", text: `Vigila ${rd.revisadas} series oficiales y avisa solo si algo se sale de lo normal: récords de 5 años o más, o saltos muy fuera de lo habitual. Son detecciones automáticas, sin revisión humana.` }));
   const caja = el("div", { class: "grilla-piedras" });
   for (const a of rd.avisos) {
     const lienzo = el("canvas", { "aria-hidden": "true" });
