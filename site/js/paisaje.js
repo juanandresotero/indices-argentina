@@ -26,18 +26,18 @@ export function disposicion(anchoDisp, altoDisp) {
   if (aspecto < 0.95) {
     // Celu: alto fijo de 700 y el ancho acompaña la forma de la pantalla; todo se reparte de borde a borde
     const H = ALTO, W = Math.max(360, Math.round(H * aspecto)), x = (f) => Math.round(W * f), k = W / 390;
-    return { modo: "movil", W, H, cieloAlto: 280, pajaros: [x(0.34), 200], sol: [x(0.17), 50, 9], balance: x(0.88), nube: [x(0.56), 72, 1],
+    return { modo: "movil", W, H, cieloAlto: 280, pajaros: [x(0.4), 196], sol: [x(0.17), 50, 9], cartel: x(0.2), nube: [x(0.7), 78, 1],
       montes: [360, 384], colina: [x(0.83), 372, 432], plano: 506, termo: [x(0.08), 184, 92], arboles: [x(0.43), 2],
       // Casas con perspectiva, repartidas por todo el lado derecho: [x, base, tamaño] (lejos = más chica y más arriba)
-      casas: [[x(0.5), 522, 0.85], [x(0.72), 482, 0.62], [x(0.86), 572, 1.05]], rotCasas: [x(0.42), 548], auto: x(0.84),
+      casas: [[x(0.48), 520, 0.85], [x(0.74), 484, 0.62], [x(0.83), 578, 1.25]], rotCasas: [x(0.585), 526],
       balanza: [x(0.2), 458], camino: [688, 39 / W], gente: [x(0.056), 21 * k], rotPobreza: [x(0.036), 602], notaCorta: true };
   }
   // En la PC el dibujo es más bajo (540) para que al escalarlo los objetos se vean grandes, no perdidos en la pantalla
   const H = 540, W = Math.round(H * Math.min(aspecto, 3)), x = (f) => Math.round(W * f);
-  return { modo: "ancho", W, H, cieloAlto: 250, pajaros: [x(0.3), 150], sol: [x(0.08), 50, 6], balance: x(0.9), nube: [x(0.5), 70, 1],
+  return { modo: "ancho", W, H, cieloAlto: 250, pajaros: [x(0.3), 150], sol: [x(0.08), 50, 6], cartel: x(0.3), nube: [x(0.62), 70, 1],
     montes: [292, 318], colina: [x(0.84), 284, 338], plano: 420, termo: [x(0.08), 160, 84], arboles: [x(0.58), 4],
-    casas: [[x(0.3), 432, 1], [x(0.4), 404, 0.72], [x(0.5), 448, 1.08], [x(0.64), 410, 0.78], [x(0.73), 458, 1.12]], rotCasas: [x(0.55), 472], auto: x(0.84),
-    balanza: [x(0.16), 372], camino: [522, 36 / W], gente: [x(0.05), 30], rotPobreza: [x(0.05) + 318, 498], notaCorta: false };
+    casas: [[x(0.34), 432, 1], [x(0.44), 404, 0.72], [x(0.53), 450, 1.1], [x(0.66), 410, 0.78], [x(0.76), 462, 1.3]], rotCasas: [x(0.585), 466],
+    balanza: [x(0.16), 372], camino: [522, 36 / W], gente: [x(0.05), 30], rotPobreza: [x(0.05) + 410, 498], notaCorta: false };
 }
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -79,7 +79,10 @@ export function coloresReales(puntaje, oscuro) {
 
 export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
   const [mx, myArriba, myAbajo = myArriba] = margen;
-  const k = d.claves, oscuro = esOscuro(), W = L.W, H = L.H;
+  const k = d.claves, W = L.W, H = L.H;
+  // En colores reales, el día y la noche los deciden los datos: bien = de día, mal = de noche. En colores de la app, el tema.
+  const oscuro = d.real ? (d.clima?.nivel ?? 2) >= 3 : esOscuro();
+  d.noche = oscuro;
   const nivel = d.clima?.nivel ?? 2; // 0 despejado … 5 tornado
   const R = d.real ? coloresReales([1, 0.78, 0.48, 0.32, 0.16, 0.04][nivel], oscuro) : null;
   const C = {
@@ -87,6 +90,10 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     bueno: css("--linea-bueno"), malo: css("--linea-malo"), neutro: css("--neutro"), lila: css("--pastel"),
     arena: css("--arena"), arenaSuave: css("--arena-suave"), cielo: css("--cielo"), cieloSuave: css("--cielo-suave"),
   };
+  // En colores reales el dibujo no depende del tema del teléfono: paredes, trazos y tintas según sea de día o de noche
+  if (d.real) Object.assign(C, oscuro
+    ? { fondo: "#111714", sup: "#d8d2c4", sup2: "#3a4038", tinta: "#eef3ec", tinta2: "#2c332e", bueno: "#5fb07c", malo: "#c45f49", lila: "#bba8f0", arena: "#e0b85a", arenaSuave: "#5a4c2c", cielo: "#8fc4ef", cieloSuave: "#2a4058" }
+    : { fondo: "#f3f1e8", sup: "#ffffff", sup2: "#e6e2d6", tinta: "#1f2a24", tinta2: "#4f5c54", bueno: "#1a6e42", malo: "#de7356", lila: "#6f55d6", arena: "#a8790a", arenaSuave: "#f5ebcc", cielo: "#2f7cc4", cieloSuave: "#dde9f6" });
   const luzVentana = oscuro ? "#ffd27a" : "#f2b84b";
   const montana = R ? R.lejos : [mezclar(C.lila, C.fondo, oscuro ? 0.55 : 0.35), mezclar(C.lila, C.fondo, 0.85)];
   const montana2 = R ? R.cerca : [mezclar(C.cielo, C.fondo, oscuro ? 0.6 : 0.45), mezclar(C.cielo, C.fondo, 0.9)];
@@ -166,14 +173,6 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
   }
 
   // ---------- Balance del período, arriba ----------
-  const bx0 = L.balance;
-  // Un botón, sin números: el detalle (cuántos mejoraron y empeoraron, y por qué el cielo está así) está adentro
-  atras += enlace("#/balance", "Balance: mejoras y caídas", `<circle cx="${bx0}" cy="44" r="21" fill="${C.sup}" stroke="${C.tinta2}" stroke-opacity=".4"/>
-    <path d="M${bx0 - 12} ${50} l9 -11 M${bx0 - 3} ${39} h-6 M${bx0 - 3} ${39} v6" stroke="${C.bueno}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M${bx0 + 3} ${38} l9 11 M${bx0 + 12} ${49} h-6 M${bx0 + 12} ${49} v-6" stroke="${C.malo}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    ${texto(bx0 - 6, 88, `↗${d.buenos}`, "p-cuenta bueno", "end")}${texto(bx0 + 6, 88, `↘${d.malos}`, "p-cuenta malo", "start")}
-    ${texto(bx0, 103, `balance · ${d.dias} días`, "p-mini", "middle")}`);
-
   // ---------- Nube = riesgo país, rayo = alertas ----------
   const rp = k.riesgo_pais;
   if (rp) {
@@ -226,6 +225,19 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
   medio += enlace("#/pulso", "Pulso del país", `<path d="M${t.xy.map((p) => p.map(f1).join(" ")).join(" L")}" stroke="${R && !oscuro ? "#ffffff" : C.fondo}" stroke-width="9" fill="none" stroke-linejoin="round" opacity="${R ? 0.65 : 0.5}"/>${t.svg}
     ${texto(hx - 16, hy + 20, `pulso del país · ${d.textoPulso}`, "p-chico", "end")}`);
   medio += `<circle cx="${hx}" cy="${hy}" r="9" fill="${C.lila}" opacity=".25"/><circle cx="${hx}" cy="${hy}" r="5" fill="${C.fondo}" stroke="${C.tinta}" stroke-width="2"/>${texto(hx, hy + 20, "hoy", "p-hoy", "middle")}`;
+
+  // ---------- Balance = cartel de madera en la colina: una flecha a "mejoraron", otra a "empeoraron" ----------
+  {
+    const cx = L.cartel, gy = suelo(cx) + 2, madera = "#b98a56", maderaOsc = "#7d5a35";
+    const tabla = (y, der, color, txt) => {
+      const x0 = der ? cx - 4 : cx - 54, x1 = der ? cx + 50 : cx + 4, punta = der ? `L${x1 + 8} ${y + 8} L${x1} ${y + 16}` : `L${x0 - 8} ${y + 8} L${x0} ${y + 16}`;
+      return `<path d="M${der ? x0 : x1} ${y} L${der ? x1 : x0} ${y} ${punta} L${der ? x0 : x1} ${y + 16} Z" fill="${madera}" stroke="${maderaOsc}" stroke-width="1.1" stroke-linejoin="round"/>
+        ${texto(der ? cx + 23 : cx - 25, y + 12.5, txt, `p-cartel ${color}`, "middle")}`;
+    };
+    medio += enlace("#/balance", "Balance: mejoras y caídas", `${sombra(cx, gy + 1, 10)}<rect x="${cx - 2.5}" y="${f1(gy - 62)}" width="5" height="62" fill="${maderaOsc}"/>
+      ${tabla(gy - 60, true, "bueno", `↗ ${d.buenos}`)}${tabla(gy - 40, false, "malo", `↘ ${d.malos}`)}
+      ${texto(cx, gy - 68, `balance · ${d.dias} días`, "p-mini", "middle")}`);
+  }
 
   // ---------- Termómetro = inflación mensual ----------
   const inf = k.inflacion_mensual;
@@ -323,21 +335,24 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       ${texto(L.rotPobreza[0], L.rotPobreza[1], "pobreza", "p-nombre")}${texto(L.rotPobreza[0], L.rotPobreza[1] + 17, `${pob.valor}% ${pob.simbolo} · ${hoy10} de cada 10 personas`, `p-valor ${pob.tono}`)}${texto(L.rotPobreza[0], L.rotPobreza[1] + 31, nota, "p-chico")}`);
   }
 
-  // ---------- Alertas = un auto con balizas que avanza por el carril hacia la gente ----------
+  // ---------- Alertas = un auto que frena y no llega a parar, encima de la gente; el número va en un triángulo de emergencia ----------
   if (d.rojas) {
-    const ax = L.auto, ay = camino(ax) + 7, rojo = C.malo, oscuroAuto = mezclar(C.malo, "#000000", 0.35);
-    frente += enlace("#/s/alertas", `Alertas: ${d.rojas}`, `<g class="p-auto">
-      <path d="M${f1(ax - 46)} ${f1(ay - 9)} L${f1(ax - 22)} ${f1(ay - 16)} L${f1(ax - 22)} ${f1(ay - 2)} Z" fill="#ffe7a3" opacity=".45" class="p-faros"/>
+    const ax = L.gente[0] + 10 * L.gente[1] + 34, ay = camino(ax) + 7, rojo = C.malo, oscuroAuto = mezclar(C.malo, "#000000", 0.35);
+    frente += enlace("#/s/alertas", `Alertas: ${d.rojas}`, `
+      <path d="M${f1(ax + 8)} ${f1(ay + 1)} l70 -4 M${f1(ax - 14)} ${f1(ay + 1)} l70 -4" stroke="#1c1c1c" stroke-width="2.4" opacity=".45" stroke-linecap="round" class="p-frenada"/>
+      <g class="p-auto"><g class="p-cabeceo" style="transform-origin:${f1(ax - 12)}px ${f1(ay)}px">
+      <path d="M${f1(ax - 50)} ${f1(ay - 10)} L${f1(ax - 22)} ${f1(ay - 16)} L${f1(ax - 22)} ${f1(ay - 2)} Z" fill="#ffe7a3" opacity=".5" class="p-faros"/>
       ${sombra(ax, ay + 1, 24)}
       <path d="M${f1(ax - 22)} ${f1(ay - 4)} v-9 q0 -4 4 -5 l7 -1 l6 -8 q2 -2 5 -2 h12 q3 0 5 3 l5 7 q6 1 6 5 v10 z" fill="${rojo}" stroke="${oscuroAuto}" stroke-width="1.1" stroke-linejoin="round"/>
-      <path d="M${f1(ax - 4)} ${f1(ay - 17)} l4 -6 h8 l4 6 z M${f1(ax + 14)} ${f1(ay - 17)} l-2 -6 h-1" fill="${oscuro ? "#9fc3e0" : "#d6ecf8"}" stroke="${oscuroAuto}" stroke-width=".8"/>
+      <path d="M${f1(ax - 4)} ${f1(ay - 17)} l4 -6 h8 l4 6 z" fill="${oscuro ? "#9fc3e0" : "#d6ecf8"}" stroke="${oscuroAuto}" stroke-width=".8"/>
       <circle cx="${f1(ax - 12)}" cy="${f1(ay - 3)}" r="4.6" fill="#2b2b2b"/><circle cx="${f1(ax + 14)}" cy="${f1(ay - 3)}" r="4.6" fill="#2b2b2b"/>
       <circle cx="${f1(ax - 12)}" cy="${f1(ay - 3)}" r="1.8" fill="#bbb"/><circle cx="${f1(ax + 14)}" cy="${f1(ay - 3)}" r="1.8" fill="#bbb"/>
       <rect x="${f1(ax - 22)}" y="${f1(ay - 12)}" width="3" height="3" rx="1" fill="#ffe7a3"/>
-      <rect x="${f1(ax + 1)}" y="${f1(ay - 27)}" width="8" height="4" rx="1.5" fill="#ff5a3c" class="p-baliza"/>
-      <path d="M${f1(ax + 30)} ${f1(ay - 12)} h10 M${f1(ax + 32)} ${f1(ay - 7)} h14 M${f1(ax + 30)} ${f1(ay - 2)} h8" stroke="${C.tinta2}" stroke-width="1.4" stroke-linecap="round" opacity=".6"/></g>
-      <circle cx="${f1(ax + 5)}" cy="${f1(ay - 46)}" r="14" fill="${css("--rojo-suave")}" stroke="${rojo}" stroke-width="2" class="p-late"/>
-      ${texto(ax + 5, ay - 41, String(d.rojas), "p-alertas", "middle")}${texto(ax + 5, ay - 64, "ALERTAS", "p-mini", "middle")}`);
+      <rect x="${f1(ax + 1)}" y="${f1(ay - 27)}" width="8" height="4" rx="1.5" fill="#ff5a3c" class="p-baliza"/></g>
+      <g fill="#cfcfcf" class="p-humo-rueda"><circle cx="${f1(ax + 20)}" cy="${f1(ay - 4)}" r="4"/><circle cx="${f1(ax + 27)}" cy="${f1(ay - 8)}" r="5"/><circle cx="${f1(ax + 35)}" cy="${f1(ay - 6)}" r="3.5"/></g></g>
+      <g class="p-triangulo"><path d="M${f1(ax)} ${f1(ay - 78)} L${f1(ax + 20)} ${f1(ay - 44)} L${f1(ax - 20)} ${f1(ay - 44)} Z" fill="#fff4d6" stroke="${rojo}" stroke-width="4" stroke-linejoin="round"/>
+      ${texto(ax, ay - 50, String(d.rojas), "p-alertas", "middle")}</g>
+      ${texto(ax, ay - 84, "ALERTAS", "p-mini", "middle")}`);
   }
 
   // ---------- Balanza = superávit (monedas del lado que pesa) ----------
@@ -359,7 +374,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
   }
 
   // El dibujo ocupa exactamente la pantalla: el margen extiende cielo y suelo hacia los bordes (sin depender de desbordes)
-  return `<svg class="p-svg" viewBox="${f1(-mx)} ${f1(-myArriba)} ${f1(W + 2 * mx)} ${f1(H + myArriba + myAbajo)}" width="${f1(W + 2 * mx)}" height="${f1(H + myArriba + myAbajo)}" role="img" aria-label="Paisaje: cómo viene el país"><defs>${defs}${defsExtra}</defs>${atras}${medio}${frente}${lluviaAdelante ? `<g pointer-events="none">${lluviaAdelante}</g>` : ""}</svg>`;
+  return `<svg class="p-svg ${d.real ? (oscuro ? "noche" : "dia") : ""}" viewBox="${f1(-mx)} ${f1(-myArriba)} ${f1(W + 2 * mx)} ${f1(H + myArriba + myAbajo)}" width="${f1(W + 2 * mx)}" height="${f1(H + myArriba + myAbajo)}" role="img" aria-label="Paisaje: cómo viene el país"><defs>${defs}${defsExtra}</defs>${atras}${medio}${frente}${lluviaAdelante ? `<g pointer-events="none">${lluviaAdelante}</g>` : ""}</svg>`;
 }
 
 /** Sol chico para el botón de navegación: 6 rayos, uno por dato clave, verdes o corales. */

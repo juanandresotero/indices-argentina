@@ -87,6 +87,8 @@ function dibujarEscena(caja, d) {
   caja.style.height = `${L.H + margen[1] + margen[2]}px`;
   caja.innerHTML = paisaje(d, L, margen);
   caja.style.zoom = String(escala);
+  document.body.classList.toggle("escena-noche", d.real && d.noche === true);
+  document.body.classList.toggle("escena-dia", d.real && d.noche === false);
   const hoja = document.querySelector(".hoja-datos");
   if (hoja && d.colorSuelo) hoja.style.setProperty("--color-suelo", d.colorSuelo);
   escenaActual = { caja, d };

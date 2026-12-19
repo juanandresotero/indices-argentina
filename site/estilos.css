@@ -173,15 +173,28 @@ body.es-inicio .barra #titulo { text-shadow: 0 1px 6px var(--halo-texto); }
 .p-cuenta { font: 800 17px var(--display); } .p-cuenta.bueno, .p-cuenta .bueno { fill: var(--bueno); } .p-cuenta.malo, .p-cuenta .malo { fill: var(--malo); }
 .p-late { animation: late 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .p-escala { fill: var(--tinta-2); font: 600 8.5px var(--texto); }
+/* Día o noche según los datos: los textos se adaptan al cielo (no al tema del teléfono) */
+.p-svg.dia { --tinta: #1f2a24; --tinta-2: #4f5c54; --bueno: #1a6e42; --malo: #b4472f; --halo-texto: rgba(255, 255, 255, .75); --pastel: #6f55d6; }
+.p-svg.noche { --tinta: #eef3ec; --tinta-2: #b4c2b9; --bueno: #8fd9a8; --malo: #f2a28f; --halo-texto: rgba(0, 0, 0, .6); --pastel: #bba8f0; }
+body.es-inicio.escena-dia .barra, body.escena-dia .hoja-datos { --tinta: #1f2a24; --tinta-2: #4f5c54; --halo-texto: rgba(255, 255, 255, .75); color: var(--tinta); }
+body.es-inicio.escena-noche .barra, body.escena-noche .hoja-datos { --tinta: #eef3ec; --tinta-2: #b4c2b9; --halo-texto: rgba(0, 0, 0, .6); color: var(--tinta); }
+body.es-inicio .barra .b-boton { color: var(--tinta); }
 /* Clima animado */
 .p-lluvia { animation: lluvia 1s linear infinite; } @keyframes lluvia { to { transform: translate(var(--dx, -5px), var(--dy, 28px)); } }
-.p-auto { animation: auto 2.8s ease-in-out infinite; } @keyframes auto { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-18px); } 52% { transform: translate(-18px, -1px); } }
+/* El auto avanza hacia la gente, frena de golpe (cabecea, humo en las ruedas) y vuelve a empezar */
+.p-auto { animation: auto 3.2s cubic-bezier(.3, .6, .4, 1) infinite; } @keyframes auto { 0% { transform: translateX(14px); opacity: 0; } 8% { opacity: 1; } 62%, 88% { transform: translateX(-20px); opacity: 1; } 100% { transform: translateX(-20px); opacity: 0; } }
+.p-cabeceo { animation: cabeceo 3.2s ease-in-out infinite; } @keyframes cabeceo { 0%, 50% { transform: rotate(0); } 60% { transform: rotate(-5deg); } 70% { transform: rotate(1.5deg); } 78%, 100% { transform: rotate(0); } }
+.p-humo-rueda { opacity: 0; animation: humo-rueda 3.2s ease-out infinite; } @keyframes humo-rueda { 0%, 45% { opacity: 0; transform: translateX(0); } 60% { opacity: .8; } 90%, 100% { opacity: 0; transform: translate(10px, -6px); } }
+.p-frenada { animation: frenada 3.2s linear infinite; } @keyframes frenada { 0%, 40% { opacity: 0; } 60%, 92% { opacity: .45; } 100% { opacity: 0; } }
+.p-triangulo { animation: triangulo 1s steps(2, jump-none) infinite; } @keyframes triangulo { 50% { opacity: .55; } }
+.p-cartel { font: 800 12px var(--display); fill: #2b1d0e; stroke: none; } .p-cartel.bueno { fill: #0f4d2c; } .p-cartel.malo { fill: #7a2414; }
 .p-baliza { animation: baliza .5s steps(2, jump-none) infinite; } @keyframes baliza { 0% { fill: #ff5a3c; } 100% { fill: #ffd23c; } }
 .p-faros { animation: faros 1s ease-in-out infinite; } @keyframes faros { 50% { opacity: .15; } }
 .p-relampago { opacity: 0; animation: relampago 7s infinite; } @keyframes relampago { 0%, 91%, 95%, 100% { opacity: 0; } 92%, 94% { opacity: .35; } 93% { opacity: .05; } }
 .p-tornado { animation: tornado 2.6s ease-in-out infinite; } @keyframes tornado { 50% { transform: skewX(-6deg) translateX(6px); } }
 .p-pajaro { animation: pajaro 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes pajaro { 50% { transform: scaleY(.55) translateY(1px); } }
-@media (prefers-reduced-motion: reduce) { .p-lluvia, .p-relampago, .p-tornado, .p-pajaro, .p-auto, .p-baliza, .p-faros { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .p-lluvia, .p-relampago, .p-tornado, .p-pajaro, .p-auto, .p-baliza, .p-faros, .p-cabeceo, .p-humo-rueda, .p-frenada, .p-triangulo { animation: none; }
+.p-humo-rueda, .p-frenada { opacity: .5; } }
 .p-mini.oscuro { fill: #5b4a20; }
 .p-rayos { animation: gira 60s linear infinite; }
 @keyframes gira { to { transform: rotate(360deg); } }
