@@ -163,5 +163,6 @@ export async function pantallaPulso(contenedor, r) {
 export async function pantallaBalance(contenedor, r) {
   const visibles = r.indicadores.filter((i) => !i.solo_comparacion);
   const series = await todasLasSeries(visibles);
-  poner(contenedor, contadores(visibles, series));
+  poner(contenedor, el("p", { class: "frase-grande", text: `${climaDe(visibles, series, prefs().diasContador || 30).texto[0].toUpperCase()}${climaDe(visibles, series, prefs().diasContador || 30).texto.slice(1)}. Es lo que pinta el cielo del inicio: celeste si mejoran más de los que empeoran, gris si al revés.` }),
+    contadores(visibles, series));
 }

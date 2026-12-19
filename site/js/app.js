@@ -55,7 +55,7 @@ function ubicacion(ruta, sub) {
     gobiernos: ["Por gobierno", "Análisis", "#/s/analisis"],
     nota: ["Nota en datos", "Análisis", "#/s/analisis"],
     pulso: ["Pulso del país", "Inicio", "#/"],
-    balance: ["Mejoras y caídas", "Inicio", "#/"],
+    balance: ["Balance", "Inicio", "#/"],
     futuro: [SUB.futuro[sub] || "Futuro", "Futuro", "#/s/futuro"],
     serie: ["Serie oficial", "Buscar", "#/buscar"],
     buscar: ["Buscar", "Inicio", "#/"],
@@ -124,7 +124,14 @@ async function render() {
   if (mismaRuta) window.scrollTo(0, scrollAntes); else window.scrollTo(0, 0);
 }
 
+/** Al abrir la app (no al recargar) siempre se entra al inicio; solo el link del resumen compartido abre directo. */
+function entrarAlInicio() {
+  const recarga = performance.getEntriesByType("navigation")[0]?.type === "reload";
+  if (!recarga && !["", "#", "#/", "#/hoy"].includes(location.hash)) history.replaceState(null, "", "#/");
+}
+
 async function iniciar() {
+  entrarAlInicio();
   Chart.defaults.font.family = '"Instrument Sans", "Segoe UI", sans-serif';
   aplicarTema();
   $("#volver").append(icono("volver"));

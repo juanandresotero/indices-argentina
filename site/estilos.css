@@ -147,6 +147,9 @@ details.mas > summary::after { content: " ›"; }
    Se diseña en 390 × 560 y se escala con zoom para entrar entera en cualquier pantalla.
    ===================================================================== */
 body.es-inicio .pantalla { padding: 0 16px; max-width: none; }
+/* El inicio es fijo: no se scrollea (solo se mueve la hoja de datos cuando se abre) */
+html:has(body.es-inicio), body.es-inicio { overflow: hidden; overscroll-behavior: none; height: 100%; }
+body.es-inicio { position: fixed; inset: 0; width: 100%; }
 /* En el inicio la barra de arriba es transparente: el cielo pasa por detrás */
 body.es-inicio .barra { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none !important; }
 body.es-inicio .barra #titulo { text-shadow: 0 1px 6px var(--halo-texto); }
