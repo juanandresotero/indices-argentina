@@ -23,11 +23,11 @@ export function disposicion(anchoDisp, altoDisp) {
   const aspecto = anchoDisp / Math.max(altoDisp, 1);
   if (aspecto < 0.95) {
     return { modo: "movil", W: ANCHO, H: ALTO, cieloAlto: 300, pajaros: [168, 186], sol: [78, 78, 15], balance: 222, nube: [300, 132, 1],
-      montes: [364, 396], colina: [262, 372, 446], termo: [26, 168], casas: 88, nCasas: 3, arboles: 226, nArboles: 2, camino: [600, 0.12], gente: [22, 21], balanza: [318, 486] };
+      montes: [388, 418], colina: [286, 402, 470], termo: [26, 178], casas: 74, nCasas: 3, separacion: 1.18, arboles: 244, nArboles: 2, camino: [628, 0.12], gente: [22, 21], balanza: [322, 512] };
   }
   const H = 640, W = Math.round(H * aspecto), x = (f) => Math.round(W * f);
   return { modo: "ancho", W, H, cieloAlto: 290, pajaros: [x(0.36), 150], sol: [x(0.15), 70, 13], balance: x(0.5), nube: [x(0.74), 118, 1.12],
-    montes: [332, 364], colina: [x(0.66), 330, 420], termo: [x(0.05), 180], casas: x(0.17), nCasas: 5, arboles: x(0.42), nArboles: 4, camino: [560, 60 / W], gente: [x(0.1), 30], balanza: [x(0.86), 420] };
+    montes: [350, 382], colina: [x(0.66), 350, 440], termo: [x(0.05), 190], casas: x(0.17), nCasas: 5, separacion: 1.35, arboles: x(0.42), nArboles: 4, camino: [570, 60 / W], gente: [x(0.1), 30], balanza: [x(0.86), 436] };
 }
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const f1 = (n) => n.toFixed(1);
@@ -48,31 +48,64 @@ function mezclar(a, b, t) {
 }
 const esOscuro = () => { const n = parseInt(css("--fondo").slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) < 100; };
 
+/**
+ * Colores "reales": cielo, montañas, pasto y tierra. El cielo va de celeste despejado (los datos de la semana
+ * vienen bien) a gris cubierto (vienen mal). De noche, de azul estrellado a gris nublado.
+ */
+function coloresReales(puntaje, oscuro) {
+  const p = Math.max(0, Math.min(1, puntaje));
+  if (oscuro) return {
+    cieloArriba: mezclar("#24282e", "#0b1d3a", p), cieloAbajo: mezclar("#454b53", "#2a4a72", p),
+    lejos: ["#3c4556", "#2b3342"], cerca: ["#2f4038", "#26332d"], suelo: ["#44522f", "#2f3a22"], camino: ["#5e4f39", "#4a3e2d"], estrellas: p,
+  };
+  const gris = 1 - p;
+  return {
+    cieloArriba: mezclar("#3d9be0", "#8d98a3", gris), cieloAbajo: mezclar("#cbe9fb", "#d4d8dc", gris),
+    lejos: [mezclar("#7f95b6", "#8f97a2", gris * 0.6), mezclar("#b4c3d8", "#b9bec5", gris * 0.6)], cerca: [mezclar("#6f9a83", "#7f8f86", gris * 0.5), mezclar("#9cbfa6", "#a3ada6", gris * 0.5)],
+    suelo: [mezclar("#a8bb6c", "#9aa48a", gris * 0.45), mezclar("#7d9450", "#76806a", gris * 0.45)], camino: ["#d3b98d", "#b89a6c"], estrellas: 0,
+  };
+}
+
 export function paisaje(d, L = disposicion(ANCHO, ALTO)) {
   const k = d.claves, oscuro = esOscuro(), W = L.W, H = L.H;
+  const R = d.real ? coloresReales(d.clima?.puntaje ?? 0.5, oscuro) : null;
   const C = {
     fondo: css("--fondo"), sup: css("--superficie"), sup2: css("--superficie-2"), tinta: css("--tinta"), tinta2: css("--tinta-2"),
     bueno: css("--linea-bueno"), malo: css("--linea-malo"), neutro: css("--neutro"), lila: css("--pastel"),
     arena: css("--arena"), arenaSuave: css("--arena-suave"), cielo: css("--cielo"), cieloSuave: css("--cielo-suave"),
   };
   const luzVentana = oscuro ? "#ffd27a" : "#f2b84b";
-  const defs = `<linearGradient id="p-montana" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mezclar(C.lila, C.fondo, oscuro ? 0.55 : 0.35)}"/><stop offset="1" stop-color="${mezclar(C.lila, C.fondo, 0.85)}"/></linearGradient>
-    <linearGradient id="p-montana2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mezclar(C.cielo, C.fondo, oscuro ? 0.6 : 0.45)}"/><stop offset="1" stop-color="${mezclar(C.cielo, C.fondo, 0.9)}"/></linearGradient>
-    <linearGradient id="p-suelo" gradientUnits="userSpaceOnUse" x1="0" y1="360" x2="0" y2="${H}"><stop offset="0" stop-color="${mezclar(C.sup2, C.arenaSuave, 0.35)}"/><stop offset=".55" stop-color="${C.sup2}"/><stop offset="1" stop-color="${C.fondo}"/></linearGradient>
+  const montana = R ? R.lejos : [mezclar(C.lila, C.fondo, oscuro ? 0.55 : 0.35), mezclar(C.lila, C.fondo, 0.85)];
+  const montana2 = R ? R.cerca : [mezclar(C.cielo, C.fondo, oscuro ? 0.6 : 0.45), mezclar(C.cielo, C.fondo, 0.9)];
+  const sueloC = R ? [R.suelo[0], R.suelo[1], mezclar(R.suelo[1], C.fondo, 0.6)] : [mezclar(C.sup2, C.arenaSuave, 0.35), C.sup2, C.fondo];
+  const defs = `<linearGradient id="p-cielo-real" gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="${L.montes[0] + 40}"><stop offset="0" stop-color="${R ? R.cieloArriba : C.fondo}"/><stop offset="1" stop-color="${R ? R.cieloAbajo : C.fondo}"/></linearGradient>
+    <linearGradient id="p-montana" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${montana[0]}"/><stop offset="1" stop-color="${montana[1]}"/></linearGradient>
+    <linearGradient id="p-montana2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${montana2[0]}"/><stop offset="1" stop-color="${montana2[1]}"/></linearGradient>
+    <linearGradient id="p-suelo" gradientUnits="userSpaceOnUse" x1="0" y1="${L.colina[1] - 20}" x2="0" y2="${H + 60}"><stop offset="0" stop-color="${sueloC[0]}"/><stop offset=".5" stop-color="${sueloC[1]}"/><stop offset="1" stop-color="${sueloC[2]}"/></linearGradient>
     <linearGradient id="p-futuro" gradientUnits="userSpaceOnUse" x1="${L.colina[0]}" y1="0" x2="${W + 330}" y2="0"><stop offset="0" stop-color="${C.lila}" stop-opacity=".55"/><stop offset="1" stop-color="${C.lila}" stop-opacity="0"/></linearGradient>
     <radialGradient id="p-halo"><stop offset="0" stop-color="${C.arenaSuave}" stop-opacity=".9"/><stop offset="1" stop-color="${C.arenaSuave}" stop-opacity="0"/></radialGradient>
     <radialGradient id="p-sol" cx=".38" cy=".35"><stop offset="0" stop-color="#fff6d8"/><stop offset=".6" stop-color="${mezclar(C.arenaSuave, C.arena, 0.35)}"/><stop offset="1" stop-color="${mezclar(C.arenaSuave, C.arena, 0.7)}"/></radialGradient>
     <linearGradient id="p-nube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${oscuro ? mezclar(C.sup2, "#ffffff", 0.12) : "#ffffff"}"/><stop offset="1" stop-color="${mezclar(C.sup2, C.tinta2, 0.25)}"/></linearGradient>
     <linearGradient id="p-vidrio" x1="0" x2="1"><stop offset="0" stop-color="${C.sup}" stop-opacity=".95"/><stop offset=".5" stop-color="${C.sup}" stop-opacity=".7"/><stop offset="1" stop-color="${C.sup2}" stop-opacity=".95"/></linearGradient>
-    <linearGradient id="p-camino" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mezclar(C.arenaSuave, C.sup2, 0.3)}"/><stop offset="1" stop-color="${mezclar(C.arenaSuave, C.fondo, 0.4)}"/></linearGradient>`;
+    <linearGradient id="p-camino" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${R ? R.camino[0] : mezclar(C.arenaSuave, C.sup2, 0.3)}"/><stop offset="1" stop-color="${R ? R.camino[1] : mezclar(C.arenaSuave, C.fondo, 0.4)}"/></linearGradient>`;
   let atras = "", medio = "", frente = "";
 
-  // ---------- Cielo: estrellas de noche, nubecitas de día; pájaros ----------
-  if (oscuro) {
+  // ---------- Cielo: en colores reales, celeste o gris según cómo vienen los datos ----------
+  if (R) atras += `<rect x="-900" y="-400" width="${W + 1800}" height="${L.montes[0] + 460}" fill="url(#p-cielo-real)"/>`;
+  if (oscuro && (!R || R.estrellas > 0.15)) {
     let semilla = 7; const azar = () => ((semilla = (semilla * 9301 + 49297) % 233280) / 233280);
-    for (let i = 0; i < Math.round(38 * W / ANCHO); i++) atras += `<circle cx="${f1(azar() * W)}" cy="${f1(azar() * L.cieloAlto)}" r="${f1(0.5 + azar() * 1.1)}" fill="#fff" opacity="${f1(0.25 + azar() * 0.5)}"/>`;
+    for (let i = 0; i < Math.round(38 * (R ? R.estrellas : 1) * W / ANCHO); i++) atras += `<circle cx="${f1(azar() * W)}" cy="${f1(azar() * L.cieloAlto)}" r="${f1(0.5 + azar() * 1.1)}" fill="#fff" opacity="${f1(0.25 + azar() * 0.5)}"/>`;
   } else {
     atras += `<g fill="#fff" opacity=".75"><ellipse cx="40" cy="250" rx="34" ry="9"/><ellipse cx="62" cy="244" rx="20" ry="9"/><ellipse cx="350" cy="276" rx="30" ry="8"/></g>`;
+  }
+  // Cuanto peor vienen los datos, más nubes grises tapan el cielo
+  if (R && d.clima) {
+    const cubierto = Math.max(0, Math.min(1, (0.62 - d.clima.puntaje) / 0.5)), cantidad = Math.round(cubierto * 6 * Math.max(1, W / ANCHO));
+    const grisNube = oscuro ? "#5a616b" : "#9aa3ad";
+    for (let i = 0; i < cantidad; i++) {
+      const nx = ((i * 0.37 + 0.11) % 1) * W, ny = 40 + ((i * 53) % 150), sz = 0.7 + ((i * 29) % 10) / 14;
+      atras += `<g fill="${grisNube}" opacity="${f1(0.35 + cubierto * 0.4)}"><ellipse cx="${f1(nx)}" cy="${f1(ny)}" rx="${f1(46 * sz)}" ry="${f1(13 * sz)}"/><ellipse cx="${f1(nx - 16 * sz)}" cy="${f1(ny - 8 * sz)}" rx="${f1(22 * sz)}" ry="${f1(14 * sz)}"/><ellipse cx="${f1(nx + 14 * sz)}" cy="${f1(ny - 10 * sz)}" rx="${f1(26 * sz)}" ry="${f1(16 * sz)}"/></g>`;
+    }
   }
   atras += `<g transform="translate(${L.pajaros[0] - 168} ${L.pajaros[1] - 186})" fill="none" stroke="${C.tinta2}" stroke-width="1.4" stroke-linecap="round" opacity=".55"><path d="M168 186 q5 -5 10 0 q5 -5 10 0"/><path d="M196 172 q4 -4 8 0 q4 -4 8 0"/><path d="M150 206 q3 -3 6 0 q3 -3 6 0"/></g>`;
 
@@ -95,7 +128,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO)) {
   const bx0 = L.balance;
   atras += enlace("#/balance", "Mejoras y caídas", `${texto(bx0, 26, `EN ${d.dias} DÍAS`, "p-mini", "middle")}
     ${texto(bx0 - 8, 46, `↗ ${d.buenos}`, "p-cuenta bueno", "end")}${texto(bx0 + 8, 46, `↘ ${d.malos}`, "p-cuenta malo", "start")}
-    ${texto(bx0, 60, "mejoraron · empeoraron", "p-chico", "middle")}`);
+    ${texto(bx0, 60, "mejoraron · empeoraron", "p-chico", "middle")}${d.real && d.clima ? texto(bx0, 76, d.clima.texto, "p-chico", "middle") : ""}`);
 
   // ---------- Nube = riesgo país, rayo = alertas ----------
   const rp = k.riesgo_pais;
@@ -153,7 +186,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO)) {
     <path d="M${hx} ${hy} L${W + 330} ${hy - 60}" stroke="${C.lila}" stroke-width="2" stroke-dasharray="3 5" fill="none"/>
     <path d="M${hx} ${hy} L${W + 330} ${hy - 130}" stroke="${C.lila}" stroke-width="1" stroke-dasharray="2 6" fill="none" opacity=".6"/>
     ${texto(hx + 40, hy - 52, "futuro ✦", "p-futuro")}${texto(hx + 40, hy - 38, "lo que se espera ›", "p-chico")}`);
-  medio += enlace("#/pulso", "Pulso del país", `<path d="M${t.xy.map((p) => p.map(f1).join(" ")).join(" L")}" stroke="${C.fondo}" stroke-width="9" fill="none" stroke-linejoin="round" opacity=".5"/>${t.svg}
+  medio += enlace("#/pulso", "Pulso del país", `<path d="M${t.xy.map((p) => p.map(f1).join(" ")).join(" L")}" stroke="${R && !oscuro ? "#ffffff" : C.fondo}" stroke-width="9" fill="none" stroke-linejoin="round" opacity="${R ? 0.65 : 0.5}"/>${t.svg}
     ${texto(10, yAbajo + 26, `pulso del país · ${d.textoPulso}`, "p-chico")}`);
   medio += `<circle cx="${hx}" cy="${hy}" r="9" fill="${C.lila}" opacity=".25"/><circle cx="${hx}" cy="${hy}" r="5" fill="${C.fondo}" stroke="${C.tinta}" stroke-width="2"/>${texto(hx, hy + 20, "hoy", "p-hoy", "middle")}`;
 
@@ -181,7 +214,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO)) {
     const c0 = L.casas;
     const modelos = [[0, 38, 30, mezclar(C.arenaSuave, C.sup, 0.3), "#c97b5a"], [40, 46, 40, C.sup, mezclar(C.lila, C.tinta2, 0.3)], [84, 34, 28, mezclar(C.cieloSuave, C.sup, 0.3), "#8a6f5a"],
       [122, 42, 34, mezclar(C.lila, C.sup, 0.75), "#b5695a"], [168, 36, 46, mezclar(C.arenaSuave, C.sup, 0.6), mezclar(C.cielo, C.tinta2, 0.35)]];
-    const casas = modelos.slice(0, L.nCasas).map(([dx, ...resto]) => [c0 + dx, ...resto]);
+    const casas = modelos.slice(0, L.nCasas).map(([dx, ...resto]) => [c0 + dx * L.separacion, ...resto]);
     let n = 0, dibujo = "";
     for (const [x, w, h, pared, techo] of casas) {
       const gy = suelo(x + w / 2) + 3, techoH = w * 0.42;
@@ -199,8 +232,8 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO)) {
           <path d="M${f1(vx + 4.5)} ${f1(vy)} v9 M${f1(vx)} ${f1(vy + 4.5)} h9" stroke="${C.tinta2}" stroke-width=".6"/>`;
       }
     }
-    medio += enlace(`#/indicador/${sal.id}`, "Salario real", `${dibujo}${rotulo(c0, suelo(c0 + 42) - 104, "salario real", sal)}
-      ${texto(c0, suelo(c0 + 42) - 70, `luz en ${prendidas} de ${ventanas} ventanas`, "p-chico")}`);
+    medio += enlace(`#/indicador/${sal.id}`, "Salario real", `${dibujo}${rotulo(c0, suelo(c0 + 42) - 108, "salario real", sal)}
+      ${texto(c0, suelo(c0 + 42) - 74, `luz en ${prendidas} de ${ventanas} ventanas`, "p-chico")}`);
   }
 
   // ---------- Árboles = actividad (otoñales y perdiendo hojas si cae) ----------

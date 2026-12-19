@@ -151,6 +151,10 @@ body.es-inicio .pantalla { padding-bottom: 0; max-width: none; }
 .escena { position: relative; flex: none; }
 /* Paisaje: textos y zonas tocables */
 .p-svg { display: block; overflow: visible; }
+.p-svg text { paint-order: stroke; stroke: var(--halo-texto, transparent); stroke-width: 3px; stroke-linejoin: round; }
+:root { --halo-texto: rgba(255, 255, 255, .7); }
+:root[data-theme="dark"] { --halo-texto: rgba(0, 0, 0, .55); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --halo-texto: rgba(0, 0, 0, .55); } }
 .p-svg .p-zona { cursor: pointer; } .p-svg .p-zona:hover { filter: brightness(1.08); }
 .p-nombre { fill: var(--tinta-2); font: 700 9.5px var(--texto); letter-spacing: .06em; text-transform: uppercase; }
 .p-valor { fill: var(--tinta); font: 800 14px var(--display); } .p-valor.bueno { fill: var(--bueno); } .p-valor.malo { fill: var(--malo); }

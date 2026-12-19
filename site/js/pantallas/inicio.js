@@ -97,6 +97,14 @@ export async function pantallaInicio(contenedor, r) {
   d.claves = Object.fromEntries(["inflacion_mensual", "riesgo_pais", "pobreza", "salario_real", "emae", "resultado_financiero"]
     .map((id) => visibles.find((i) => i.id === id)).filter(Boolean).map((ind) => [ind.id, datoVisual(ind, series[ind.id] || [])]));
   d.notaNum = n;
+  // Clima del cielo: de los datos que se movieron en la última semana, qué parte mejoró (si se movieron muy pocos, 30 días)
+  d.real = prefs().colores !== "app";
+  let semana = clasificar(visibles, series, 7), diasClima = 7;
+  if (semana.bueno.length + semana.malo.length < 4) { semana = g; diasClima = dias; }
+  const movidos = semana.bueno.length + semana.malo.length;
+  const puntaje = movidos ? semana.bueno.length / movidos : 0.5;
+  const estado = puntaje >= 0.65 ? "despejado" : puntaje >= 0.5 ? "algo nublado" : puntaje >= 0.35 ? "nublado" : "tormentoso";
+  d.clima = { puntaje, texto: `cielo ${estado}: en ${diasClima} días mejoraron ${semana.bueno.length} de ${movidos}` };
   const caja = el("div", { class: "escena" });
   const marco = el("div", { class: "marco-escena" }, caja);
   poner(contenedor, marco, hojaDatos(r, visibles, series));
