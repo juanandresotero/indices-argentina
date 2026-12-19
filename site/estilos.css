@@ -275,6 +275,8 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
   background: var(--color-suelo, var(--superficie)); border-radius: 50% 50% 0 0 / 34px 34px 0 0; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .08);
   translate: 0 calc(100% - 92px - env(safe-area-inset-bottom)); transition: translate .4s cubic-bezier(.2, .8, .2, 1); display: flex; flex-direction: column; }
 .hoja-datos.abierta { translate: 0 0; }
+.hoja-datos { will-change: translate; transition: translate .42s cubic-bezier(.22, .9, .3, 1) !important; }
+.hoja-datos.arrastrando { transition: none !important; }
 .h-tirador { border: 0; background: none; cursor: pointer; padding: 10px 20px 8px; touch-action: none; }
 .h-tirador .asa { margin: 0 auto 10px; }
 .h-titulo { display: block; text-align: center; } .h-titulo b { font-family: var(--display); font-size: 1.05rem; } .h-titulo span { font-size: .74rem; color: var(--tinta-2); }
@@ -285,18 +287,13 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
   translate: 0 calc(100% - 90px - env(safe-area-inset-bottom)); }
 .hoja-datos.con-valle.abierta { translate: 0 0; pointer-events: auto; }
 .hoja-datos.con-valle .asa { display: none; }
-.h-piedra { position: relative; z-index: 3; flex: none; height: 112px; pointer-events: auto; filter: drop-shadow(0 -6px 12px rgba(0, 0, 0, .25)); transition: height .4s cubic-bezier(.2, .8, .2, 1); }
-.hoja-datos.con-valle.abierta .h-piedra { height: 168px; }
+.h-piedra { position: relative; z-index: 3; flex: none; height: 168px; pointer-events: auto; filter: drop-shadow(0 -6px 12px rgba(0, 0, 0, .25)); }
 .hoja-datos.con-valle .h-tirador { position: absolute; left: 0; right: 0; top: 0; height: 92px; padding: 0; display: block; }
 .piedra { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hoja-datos.con-valle .h-titulo { position: absolute; left: 0; right: 0; top: 36px; text-align: center; line-height: 1.15; }
 .hoja-datos.con-valle .h-titulo b { font-size: 1.1rem; color: #eee8dc; letter-spacing: .02em; text-shadow: 0 -1px 0 rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .2); }
 .hoja-datos.con-valle .h-titulo span { color: rgba(238, 232, 220, .72); text-shadow: 0 -1px 0 rgba(0, 0, 0, .5); }
-.h-flecha-piedra { position: absolute; left: 50%; top: 20px; translate: -50% 0; width: 22px; height: 10px; fill: none; stroke: rgba(238, 232, 220, .8); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
-  transition: rotate .35s; animation: empujar 2.4s ease-in-out infinite; }
-.hoja-datos.con-valle.abierta .h-flecha-piedra { rotate: 180deg; animation: none; }
-@keyframes empujar { 50% { translate: -50% -3px; } }
-@media (max-width: 520px) { .hoja-datos.con-valle:not(.abierta) .h-titulo { left: 136px; text-align: left; } .hoja-datos.con-valle:not(.abierta) .h-flecha-piedra { left: 210px; } }
+@media (max-width: 520px) { .hoja-datos.con-valle:not(.abierta) .h-titulo { left: 136px; text-align: left; } }
 .hoja-datos.con-valle .h-valle { flex: 1; min-height: 0; margin-top: -24px; position: relative; z-index: 1; }
 .hoja-datos.con-valle .h-valle .escena { animation: aparecer-valle .5s ease both; } @keyframes aparecer-valle { from { opacity: 0; } }
 .hoja-datos.con-valle .h-accesos { position: absolute; left: 0; right: 0; top: 86px; padding: 0 16px; gap: 10px; opacity: 0; transition: opacity .3s .15s; }
@@ -325,8 +322,8 @@ body.hoja-abierta .rueda-periodo { visibility: hidden; pointer-events: none; }
 .rueda-estrias { position: absolute; right: 2px; top: 4px; bottom: 4px; width: 12px; border-radius: 6px;
   background: repeating-linear-gradient(rgba(0, 0, 0, .5) 0 2px, rgba(255, 255, 255, .1) 2px 3px, transparent 3px 9px), linear-gradient(90deg, #4a4640, #625d55, #4a4640);
   box-shadow: inset 0 0 3px rgba(0, 0, 0, .6); transition: background-position .25s; }
-.marco-escena { transition: filter .35s ease; }
-body.hoja-abierta .marco-escena { filter: blur(6px) brightness(.7); }
+.marco-escena { transition: filter .2s ease; }
+body.hoja-abierta .marco-escena { filter: blur(6px) brightness(.7); transition: filter .25s ease .38s; }
 .velo-hoja { position: fixed; left: 0; right: 0; top: -100vh; height: 100vh; display: none; }
 body.hoja-abierta .velo-hoja { display: block; }
 .h-valle { flex: 1; min-height: 0; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; }

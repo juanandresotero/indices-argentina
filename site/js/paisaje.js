@@ -161,8 +161,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
           <line x1="${dx}" y1="${dy}" x2="${f1(dx + 19 * Math.cos(a))}" y2="${f1(dy - 19 * Math.sin(a))}" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
           <circle cx="${f1(dx + 19 * Math.cos(a))}" cy="${f1(dy - 19 * Math.sin(a))}" r="2.6" fill="#ff5a3c"/><circle cx="${dx}" cy="${dy}" r="3.4" fill="#ffffff"/>`;
       })()}
-      <path d="M${f1(cx - 44)} ${f1(cy + 30)} h88 v33 q0 7 -7 7 h-74 q-7 0 -7 -7 z" fill="#20262c" stroke="${mezclar(C.arena, "#ffffff", 0.15)}" stroke-width="2"/>
-      <text x="${f1(cx)}" y="${f1(cy + 64)}" text-anchor="middle" class="p-visor-v">${esc(rp.variacion)}</text>
+      <path d="M${f1(cx - 40)} ${f1(cy + 30)} h80 v24 q0 7 -7 7 h-66 q-7 0 -7 -7 z" fill="#20262c" stroke="${mezclar(C.arena, "#ffffff", 0.15)}" stroke-width="2"/>
       <text x="${f1(cx)}" y="${f1(cy + 40)}" text-anchor="middle" class="p-visor-n">RIESGO PAÍS</text>
       <text x="${f1(cx)}" y="${f1(cy + 54)}" text-anchor="middle" class="p-visor ${rp.tono}">${esc(valorDe(rp))}</text>`);
   }
@@ -279,8 +278,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     const cw = 84, poste = rx - 6;
     const cartel = `<rect x="${f1(poste - 1.5)}" y="${f1(ry - 22)}" width="3" height="62" fill="#7a5a3a"/><rect x="${f1(poste)}" y="${f1(ry - 22)}" width="${cw + 8}" height="3" fill="#7a5a3a"/>
       <path d="M${f1(rx + 8)} ${f1(ry - 19)} v5 M${f1(rx + cw - 8)} ${f1(ry - 19)} v5" stroke="#5b5048" stroke-width="1"/>
-      <rect x="${f1(rx)}" y="${f1(ry - 14)}" width="${cw}" height="43" rx="3" fill="#ffffff" stroke="${C.tinta2}" stroke-width=".8"/>
-      <text x="${f1(rx + cw / 2)}" y="${f1(ry + 24)}" text-anchor="middle" class="p-chico-claro">${esc(sal.variacion)}</text>
+      <rect x="${f1(rx)}" y="${f1(ry - 14)}" width="${cw}" height="34" rx="3" fill="#ffffff" stroke="${C.tinta2}" stroke-width=".8"/>
       <rect x="${f1(rx)}" y="${f1(ry - 14)}" width="${cw}" height="11" rx="3" fill="#3a3340"/><rect x="${f1(rx)}" y="${f1(ry - 7)}" width="${cw}" height="4" fill="#3a3340"/>
       <text x="${f1(rx + cw / 2)}" y="${f1(ry - 6)}" text-anchor="middle" class="p-cartel-n">SALARIO REAL</text>
       <text x="${f1(rx + cw / 2)}" y="${f1(ry + 13)}" text-anchor="middle" class="p-cartel-v" fill="${tonoSobreClaro(sal.tono)}">${esc(valorDe(sal))}</text>`;
@@ -307,12 +305,11 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       if (act.tono === "malo") dibujo += [[16, 26], [-20, 34], [26, 40]].map(([dx, dy], j) => `<path d="M${f1(x + dx * s)} ${f1(cy + dy * s)} q3 -3 6 0 q-3 3 -6 0" fill="${base}" class="p-hoja" style="animation-delay:-${j}s"/>`).join("");
     }
     const xs = [a0, a0 + 24, a0 + 58, a0 + 86].slice(0, L.arboles[1]), xi = xs[0], xd = xs.at(-1), mid = (xi + xd) / 2;
-    const copaY = (x) => suelo(x) + 3 - 34 * crece - 14 * crece - 18 * crece, tw = 104, th = 40, ty = Math.min(copaY(xi), copaY(xd)) - th - 14;
+    const copaY = (x) => suelo(x) + 3 - 34 * crece - 14 * crece - 18 * crece, tw = 96, th = 30, ty = Math.min(copaY(xi), copaY(xd)) - th - 14;
     const tela = `<path d="M${f1(xi)} ${f1(copaY(xi))} Q${f1((xi + mid - tw / 2) / 2)} ${f1(ty)} ${f1(mid - tw / 2)} ${f1(ty + 2)} M${f1(xd)} ${f1(copaY(xd))} Q${f1((xd + mid + tw / 2) / 2)} ${f1(ty)} ${f1(mid + tw / 2)} ${f1(ty + 2)}" stroke="${C.tinta2}" stroke-width=".9" fill="none"/>
       <g class="p-tela"><path d="M${f1(mid - tw / 2)} ${f1(ty)} q${tw / 2} 5 ${tw} 0 v${th} q${-tw / 4} -4 ${-tw / 2} 0 t${-tw / 2} 0 z" fill="#fff4dc" stroke="#cdb98d"/>
       <text x="${f1(mid)}" y="${f1(ty + 12)}" text-anchor="middle" class="p-tela-n">ACTIVIDAD</text>
-      <text x="${f1(mid)}" y="${f1(ty + 25)}" text-anchor="middle" class="p-tela-v" fill="${tonoSobreClaro(act.tono)}">${esc(valorDe(act))}</text>
-      <text x="${f1(mid)}" y="${f1(ty + 35)}" text-anchor="middle" class="p-chico-claro">${esc(act.variacion)}</text></g>`;
+      <text x="${f1(mid)}" y="${f1(ty + 25)}" text-anchor="middle" class="p-tela-v" fill="${tonoSobreClaro(act.tono)}">${esc(valorDe(act))}</text></g>`;
     medio += enlace(`#/indicador/${act.id}`, "Actividad económica", `${dibujo}${tela}`);
   }
 
@@ -346,7 +343,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     const pancarta = `${[m1, m2].map((cx) => `<line x1="${f1(cx + 3)}" y1="${f1(mano(cx))}" x2="${f1(cx + 3)}" y2="${f1(pyA + 4)}" stroke="#7a5a3a" stroke-width="2"/>`).join("")}
       <path d="M${f1(px)} ${f1(pyA)} q${f1(pw / 2)} 4 ${f1(pw)} 0 v${ph} q${f1(-pw / 2)} 5 ${f1(-pw)} 0 z" fill="#fff4dc" stroke="#cdb98d"/>
       <text x="${f1(px + pw / 2)}" y="${f1(pyA + 14)}" text-anchor="middle" class="p-pancarta"><tspan fill="#3a3340">POBREZA</tspan><tspan dx="8" fill="${tonoSobreClaro(pob.tono)}">${esc(`${pob.valor}% ${pob.simbolo}`)}</tspan></text>
-      <text x="${f1(px + pw / 2)}" y="${f1(pyA + 26)}" text-anchor="middle" class="p-pancarta-2">${hoy10} de cada 10 personas · ${esc(pob.variacion)}</text>
+      <text x="${f1(px + pw / 2)}" y="${f1(pyA + 26)}" text-anchor="middle" class="p-pancarta-2">${hoy10} de cada 10 personas</text>
       <text x="${f1(px + pw / 2)}" y="${f1(pyA + 37)}" text-anchor="middle" class="p-pancarta-3">${esc(notaCorta)}</text>`;
     frente += enlace(`#/indicador/${pob.id}`, "Pobreza", `<rect x="${L.gente[0] - 14}" y="${f1(pyA)}" width="${10 * L.gente[1] + 10}" height="${f1(camino(L.gente[0]) - pyA + 10)}" fill="transparent"/>${gente}${pancarta}`);
   }
@@ -400,8 +397,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     const pintado = `<path id="p-lomo" d="M${f1(x - 18)} ${f1(base - 26)} Q${f1(x + 4)} ${f1(base - 42)} ${f1(x + 26)} ${f1(base - 26)}" fill="none"/>
       <text class="p-lomo" fill="${mezclar(rosa, "#3a1020", 0.7)}"><textPath href="#p-lomo" startOffset="50%" text-anchor="middle">SUPERÁVIT</textPath></text>
       <text x="${f1(x + 5)}" y="${f1(base - 13)}" text-anchor="middle" class="p-panza" fill="${tonoSobreClaro(sup.tono)}">${esc(valorDe(sup))}</text>`;
-    const etiqueta = `<text x="${f1(x)}" y="${f1(base + 18)}" text-anchor="middle" class="p-chico-fondo">${esc(sup.variacion)}</text>`;
-    frente += enlace(`#/indicador/${sup.id}`, "Superávit", `${chancho}${pintado}${monedas}${etiqueta}`);
+    frente += enlace(`#/indicador/${sup.id}`, "Superávit", `${chancho}${pintado}${monedas}`);
   }
 
 
