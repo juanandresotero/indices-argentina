@@ -406,6 +406,11 @@ body.escena-dia .h-accesos a { background: rgba(255, 255, 255, .55); border-colo
 .p-chico-fondo { fill: var(--tinta-2); font: 700 7.5px var(--texto); }
 .p-sol-mov { font: 900 9px var(--display); letter-spacing: .02em; }
 .p-arco { fill: var(--tinta-2); font: 800 8.5px var(--texto); letter-spacing: .22em; }
+/* el riesgo país pintado en la nube */
+.p-arco-nube { font: 800 7.5px var(--texto); letter-spacing: .26em; }
+.p-nube-v { font: 900 19px var(--display); letter-spacing: -.02em; } .p-nube-u { font: 800 7px var(--texto); letter-spacing: .06em; }
+.p-nube-c { font: 800 7.5px var(--texto); }
+.p-svg text:is(.p-nube-v, .p-nube-c, .p-arco-nube) { stroke: rgba(20, 26, 34, .35); stroke-width: 1.2px; } /* sombra fina, no el halo grueso de los otros textos */
 .p-visor-n { fill: #9aa3ad; font: 800 6.5px var(--texto); letter-spacing: .18em; }
 .p-visor { font: 900 12px var(--display); fill: #ffffff; } .p-visor.bueno { fill: #9fe3b4; } .p-visor.malo { fill: #ffb4a0; }
 .p-cartel-n { fill: #ffffff; font: 800 6.5px var(--texto); letter-spacing: .16em; }
@@ -642,7 +647,7 @@ ul.enlaces, .reglas { padding-left: 18px; font-size: .86rem; }
 /* Balance (mejoras y caídas) */
 .titular-portada { padding: 6px 0; margin-top: 10px; }
 .antetitulo { margin: 0; font-size: .84rem; color: var(--tinta-2); }
-.dias-elegir { display: inline-flex; gap: 2px; }
+.dias-elegir { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 10px; }
 .dias-elegir button { border: 0; background: none; cursor: pointer; padding: 2px 7px; border-radius: 99px; color: var(--tinta-2); font-weight: 700; }
 .dias-elegir button.elegido { background: var(--pastel); color: var(--sobre-pastel); }
 .titular { font-family: var(--display); font-size: 1.9rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; margin: 8px 0 12px; }

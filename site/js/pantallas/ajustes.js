@@ -110,7 +110,7 @@ export function pantallaAjustes(contenedor, r, paisesDatos) {
     ]),
     grupo("Datos", [
       fila("Período de los gráficos", segmentos(RANGOS.map((x) => [x.id, x.id]), p.rango || "1A", (v) => cambiar((q) => { q.rango = v; }))),
-      fila("Contador de mejoras", segmentos([[7, "7 d"], [30, "30 d"], [90, "90 d"], [365, "1 año"]], p.diasContador || 30, (v) => cambiar((q) => { q.diasContador = v; }))),
+      fila("Contador de mejoras", segmentos([[7, "7 d"], [30, "30 d"], [90, "90 d"], [365, "1 año"], [1095, "3 años"], ["gob", "gestión"]], p.diasContador || 30, (v) => cambiar((q) => { q.diasContador = v; }))),
       filaMenu("#/nota", "nota", "Pesos de la nota", "cuánto cuenta cada indicador"),
       filaMenu("#/pais", "pais", "País", paisesDatos?.paises[localStorage.getItem("indices-pais") || "ARG"] || "Argentina"),
     ]),

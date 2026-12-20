@@ -157,20 +157,21 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       return `<path d="M${f1(bx)} ${f1(by)} l-9 22 h9 l-11 28 l26 -36 h-11 l9 -16 z" fill="#ffe27a" stroke="#fff3b0" stroke-width="1" class="p-rayo-nube" style="animation-delay:${demora}s"/>`; }).join("") : "";
     atras += enlace(`#/indicador/${rp.id}`, "Riesgo país", `${rayos}<g transform="translate(0 6)" fill="#000" opacity=".12">${nube}</g>
       <g fill="url(#p-nube)">${nube}</g><g fill="${C.tinta2}" opacity="${f1(oscura)}">${nube}</g>
-      ${(() => { // dial oscuro: arco de color (cuánto riesgo contra su máximo) y aguja blanca bien visible
-        const max = Math.max(...rp.todos.map((p) => p[1]), rp.valorNum) * 1.05, fr = Math.min(1, rp.valorNum / max), a = Math.PI * (1 - fr);
-        const dx = cx, dy = cy + 10, R = 17, arco = `M${f1(dx - R)} ${f1(dy)} A${R} ${R} 0 0 1 ${f1(dx + R)} ${f1(dy)}`;
-        const marcas = [0, 0.25, 0.5, 0.75, 1].map((f) => { const b = Math.PI * (1 - f); return `<line x1="${f1(dx + 21 * Math.cos(b))}" y1="${f1(dy - 21 * Math.sin(b))}" x2="${f1(dx + 24 * Math.cos(b))}" y2="${f1(dy - 24 * Math.sin(b))}" stroke="#9aa3ad" stroke-width="1.2"/>`; }).join("");
-        return `<circle cx="${dx}" cy="${cy + 4}" r="28" fill="#20262c" stroke="${mezclar(C.arena, "#ffffff", 0.15)}" stroke-width="3"/>${marcas}
-          <path d="${arco}" fill="none" stroke="#3c444c" stroke-width="6" stroke-linecap="round"/>
-          <path d="${arco}" fill="none" stroke="${colorTono(rp.tono)}" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${f1(fr * 100)} 100"/>
-          <line x1="${dx}" y1="${dy}" x2="${f1(dx + 19 * Math.cos(a))}" y2="${f1(dy - 19 * Math.sin(a))}" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="${f1(dx + 19 * Math.cos(a))}" cy="${f1(dy - 19 * Math.sin(a))}" r="2.6" fill="#ff5a3c"/><circle cx="${dx}" cy="${dy}" r="3.4" fill="#ffffff"/>`;
-      })()}
-      <path d="M${f1(cx - 40)} ${f1(cy + 30)} h80 v${d.plazo ? 33 : 24} q0 7 -7 7 h-66 q-7 0 -7 -7 z" fill="#20262c" stroke="${mezclar(C.arena, "#ffffff", 0.15)}" stroke-width="2"/>
-      ${d.plazo ? `<text x="${f1(cx)}" y="${f1(cy + 64)}" text-anchor="middle" class="p-visor-v">hoy ${esc(valorDe(rp))}</text>` : ""}
-      <text x="${f1(cx)}" y="${f1(cy + 40)}" text-anchor="middle" class="p-visor-n">RIESGO PAÍS</text>
-      <text x="${f1(cx)}" y="${f1(cy + 54)}" text-anchor="middle" class="p-visor ${rp.tono}">${esc(grande(d, rp))}</text>`);
+      ${(() => { // el dato va pintado EN la nube (no en un aparato pegado): el nombre curvado por el borde de arriba, como
+        // "NOTA DE GESTIÓN" en el sol; el número en la panza; y abajo una fila de copitos que se oscurecen según cuánto
+        // riesgo hay contra el máximo de la serie (la nube misma hace de medidor)
+        const max = Math.max(...rp.todos.map((p) => p[1]), rp.valorNum) * 1.05, fr = Math.min(1, rp.valorNum / max);
+        const tormenta = oscura > 0.4, tinta = tormenta ? "#ffffff" : "#25303c", suave = tormenta ? "rgba(255,255,255,.78)" : "rgba(37,48,60,.7)";
+        const mx = cx + 8 * s; // la nube pesa más a la derecha: ahí está su centro a la vista
+        const R = 40 * s, arco = `M${f1(mx - R)} ${f1(cy + 8 * s)} A${f1(R)} ${f1(R * 0.8)} 0 0 1 ${f1(mx + R)} ${f1(cy + 8 * s)}`;
+        const copos = Array.from({ length: 9 }, (_, i) => { const f = i / 8, x = mx - 30 * s + 60 * s * f, y = cy + 30 * s - Math.sin(Math.PI * f) * 3 * s, lleno = f <= fr + 0.001;
+          return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1((lleno ? 3 : 2.5) * s)}" fill="${lleno ? colorTono(rp.tono) : (tormenta ? "rgba(255,255,255,.3)" : "rgba(37,48,60,.15)")}" ${lleno ? `stroke="#ffffff" stroke-opacity=".85" stroke-width=".7"` : ""}/>`; }).join("");
+        return `<path id="p-arco-nube" d="${arco}" fill="none"/>
+          <text class="p-arco-nube" fill="${suave}"><textPath href="#p-arco-nube" startOffset="50%" text-anchor="middle">RIESGO PAÍS</textPath></text>
+          <text x="${f1(mx)}" y="${f1(cy + 11 * s)}" text-anchor="middle" class="p-nube-v" fill="${tinta}">${esc(rp.valor)}<tspan class="p-nube-u" dx="3">puntos</tspan></text>
+          <text x="${f1(mx)}" y="${f1(cy + 21 * s)}" text-anchor="middle" class="p-nube-c" fill="${tormenta ? (rp.tono === "malo" ? "#ffd2c4" : "#d4f6dd") : tonoSobreClaro(rp.tono)}">${esc(`${rp.simbolo} ${rp.variacion}`)}</text>
+          ${copos}`;
+      })()}`);
   }
 
   // ---------- Montañas al fondo (decorado, sin datos) ----------

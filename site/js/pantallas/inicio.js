@@ -7,6 +7,7 @@ import { dibujarValleEn } from "../valle.js";
 import { icono } from "../iconos.js";
 import { ruedaPeriodo } from "../rueda.js";
 import { soltarPerro } from "../perro.js";
+import { ritmar, mover } from "../ritmo.js";
 import { piedraImg, lajaSVG, rocaComoFoto, ASOMA } from "../piedra.js";
 import { senalesRojas } from "./alertas.js";
 import { lineaTiempo, mini } from "../graficos.js";
@@ -79,13 +80,14 @@ export function hojaDatos(r, visibles, series, conValle = false, noche = false) 
   const dibujarValle = () => {
     if (!conValle || valleListo || !hoja.isConnected) return;
     dibujarValleEn(caja, r, [30, 0]); valleListo = true;
-    if (!hoja.classList.contains("abierta")) moverDibujo(caja, false);
+    if (!hoja.classList.contains("abierta")) mover(caja, false);
+    cuandoLibre(() => ritmar(caja), 2500); // sus animaciones, al ritmo de 24 cuadros por segundo
   };
   const roca = hoja.querySelector(".roca-solapa");
   // Lo que se prepara de antemano va en pedazos, cada uno cuando el teléfono está libre: todo junto era una tarea de
   // más de un segundo (medido en un procesador de celular) en la que un toque no respondía
   if (conValle) {
-    const pasos = [() => dibujarValle(), () => cerradaEn(), () => rocaComoFoto(roca, noche), () => animacionesDe(escenaInicio())];
+    const pasos = [() => dibujarValle(), () => cerradaEn(), () => rocaComoFoto(roca, noche)];
     const siguiente = () => { const paso = pasos.shift(); if (!paso || !hoja.isConnected) return; paso(); cuandoLibre(siguiente, 1500); };
     cuandoLibre(siguiente, 1500);
   }
@@ -98,16 +100,11 @@ export function hojaDatos(r, visibles, series, conValle = false, noche = false) 
   // Se pausan las animaciones directamente: hacerlo con clases de CSS obligaba al teléfono a recalcular
   // los dos dibujos enteros en cada toque (medido: hasta 0,4 s de congelamiento en un procesador de celular).
   let finMovimiento = null;
-  const aquietar = () => { clearTimeout(finMovimiento); moverDibujo(escenaInicio(), false); moverDibujo(caja, false); };
-  // Se reanuda un rato después de que la hoja llegó (no en el mismo instante: eso se notaba como un tirón al final),
-  // y después, con el teléfono libre, se vuelve a anotar qué animaciones hay (pueden haber cambiado)
+  const aquietar = () => { clearTimeout(finMovimiento); mover(escenaInicio(), false); mover(caja, false); };
+  // Se reanuda un rato después de que la hoja llegó (no en el mismo instante: eso se notaba como un tirón al final)
   const reanudar = () => {
     clearTimeout(finMovimiento);
-    finMovimiento = setTimeout(() => {
-      const visible = hoja.classList.contains("abierta") ? caja : escenaInicio();
-      moverDibujo(visible, true);
-      cuandoLibre(() => { if (!quietos.has(visible?.querySelector?.("svg"))) animacionesDe(visible, true); }, 2500);
-    }, 640);
+    finMovimiento = setTimeout(() => mover(hoja.classList.contains("abierta") ? caja : escenaInicio(), true), 640);
   };
   let ultimoPolvo = 0;
   // El polvo se arma un instante después: primero arranca la hoja, que es lo que tiene que responder al dedo
@@ -180,30 +177,6 @@ window.addEventListener("resize", () => { if (hojaViva?.hoja.isConnected) hojaVi
 
 const cuandoLibre = (f, tope = 1500) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: tope }) : setTimeout(f, Math.min(tope, 700)));
 
-// Las animaciones de cada dibujo, anotadas una sola vez. Buscarlas es lo caro (obliga al teléfono a recalcular estilos:
-// medido, 16 a 31 ms en un procesador de celular, contra 1 a 5 ms de pausarlas), así que no se buscan en cada toque.
-// Se anotan contra el dibujo en sí: si se redibuja (otro tamaño, otro plazo), la lista vieja se descarta sola.
-// Solo se anotan las que se repiten para siempre y están andando (las de una sola vez, al reanudarlas, volverían a
-// empezar), y no las de adentro del perrito y el gato (aparecen y desaparecen con cada pose; son chiquitas y pueden seguir).
-const anotadas = new WeakMap(), quietos = new WeakSet();
-function animacionesDe(raiz, deNuevo = false) {
-  const dibujo = raiz?.querySelector?.("svg");
-  if (!dibujo) return [];
-  if (deNuevo || !anotadas.has(dibujo)) anotadas.set(dibujo, raiz.getAnimations({ subtree: true }).filter((a) =>
-    a.playState === "running" && a.effect?.getComputedTiming().iterations === Infinity && !a.effect.target?.closest?.(".perro-pose, .gato-pose")));
-  return anotadas.get(dibujo);
-}
-
-/** Deja quietas (o vuelve a mover) las animaciones de un dibujo, sin tocar sus estilos. La app lleva la cuenta de qué
-    dibujo está quieto: preguntárselo a cada animación obligaba al teléfono a recalcular estilos en pleno toque. */
-function moverDibujo(raiz, mover) {
-  const dibujo = raiz?.querySelector?.("svg");
-  if (!dibujo || quietos.has(dibujo) === !mover) return; // ya está como se pide
-  const lista = animacionesDe(raiz);
-  if (mover) quietos.delete(dibujo); else quietos.add(dibujo);
-  for (const a of lista) { if (mover) a.play(); else a.pause(); }
-}
-
 // Después de tocar o soltar la hoja, por un instante no se aceptan clics: si no, el mismo toque
 // "atraviesa" la hoja que se está yendo y abre lo que quedó detrás (por ejemplo, el riesgo país).
 let sinClicsHasta = 0;
@@ -251,17 +224,19 @@ window.addEventListener("resize", () => escenaActual?.caja.isConnected && dibuja
 // Reposo: a los 30 s sin que nadie toque, el dibujo que se ve queda quieto (todas sus animaciones, también el perrito):
 // con todo andando, el paisaje tenía ocupado casi todo el procesador del teléfono. Al tocar, vuelve a moverse al instante.
 const REPOSO_MS = 30000;
-let enReposo = null, relojReposo = null, vigilando = false;
+let enReposo = null, dormido = null, relojReposo = null, vigilando = false;
 const dibujoVisible = () => document.querySelector(".hoja-datos.abierta .h-valle") || document.querySelector(".marco-escena");
 function dormir() {
   const dibujo = dibujoVisible();
   if (!dibujo?.isConnected || document.hidden) return;
-  enReposo = dibujo.getAnimations({ subtree: true }).filter((a) => a.playState === "running");
+  mover(dibujo, false); dormido = dibujo; // el ambiente (que marca el reloj de ritmo.js)
+  enReposo = dibujo.getAnimations({ subtree: true }).filter((a) => a.playState === "running"); // y lo demás: perrito, gato
   for (const a of enReposo) a.pause();
 }
 function despertar() {
   clearTimeout(relojReposo);
   if (enReposo) { for (const a of enReposo) if (a.playState === "paused") a.play(); enReposo = null; }
+  if (dormido) { if (dormido.isConnected) mover(dormido, true); dormido = null; }
   if (document.querySelector(".marco-escena")) relojReposo = setTimeout(dormir, REPOSO_MS);
 }
 function vigilarReposo() {
@@ -296,6 +271,7 @@ function dibujarEscena(caja, d) {
   caja.style.height = `${L.H + margen[1] + margen[2]}px`;
   caja.innerHTML = paisaje(d, L, margen);
   soltarPerro(caja, L, margen, d); // el perrito que recorre todo el paisaje
+  cuandoLibre(() => ritmar(caja), 2500); // las animaciones del paisaje, al ritmo de 24 cuadros por segundo (ver ritmo.js)
   caja.style.zoom = String(escala);
   document.body.classList.toggle("escena-noche", d.real && d.noche === true);
   document.body.classList.toggle("escena-dia", d.real && d.noche === false);

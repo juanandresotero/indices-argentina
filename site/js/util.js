@@ -1,7 +1,7 @@
 /* Herramientas comunes: armar nodos, formatear, preferencias guardadas en el dispositivo. */
 
 /** Versión de la app (va junto con la de sw.js). Se ve en Ajustes → App. */
-export const VERSION = "v79";
+export const VERSION = "v80";
 export const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 export const GOBIERNOS = [
   { id: "macri", nombre: "Macri", desde: "2015-12-10", hasta: "2019-12-10" },
