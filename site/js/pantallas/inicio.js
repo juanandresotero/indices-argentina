@@ -248,6 +248,31 @@ window.addEventListener("popstate", () => { volvioAtras = Date.now(); });
 let escenaActual = null;
 window.addEventListener("resize", () => escenaActual?.caja.isConnected && dibujarEscena(escenaActual.caja, escenaActual.d));
 
+// Reposo: a los 30 s sin que nadie toque, el dibujo que se ve queda quieto (todas sus animaciones, también el perrito):
+// con todo andando, el paisaje tenía ocupado casi todo el procesador del teléfono. Al tocar, vuelve a moverse al instante.
+const REPOSO_MS = 30000;
+let enReposo = null, relojReposo = null, vigilando = false;
+const dibujoVisible = () => document.querySelector(".hoja-datos.abierta .h-valle") || document.querySelector(".marco-escena");
+function dormir() {
+  const dibujo = dibujoVisible();
+  if (!dibujo?.isConnected || document.hidden) return;
+  enReposo = dibujo.getAnimations({ subtree: true }).filter((a) => a.playState === "running");
+  for (const a of enReposo) a.pause();
+}
+function despertar() {
+  clearTimeout(relojReposo);
+  if (enReposo) { for (const a of enReposo) if (a.playState === "paused") a.play(); enReposo = null; }
+  if (document.querySelector(".marco-escena")) relojReposo = setTimeout(dormir, REPOSO_MS);
+}
+function vigilarReposo() {
+  if (!vigilando) {
+    vigilando = true;
+    for (const tipo of ["pointerdown", "keydown", "wheel", "touchstart"]) document.addEventListener(tipo, despertar, { passive: true, capture: true });
+  }
+  enReposo = null;
+  despertar();
+}
+
 /** Arma el paisaje según la forma de la pantalla (vertical en el celu, a lo ancho en la PC) y lo escala para que entre sin scroll. */
 function dibujarEscena(caja, d) {
   const marco = caja.parentElement;
@@ -324,6 +349,7 @@ export async function pantallaInicio(contenedor, r) {
   const hoja = hojaDatos(r, visibles, series, true, noche);
   poner(contenedor, marco, hoja, ruedaPeriodo(noche));
   dibujarEscena(caja, d);
+  vigilarReposo();
   // Si se vuelve "para atrás" y la solapa había quedado abierta, se la encuentra abierta (no desde cero)
   let quedoAbierta = false;
   try { quedoAbierta = sessionStorage.getItem("hoja-abierta") === "1"; } catch { /* sin almacenamiento */ }
