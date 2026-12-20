@@ -23,7 +23,7 @@ function disposicion(anchoDisp, altoDisp) {
   const aspecto = anchoDisp / Math.max(altoDisp, 1);
   if (aspecto < 0.95) {
     const H = 700, W = Math.max(360, Math.round(H * aspecto)), x = (f) => W * f;
-    return { W, H, modo: "movil", e: 1.15, horizonte: 300, montes: [262, 292], cieloAlto: 230, pajaros: [x(0.45), 200],
+    return { W, H, modo: "movil", e: 1.28, horizonte: 300, montes: [262, 292], cieloAlto: 230, pajaros: [x(0.45), 200],
       rio: [[0.6, 296], [0.64, 360], [0.6, 430], [0.68, 505], [0.78, 590], [0.86, 720]].map(([f, y]) => [x(f), y]), anchoRio: [8, 200],
       globo: [x(0.2), 108], barrilete: [x(0.8), 92], chico: [x(0.9), 486], gobierno: [x(0.2), 392], loma: [x(0.2), 396, x(0.26)],
       arbol: [x(0.42), 380], puente: [x(0.48), x(0.76), 432],
@@ -75,13 +75,47 @@ export function valle(d, L, margen = [0, 0, 0]) {
     <linearGradient id="v-lejos" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lejos[0]}"/><stop offset="1" stop-color="${lejos[1]}"/></linearGradient>`;
   let s = cc.atras;
   // Montañas lejanas y el valle
+  // Tres planos de montaña, cada uno más claro cuanto más lejos (el aire los aclara): cordillera del fondo, sierra y faldeo
+  const cieloBajo = R ? R.cieloAbajo : P.fondo;
+  const fondo = cordillera({ x0: -mx - 200, x1: W + mx + 200, y0: L.montes[0] + 10, alto: L.montes[1] - L.montes[0] + 118, semilla: 9 });
+  s += `<path d="${fondo.d}" fill="${mezclar(lejos[0], cieloBajo, 0.55)}"/><path d="${fondo.sombras}" fill="${mezclar(lejos[1], cieloBajo, 0.4)}" opacity=".45"/><path d="${fondo.nieves}" fill="#fff" opacity="${oscuro ? 0.22 : 0.6}"/>`;
   const sierra = cordillera({ x0: -mx - 200, x1: W + mx + 200, y0: L.montes[1] + 12, alto: L.montes[1] - L.montes[0] + 84, semilla: 4 });
-  s += `<path d="${sierra.d}" fill="url(#v-lejos)"/><path d="${sierra.sombras}" fill="#1b2140" opacity="${oscuro ? 0.24 : 0.13}"/><path d="${sierra.nieves}" fill="#fff" opacity="${oscuro ? 0.3 : 0.78}"/>
+  s += `<path d="${sierra.d}" fill="url(#v-lejos)"/><path d="${sierra.sombras}" fill="#1b2140" opacity="${oscuro ? 0.32 : 0.26}"/><path d="${sierra.nieves}" fill="#fff" opacity="${oscuro ? 0.3 : 0.85}"/>`;
+  const faldeo = cordillera({ x0: -mx - 200, x1: W + mx + 200, y0: L.horizonte + 4, alto: 34, semilla: 3, picos: false, suave: true });
+  defs += `<linearGradient id="v-faldeo" gradientUnits="userSpaceOnUse" x1="0" y1="${L.horizonte - 34}" x2="0" y2="${L.horizonte + 4}"><stop offset="0" stop-color="${mezclar(suelo[0], lejos[1], 0.55)}"/><stop offset="1" stop-color="${mezclar(suelo[0], lejos[1], 0.25)}"/></linearGradient>`;
+  s += `<path d="${faldeo.d}" fill="url(#v-faldeo)"/>
     <defs><linearGradient id="v-bruma" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${oscuro ? "#0c1224" : "#ffffff"}" stop-opacity="0"/><stop offset="1" stop-color="${oscuro ? "#0c1224" : "#ffffff"}" stop-opacity="${oscuro ? 0.4 : 0.32}"/></linearGradient></defs>
     <rect x="${f1(-mx - 200)}" y="${L.horizonte - 62}" width="${f1(W + 2 * mx + 400)}" height="70" fill="url(#v-bruma)"/>`;
   s += `<path d="M${f1(-mx - 200)} ${L.horizonte} Q${f1(W / 2)} ${L.horizonte - 22} ${f1(W + mx + 200)} ${L.horizonte} L${f1(W + mx + 200)} ${f1(H + myAbajo + 50)} L${f1(-mx - 200)} ${f1(H + myAbajo + 50)} Z" fill="url(#v-suelo)"/>`;
   const azar = ((semilla) => () => (semilla = (semilla * 9301 + 49297) % 233280) / 233280)(7);
   const pasto = mezclar(suelo[0], "#000000", 0.18), pastoClaro = mezclar(suelo[0], "#ffffff", 0.1);
+  const brillo = oscuro ? "#cfdcff" : "#fff6d6"; // la luz que cae: sol cálido de día, luna fría de noche
+  // Chacras al fondo, en perspectiva (fugan hacia el río): trigo, pasto, arado, separadas por cortinas de árboles
+  { const vx = L.rio[0][0], vy = L.horizonte - 60, hz = L.horizonte, filas = [[hz + 3, hz + 16], [hz + 16, hz + 34], [hz + 34, hz + 58]];
+    const tonosChacra = [mezclar(suelo[0], "#e3c66e", 0.45), mezclar(suelo[0], "#ffffff", 0.08), mezclar(suelo[0], "#000000", 0.1), mezclar(suelo[0], "#b08a5a", 0.4), mezclar(suelo[0], "#c9d86a", 0.3)];
+    const enX = (x, y, y0) => vx + ((x - vx) * (y - vy)) / (y0 - vy); // dónde cae la línea x (medida en y0) a la altura y
+    const bruma = oscuro ? "#0c1224" : "#ffffff";
+    for (const [fi, [ya, yb]] of filas.entries()) {
+      let x = -mx - 60 - azar() * 40;
+      while (x < W + mx + 60) { const w = 40 + azar() * 70, c = tonosChacra[Math.floor(azar() * tonosChacra.length)], surcos = azar() < 0.55;
+        const pts = [[enX(x, ya, yb), ya], [enX(x + w, ya, yb), ya], [x + w, yb], [x, yb]];
+        s += `<path d="M${pts.map((q) => q.map(f1).join(" ")).join(" L")} Z" fill="${mezclar(c, bruma, 0.28 - fi * 0.08)}"${surcos ? "" : ` stroke="${mezclar(pasto, bruma, 0.3)}" stroke-width=".8"`}/>`;
+        if (surcos) s += `<path d="M${pts.map((q) => q.map(f1).join(" ")).join(" L")} Z" fill="url(#v-surcos)" opacity="${f1(0.5 - fi * 0.1)}"/>`;
+        x += w; }
+      // cortina de árboles entre fila y fila
+      s += `<path d="M${f1(-mx - 60)} ${f1(yb)} ` + Array.from({ length: 40 }, (_, k) => { const xx = -mx - 60 + ((W + 2 * mx + 120) * (k + 1)) / 40; return `Q${f1(xx - 4)} ${f1(yb - 3 - azar() * 3)} ${f1(xx)} ${f1(yb)}`; }).join(" ") + `" fill="${mezclar(pasto, bruma, 0.22 - fi * 0.08)}" opacity=".8"/>`;
+    }
+    defs += `<pattern id="v-surcos" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><rect width="5" height="1.4" fill="#000" opacity=".22"/></pattern>`;
+    // Lomas en dos planos: degradé propio y el borde de arriba tomado por la luz
+    const loma = (y, amp, fase, id, arriba, abajo) => {
+      const pts = Array.from({ length: 9 }, (_, k) => [-mx - 80 + ((W + 2 * mx + 160) * k) / 8, y + Math.sin(k * 1.3 + fase) * amp]);
+      const suave = curva(pts, 8).map((q) => q.map(f1).join(" ")).join(" L");
+      defs += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${f1(y - amp)}" x2="0" y2="${f1(y + 120)}"><stop offset="0" stop-color="${arriba}"/><stop offset="1" stop-color="${abajo}"/></linearGradient>`;
+      return `<path d="M${suave} L${f1(W + mx + 80)} ${f1(H + myAbajo + 60)} L${f1(-mx - 80)} ${f1(H + myAbajo + 60)} Z" fill="url(#${id})"/><path d="M${suave}" fill="none" stroke="${brillo}" stroke-opacity="${oscuro ? 0.16 : 0.42}" stroke-width="1.6"/>`;
+    };
+    s += loma(L.horizonte + 74, 9, 0.4, "v-loma1", mezclar(suelo[0], "#ffffff", 0.1), mezclar(suelo[0], suelo[1], 0.5));
+    s += loma(H - 150, 13, 2.2, "v-loma2", mezclar(suelo[0], "#000000", 0.02), mezclar(suelo[1], "#000000", 0.12));
+  }
   // Lomas suaves en el medio (dan profundidad) y la loma de la casa de gobierno
   const [lmx, lmy, lmw] = L.loma;
   s += `<path d="M${f1(-mx - 40)} ${f1(L.horizonte + 46)} Q${f1(W * 0.25)} ${f1(L.horizonte + 6)} ${f1(W * 0.52)} ${f1(L.horizonte + 34)} T${f1(W + mx + 40)} ${f1(L.horizonte + 30)} L${f1(W + mx + 40)} ${f1(L.horizonte + 80)} L${f1(-mx - 40)} ${f1(L.horizonte + 80)} Z" fill="${pastoClaro}" opacity=".55"/>
@@ -101,6 +135,10 @@ export function valle(d, L, margen = [0, 0, 0]) {
   s += matas;
   s += `<path d="${borde((i) => 3 + (i / n) * 10)}" fill="${oscuro ? "#5b5a48" : "#e3d3a6"}"/>`;
   s += `<path d="${borde(() => 0)}" fill="url(#v-agua)"/>`;
+  s += `<path d="${borde((i) => -ancho(i) * 0.3)}" fill="${oscuro ? "#9fc6ff" : "#ffffff"}" opacity="${oscuro ? 0.1 : 0.2}"/>`; // el cielo reflejado en el medio
+  s += `<path d="${borde(() => 0)}" fill="none" stroke="#0d2233" stroke-opacity=".28" stroke-width="1.4"/>`;            // la orilla hace sombra en el agua
+  s += centro.filter((_, i) => i % 3 === 1 && i > 3).map(([x, y], k) => { const w = ancho(centro.findIndex((p) => p[1] === y)); const dx = (azar() - 0.5) * w * 0.6;
+    return `<path d="M${f1(x + dx - 2)} ${f1(y)} h4" stroke="${brillo}" stroke-opacity="${f1(0.5 + azar() * 0.4)}" stroke-width="1" stroke-linecap="round"/>`; }).join("");
   s += centro.filter((_, i) => i % 5 === 2 && i > 4).map(([x, y], k) => { const w = ancho(centro.findIndex((p) => p[1] === y)) * 0.25;
     return `<path d="M${f1(x - w)} ${f1(y)} q${f1(w / 2)} -3 ${f1(w)} 0 t${f1(w)} 0" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.2" fill="none" class="v-onda" style="animation-delay:-${k * 0.4}s"/>`; }).join("");
   s += [0.5, 0.62, 0.74].map((f) => { const i = Math.round(f * (n - 1)), [x, y] = centro[i], xb = x - ancho(i) / 2 - 2;
@@ -179,7 +217,7 @@ export function valle(d, L, margen = [0, 0, 0]) {
   }
 
   // Globo aerostático (dinero y confianza): cada gajo es un dato. Sube con los que mejoraron; los que empeoraron son bolsas de lastre.
-  const [gx, gy0] = L.globo, pg = piezas("dinero"), sg = parte("dinero"), gy = gy0 - 12 + (1 - sg) * 58, gr = (20 + 6 * sg) * e;
+  const [gx, gy0] = L.globo, pg = piezas("dinero"), sg = parte("dinero"), gy = gy0 - 12 + (1 - sg) * 58, gr = (20 + 6 * sg) * e * 1.3;
   const cg = colVuelo("dinero"), canasta = [gx + gr * 0.32, gy + gr * 1.74], bx0 = canasta[0] + 18, by = canasta[1] + 8, bw = 112;
   const globoD = `M${f1(gx - gr)} ${f1(gy)} a${f1(gr)} ${f1(gr * 1.1)} 0 1 1 ${f1(2 * gr)} 0 q0 ${f1(gr * 0.6)} ${f1(-gr * 0.55)} ${f1(gr * 1.05)} h${f1(-gr * 0.9)} q${f1(-gr * 0.55)} ${f1(-gr * 0.45)} ${f1(-gr * 0.55)} ${f1(-gr * 1.05)} z`;
   const gajos = pg.length ? pg : ["neutro"], cima = `${f1(gx)} ${f1(gy - gr * 1.15)}`, pie = `${f1(gx)} ${f1(gy + gr * 1.1)}`;
@@ -207,7 +245,7 @@ export function valle(d, L, margen = [0, 0, 0]) {
   // Barrilete (precios y dólar): "por las nubes" si empeoran. Las cuentas van en el barrilete y el nombre en los moñitos de la cola
   const [kx, ky0] = L.barrilete, [chx, chy] = L.chico, pk = piezas("precios"), ky = ky0 + 40 - (1 - parte("precios")) * 58, cp = colVuelo("precios");
   const tonoMono = (i) => (pk.length ? pk[Math.min(pk.length - 1, Math.floor((i * pk.length) / 7))] : "neutro"); // 7 letras para repartir entre los datos
-  const ks = 24 * e, cola0 = ky + ks * 1.3, c = cnt("precios");
+  const ks = 31 * e, cola0 = ky + ks * 1.3, c = cnt("precios");
   const letras = [..."PRECIOS"].map((l, i) => { const bx = kx + Math.sin(i * 0.9) * 6, byy = cola0 + 14 + i * 15, t = tonoMono(i), claro = t !== "bueno" && t !== "malo";
     return `<rect x="${f1(bx - 7)}" y="${f1(byy - 7.5)}" width="14" height="14" rx="3" fill="${claro ? "#ffffff" : colorPieza(t)}" transform="rotate(${i % 2 ? 8 : -8} ${f1(bx)} ${f1(byy)})"/><text x="${f1(bx)}" y="${f1(byy + 3.8)}" text-anchor="middle" class="v-letra" fill="${claro ? "#3a3340" : "#ffffff"}">${l}</text>`; });
   const colaD = `M${f1(kx)} ${f1(cola0)} ` + [..."PRECIOS"].map((_, i) => `L${f1(kx + Math.sin(i * 0.9) * 6)} ${f1(cola0 + 14 + i * 15)}`).join(" ");
@@ -336,9 +374,14 @@ export function valle(d, L, margen = [0, 0, 0]) {
         <rect x="20" y="-34" width="7" height="18" fill="${P.sup}" stroke="${P.tinta2}"/>`; })()}</g>
     <text x="0" y="${f1(-8.2 * esb)}" text-anchor="middle" class="v-casco"><tspan fill="#ffffff">COMERCIO</tspan>${flechas("comercio", false, 7)}</text></g></g>`,
     [Math.min(ptx - 40, bcx - 70), pty - 70 * e, 160 * e, 120 * e]);
-  // Cómo se lee el valle (la misma regla en todos lados)
-  s += `<g transform="translate(${f1(W / 2)} ${H - 13})" pointer-events="none"><rect x="-128" y="-11" width="256" height="17" rx="8.5" fill="${oscuro ? "rgba(10,14,26,.6)" : "rgba(255,255,255,.78)"}"/>
-    <text y="1.5" text-anchor="middle" class="v-ley" fill="${oscuro ? "#e9ecf3" : "#2b2a33"}">cada pieza es un dato:<tspan dx="6" fill="${oscuro ? verde : verdeOsc}">● mejoró</tspan><tspan dx="6" fill="${oscuro ? coral : coralOsc}">● empeoró</tspan><tspan dx="6" fill="${oscuro ? gris : "#6f7480"}">● igual</tspan></text></g>`;
+  { const x0 = -mx, ancho2 = W + 2 * mx;
+    defs += `<radialGradient id="v-luz" gradientUnits="userSpaceOnUse" cx="${f1(W * 0.12)}" cy="${f1(-myArriba * 0.4)}" r="${f1(Math.max(ancho2, H) * 0.95)}">
+      <stop offset="0" stop-color="${brillo}" stop-opacity="${oscuro ? 0.22 : 0.42}"/><stop offset=".45" stop-color="${brillo}" stop-opacity="${oscuro ? 0.06 : 0.12}"/><stop offset="1" stop-color="${brillo}" stop-opacity="0"/></radialGradient>
+      <linearGradient id="v-rayo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${brillo}" stop-opacity=".34"/><stop offset="1" stop-color="${brillo}" stop-opacity="0"/></linearGradient>`;
+    s += `<g pointer-events="none"><rect x="${f1(x0)}" y="${f1(-myArriba)}" width="${f1(ancho2)}" height="${f1(H + myArriba + myAbajo)}" fill="url(#v-luz)"/>`;
+    if (nivel <= 1 && !oscuro) s += [[-0.06, 0.1, 0.5], [0.16, 0.34, 0.75], [0.42, 0.56, 0.6], [0.7, 0.8, 0.45]].map(([a, b, l]) =>
+      `<path d="M${f1(W * 0.1 - 6)} ${f1(-myArriba)} L${f1(W * 0.1 + 6)} ${f1(-myArriba)} L${f1(x0 + ancho2 * b)} ${f1(H * l)} L${f1(x0 + ancho2 * a)} ${f1(H * l)} Z" fill="url(#v-rayo)" opacity=".55"/>`).join("");
+    s += "</g>"; }
   defs += `<pattern id="v-mantel" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#ffffff"/><rect width="3" height="3" fill="#e0533b"/><rect x="3" y="3" width="3" height="3" fill="#e0533b"/></pattern>`;
 
   return `<svg class="p-svg ${d.real ? (oscuro ? "noche" : "dia") : ""}" viewBox="${f1(-mx)} ${f1(-myArriba)} ${f1(W + 2 * mx)} ${f1(H + myArriba + myAbajo)}" width="${f1(W + 2 * mx)}" height="${f1(H + myArriba + myAbajo)}" role="img" aria-label="Valle de las áreas del país"><defs>${defs}</defs>${s}${cc.adelante ? `<g pointer-events="none">${cc.adelante}</g>` : ""}</svg>`;
@@ -373,8 +416,21 @@ function datosDelValle(r, visibles) {
   return { areas: r.areas, conteo, tonos, clima: climaDeTodos(visibles), real: prefs().colores !== "app" };
 }
 
+/** El granulado de ilustración que lleva el valle encima: se arma una sola vez, en una imagen chiquita que se repite
+    (es una capa quieta: no le cuesta nada al teléfono cuando el dibujo se mueve). */
+let grano = false;
+function ponerGrano() {
+  if (grano) return; grano = true;
+  const c = document.createElement("canvas"); c.width = c.height = 96;
+  const ctx = c.getContext("2d"), img = ctx.createImageData(96, 96);
+  for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() < 0.5 ? 0 : 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = Math.random() * 16; }
+  ctx.putImageData(img, 0, 0);
+  document.documentElement.style.setProperty("--grano", `url(${c.toDataURL()})`);
+}
+
 /** Dibuja el valle adentro de una caja (por ejemplo, la hoja "Todos los datos" del inicio), ocupándola entera. */
 export function dibujarValleEn(caja, r, [arriba, abajo] = [0, 0]) {
+  ponerGrano();
   const visibles = r.indicadores.filter((i) => !i.solo_comparacion);
   const d = datosDelValle(r, visibles);
   // arriba/abajo: lo que tapan el título y los botones; ahí sigue el cielo o el suelo, pero no van cosas importantes

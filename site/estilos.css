@@ -310,6 +310,9 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
 .hoja-datos.con-valle .h-accesos a:focus-visible { outline: 2px solid var(--pastel); outline-offset: 3px; }
 @media (max-width: 400px) { .hoja-datos.con-valle .h-accesos { gap: 6px; padding: 0 8px; } .hoja-datos.con-valle .h-accesos a { font-size: .6rem; letter-spacing: .06em; gap: 5px; } .hoja-datos.con-valle .h-accesos .icono { width: 15px; height: 15px; } }
 .hoja-datos.con-valle .h-valle { flex: 1; min-height: 0; margin-top: -38px; position: relative; z-index: 1; }
+/* encima del valle: grano de ilustración y los bordes apenas en penumbra (una capa quieta, sin filtros) */
+.hoja-datos.con-valle .h-valle::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; will-change: transform;
+  background: var(--grano, none) 0 0 / 48px 48px, radial-gradient(130% 95% at 50% 38%, transparent 58%, rgba(12, 14, 24, .34)); }
 /* La rueda del plazo: tambor tallado en la piedra, que gira hacia adentro */
 .rueda-periodo { position: fixed; z-index: 41; left: 14px; bottom: max(20px, calc(env(safe-area-inset-bottom) + 14px)); width: 112px; height: 44px;
   border-radius: 20px 14px 18px 12px / 14px 20px 12px 18px; background: radial-gradient(120% 90% at 50% 40%, #4f4b45, #3d3a35);
