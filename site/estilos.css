@@ -708,6 +708,10 @@ ul.enlaces, .reglas { padding-left: 18px; font-size: .86rem; }
 @media (min-width: 900px) { .escena-seccion { margin: 0 min(-24px, calc((1080px - 100vw) / 2 - 24px)) 8px; } }
 /* Elegir el clima a mano */
 /* Orden y plazo arriba de las listas de indicadores */
+.hoy-vivo { margin: 6px 0 22px; padding: 16px 16px 18px; border-radius: 22px 30px 18px 26px / 26px 18px 30px 20px; background: color-mix(in srgb, var(--pastel) 14%, transparent); }
+.hoy-vivo h2, .hoy-subtitulo { font: 800 1.1rem var(--display); margin: 0 0 6px; }
+.hoy-vivo p { font-size: .84rem; color: var(--tinta-2); margin: 0 0 10px; }
+.hoy-vivo .boton-principal { margin-top: 4px; }
 .orden-lista { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 4px 0 10px; }
 .orden-campo { flex: 1 1 140px; display: flex; flex-direction: column; gap: 3px; font: 700 .62rem var(--texto); letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-2); }
 .orden-campo select { padding: 9px 12px; border-radius: 14px; border: 1px solid var(--linea); background: var(--superficie-2); color: var(--tinta); font: 600 .92rem var(--texto); letter-spacing: 0; text-transform: none; }

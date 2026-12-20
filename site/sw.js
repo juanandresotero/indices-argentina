@@ -2,8 +2,8 @@
    - La app en sí (pantalla, estilos, programa): se usa lo guardado de ESTA versión, sin pedirlo de nuevo a internet.
      Cuando se publica una versión nueva cambia VERSION, el teléfono baja todo fresco y la app se recarga sola.
    - Los datos (carpeta data/): siempre se piden primero a internet, para ver lo último; lo guardado es solo por si no hay señal. */
-const VERSION = "en-numeros-v68";
-const BASE = ["./", "index.html", "estilos.css", "glosario.json", "instrumentos.json", "manifest.webmanifest", "iconos/icono-192.png",
+const VERSION = "en-numeros-v69";
+const BASE = ["./", "index.html", "estilos.css", "glosario.json", "instrumentos.json", "manifest.webmanifest", "iconos/icono-192.png", "iconos/icono-512.png", "iconos/apple-touch-icon.png",
   "js/app.js", "js/avisos.js", "js/buscador.js", "js/clima.js", "js/comparar.js", "js/contadores.js", "js/datos.js", "js/escenas.js", "js/formas.js", "js/glosario.js", "js/graficos.js", "js/guia.js", "js/iconos.js", "js/navegacion.js", "js/paisaje.js", "js/pantallas/ajustes.js", "js/pantallas/alertas.js", "js/pantallas/analisis.js", "js/pantallas/futuro.js", "js/pantallas/gobiernos.js", "js/pantallas/hoy.js", "js/pantallas/indicador.js", "js/pantallas/inicio.js", "js/pantallas/inversiones.js", "js/pantallas/menus.js", "js/pantallas/nota.js", "js/pantallas/resumen.js", "js/pantallas/serie.js", "js/periodo.js", "js/perro.js", "js/piedra.js", "js/pulso.js", "js/rueda.js", "js/tarjetas.js", "js/util.js", "js/valle.js"];
 
 self.addEventListener("install", (e) => {
@@ -54,7 +54,7 @@ async function revisarBuenasNoticias(avisar) {
   await guardarEstado({ fechas, vistos: [...new Set([...estado.vistos, ...records])] });
   if (lineas.length && avisar) {
     await self.registration.showNotification("Buenas noticias en los datos", {
-      body: lineas.slice(0, 3).join("\n"), icon: "iconos/icono-192.png", badge: "iconos/icono-192.png", tag: "buenas-noticias", data: { url: "./#/novedades" },
+      body: lineas.slice(0, 3).join("\n"), icon: "iconos/icono-192.png", "iconos/icono-512.png", "iconos/apple-touch-icon.png", badge: "iconos/icono-192.png", tag: "buenas-noticias", data: { url: "./#/novedades" },
     });
     if (self.navigator.setAppBadge) await self.navigator.setAppBadge(lineas.length);
   }
@@ -67,6 +67,6 @@ self.addEventListener("notificationclick", (e) => {
   e.waitUntil(self.clients.matchAll({ type: "window" }).then((ws) => (ws.length ? ws[0].focus() : self.clients.openWindow(url))));
 });
 self.addEventListener("message", (e) => {
-  if (e.data === "probar-aviso") e.waitUntil(self.registration.showNotification("Así se ven los avisos", { body: "Te voy a avisar cuando haya muy buenas noticias en los datos.", icon: "iconos/icono-192.png", tag: "prueba" }));
+  if (e.data === "probar-aviso") e.waitUntil(self.registration.showNotification("Así se ven los avisos", { body: "Te voy a avisar cuando haya muy buenas noticias en los datos.", icon: "iconos/icono-192.png", "iconos/icono-512.png", "iconos/apple-touch-icon.png", tag: "prueba" }));
   if (e.data === "empezar-avisos") e.waitUntil(revisarBuenasNoticias(false)); // guarda cómo está todo hoy, para avisar solo lo nuevo
 });

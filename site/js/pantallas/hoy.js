@@ -6,6 +6,7 @@ import { calcularPulso, calcularNotas, textoPulso } from "../pulso.js";
 import { clasificar } from "../contadores.js";
 import { datoVisual, forma, trazo, colorTono } from "../formas.js";
 import { seisDelInicio } from "./inicio.js";
+import { PERIODOS, periodoActual } from "../periodo.js";
 
 const W = 1080, H = 1350, MARGEN = 72;
 const DISPLAY = '"Bricolage Grotesque", "Segoe UI", sans-serif', TEXTO = '"Instrument Sans", "Segoe UI", sans-serif';
@@ -189,7 +190,25 @@ export async function pantallaHoy(contenedor, r) {
   })));
   pintarChips();
 
-  poner(contenedor,
+  // El link vivo: abre la app con los datos del día en que lo abran, mirando todo en el plazo que elijas
+  let plazo = periodoActual().id;
+  const linkVivo = () => `${location.origin}${location.pathname}?plazo=${plazo}`;
+  const nombrePlazo = () => PERIODOS.find((x) => x.id === plazo)?.corto.toLowerCase() || "";
+  const mandarVivo = async () => {
+    const texto = plazo === "def" ? "Cómo viene Argentina, con datos oficiales que se actualizan solos:" : `Cómo viene Argentina en ${nombrePlazo()}, con datos oficiales que se actualizan solos:`;
+    if (navigator.share) { try { await navigator.share({ title: "Argentina en números", text: texto, url: linkVivo() }); } catch { /* lo cancelaste */ } return; }
+    try { await navigator.clipboard.writeText(`${texto} ${linkVivo()}`); aviso("Link copiado"); } catch { aviso(linkVivo()); }
+  };
+  const elegirPlazo = el("select", { "aria-label": "Plazo con el que se abre", onchange: (e) => { plazo = e.target.value; } },
+    PERIODOS.map((x) => { const o = el("option", { value: x.id, text: x.corto }); o.selected = x.id === plazo; return o; }));
+  const vivo = el("section", { class: "hoy-vivo" },
+    el("h2", { text: "Mandar la app en vivo" }),
+    el("p", { text: "Un link que abre la app con los datos del día en que lo abran (no una foto de hoy), mirando todo en el plazo que elijas. Después pueden cambiarlo." }),
+    el("div", { class: "orden-lista" }, el("label", { class: "orden-campo" }, el("span", { text: "Plazo" }), elegirPlazo)),
+    el("button", { type: "button", class: "boton-principal", onclick: mandarVivo }, "Compartir link vivo"));
+
+  poner(contenedor, vivo,
+    el("h2", { class: "hoy-subtitulo", text: "O una imagen de hoy" }),
     el("p", { class: "pista" }, "Tocá cualquier dato de la imagen para ver su historia; el abanico de la línea lleva a lo que se espera."),
     vista, botones,
     el("details", { class: "mas" }, el("summary", { text: `Elegir qué datos van (${elegidos.length} de 8)` }), chips));

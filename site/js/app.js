@@ -1,5 +1,6 @@
 /* Armazón de la app: inicio → secciones → submenús → detalle. Barra con volver y título; menú fijo abajo. */
-import { el, $, prefs, VERSION } from "./util.js";
+import { el, $, prefs, guardarPrefs, VERSION } from "./util.js";
+import { PERIODOS } from "./periodo.js";
 import { resumen as cargarResumen, paises as cargarPaises } from "./datos.js";
 import { cargarGlosario, info } from "./glosario.js";
 import { destruirTodos } from "./graficos.js";
@@ -156,7 +157,17 @@ function entrarAlInicio() {
   if (!recarga && !["", "#", "#/", "#/hoy"].includes(location.hash)) history.replaceState(null, "", "#/");
 }
 
+/** Un link vivo compartido trae el plazo (?plazo=24): la app se abre mirando todo en ese plazo, y después se puede cambiar. */
+function aplicarPlazoDelLink() {
+  const u = new URL(location.href), id = u.searchParams.get("plazo");
+  if (id == null) return;
+  if (PERIODOS.some((x) => x.id === id)) { const p = prefs(); p.periodo = id; guardarPrefs(p); }
+  u.searchParams.delete("plazo");
+  history.replaceState(null, "", u.pathname + u.search + u.hash);
+}
+
 async function iniciar() {
+  aplicarPlazoDelLink();
   entrarAlInicio();
   Chart.defaults.font.family = '"Instrument Sans", "Segoe UI", sans-serif';
   aplicarTema();
