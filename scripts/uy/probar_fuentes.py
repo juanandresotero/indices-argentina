@@ -26,6 +26,7 @@ GET = {
     "BCU expectativas": "https://www.bcu.gub.uy/Politica-Economica-y-Mercados/Expectativas%20para%20la%20inflacin%20y%20la%20economa/IEES05I2.csv",
     "Interior homicidios": "https://catalogodatos.gub.uy/dataset/999f2edc-5ef5-4d41-bed7-824a5635ea8d/resource/5ed98add-f127-4377-b529-aa8ad35b77e3/download/homicidios_dolosos_consumados.csv",
     "catalogo API": "https://catalogodatos.gub.uy/api/3/action/status_show",
+    "República AFAP UBI": "https://www.rafap.com.uy/rafapmvdindicadores/servlet/com.mvdindicadores.ashowindicadores?UBI-IBI",
     "SNIC (AR)": "https://cloud-snic.minseg.gob.ar/Bases/SNIC/snic-pais.csv",
 }
 POST = {
