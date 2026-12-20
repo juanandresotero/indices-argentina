@@ -116,7 +116,7 @@ async function dibujar(d) {
   // Título, a la derecha del sol
   ctx.textAlign = "left"; sombra(true);
   ctx.fillStyle = "#ffffff"; ctx.font = `700 24px ${TEXTO}`;
-  ctx.fillText("ARGENTINA EN NÚMEROS", 410, 118);
+  ctx.fillText("VELETA · ARGENTINA", 410, 118);
   ctx.font = `800 84px ${DISPLAY}`;
   ctx.fillText("Cómo viene", 404, 200); ctx.fillText("el país", 404, 280);
   ctx.font = `500 28px ${TEXTO}`; ctx.fillText(d.fecha, 410, 326);
@@ -242,7 +242,7 @@ export async function pantallaHoy(contenedor, r) {
   const nombrePlazo = () => PERIODOS.find((x) => x.id === plazo)?.corto.toLowerCase() || "";
   const mandarVivo = async () => {
     const texto = plazo === "def" ? "Cómo viene Argentina, con datos oficiales que se actualizan solos:" : `Cómo viene Argentina en ${nombrePlazo()}, con datos oficiales que se actualizan solos:`;
-    if (navigator.share) { try { await navigator.share({ title: "Argentina en números", text: texto, url: linkVivo() }); } catch { /* lo cancelaste */ } return; }
+    if (navigator.share) { try { await navigator.share({ title: "Veleta", text: texto, url: linkVivo() }); } catch { /* lo cancelaste */ } return; }
     try { await navigator.clipboard.writeText(`${texto} ${linkVivo()}`); aviso("Link copiado"); } catch { aviso(linkVivo()); }
   };
   const elegirPlazo = el("select", { "aria-label": "Plazo", onchange: (e) => { plazo = e.target.value; const q = prefs(); q.periodo = plazo; guardarPrefs(q); window.dispatchEvent(new Event("redibujar")); } },

@@ -1,7 +1,7 @@
 {
-  "name": "Argentina en números",
-  "short_name": "En números",
-  "description": "Cómo viene el país en datos: lo que mejora y lo que empeora, cada dato con su fuente.",
+  "name": "Veleta — cómo viene Argentina",
+  "short_name": "Veleta",
+  "description": "Para dónde sopla el viento en Argentina: lo que mejora y lo que empeora, cada dato con su fuente oficial.",
   "lang": "es-AR",
   "start_url": "./#/",
   "scope": "./",
