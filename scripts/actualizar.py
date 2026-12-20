@@ -9,6 +9,7 @@ import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+import auditoria
 import calidad
 import contradicciones
 import destacados
@@ -47,6 +48,15 @@ def redondear(valor):
     return float(f"{valor:.6g}")
 
 
+REVISIONES = {}  # cuántos datos viejos cambió cada fuente en esta corrida (para el auditor de fuentes)
+
+
+def contar_revisiones(guardados, nuevos):
+    """Datos que ya teníamos y que la fuente ahora entrega distintos (más de 0,1%)."""
+    viejos = dict(guardados)
+    return sum(1 for f, v in nuevos if f in viejos and abs(v - viejos[f]) > 0.001 * max(abs(viejos[f]), 1e-9))
+
+
 def actualizar_crudo(ind, con_red):
     """Pide datos nuevos y los fusiona con el historial guardado. Devuelve (puntos, error)."""
     ruta = CRUDOS / f"{ind['id']}.json"
@@ -74,6 +84,7 @@ def actualizar_crudo(ind, con_red):
             print(f"  aviso: la fuente directa de {ind['id']} no respondió ({e})")
     if error_principal and not frescos:
         return guardados, error_principal
+    REVISIONES[ind["id"]] = contar_revisiones(guardados, list(nuevos) + list(frescos))
     try:
         if ind["origen"]["tipo"] in ("csv", "rigi"):
             puntos = sorted(nuevos)  # la planilla manual manda: si se corrige un valor, se corrige
@@ -213,6 +224,12 @@ def main(con_red=True, pais="ar"):
         estado["publicado"] = calidad.fecha_publicacion(estado["ultima_fecha"], de_ayer.get(clave), hoy)
 
     visibles = [i for i in catalogo["indicadores"] if not i.get("oculto")]
+    # El auditor de fuentes: contrasta lo no oficial, marca datos raros, cuenta correcciones y arma el semáforo
+    try:
+        fichas = auditoria.auditar(pais, catalogo, visibles, calculadas, estados, REVISIONES, con_red, leer_json, escribir_json, RAIZ, SALIDA)
+        print("auditoría: " + ", ".join(f"{f['id']} {f['color']}" for f in fichas))
+    except Exception as e:  # noqa: BLE001 — si el auditor falla, los datos se publican igual (y se avisa)
+        print(f"auditoría: ERROR ({e})")
     for ind in visibles:
         escribir_json(SALIDA / "series" / f"{ind['id']}.json",
                       [[f, redondear(v)] for f, v in calculadas[ind["id"]]])

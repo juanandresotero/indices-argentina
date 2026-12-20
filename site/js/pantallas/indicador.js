@@ -131,6 +131,8 @@ export async function pantallaIndicador(contenedor, r, id) {
 
   poner(contenedor, 
     el("a", { href: "#/indicadores", class: "volver", text: "← indicadores" }),
+    // El auditor de fuentes no pudo confirmar el último dato: se dice por qué (ver #/fuentes)
+    ind.estado.a_confirmar ? el("a", { class: "a-confirmar", href: "#/fuentes" }, el("b", { text: "A confirmar. " }), ind.estado.a_confirmar) : null,
     el("div", { class: "cabecera-indicador" },
       el("div", {},
         el("h1", { class: "titulo-pantalla chico" }, ind.nombre, marcaMC(ind), ind.no_oficial ? el("span", { class: "etiqueta", text: "no oficial" }) : null),
