@@ -225,10 +225,13 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
   medio += enlace("#/s/futuro", "Futuro", `<path d="M${hx} ${hy} L${W + 330} ${hy - 170} L${W + 330} ${hy + 60} Z" fill="url(#p-futuro)"/>
     <path d="M${hx} ${hy} L${W + 330} ${hy - 60}" stroke="${C.lila}" stroke-width="2" stroke-dasharray="3 5" fill="none"/>
     <path d="M${hx} ${hy} L${W + 330} ${hy - 130}" stroke="${C.lila}" stroke-width="1" stroke-dasharray="2 6" fill="none" opacity=".6"/>
-    ${texto(Math.min(hx + 14, W - 8), hy - 16, "futuro ✦", "p-futuro grande", hx + 14 > W - 80 ? "end" : "start")}`);
+    ${hx + 14 > W - 80 ? texto(W + Math.min(mx, 14) - 4, hy - 20, "futuro ✦", "p-futuro grande", "end") : texto(hx + 56, hy - 20, "futuro ✦", "p-futuro grande", "start")}`);
   medio += enlace("#/pulso", "Pulso del país", `<path d="M${t.xy.map((p) => p.map(f1).join(" ")).join(" L")}" stroke="${R && !oscuro ? "#ffffff" : C.fondo}" stroke-width="9" fill="none" stroke-linejoin="round" opacity="${R ? 0.65 : 0.5}"/>${t.svg}
-    ${texto(hx - 16, hy + 20, `pulso del país · ${d.textoPulso}`, "p-chico", "end")}`);
-  medio += `<circle cx="${hx}" cy="${hy}" r="9" fill="${C.lila}" opacity=".25"/><circle cx="${hx}" cy="${hy}" r="5" fill="${C.fondo}" stroke="${C.tinta}" stroke-width="2"/>${texto(hx, hy + 20, "hoy", "p-hoy", "middle")}`;
+    ${texto(hx - 16, hy + 46, `pulso del país · ${d.textoPulso}`, "p-chico", "end")}`);
+  medio += `<circle cx="${hx}" cy="${hy}" r="9" fill="${C.lila}" opacity=".25"/><circle cx="${hx}" cy="${hy}" r="5" fill="${C.fondo}" stroke="${C.tinta}" stroke-width="2"/>${(() => { // etiqueta "HOY · fecha" con un piquito que señala el punto de la línea
+    const w = d.hoyFecha ? 86 : 40, x0 = Math.min(hx - w / 2, W - w - 4), y0 = hy + 13;
+    return `<path d="M${f1(hx - 5)} ${y0} L${hx} ${f1(hy + 6)} L${f1(hx + 5)} ${y0} Z" fill="#20262c"/><rect x="${f1(x0)}" y="${y0}" width="${w}" height="19" rx="9.5" fill="#20262c" stroke="${C.lila}" stroke-width="1.2"/>
+      <text x="${f1(x0 + w / 2)}" y="${y0 + 13}" text-anchor="middle" class="p-hoy"><tspan class="h">HOY</tspan>${d.hoyFecha ? `<tspan dx="5">${esc(d.hoyFecha)}</tspan>` : ""}</text>`; })()}`;
 
   // ---------- Balance = cartel de madera en la colina: una flecha a "mejoraron", otra a "empeoraron" ----------
   {
@@ -241,7 +244,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     };
     medio += enlace("#/balance", "Balance: mejoras y caídas", `${sombra(cx, gy + 1, 10)}<rect x="${cx - 2.5}" y="${f1(gy - 62)}" width="5" height="62" fill="${maderaOsc}"/>
       ${tabla(gy - 60, true, "bueno", `↗ ${d.buenos}`)}${tabla(gy - 40, false, "malo", `↘ ${d.malos}`)}
-      ${texto(cx, gy - 68, d.plazo ? "balance" : `balance · ${d.dias} días`, "p-mini", "middle")}`);
+      ${texto(cx, gy - 68, d.plazo ? `balance de ${d.total} datos` : `balance · ${d.dias} días`, "p-mini", "middle")}`);
   }
 
   // ---------- Almacén = inflación mensual: toldo verde si bajó, coral si subió; pizarra con el dato y los últimos meses ----------

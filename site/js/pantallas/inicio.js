@@ -1,12 +1,12 @@
 /* Inicio: todo lo importante en una pantalla, sin bajar. De acá se desprende el resto de la app. */
-import { el, numero, prefs, RANGOS, css, periodo, recortar, poner } from "../util.js";
+import { el, numero, prefs, RANGOS, css, periodo, recortar, poner, MESES } from "../util.js";
 import { registrarFavoritosBase, entendimiento, abrirMenu } from "../tarjetas.js";
 import { datoVisual, forma, trazo, colorTono } from "../formas.js";
 import { paisaje, disposicion, esOscuro } from "../paisaje.js";
 import { dibujarValleEn } from "../valle.js";
 import { icono } from "../iconos.js";
 import { ruedaPeriodo } from "../rueda.js";
-import { piedraImg, lajaSVG, ASOMA } from "../piedra.js";
+import { piedraImg, lajaSVG, rocaComoFoto, ASOMA } from "../piedra.js";
 import { senalesRojas } from "./alertas.js";
 import { lineaTiempo, mini } from "../graficos.js";
 import { calcularPulso, calcularNotas, notaDelPeriodo, textoPulso } from "../pulso.js";
@@ -79,10 +79,12 @@ export function hojaDatos(r, visibles, series, conValle = false, noche = false) 
     dibujarValleEn(caja, r, [30, 0]); valleListo = true;
     if (!hoja.classList.contains("abierta")) moverDibujo(caja, false);
   };
-  if (conValle) (window.requestIdleCallback || ((f) => setTimeout(f, 700)))(() => { dibujarValle(); cerradaEn(); }, { timeout: 1500 });
+  const roca = hoja.querySelector(".roca-solapa");
+  if (conValle) (window.requestIdleCallback || ((f) => setTimeout(f, 700)))(() => { dibujarValle(); cerradaEn(); rocaComoFoto(roca, noche); }, { timeout: 1500 });
   const alCambiarTamano = () => {
     if (!hoja.isConnected) return window.removeEventListener("resize", alCambiarTamano);
     alto = 0; valleListo = false;
+    if (roca) rocaComoFoto(roca, noche);
     if (hoja.classList.contains("abierta")) dibujarValle();
   };
   window.addEventListener("resize", alCambiarTamano);
@@ -256,7 +258,8 @@ export async function pantallaInicio(contenedor, r) {
   const d = {
     nota: n == null ? "—" : numero(n, 1), tonoNota: tonoNota(n), gobierno: actual.nombre,
     pulso: recortar(calculo.pulso.map(([m, v]) => [m, v]), 36), textoPulso: textoPulso(calculo.pulso.at(-1)?.[1]),
-    plazo: deFabrica ? "" : per.corto, dias,
+    plazo: deFabrica ? "" : per.corto, dias, total: visibles.length,
+    hoyFecha: (() => { const f = new Date(r.generado); return Number.isNaN(f.getTime()) ? "" : `${f.getDate()} ${MESES[f.getMonth()]}`; })(),
     buenos: g30 ? g30.bueno.length : tonos.filter((t) => t === "bueno").length, malos: g30 ? g30.malo.length : tonos.filter((t) => t === "malo").length, rojas: senalesRojas(r).length,
     inflAcum: inflAcum == null ? null : `${numero(inflAcum, inflAcum >= 100 ? 0 : 1)}%`, inflDesde: inflS.length < per.meses && inflS[0] ? inflS[0][0].slice(0, 4) : null,
     seis: [...fijos, ...extra].slice(0, 6).map((ind) => datoVisual(ind, series[ind.id] || [])),

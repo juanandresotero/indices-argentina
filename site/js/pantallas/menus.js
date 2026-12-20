@@ -1,12 +1,14 @@
 /* Menús: cada sección muestra sus submenús como lista (ícono, nombre, resumen corto, número, ›). */
-import { el, poner, cambio, prefs } from "../util.js";
+import { el, poner, cambio, prefs, guardarPrefs, lectura } from "../util.js";
+import { PERIODOS, periodoActual, baseEnPeriodo } from "../periodo.js";
+import { indicadoresDelClima } from "../clima.js";
 import { tarjeta, ordenar, entendimiento } from "../tarjetas.js";
 import { icono } from "../iconos.js";
 import { senalesRojas } from "./alertas.js";
 import { radar as cargarRadar, todasLasSeries } from "../datos.js";
 import { escenaDatos, escenaAlertas, escenaAnalisis, escenaFuturo, escenaArea, montarEscena } from "../escenas.js";
 import { climaDe } from "./inicio.js";
-import { calcularPulso, calcularNotas } from "../pulso.js";
+import { calcularPulso, calcularNotas, GUIAS } from "../pulso.js";
 
 export function filaMenu(hash, ic, titulo, sub = "", insignia = null, clase = "") {
   return el("a", { class: `fila-menu ${clase}`, href: hash },
@@ -88,6 +90,48 @@ async function listaMenu(contenedor, r, seccion, visibles) {
 }
 
 /** Lista de indicadores de un área (o destacados / todos). */
+/* ---------- Orden de las listas de indicadores ---------- */
+const ORDENES = [
+  ["def", "Por defecto", "tus destacados primero"],
+  ["cambio", "De mejor a peor", "los que más mejoraron arriba, los que más empeoraron abajo"],
+  ["importancia", "Por importancia", "primero los que definen el clima, después los del pulso del país"],
+  ["recientes", "Más nuevos", "los que se actualizaron hace menos"],
+];
+
+/** Cuánto mejoró (positivo) o empeoró (negativo) un indicador en el plazo elegido, en proporción a su valor. */
+function puntajeDeCambio(ind) {
+  const desde = baseEnPeriodo(ind).valor, hasta = ind.estado.ultimo_valor;
+  if (desde == null || hasta == null) return null;
+  const tono = lectura(ind, desde, hasta).tono, tamano = desde !== 0 ? Math.abs((hasta - desde) / desde) : Math.abs(hasta - desde);
+  return tono === "bueno" ? tamano : tono === "malo" ? -tamano : 0;
+}
+
+function ordenarLista(inds, orden, r) {
+  if (orden === "cambio") {
+    const p = new Map(inds.map((i) => [i.id, puntajeDeCambio(i)]));
+    return [...inds].sort((a, b) => (p.get(a.id) == null) - (p.get(b.id) == null) || (p.get(b.id) ?? 0) - (p.get(a.id) ?? 0));
+  }
+  if (orden === "importancia") {
+    const lista = [...indicadoresDelClima(), ...GUIAS, ...(r.favoritos || [])];
+    const puesto = (i) => { const n = lista.indexOf(i.id); return n >= 0 ? n : 1000 + (i.lo_destaca ? 0 : 1); };
+    return [...inds].sort((a, b) => puesto(a) - puesto(b));
+  }
+  if (orden === "recientes") return [...inds].sort((a, b) => String(b.estado.ultima_fecha || "").localeCompare(String(a.estado.ultima_fecha || "")));
+  return ordenar(inds);
+}
+
+/** Los dos selectores de arriba de la lista: cómo ordenarla y con qué plazo mirar cada dato. */
+function barraDeOrden() {
+  const elegir = (clave, valor) => { const q = prefs(); q[clave] = valor; guardarPrefs(q); window.dispatchEvent(new Event("redibujar")); };
+  const selector = (rotulo, opciones, actual, alElegir) => el("label", { class: "orden-campo" }, el("span", { text: rotulo }),
+    el("select", { onchange: (e) => alElegir(e.target.value) }, opciones.map(([v, t]) => { const o = el("option", { value: v, text: t }); o.selected = v === actual; return o; })));
+  const orden = prefs().ordenLista || "def";
+  return el("div", { class: "orden-lista" },
+    selector("Ordenar", ORDENES.map(([v, t]) => [v, t]), orden, (v) => elegir("ordenLista", v)),
+    selector("Plazo", PERIODOS.map((p) => [p.id, p.corto]), periodoActual().id, (v) => elegir("periodo", v)),
+    el("p", { class: "orden-nota", text: `${ORDENES.find((o) => o[0] === orden)?.[2] || ""} · cada dato comparado ${periodoActual().id === "def" ? "contra su dato anterior" : periodoActual().cuando}` }));
+}
+
 export function pantallaArea(contenedor, r, id) {
   const visibles = r.indicadores.filter((i) => !i.solo_comparacion);
   let inds;
@@ -96,8 +140,9 @@ export function pantallaArea(contenedor, r, id) {
   else inds = visibles.filter((i) => i.area === id);
   if (!inds.length) { poner(contenedor, el("p", { class: "vacio", text: id === "destacados" ? "Todavía no destacaste ninguno. Deslizá un indicador hacia la derecha o mantenelo apretado." : "Nada para mostrar." })); return; }
   poner(contenedor,
+    barraDeOrden(),
     el("p", { class: "pista" }, "Deslizá → para destacar, ← para bajar · mantené apretado para más"),
-    el("section", { class: "grupo" }, el("div", { class: "lista-menu renglones" }, ordenar(inds).map((ind) => tarjeta(ind)))));
+    el("section", { class: "grupo" }, el("div", { class: "lista-menu renglones" }, ordenarLista(inds, prefs().ordenLista || "def", r).map((ind) => tarjeta(ind)))));
   const area = r.areas.find((a) => a.id === id);
   if (area) {
     const cnt = { b: 0, m: 0 };

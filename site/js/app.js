@@ -1,5 +1,5 @@
 /* Armazón de la app: inicio → secciones → submenús → detalle. Barra con volver y título; menú fijo abajo. */
-import { el, $, prefs } from "./util.js";
+import { el, $, prefs, VERSION } from "./util.js";
 import { resumen as cargarResumen, paises as cargarPaises } from "./datos.js";
 import { cargarGlosario, info } from "./glosario.js";
 import { destruirTodos } from "./graficos.js";
@@ -48,7 +48,7 @@ function marcarPestana(ruta, sub) {
 function ubicacion(ruta, sub) {
   const ind = ruta === "indicador" ? datos.indicadores.find((i) => i.id === sub) : null;
   const mapa = {
-    "": ["Argentina", "cómo viene el país", null],
+    "": ["Argentina", `cómo viene el país · ${VERSION}`, null],
     s: [SECCIONES[sub] || "", "Inicio", "#/"],
     area: [nombreArea(datos, sub), "Indicadores", "#/s/indicadores"],
     indicador: [ind?.nombre.replace(/ \(.*?\)/g, "") || "Indicador", ind ? nombreArea(datos, ind.area) : "", ind ? `#/area/${ind.area}` : "#/s/indicadores"],

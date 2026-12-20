@@ -11,11 +11,11 @@ const f1 = (n) => n.toFixed(1);
 const azar = (semilla) => () => (semilla = (semilla * 9301 + 49297) % 233280) / 233280;
 const pts = (lista) => lista.map(([x, y]) => `${f1(x)} ${f1(y)}`).join(" L");
 
-/** Versión de noche de un dibujo: se oscurece adentro del propio SVG (se calcula una vez, al dibujarlo). */
+/** Versión de noche de un dibujo: se oscurece cada color del propio dibujo (sin filtros, que al teléfono le cuestan). */
 function oscurecer(svg, k) {
-  const id = `pd-noche-${Math.round(k * 100)}`;
-  return svg.trim().replace(/^(<svg[^>]*>)([\s\S]*)(<\/svg>)$/, (_, abre, adentro, cierra) =>
-    `${abre}<filter id="${id}" x="-5%" y="-20%" width="110%" height="140%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${k} 0 0 0 0  0 ${k} 0 0 0  0 0 ${(k * 1.08).toFixed(2)} 0 0  0 0 0 1 0"/></filter><g filter="url(#${id})">${adentro}</g>${cierra}`);
+  const tono = (h) => { const n = h.length === 3 ? [...h].map((c) => parseInt(c + c, 16)) : [0, 2, 4].map((q) => parseInt(h.slice(q, q + 2), 16));
+    return "#" + n.map((v, q) => Math.round(v * (q === 2 ? Math.min(1, k * 1.08) : k)).toString(16).padStart(2, "0")).join(""); };
+  return svg.replace(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g, (_, h) => tono(h));
 }
 
 let hecha = null;
@@ -105,6 +105,29 @@ export function piedraSVG() {
 /** La roca como imagen (una sola pieza, no mil): el teléfono la dibuja una vez y después solo la desliza. */
 const comoImagen = {};
 export const piedraImg = (noche = false) => (comoImagen[noche] ??= `<img class="roca-solapa" alt="" draggable="false" src="data:image/svg+xml,${encodeURIComponent((noche ? oscurecer(piedraSVG(), 0.6) : piedraSVG()).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))}">`);
+
+/** Cambia la roca (un dibujo de más de mil trazos) por una foto suya del ancho de la pantalla:
+    mover una foto no le cuesta nada al teléfono; redibujar mil trazos mientras la solapa sube, sí. */
+const fotos = {};
+export async function rocaComoFoto(img, noche = false) {
+  try {
+    const ancho = Math.ceil(img.clientWidth || innerWidth), escala = Math.min(window.devicePixelRatio || 1, 3);
+    if (!ancho || ancho >= ANCHO) return; // en pantallas muy anchas queda el dibujo
+    fotos[`${noche}-${ancho}-${escala}`] ??= (async () => {
+      const dibujo = (noche ? oscurecer(piedraSVG(), 0.6) : piedraSVG()).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" width="${ANCHO}" height="${ALTO}" `);
+      const fuente = new Image();
+      fuente.src = "data:image/svg+xml," + encodeURIComponent(dibujo);
+      await fuente.decode();
+      const lienzo = document.createElement("canvas");
+      lienzo.width = Math.round(ancho * escala); lienzo.height = Math.round(ALTO * escala);
+      lienzo.getContext("2d").drawImage(fuente, ANCHO - ancho, 0, ancho, ALTO, 0, 0, lienzo.width, lienzo.height);
+      const foto = await new Promise((ok) => lienzo.toBlob(ok, "image/png"));
+      return foto ? URL.createObjectURL(foto) : null;
+    })();
+    const url = await fotos[`${noche}-${ancho}-${escala}`];
+    if (url && img.isConnected) img.src = url;
+  } catch { /* si algo falla, queda el dibujo, que también anda */ }
+}
 
 /** La piedra donde está tallada la rueda del plazo (abajo a la izquierda): una laja con musgo, clavada en la tierra.
     El cuerpo sigue hacia abajo todo lo que haga falta (hasta el borde real de la pantalla, por debajo de la barra del teléfono)

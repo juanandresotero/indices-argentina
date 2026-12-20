@@ -174,7 +174,8 @@ body.es-inicio .barra #titulo { text-shadow: 0 1px 6px var(--halo-texto); }
 .p-mini { fill: var(--tinta-2); font: 700 8px var(--texto); text-transform: uppercase; letter-spacing: .06em; }
 .p-nota { fill: var(--tinta); font: 800 22px var(--display); } .p-nota.bueno { fill: var(--bueno); } .p-nota.malo { fill: var(--malo); }
 .p-futuro { fill: var(--pastel); font: 800 13px var(--display); } .p-futuro.grande { font-size: 16px; }
-.p-hoy { fill: var(--tinta-2); font: 600 10px var(--texto); }
+.p-hoy { fill: #ffffff; font: 700 9.5px var(--texto); letter-spacing: .04em; } .p-hoy .h { font: 900 9.5px var(--display); letter-spacing: .12em; fill: #c9b8ff; }
+.p-svg text.p-hoy { stroke: none; }
 .p-alertas { fill: var(--malo); font: 800 13px var(--display); }
 .p-cuenta { font: 800 17px var(--display); } .p-cuenta.bueno, .p-cuenta .bueno { fill: var(--bueno); } .p-cuenta.malo, .p-cuenta .malo { fill: var(--malo); }
 .p-late { animation: late 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
@@ -275,7 +276,7 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
   background: var(--color-suelo, var(--superficie)); border-radius: 50% 50% 0 0 / 34px 34px 0 0; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .08);
   transform: translate3d(0, calc(100% - 92px - env(safe-area-inset-bottom)), 0); transition: transform .4s cubic-bezier(.2, .8, .2, 1); display: flex; flex-direction: column; }
 .hoja-datos.abierta { transform: translate3d(0, 0, 0); }
-.hoja-datos { will-change: transform; transition: transform .42s cubic-bezier(.22, .9, .3, 1) !important; }
+.hoja-datos { will-change: transform; transition: transform .46s cubic-bezier(.4, 0, .2, 1) !important; }
 .hoja-datos.arrastrando, .hoja-datos.sin-transicion { transition: none !important; }
 .h-tirador { border: 0; background: none; cursor: pointer; padding: 10px 20px 8px; touch-action: none; }
 .h-tirador .asa { margin: 0 auto 10px; }
@@ -664,6 +665,11 @@ ul.enlaces, .reglas { padding-left: 18px; font-size: .86rem; }
 @media (prefers-reduced-motion: reduce) { .p-humo, .p-veleta, .p-ondas { animation: none; } }
 @media (min-width: 900px) { .escena-seccion { margin: 0 min(-24px, calc((1080px - 100vw) / 2 - 24px)) 8px; } }
 /* Elegir el clima a mano */
+/* Orden y plazo arriba de las listas de indicadores */
+.orden-lista { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 4px 0 10px; }
+.orden-campo { flex: 1 1 140px; display: flex; flex-direction: column; gap: 3px; font: 700 .62rem var(--texto); letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-2); }
+.orden-campo select { padding: 9px 12px; border-radius: 14px; border: 1px solid var(--linea); background: var(--superficie-2); color: var(--tinta); font: 600 .92rem var(--texto); letter-spacing: 0; text-transform: none; }
+.orden-nota { flex: 1 1 100%; margin: 0; font-size: .76rem; color: var(--tinta-2); }
 .selector-plazo { margin-top: 10px; align-self: flex-start; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--linea); background: var(--superficie-2); color: var(--tinta); font: 600 .9rem var(--texto); }
 .plegable { border-top: 1px solid var(--linea); }
 .plegable > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; cursor: pointer; }
