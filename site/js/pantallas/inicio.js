@@ -6,6 +6,7 @@ import { paisaje, disposicion, esOscuro } from "../paisaje.js";
 import { dibujarValleEn } from "../valle.js";
 import { icono } from "../iconos.js";
 import { ruedaPeriodo } from "../rueda.js";
+import { soltarPerro } from "../perro.js";
 import { piedraImg, lajaSVG, rocaComoFoto, ASOMA } from "../piedra.js";
 import { senalesRojas } from "./alertas.js";
 import { lineaTiempo, mini } from "../graficos.js";
@@ -232,6 +233,7 @@ function dibujarEscena(caja, d) {
   caja.style.width = `${L.W + 2 * margen[0]}px`;
   caja.style.height = `${L.H + margen[1] + margen[2]}px`;
   caja.innerHTML = paisaje(d, L, margen);
+  soltarPerro(caja, L, margen); // el perrito que recorre todo el paisaje
   caja.style.zoom = String(escala);
   document.body.classList.toggle("escena-noche", d.real && d.noche === true);
   document.body.classList.toggle("escena-dia", d.real && d.noche === false);

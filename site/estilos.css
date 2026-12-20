@@ -337,6 +337,14 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
 .rueda-estrias { position: absolute; right: 2px; top: 4px; bottom: 4px; width: 12px; border-radius: 6px;
   background: repeating-linear-gradient(rgba(0, 0, 0, .5) 0 2px, rgba(255, 255, 255, .1) 2px 3px, transparent 3px 9px), linear-gradient(90deg, #4a4640, #625d55, #4a4640);
   box-shadow: inset 0 0 3px rgba(0, 0, 0, .6); transition: background-position .25s; }
+/* El perrito que recorre el inicio: una capa aparte que solo se mueve (liviana para el teléfono) */
+.perro-paseador { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; will-change: transform; }
+.perro-lado { position: absolute; left: 0; top: 0; }
+.perro-pose { position: absolute; left: -16px; width: 32px; opacity: 0; }
+.perro-pose svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.perro-corre { top: -16px; height: 18px; animation: perro-trote .3s ease-in-out infinite; } @keyframes perro-trote { 50% { transform: translateY(-2.5px) rotate(-4deg); } }
+.perro-sentado { top: -18px; height: 20px; }
+.perro-echado { top: -14px; height: 16px; }
 /* Polvo y piedritas cuando la roca se arranca del suelo (solo se mueven y se desvanecen: liviano para el teléfono) */
 .polvo { position: fixed; z-index: 42; right: 0; bottom: 0; width: 240px; height: 140px; pointer-events: none; }
 .polvo i { position: absolute; bottom: 4px; border-radius: 50%; opacity: 0; will-change: transform, opacity;
@@ -378,6 +386,8 @@ body.escena-dia .h-accesos a { background: rgba(255, 255, 255, .55); border-colo
 .p-panza { font: 900 10.5px var(--display); }
 .p-svg text:is(.p-visor-v, .p-chico-claro, .p-sol-mov, .p-visor-n, .p-visor, .p-cartel-n, .p-cartel-v, .p-tela-n, .p-tela-v, .p-pancarta, .p-pancarta-2, .p-pancarta-3, .p-techo, .p-lomo, .p-panza) { stroke: none; }
 .v-t { font: 800 8.5px var(--texto); letter-spacing: .06em; }
+.v-ley { font: 700 8px var(--texto); letter-spacing: .02em; }
+.p-svg text.v-ley { stroke: none; }
 .v-letra { font: 900 10px var(--display); }
 .v-num-k { font: 900 12px var(--display); paint-order: stroke; stroke: rgba(0, 0, 0, .35); stroke-width: 2px; }
 .v-pendon { font: 900 7.5px var(--display); }

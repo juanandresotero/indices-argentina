@@ -227,7 +227,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     <path d="M${hx} ${hy} L${W + 330} ${hy - 130}" stroke="${C.lila}" stroke-width="1" stroke-dasharray="2 6" fill="none" opacity=".6"/>
     ${hx + 14 > W - 80 ? texto(W + Math.min(mx, 14) - 4, hy - 20, "futuro ✦", "p-futuro grande", "end") : texto(hx + 56, hy - 20, "futuro ✦", "p-futuro grande", "start")}`);
   medio += enlace("#/pulso", "Pulso del país", `<path d="M${t.xy.map((p) => p.map(f1).join(" ")).join(" L")}" stroke="${R && !oscuro ? "#ffffff" : C.fondo}" stroke-width="9" fill="none" stroke-linejoin="round" opacity="${R ? 0.65 : 0.5}"/>${t.svg}
-    ${texto(hx - 16, hy + 46, `pulso del país · ${d.textoPulso}`, "p-chico", "end")}`);
+    ${texto(Math.min(hx - (d.hoyFecha ? 43 : 20), W - (d.hoyFecha ? 90 : 44)) - 8, hy + 26, `pulso del país · ${d.textoPulso}`, "p-chico", "end")}`);
   medio += `<circle cx="${hx}" cy="${hy}" r="9" fill="${C.lila}" opacity=".25"/><circle cx="${hx}" cy="${hy}" r="5" fill="${C.fondo}" stroke="${C.tinta}" stroke-width="2"/>${(() => { // etiqueta "HOY · fecha" con un piquito que señala el punto de la línea
     const w = d.hoyFecha ? 86 : 40, x0 = Math.min(hx - w / 2, W - w - 4), y0 = hy + 13;
     return `<path d="M${f1(hx - 5)} ${y0} L${hx} ${f1(hy + 6)} L${f1(hx + 5)} ${y0} Z" fill="#20262c"/><rect x="${f1(x0)}" y="${y0}" width="${w}" height="19" rx="9.5" fill="#20262c" stroke="${C.lila}" stroke-width="1.2"/>
@@ -410,11 +410,16 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
 `);
   }
 
-  // ---------- Un perro que pasea por el camino (decorado) ----------
-  { const dx = L.gente[0] + 10 * L.gente[1] + 110, dy = camino(dx) + 4;
-    if (dx < W - 20) frente += `<g class="p-perro"><ellipse cx="${f1(dx)}" cy="${f1(dy - 7)}" rx="8" ry="4" fill="#b07a45"/><circle cx="${f1(dx - 8)}" cy="${f1(dy - 11)}" r="3.4" fill="#b07a45"/>
-      <path d="M${f1(dx - 9)} ${f1(dy - 14)} l-1 -3.5 l2.5 2.5 z" fill="#7a5230"/><path d="M${f1(dx + 8)} ${f1(dy - 8)} q5 -6 3 -9" stroke="#b07a45" stroke-width="2" fill="none" class="p-cola"/>
-      <path d="M${f1(dx - 5)} ${f1(dy - 4)} v4 M${f1(dx - 1)} ${f1(dy - 4)} v4 M${f1(dx + 3)} ${f1(dy - 4)} v4 M${f1(dx + 6)} ${f1(dy - 4)} v4" stroke="#7a5230" stroke-width="1.8" stroke-linecap="round"/></g>`; }
+  // ---------- Un gato sentado al borde del camino (decorado): el perrito del inicio (js/perro.js) pasa a saludarlo ----------
+  { const gx = L.gente[0] + 10 * L.gente[1] + 110, gy = camino(gx) + 4, pelo = "#e2924a", raya = "#b3682a";
+    if (gx < W - 20) frente += `${sombra(gx + 1, gy + 1, 9)}
+      <path d="M${f1(gx + 6)} ${f1(gy - 1)} q9 0 7 -9" stroke="${pelo}" stroke-width="2.4" fill="none" stroke-linecap="round" class="p-cola"/>
+      <path d="M${f1(gx - 6)} ${f1(gy)} q-1 -11 5 -13 q8 0 8 13 z" fill="${pelo}" stroke="${raya}" stroke-width=".7" stroke-linejoin="round"/>
+      <path d="M${f1(gx + 2)} ${f1(gy - 9)} l3 1 M${f1(gx + 2.5)} ${f1(gy - 6)} l3 .8 M${f1(gx + 2.5)} ${f1(gy - 3)} l2.6 .6" stroke="${raya}" stroke-width="1" stroke-linecap="round"/>
+      <circle cx="${f1(gx - 1.5)}" cy="${f1(gy - 15.5)}" r="4.8" fill="${pelo}" stroke="${raya}" stroke-width=".7"/>
+      <path d="M${f1(gx - 5.6)} ${f1(gy - 18)} l.6 -5 l3.4 3.2 z M${f1(gx - 0.2)} ${f1(gy - 19.8)} l3 -3.6 l1.2 4.8 z" fill="${pelo}" stroke="${raya}" stroke-width=".7" stroke-linejoin="round"/>
+      <circle cx="${f1(gx - 3.4)}" cy="${f1(gy - 16)}" r=".8" fill="#2b2118"/><circle cx="${f1(gx + 0.2)}" cy="${f1(gy - 16)}" r=".8" fill="#2b2118"/>
+      <path d="M${f1(gx - 2.4)} ${f1(gy - 14)} l.8 .8 l.8 -.8 M${f1(gx - 5)} ${f1(gy - 14)} h-3.4 M${f1(gx + 2)} ${f1(gy - 14)} h3.4" stroke="#2b2118" stroke-width=".5" fill="none"/>`; }
 
   // ---------- Chanchito alcancía = superávit: con superávit le entran monedas por la ranura; con déficit se le escapan ----------
   const sup = k.resultado_financiero;
