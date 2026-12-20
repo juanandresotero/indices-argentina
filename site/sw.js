@@ -1,13 +1,10 @@
-/* Modo sin conexión: la app abre aunque no haya señal, con lo último guardado.
-   Todo (archivos de la app y datos) se pide primero a la red, así cada cambio se ve enseguida;
-   lo guardado solo se usa si no hay señal. Al instalar, se baja todo de nuevo (sin copias viejas del navegador). */
-const VERSION = "en-numeros-v63";
-const BASE = ["./", "index.html", "estilos.css", "glosario.json", "manifest.webmanifest",
-  "js/app.js", "js/util.js", "js/datos.js", "js/graficos.js", "js/glosario.js", "js/tarjetas.js", "js/buscador.js", "js/iconos.js",
-  "js/pulso.js", "js/contadores.js", "js/guia.js", "js/formas.js", "js/navegacion.js", "js/pantallas/hoy.js", "js/comparar.js", "js/paisaje.js", "js/pantallas/inversiones.js", "js/escenas.js", "js/clima.js", "js/avisos.js", "js/valle.js", "instrumentos.json",
-  "js/pantallas/resumen.js", "js/pantallas/inicio.js", "js/pantallas/menus.js", "js/pantallas/ajustes.js", "js/pantallas/indicador.js", "js/pantallas/alertas.js",
-  "js/pantallas/analisis.js", "js/pantallas/futuro.js", "js/pantallas/nota.js", "js/pantallas/gobiernos.js", "js/pantallas/serie.js",
-  "iconos/icono-192.png"];
+/* Modo sin conexión y arranque rápido.
+   - La app en sí (pantalla, estilos, programa): se usa lo guardado de ESTA versión, sin pedirlo de nuevo a internet.
+     Cuando se publica una versión nueva cambia VERSION, el teléfono baja todo fresco y la app se recarga sola.
+   - Los datos (carpeta data/): siempre se piden primero a internet, para ver lo último; lo guardado es solo por si no hay señal. */
+const VERSION = "en-numeros-v64";
+const BASE = ["./", "index.html", "estilos.css", "glosario.json", "instrumentos.json", "manifest.webmanifest", "iconos/icono-192.png",
+  "js/app.js", "js/avisos.js", "js/buscador.js", "js/clima.js", "js/comparar.js", "js/contadores.js", "js/datos.js", "js/escenas.js", "js/formas.js", "js/glosario.js", "js/graficos.js", "js/guia.js", "js/iconos.js", "js/navegacion.js", "js/paisaje.js", "js/pantallas/ajustes.js", "js/pantallas/alertas.js", "js/pantallas/analisis.js", "js/pantallas/futuro.js", "js/pantallas/gobiernos.js", "js/pantallas/hoy.js", "js/pantallas/indicador.js", "js/pantallas/inicio.js", "js/pantallas/inversiones.js", "js/pantallas/menus.js", "js/pantallas/nota.js", "js/pantallas/resumen.js", "js/pantallas/serie.js", "js/periodo.js", "js/piedra.js", "js/pulso.js", "js/rueda.js", "js/tarjetas.js", "js/util.js", "js/valle.js"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(BASE.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
@@ -17,10 +14,22 @@ self.addEventListener("activate", (e) => {
 });
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
-  const url = new URL(e.request.url);
-  const guardable = url.origin === location.origin || url.hostname.endsWith("jsdelivr.net") || url.hostname.includes("fonts.g") || url.hostname === "apis.datos.gob.ar";
-  e.respondWith(fetch(e.request, url.origin === location.origin ? { cache: "no-cache" } : {}).then((r) => {
-    if (r.ok && guardable) { const copia = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, copia)); }
+  const url = new URL(e.request.url), propio = url.origin === location.origin;
+  const esDato = (propio && url.pathname.includes("/data/")) || url.hostname === "apis.datos.gob.ar";
+  const esApp = (propio && !esDato) || url.hostname.endsWith("jsdelivr.net") || url.hostname.includes("fonts.g");
+  if (esApp) {
+    // Lo guardado de esta versión; si algo falta, se baja fresco (sin copias viejas del navegador) y se guarda
+    e.respondWith(caches.open(VERSION).then(async (c) => {
+      const guardado = await c.match(e.request, { ignoreSearch: propio });
+      if (guardado) return guardado;
+      const r = await fetch(e.request, propio ? { cache: "no-cache" } : {});
+      if (r.ok || r.type === "opaque") c.put(e.request, r.clone());
+      return r;
+    }));
+    return;
+  }
+  e.respondWith(fetch(e.request, propio ? { cache: "no-cache" } : {}).then((r) => {
+    if (r.ok && esDato) { const copia = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, copia)); }
     return r;
   }).catch(() => caches.match(e.request)));
 });

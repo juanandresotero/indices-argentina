@@ -4,7 +4,7 @@ import { el, $, aviso } from "./util.js";
 const CLAVE_GUIA = "indices-guia-vista-v6";
 
 export function prepararInstalacion() {
-  const local = ["127.0.0.1", "localhost"].includes(location.hostname); // en pruebas locales, sin caché
+  const local = ["127.0.0.1", "localhost"].includes(location.hostname) && !location.search.includes("sw=1"); // en pruebas locales, sin caché (salvo ?sw=1)
   if ("serviceWorker" in navigator && !local) {
     const habiaVersion = Boolean(navigator.serviceWorker.controller);
     const registro = navigator.serviceWorker.register("sw.js").catch(() => null);

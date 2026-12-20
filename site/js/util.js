@@ -1,7 +1,7 @@
 /* Herramientas comunes: armar nodos, formatear, preferencias guardadas en el dispositivo. */
 
 /** Versión de la app (va junto con la de sw.js). Se ve en Ajustes → App. */
-export const VERSION = "v63";
+export const VERSION = "v64";
 export const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 export const GOBIERNOS = [
   { id: "macri", nombre: "Macri", desde: "2015-12-10", hasta: "2019-12-10" },
@@ -31,9 +31,11 @@ export function el(tag, attrs = {}, ...hijos) {
   return nodo;
 }
 
+// Un formateador por cantidad de decimales, armado una sola vez (armarlo en cada número era de lo más lento de la app)
+const formatos = {};
 export function numero(valor, decimales = 1) {
   if (valor == null || Number.isNaN(valor)) return "—";
-  return valor.toLocaleString("es-AR", { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+  return (formatos[decimales] ??= new Intl.NumberFormat("es-AR", { minimumFractionDigits: decimales, maximumFractionDigits: decimales })).format(valor);
 }
 
 export function periodo(fecha, frecuencia) {

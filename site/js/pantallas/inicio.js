@@ -66,29 +66,48 @@ export function hojaDatos(r, visibles, series, conValle = false, noche = false) 
       <a class="h-area extra" href="#/area/todos"><span class="h-forma"></span><span class="n">Todos en una lista</span><span></span><span class="cuenta">›</span></a>
       <a class="h-area extra" href="#/area/destacados"><span class="h-forma"></span><span class="n">Tus destacados ★</span><span></span><span class="cuenta">›</span></a>
       <a class="h-area extra" href="#/buscar"><span class="h-forma"></span><span class="n">Buscar en ~30.000 series oficiales</span><span></span><span class="cuenta">›</span></a></div>`);
-  const boton = hoja.querySelector(".h-tirador");
-  // El valle se dibuja de antemano (cuando el teléfono está libre): al abrir solo hay que deslizar
-  const caja = hoja.querySelector(".h-valle");
-  let medida = "";
+  const boton = hoja.querySelector(".h-tirador"), caja = hoja.querySelector(".h-valle");
+  const escenaInicio = () => document.querySelector(".marco-escena");
+  // Medidas que se toman una sola vez (pedirlas en cada toque obliga al teléfono a rehacer cuentas)
+  const barraTelefono = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--barra-telefono")) || 0;
+  let alto = 0;
+  const cerradaEn = () => (alto ||= hoja.offsetHeight) - (conValle ? ASOMA : 92) - barraTelefono;
+  // El valle se dibuja de antemano (cuando el teléfono está libre) y queda quieto hasta que se abre la hoja
+  let valleListo = false;
   const dibujarValle = () => {
-    if (!conValle || !hoja.isConnected) return;
-    const m = `${caja.clientWidth}x${caja.clientHeight}`;
-    if (m !== medida) { dibujarValleEn(caja, r, [30, 0]); medida = m; }
+    if (!conValle || valleListo || !hoja.isConnected) return;
+    dibujarValleEn(caja, r, [30, 0]); valleListo = true;
+    if (!hoja.classList.contains("abierta")) moverDibujo(caja, false);
   };
-  if (conValle) (window.requestIdleCallback || ((f) => setTimeout(f, 700)))(dibujarValle, { timeout: 1500 });
-  // Mientras la hoja se mueve, los dibujos se quedan quietos: así el teléfono solo tiene que deslizarla
+  if (conValle) (window.requestIdleCallback || ((f) => setTimeout(f, 700)))(() => { dibujarValle(); cerradaEn(); }, { timeout: 1500 });
+  const alCambiarTamano = () => {
+    if (!hoja.isConnected) return window.removeEventListener("resize", alCambiarTamano);
+    alto = 0; valleListo = false;
+    if (hoja.classList.contains("abierta")) dibujarValle();
+  };
+  window.addEventListener("resize", alCambiarTamano);
+  // Mientras la hoja se mueve, los dos dibujos quedan quietos; después se mueve solo el que se está mirando.
+  // Se pausan las animaciones directamente: hacerlo con clases de CSS obligaba al teléfono a recalcular
+  // los dos dibujos enteros en cada toque (medido: hasta 0,4 s de congelamiento en un procesador de celular).
   let finMovimiento = null;
-  const enMovimiento = (termina = true) => {
-    document.body.classList.add("hoja-moviendo"); clearTimeout(finMovimiento);
-    if (termina) finMovimiento = setTimeout(() => document.body.classList.remove("hoja-moviendo"), 480);
+  const aquietar = () => { clearTimeout(finMovimiento); moverDibujo(escenaInicio(), false); moverDibujo(caja, false); };
+  const reanudar = () => {
+    clearTimeout(finMovimiento);
+    finMovimiento = setTimeout(() => moverDibujo(hoja.classList.contains("abierta") ? caja : escenaInicio(), true), 460);
   };
+  let ultimoPolvo = 0;
+  const levantarPolvo = (fuerza) => { if (!conValle || Date.now() - ultimoPolvo < 700) return; ultimoPolvo = Date.now(); requestAnimationFrame(() => polvo(fuerza)); };
   const alternar = (abrir = !hoja.classList.contains("abierta")) => {
-    enMovimiento();
+    const estabaAbierta = hoja.classList.contains("abierta"), deUna = hoja.classList.contains("sin-transicion");
+    aquietar();
     if (conValle) medirFluidez(abrir);
     hoja.classList.remove("arrastrando"); hoja.style.transform = "";
     hoja.classList.toggle("abierta", abrir); boton.setAttribute("aria-expanded", String(abrir));
-    document.body.classList.toggle("hoja-abierta", abrir); // lo de atrás queda en penumbra y quieto
     if (abrir) dibujarValle();
+    reanudar();
+    // La roca levanta polvo al arrancarla del suelo, y un poco al volver a apoyarse
+    if (!deUna && abrir && !estabaAbierta) levantarPolvo(1);
+    if (!deUna && !abrir && estabaAbierta) setTimeout(() => { ultimoPolvo = 0; levantarPolvo(0.6); }, 330);
     if (conValle) try { sessionStorage.setItem("hoja-abierta", abrir ? "1" : ""); } catch { /* sin almacenamiento */ }
   };
   // Abrirla de una, sin deslizar (cuando se vuelve "para atrás" y había quedado abierta)
@@ -99,45 +118,75 @@ export function hojaDatos(r, visibles, series, conValle = false, noche = false) 
   // Con el teclado (o un toque que ya resolvió el puntero) se abre y se cierra con el clic
   let resueltoPorPuntero = false;
   boton.addEventListener("click", () => { if (resueltoPorPuntero) { resueltoPorPuntero = false; return; } alternar(); });
-  // Tocar afuera (el paisaje desenfocado) cierra la hoja
+  // Tocar afuera (el paisaje en penumbra) cierra la hoja
   const velo = el("div", { class: "velo-hoja", "aria-hidden": "true" });
   velo.addEventListener("click", () => alternar(false));
   hoja.prepend(velo);
   // Con el valle, cerrada solo asoma la roca (abajo a la derecha): está incrustada en el borde de la ventana,
   // así que al levantarla (un toque, un gesto o arrastrando) la ventana sube pegada a ella.
   // Arrastrar: la hoja sigue al dedo y, al soltar, sigue de largo para el lado al que iba (o al más cercano)
-  let y0 = null, desde = 0, tope = 0, movio = false, ultimo = null, velocidad = 0, asa = null;
-  const posicionActual = () => new DOMMatrixReadOnly(getComputedStyle(hoja).transform).m42;
-  const cerradaEn = () => conValle ? hoja.offsetHeight - ASOMA : hoja.classList.contains("abierta") ? hoja.offsetHeight - 92 : posicionActual();
-  for (const agarre of [boton]) {
-    agarre.addEventListener("pointerdown", (e) => {
-      y0 = e.clientY; movio = false; velocidad = 0; ultimo = [e.clientY, e.timeStamp]; asa = agarre;
-      enMovimiento(false); // apenas se apoya el dedo, los dibujos se quedan quietos: el teléfono queda libre para seguirlo
-      desde = posicionActual(); tope = cerradaEn();
-      agarre.setPointerCapture(e.pointerId);
-    });
-    agarre.addEventListener("pointermove", (e) => {
-      if (y0 == null || asa !== agarre) return;
-      const d = e.clientY - y0;
-      if (!movio && Math.abs(d) < 6) return;
-      movio = true; hoja.classList.add("arrastrando");
-      hoja.style.transform = `translate3d(0, ${Math.max(0, Math.min(tope, desde + d)).toFixed(1)}px, 0)`;
-      const dt = e.timeStamp - ultimo[1];
-      if (dt > 0) velocidad = 0.7 * ((e.clientY - ultimo[0]) / dt) + 0.3 * velocidad;
-      ultimo = [e.clientY, e.timeStamp];
-    });
-    const soltar = (e) => {
-      if (y0 == null || asa !== agarre) return;
-      y0 = null; resueltoPorPuntero = true;
-      setTimeout(() => { resueltoPorPuntero = false; }, 350);
-      if (!movio && e.type === "pointercancel") return enMovimiento(); // el teléfono canceló el toque: no pasa nada
-      if (!movio) return alternar(); // un toque
-      alternar(Math.abs(velocidad) > 0.3 ? velocidad < 0 : posicionActual() < tope * (hoja.classList.contains("abierta") ? 0.4 : 0.8));
-    };
-    agarre.addEventListener("pointerup", soltar);
-    agarre.addEventListener("pointercancel", soltar);
-  }
+  let y0 = null, desde = 0, tope = 0, pos = 0, movio = false, ultimo = null, velocidad = 0;
+  boton.addEventListener("pointerdown", (e) => {
+    y0 = e.clientY; movio = false; velocidad = 0; ultimo = [e.clientY, e.timeStamp];
+    aquietar(); // apenas se apoya el dedo, los dibujos quedan quietos: el teléfono queda libre para seguirlo
+    tope = cerradaEn(); desde = pos = hoja.classList.contains("abierta") ? 0 : tope;
+    boton.setPointerCapture(e.pointerId);
+  });
+  boton.addEventListener("pointermove", (e) => {
+    if (y0 == null) return;
+    const d = e.clientY - y0;
+    if (!movio && Math.abs(d) < 6) return;
+    if (!movio) { hoja.classList.add("arrastrando"); if (desde === tope && d < 0) levantarPolvo(1); }
+    movio = true;
+    pos = Math.max(0, Math.min(tope, desde + d));
+    hoja.style.transform = `translate3d(0, ${pos.toFixed(1)}px, 0)`;
+    const dt = e.timeStamp - ultimo[1];
+    if (dt > 0) velocidad = 0.7 * ((e.clientY - ultimo[0]) / dt) + 0.3 * velocidad;
+    ultimo = [e.clientY, e.timeStamp];
+  });
+  const soltar = (e) => {
+    if (y0 == null) return;
+    y0 = null; resueltoPorPuntero = true;
+    setTimeout(() => { resueltoPorPuntero = false; }, 350);
+    sinClicsHasta = Date.now() + 450; // el toque no "atraviesa" la hoja hacia lo que queda detrás
+    if (!movio && e.type === "pointercancel") return reanudar(); // el teléfono canceló el toque: no pasa nada
+    if (!movio) return alternar(); // un toque
+    alternar(Math.abs(velocidad) > 0.3 ? velocidad < 0 : pos < tope * (hoja.classList.contains("abierta") ? 0.4 : 0.8));
+  };
+  boton.addEventListener("pointerup", soltar);
+  boton.addEventListener("pointercancel", soltar);
   return hoja;
+}
+
+/** Deja quietas (o vuelve a mover) las animaciones de un dibujo, sin tocar sus estilos. */
+function moverDibujo(raiz, mover) {
+  for (const a of raiz?.getAnimations?.({ subtree: true }) || []) {
+    if (mover) { if (a.playState === "paused") a.play(); } else if (a.playState === "running") a.pause();
+  }
+}
+
+// Después de tocar o soltar la hoja, por un instante no se aceptan clics: si no, el mismo toque
+// "atraviesa" la hoja que se está yendo y abre lo que quedó detrás (por ejemplo, el riesgo país).
+let sinClicsHasta = 0;
+document.addEventListener("click", (e) => { if (Date.now() < sinClicsHasta) { e.preventDefault(); e.stopPropagation(); } }, true);
+
+/** Polvo y piedritas que saltan cuando la roca se arranca del suelo (o vuelve a apoyarse). */
+function polvo(fuerza = 1) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const azar = (a, b) => a + Math.random() * (b - a);
+  const nube = el("div", { class: "polvo", "aria-hidden": "true" });
+  for (let i = 0; i < Math.round(10 * fuerza); i++) {
+    const p = el("i"), t = azar(24, 58) * (0.7 + 0.3 * fuerza);
+    p.style.cssText = `right:${azar(-10, 170).toFixed(0)}px;width:${t.toFixed(0)}px;height:${t.toFixed(0)}px;--dx:${azar(-70, 30).toFixed(0)}px;--dy:${azar(-64, -16).toFixed(0)}px;animation-delay:${azar(0, 0.16).toFixed(2)}s`;
+    nube.append(p);
+  }
+  for (let i = 0; i < Math.round(7 * fuerza); i++) {
+    const p = el("b"), t = azar(4, 8);
+    p.style.cssText = `right:${azar(10, 160).toFixed(0)}px;width:${t.toFixed(1)}px;height:${(t * 0.8).toFixed(1)}px;--dx:${azar(-90, 40).toFixed(0)}px;--dy:${azar(-70, -26).toFixed(0)}px;animation-delay:${azar(0, 0.1).toFixed(2)}s`;
+    nube.append(p);
+  }
+  document.body.append(nube);
+  setTimeout(() => nube.remove(), 1300);
 }
 
 /** Mide cuántos cuadros salen lentos al mover la solapa. Se lee en Ajustes → App → Diagnóstico (sirve para ver qué pasa en cada teléfono). */
