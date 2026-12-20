@@ -16,7 +16,7 @@ import { clasificar, contadores } from "../contadores.js";
 import { info } from "../glosario.js";
 
 export { climaDe } from "../clima.js";
-import { climaDe } from "../clima.js";
+import { climaDe, climaDeTodos } from "../clima.js";
 
 /** Los 6 del inicio: los que elegiste (o los de fábrica), con 2 lugares para lo que se está moviendo si está activado. */
 export function seisDelInicio(r) {
@@ -57,7 +57,7 @@ export function hojaDatos(r, visibles, series, conValle = false, noche = false) 
   const acceso = (href, ic, texto, variante) => `<a href="${href}">${lajaSVG(variante, noche)}${icono(ic).outerHTML}<span>${texto}</span></a>`;
   hoja.innerHTML = conValle
     ? `<div class="h-piedra">${piedraImg(noche)}<button type="button" class="h-tirador" aria-expanded="false" aria-label="El país por áreas">
-        <span class="h-titulo">${lajaSVG(0, noche)}<b>El país por áreas</b><span>${visibles.length} datos</span></span></button>
+        <span class="h-titulo">${lajaSVG(0, noche)}<b>El país por áreas</b><span>${visibles.length} datos · ${climaDeTodos(visibles).nombre}</span></span></button>
       <nav class="h-accesos" aria-label="Otras formas de ver los datos">${acceso("#/area/todos", "lista", "Lista", 1)}${acceso("#/area/destacados", "nota", "Destacados", 2)}${acceso("#/buscar", "buscar", "Buscar", 3)}</nav></div>
       <div class="h-valle" aria-label="El país por áreas"></div>`
     : `<button type="button" class="h-tirador" aria-expanded="false"><span class="asa"></span><span class="h-titulo"><b>El país por áreas</b> <span>${visibles.length} datos</span></span></button>`;

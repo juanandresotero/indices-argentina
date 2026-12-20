@@ -7,7 +7,7 @@ import { OBJ } from "./escenas.js";
 import { colorTono } from "./formas.js";
 import { entendimiento } from "./tarjetas.js";
 import { todasLasSeries } from "./datos.js";
-import { climaDe } from "./clima.js";
+import { climaDeTodos } from "./clima.js";
 import { hojaDatos } from "./pantallas/inicio.js";
 
 const f1 = (n) => n.toFixed(1);
@@ -327,7 +327,7 @@ function dibujar(caja, d) {
 function datosDelValle(r, visibles) {
   const conteo = {};
   for (const i of visibles) { const t = entendimiento(i).tono; conteo[i.area] ??= { b: 0, m: 0 }; if (t === "bueno") conteo[i.area].b++; if (t === "malo") conteo[i.area].m++; }
-  return { areas: r.areas, conteo, clima: climaDe(visibles), real: prefs().colores !== "app" };
+  return { areas: r.areas, conteo, clima: climaDeTodos(visibles), real: prefs().colores !== "app" };
 }
 
 /** Dibuja el valle adentro de una caja (por ejemplo, la hoja "Todos los datos" del inicio), ocupándola entera. */

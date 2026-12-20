@@ -32,13 +32,24 @@ export function climaDe(visibles) {
 }
 
 export function climaAutomatico(visibles) {
-  const ids = indicadoresDelClima(), per = periodoActual();
-  const detalle = ids.map((id) => visibles.find((i) => i.id === id)).filter(Boolean).map((ind) => ({ ind, tono: entendimiento(ind).tono }));
+  const ids = indicadoresDelClima();
+  return climaDeLista(ids.map((id) => visibles.find((i) => i.id === id)).filter(Boolean), "datos clave");
+}
+
+/** El clima propio del valle (la solapa "El país por áreas"): mira TODOS los indicadores, en el plazo de la rueda.
+    Los que no tienen un "mejor" (ni subir ni bajar es bueno) no cuentan. No usa el clima elegido a mano. */
+export function climaDeTodos(visibles) {
+  return climaDeLista(visibles.filter((i) => entendimiento(i).tono !== "neutro"), "datos");
+}
+
+function climaDeLista(lista, nombreLista) {
+  const per = periodoActual();
+  const detalle = lista.map((ind) => ({ ind, tono: entendimiento(ind).tono }));
   const puntos = detalle.map((x) => (x.tono === "bueno" ? 1 : x.tono === "malo" ? 0 : 0.5));
   const puntaje = puntos.length ? puntos.reduce((a, b) => a + b, 0) / puntos.length : 0.5;
   const nivelIdx = NIVELES.findIndex((n) => puntaje >= n.desde);
   const nivel = NIVELES[nivelIdx];
   const bien = detalle.filter((x) => x.tono === "bueno").length, mal = detalle.filter((x) => x.tono === "malo").length;
   return { puntaje, nivel: nivelIdx, nombre: nivel.nombre, detalle, bien, mal,
-    texto: `clima ${nivel.nombre}: de ${detalle.length} datos clave, ${bien} ${bien === 1 ? "mejoró" : "mejoraron"} y ${mal} ${mal === 1 ? "empeoró" : "empeoraron"} ${per.cuando}` };
+    texto: `clima ${nivel.nombre}: de ${detalle.length} ${nombreLista}, ${bien} ${bien === 1 ? "mejoró" : "mejoraron"} y ${mal} ${mal === 1 ? "empeoró" : "empeoraron"} ${per.cuando}` };
 }
