@@ -11,7 +11,7 @@ import { piedraImg, lajaSVG, rocaComoFoto, ASOMA } from "../piedra.js";
 import { senalesRojas } from "./alertas.js";
 import { lineaTiempo, mini } from "../graficos.js";
 import { calcularPulso, calcularNotas, notaDelPeriodo, textoPulso } from "../pulso.js";
-import { periodoActual } from "../periodo.js";
+import { periodoActual, baseEnPeriodo } from "../periodo.js";
 import { todasLasSeries } from "../datos.js";
 import { clasificar, contadores } from "../contadores.js";
 import { info } from "../glosario.js";
@@ -233,7 +233,7 @@ function dibujarEscena(caja, d) {
   caja.style.width = `${L.W + 2 * margen[0]}px`;
   caja.style.height = `${L.H + margen[1] + margen[2]}px`;
   caja.innerHTML = paisaje(d, L, margen);
-  soltarPerro(caja, L, margen); // el perrito que recorre todo el paisaje
+  soltarPerro(caja, L, margen, d); // el perrito que recorre todo el paisaje
   caja.style.zoom = String(escala);
   document.body.classList.toggle("escena-noche", d.real && d.noche === true);
   document.body.classList.toggle("escena-dia", d.real && d.noche === false);
@@ -270,6 +270,13 @@ export async function pantallaInicio(contenedor, r) {
   d.claves = Object.fromEntries(["inflacion_mensual", "riesgo_pais", "pobreza", "salario_real", "emae", "resultado_financiero"]
     .map((id) => visibles.find((i) => i.id === id)).filter(Boolean).map((ind) => [ind.id, datoVisual(ind, series[ind.id] || [])]));
   d.notaNum = n;
+  // El dato que mejor viene, por cuánto mejoró en proporción (para el perrito: al final del paseo se va a dormir ahí).
+  // La nota entra según cuánto pasa de 5, que es "quedó igual".
+  const candidatos = Object.values(d.claves).map((x) => { const desde = baseEnPeriodo(x.ind).valor, hasta = x.valorNum;
+    const tamano = desde == null || hasta == null ? 0 : Math.min(5, desde !== 0 ? Math.abs((hasta - desde) / desde) : Math.abs(hasta - desde));
+    return { id: x.id, puntaje: x.tono === "bueno" ? tamano : x.tono === "malo" ? -tamano : 0 }; });
+  if (n != null) candidatos.push({ id: "nota", puntaje: (n - 5) / 5 });
+  d.favorito = candidatos.sort((a, b) => b.puntaje - a.puntaje)[0]?.id;
   // Clima del cielo: de los datos que se movieron en la última semana, qué parte mejoró (si se movieron muy pocos, 30 días)
   d.real = prefs().colores !== "app";
   d.clima = climaDe(visibles);

@@ -337,14 +337,32 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
 .rueda-estrias { position: absolute; right: 2px; top: 4px; bottom: 4px; width: 12px; border-radius: 6px;
   background: repeating-linear-gradient(rgba(0, 0, 0, .5) 0 2px, rgba(255, 255, 255, .1) 2px 3px, transparent 3px 9px), linear-gradient(90deg, #4a4640, #625d55, #4a4640);
   box-shadow: inset 0 0 3px rgba(0, 0, 0, .6); transition: background-position .25s; }
-/* El perrito que recorre el inicio: una capa aparte que solo se mueve (liviana para el teléfono) */
-.perro-paseador { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; will-change: transform; }
-.perro-lado { position: absolute; left: 0; top: 0; }
-.perro-pose { position: absolute; left: -16px; width: 32px; opacity: 0; }
-.perro-pose svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.perro-corre { top: -16px; height: 18px; animation: perro-trote .3s ease-in-out infinite; } @keyframes perro-trote { 50% { transform: translateY(-2.5px) rotate(-4deg); } }
-.perro-sentado { top: -18px; height: 20px; }
-.perro-echado { top: -14px; height: 16px; }
+/* El perrito que recorre el inicio: capas aparte que solo se mueven o aparecen (livianas para el teléfono) */
+.perro-paseador, .perro-salto, .perro-lado { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.perro-paseador { z-index: 2; pointer-events: none; will-change: transform; }
+.perro-pose { position: absolute; left: -16px; top: -18px; width: 32px; height: 20px; }
+.perro-pose[hidden], .perro-tapa[hidden] { display: none; }
+.perro-pose svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+/* el paso: dos dibujos de patas que se alternan, y un vaivén suave del cuerpo */
+.perro-anda { animation: perro-vaiven .5s ease-in-out infinite; } @keyframes perro-vaiven { 50% { transform: translateY(-1.4px); } }
+.perro-patas { position: absolute; inset: 0; }
+.perro-anda .pata-b { opacity: 0; animation: perro-pata .5s steps(1, end) infinite; } .perro-anda .pata-a { animation: perro-pata .5s steps(1, end) infinite reverse; }
+@keyframes perro-pata { 0% { opacity: 0; } 50% { opacity: 1; } }
+/* la cola, siempre contenta */
+.perro-cola { position: absolute; width: 8px; height: 10px; transform-origin: 7px 9px; animation: perro-cola .3s ease-in-out infinite alternate; }
+@keyframes perro-cola { from { transform: rotate(-16deg); } to { transform: rotate(20deg); } }
+.perro-echado .perro-cola { animation-duration: 1.1s; } .perro-juega .perro-cola { animation-duration: .16s; }
+.perro-juega { animation: perro-rebote .36s ease-in-out infinite; } @keyframes perro-rebote { 50% { transform: translateY(-1.5px) rotate(-3deg); } }
+/* la mariposa que persigue */
+.mariposa { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 4; pointer-events: none; opacity: 0; will-change: transform; }
+.mariposa i { position: absolute; left: -5px; top: -4px; width: 10px; height: 8px; animation: aleteo .18s ease-in-out infinite alternate; }
+.mariposa svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes aleteo { from { transform: scaleX(1); } to { transform: scaleX(.25); } }
+/* copias de los objetos que tapan al perrito cuando pasa por detrás */
+.perro-tapas { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; pointer-events: none; }
+.perro-tapa { position: absolute; }
+.perro-tapa svg { display: block; width: 100%; height: 100%; }
+.perro-tapa * { animation: none !important; }
 /* Polvo y piedritas cuando la roca se arranca del suelo (solo se mueven y se desvanecen: liviano para el teléfono) */
 .polvo { position: fixed; z-index: 42; right: 0; bottom: 0; width: 240px; height: 140px; pointer-events: none; }
 .polvo i { position: absolute; bottom: 4px; border-radius: 50%; opacity: 0; will-change: transform, opacity;
