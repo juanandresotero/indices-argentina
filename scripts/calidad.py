@@ -14,8 +14,22 @@ def filtrar_rango(puntos, rango):
     return buenos, descartados
 
 
-def fusionar(guardados, nuevos):
-    """Une historial y datos nuevos. Nunca borra fechas; lo nuevo pisa (revisiones)."""
+def fusionar(guardados, nuevos, tolerancia=0.03):
+    """Une historial y datos nuevos. Nunca borra fechas; lo nuevo pisa (las fuentes corrigen datos viejos).
+
+    Pero si lo nuevo difiere de lo guardado en la mayoría de las fechas que comparten (más de `tolerancia` en la
+    mediana), no es una revisión: la fuente cambió de base, de unidad o de columna. Entonces no se toca el historial y
+    se avisa con un error (ValueError). Las fechas se normalizan a AAAA-MM-DD (sin hora) para no duplicar días.
+    """
+    nuevos = [(f[:10], v) for f, v in nuevos]
+    guardado = dict(guardados)
+    comunes = [(guardado[f], v) for f, v in nuevos if f in guardado and guardado[f] not in (None, 0)]
+    if len(comunes) >= 6:
+        cambios = sorted(abs(v / g - 1) for g, v in comunes)
+        mediana = cambios[len(cambios) // 2]
+        if mediana > tolerancia:
+            raise ValueError(f"los datos nuevos no coinciden con el historial (diferencia típica {mediana:.0%}): "
+                             "¿la fuente cambió de base o de columna?")
     union = dict(guardados)
     union.update(dict(nuevos))
     return sorted(union.items())

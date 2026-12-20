@@ -36,10 +36,11 @@ function grillaMensual(desde, hasta) {
 }
 
 /** Lleva una serie a una grilla mensual: último valor conocido, si no es demasiado viejo. */
-function aMensual(puntos, frecuencia, grilla) {
+function aMensual(puntos, frecuencia, grilla, reales) {
   const porMes = new Map();
   for (const [f, v] of puntos) porMes.set(f.slice(0, 7), v); // en series diarias queda el último del mes
   const ordenados = [...porMes.entries()].sort();
+  reales?.push(...ordenados.map(([m]) => `${m}-01`)); // los meses con dato de verdad (los demás se completan con el último)
   const salida = new Map();
   let j = -1;
   for (const mes of grilla) {
@@ -57,9 +58,11 @@ export function calcularPulso(indicadores, series) {
   const guias = GUIAS.map((id) => indicadores.find((i) => i.id === id)).filter((i) => i && series[i.id]?.length);
   const fin = guias.map((i) => series[i.id].at(-1)[0]).sort().at(-1);
   const grilla = grillaMensual("2016-01-01", fin);
-  const puntajes = {};
+  const puntajes = {}, ultimoReal = {};
   for (const ind of guias) {
-    const mensual = aMensual(series[ind.id], ind.frecuencia, grilla);
+    const reales = [];
+    const mensual = aMensual(series[ind.id], ind.frecuencia, grilla, reales);
+    ultimoReal[ind.id] = reales.filter((m) => mensual.has(m)).at(-1);
     const valores = [...mensual.values()];
     if (valores.length < 12) continue;
     const m = media(valores), d = desvio(valores), signo = ind.mejor === "baja" ? -1 : 1;
@@ -70,20 +73,23 @@ export function calcularPulso(indicadores, series) {
     const zs = Object.values(puntajes).map((p) => p.get(mes)).filter((z) => z != null);
     if (zs.length >= 6) pulso.push([mes, media(zs), zs.length]);
   }
-  return { grilla, puntajes, pulso, guias };
+  return { grilla, puntajes, pulso, guias, ultimoReal };
 }
 
-/** Nota 0-10 por gobierno, con desglose por indicador. pesos: {id: 0..3} (por defecto 1). */
+/** Nota 0-10 por gobierno, con desglose por indicador. pesos: {id: 0..3} (por defecto 1).
+    Cada gobierno se mide desde el mes ANTERIOR a que asumió (el mes de la asunción ya es en parte suyo: la inflación de
+    dic-2023 no es "la que recibió") hasta el mes anterior a que se fue, o hasta el último dato real de cada indicador. */
 export function calcularNotas(calculo, indicadores, pesos = {}, gobiernos = GOBIERNOS) {
-  const { puntajes } = calculo;
+  const { puntajes, ultimoReal = {} } = calculo;
   return gobiernos.map((g) => {
     const desglose = [];
     for (const [id, mapa] of Object.entries(puntajes)) {
       const meses = [...mapa.keys()].sort();
       const pares = meses.map((m) => [m, mapa.get(m)]);
+      const finMes = g.hasta ? restarMeses(g.hasta.slice(0, 7) + "-01", 1) : (ultimoReal[id] || meses.at(-1));
+      const desdeMes = g.meses ? restarMeses(finMes, g.meses) : restarMeses(g.desde.slice(0, 7) + "-01", 1);
       // Si el gobierno empezó antes de los datos (Macri, dic-2015), se usa el primer dato disponible.
-      const inicio = valorEn(pares, g.desde.slice(0, 7) + "-01") || (pares[0] && (!g.hasta || pares[0][0] < g.hasta) ? pares[0] : null);
-      const finMes = g.hasta ? g.hasta.slice(0, 7) + "-01" : meses.at(-1);
+      const inicio = valorEn(pares, desdeMes) || (!g.meses && pares[0] && (!g.hasta || pares[0][0] < g.hasta) ? pares[0] : null);
       const fin = valorEn(pares, finMes);
       if (!inicio || !fin || inicio[0] === fin[0]) continue;
       const delta = Math.max(-2, Math.min(2, fin[1] - inicio[1]));
@@ -97,10 +103,10 @@ export function calcularNotas(calculo, indicadores, pesos = {}, gobiernos = GOBI
   });
 }
 
-/** La misma nota, pero para los últimos N meses (lo que marca la rueda), no para un gobierno. */
+/** La misma nota, pero para los últimos N meses (lo que marca la rueda), no para un gobierno: cada indicador se mide
+    desde su último dato real hacia atrás (así no entra como "quedó igual" un mes que todavía no salió). */
 export function notaDelPeriodo(calculo, indicadores, pesos, meses) {
-  const hoy = Object.values(calculo.puntajes).flatMap((m) => [...m.keys()]).sort().at(-1);
-  return calcularNotas(calculo, indicadores, pesos, [{ id: "periodo", nombre: "período", desde: restarMeses(hoy, meses), hasta: null }])[0];
+  return calcularNotas(calculo, indicadores, pesos, [{ id: "periodo", nombre: "período", meses, hasta: null }])[0];
 }
 
 export function textoPulso(valor) {

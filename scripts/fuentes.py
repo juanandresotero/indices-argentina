@@ -18,9 +18,13 @@ import os
 _SITIOS_CAIDOS = {x.strip() for x in os.environ.get("SITIOS_A_SALTEAR", "").split(",") if x.strip()}
 
 
-def pedir_bytes(url, intentos=2, aceptar="*/*"):
-    """Pide una URL con reintentos. Si un sitio ya falló en esta corrida, no se le insiste
-    (algunos sitios del gobierno no responden desde servidores fuera del país)."""
+_FALLAS = {}  # cuántos pedidos seguidos fallaron por sitio en esta corrida
+
+
+def pedir_bytes(url, intentos=3, aceptar="*/*"):
+    """Pide una URL con reintentos (también si el sitio responde "estoy ocupado": HTTP 429 o 5xx).
+    Un sitio se da por caído recién después de 3 pedidos seguidos que fallan del todo: antes, un solo corte de red
+    hacía saltear al sitio el resto de la corrida (y con datos.gob.ar eso eran 27 indicadores)."""
     sitio = urllib.parse.urlparse(url).netloc
     if sitio in _SITIOS_CAIDOS:
         raise RuntimeError(f"{sitio} no respondió antes en esta corrida")
@@ -29,13 +33,19 @@ def pedir_bytes(url, intentos=2, aceptar="*/*"):
         try:
             pedido = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Accept": aceptar})
             with urllib.request.urlopen(pedido, timeout=40) as r:
-                return r.read()
-        except urllib.error.HTTPError as e:  # el sitio responde, pero ese archivo no está: no reintentar
-            raise RuntimeError(f"{url.split('?')[0]}: HTTP {e.code}") from e
+                datos = r.read()
+            _FALLAS[sitio] = 0
+            return datos
+        except urllib.error.HTTPError as e:
+            if e.code != 429 and e.code < 500:  # el sitio responde, pero ese archivo no está: no reintentar
+                raise RuntimeError(f"{url.split('?')[0]}: HTTP {e.code}") from e
+            error = e
         except Exception as e:  # noqa: BLE001 — falla de red: reintentamos
             error = e
-            time.sleep(3 * (intento + 1))
-    _SITIOS_CAIDOS.add(sitio)
+        time.sleep(4 * (intento + 1))
+    _FALLAS[sitio] = _FALLAS.get(sitio, 0) + 1
+    if _FALLAS[sitio] >= 3:
+        _SITIOS_CAIDOS.add(sitio)
     raise RuntimeError(f"No respondió {url.split('?')[0]}: {error}")
 
 
@@ -81,10 +91,11 @@ def bcra(origen, desde):
 
 
 def argentinadatos(origen, desde):
-    """argentinadatos.com — fuente comunitaria (no oficial)."""
+    """argentinadatos.com — fuente comunitaria (no oficial). Los sábados y domingos repite el valor del viernes:
+    esos días se descartan (si no, "el último dato" se ve sin cambios y la brecha se calcula contra otro día)."""
     d = pedir_json(f"https://api.argentinadatos.com/v1/{origen['ruta']}")
-    return sorted((x["fecha"], x[origen["campo"]]) for x in d
-                  if x["fecha"] >= desde and x.get(origen["campo"]) is not None)
+    return sorted((x["fecha"][:10], x[origen["campo"]]) for x in d
+                  if x["fecha"] >= desde and x.get(origen["campo"]) is not None and date.fromisoformat(x["fecha"][:10]).weekday() < 5)
 
 
 def csv_manual(origen, desde, raiz=Path(".")):

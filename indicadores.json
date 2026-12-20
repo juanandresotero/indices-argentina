@@ -1078,7 +1078,8 @@
       "lectura": {
         "sube": "Hay más personas que no llegan a la canasta básica.",
         "baja": "Hay menos personas que no llegan a la canasta básica."
-      }
+      },
+      "estacional": true
     },
     {
       "id": "pobreza_uca",
@@ -1162,7 +1163,8 @@
       "lectura": {
         "sube": "Más gente busca trabajo y no consigue.",
         "baja": "Menos gente busca trabajo sin conseguirlo."
-      }
+      },
+      "estacional": true
     },
     {
       "id": "informalidad",
@@ -1200,7 +1202,8 @@
       "lectura": {
         "sube": "Más empleados trabajan en negro.",
         "baja": "Menos empleados trabajan en negro."
-      }
+      },
+      "estacional": true
     },
     {
       "id": "empleo_registrado",
@@ -1300,7 +1303,7 @@
     },
     {
       "id": "salario_real",
-      "nombre": "Salario real (descontada la inflación)",
+      "nombre": "Salario real en blanco (descontada la inflación)",
       "area": "bolsillo",
       "frecuencia": "mensual",
       "unidad": "índice, oct-2016 = 100",
@@ -1310,8 +1313,8 @@
       "fuente": "INDEC (Índice de salarios); ajustado por inflación",
       "fuente_id": "indec",
       "descripcion": "Si sube, el sueldo promedio alcanza para comprar más cosas que antes.",
-      "que_mide": "El Índice de salarios del INDEC (registrados privados, públicos y no registrados) dividido por la inflación. 100 = poder de compra de octubre 2016.",
-      "que_no_mide": "Es un promedio: algunos sectores pueden estar mucho mejor o peor. La parte de trabajo no registrado se mide con 5 meses de atraso, así que los últimos meses son provisorios.",
+      "que_mide": "El índice de salarios del INDEC de los trabajadores registrados (privados y públicos) dividido por la inflación. 100 = poder de compra de octubre 2016.",
+      "que_no_mide": "No incluye a los trabajadores en negro: el INDEC los mide con 5 meses de atraso, y mezclarlos hacía que el promedio pareciera estable cuando el salario en blanco perdía. Es un promedio: algunos sectores pueden estar mucho mejor o peor.",
       "enlaces": [
         {
           "texto": "INDEC - Índice de salarios",
@@ -1325,17 +1328,17 @@
       "otras_formas": "Otra medida es el RIPTE (salario promedio de trabajadores estables registrados) o el salario de convenio por sector.",
       "origen": {
         "tipo": "datos_gob",
-        "serie": "149.1_TL_INDIIOS_OCTU_0_21",
+        "serie": "149.1_TL_REGIADO_OCTU_0_16",
         "frescos": [
           {
             "tipo": "indec_salarios_csv",
-            "columna": "IS_indice_total"
+            "columna": "IS_total_registrado"
           }
         ]
       },
       "transformaciones": [
         "deflactar",
-        "base_100"
+        "base_100:2016-10"
       ],
       "rango": [
         20,
@@ -1410,7 +1413,7 @@
         "serie": "3.2_OGP_D_2004_T_17"
       },
       "transformaciones": [
-        "base_100"
+        "base_100:2016-01"
       ],
       "rango": [
         50,
@@ -1549,7 +1552,7 @@
         "serie": "3.2_DGCP_D_2004_T_27"
       },
       "transformaciones": [
-        "base_100"
+        "base_100:2016-01"
       ],
       "rango": [
         50,
@@ -1620,7 +1623,7 @@
         "serie": "3.2_DGI_D_2004_T_19"
       },
       "transformaciones": [
-        "base_100"
+        "base_100:2016-01"
       ],
       "rango": [
         30,
@@ -1702,7 +1705,8 @@
       "lectura": {
         "sube": "El ingreso está peor repartido.",
         "baja": "El ingreso está mejor repartido."
-      }
+      },
+      "estacional": true
     },
     {
       "id": "tasa_actividad",
@@ -1746,7 +1750,8 @@
       "lectura": {
         "sube": "Más gente trabaja o busca trabajo.",
         "baja": "Menos gente trabaja o busca trabajo (puede ser desánimo)."
-      }
+      },
+      "estacional": true
     },
     {
       "id": "tasa_empleo",
@@ -1790,7 +1795,8 @@
       "lectura": {
         "sube": "Más personas tienen trabajo.",
         "baja": "Menos personas tienen trabajo."
-      }
+      },
+      "estacional": true
     },
     {
       "id": "empleo_publico",
@@ -2079,7 +2085,8 @@
         "baja"
       ],
       "texto": "La economía crece, pero se pierde empleo privado en blanco.",
-      "explicacion": "Puede pasar si crecen sectores que usan poca mano de obra (campo, energía, minería) mientras caen los que emplean mucha (industria, construcción, comercio), o si el empleo nuevo es informal o monotributo."
+      "explicacion": "Puede pasar si crecen sectores que usan poca mano de obra (campo, energía, minería) mientras caen los que emplean mucha (industria, construcción, comercio), o si el empleo nuevo es informal o monotributo. Se compara la actividad de 6 meses antes: el empleo tarda en reaccionar.",
+      "rezago_a": 6
     },
     {
       "a": "salario_real",
@@ -2180,6 +2187,26 @@
       ],
       "texto": "La economía crece, pero el consumo cae.",
       "explicacion": "El crecimiento puede venir de exportaciones, energía o inversión, sin llegar todavía al bolsillo de la gente."
+    },
+    {
+      "a": "reservas",
+      "b": "riesgo_pais",
+      "si": [
+        "sube",
+        "sube"
+      ],
+      "texto": "Suben las reservas, pero también el riesgo país.",
+      "explicacion": "Más dólares en el Banco Central suelen dar tranquilidad a los inversores. Si igual desconfían más, miran otra cosa: vencimientos de deuda, el tipo de cambio o la política."
+    },
+    {
+      "a": "resultado_primario",
+      "b": "intereses_deuda",
+      "si": [
+        "baja",
+        "sube"
+      ],
+      "texto": "Se achica el superávit, pero crecen los intereses de la deuda.",
+      "explicacion": "El superávit primario es lo que sobra antes de pagar intereses. Si se achica mientras los intereses crecen, queda menos margen para pagar la deuda sin pedir más."
     }
   ]
 }

@@ -44,7 +44,7 @@ export function climaDeTodos(visibles) {
 
 function climaDeLista(lista, nombreLista) {
   const per = periodoActual();
-  const detalle = lista.map((ind) => ({ ind, tono: entendimiento(ind).tono }));
+  const detalle = lista.map((ind) => ({ ind, l: entendimiento(ind) })).filter((x) => !x.l.sinDatos).map(({ ind, l }) => ({ ind, tono: l.tono }));
   const puntos = detalle.map((x) => (x.tono === "bueno" ? 1 : x.tono === "malo" ? 0 : 0.5));
   const puntaje = puntos.length ? puntos.reduce((a, b) => a + b, 0) / puntos.length : 0.5;
   const nivelIdx = NIVELES.findIndex((n) => puntaje >= n.desde);

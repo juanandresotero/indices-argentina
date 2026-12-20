@@ -1,15 +1,18 @@
 /* Contadores: cuántos indicadores mejoraron, empeoraron o quedaron igual en los últimos N días.
    Se presentan como el título de la portada, no como una caja. */
-import { el, lectura, referenciaDias, prefs, guardarPrefs, periodo } from "./util.js";
+import { el, lectura, referenciaDias, prefs, guardarPrefs, periodo, cuandoSalio } from "./util.js";
 
 const OPCIONES = [7, 30, 90, 365];
 
-/** Clasifica todos los indicadores comparando cada uno con su valor de hace N días (desde su último dato). */
+/** Clasifica los indicadores que tuvieron dato nuevo en los últimos N días, comparando cada uno con su valor de hace
+    N días (desde su último dato). Un dato que salió hace tres meses no es "de los últimos 7 días". */
 export function clasificar(indicadores, series, dias) {
   const grupos = { bueno: [], malo: [], quieto: [], neutro: [] };
+  const desde = new Date(Date.now() - dias * 864e5).toISOString().slice(0, 10);
   for (const ind of indicadores) {
     const pts = series[ind.id];
     if (!pts?.length) continue;
+    if (ind.frecuencia !== "diaria") { const s = cuandoSalio(ind); if (!s || s.fecha < desde) continue; }
     const ref = referenciaDias(pts, dias);
     if (!ref) continue;
     const l = lectura(ind, ref[1], pts.at(-1)[1]);

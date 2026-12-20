@@ -13,7 +13,7 @@ import { lineaTiempo, mini } from "../graficos.js";
 import { calcularPulso, calcularNotas, notaDelPeriodo, textoPulso } from "../pulso.js";
 import { periodoActual, baseEnPeriodo } from "../periodo.js";
 import { todasLasSeries } from "../datos.js";
-import { clasificar, contadores } from "../contadores.js";
+import { contadores } from "../contadores.js";
 import { info } from "../glosario.js";
 
 export { climaDe } from "../clima.js";
@@ -276,11 +276,12 @@ export async function pantallaInicio(contenedor, r) {
   const { fijos, extra } = seisDelInicio(r);
   const series = await todasLasSeries(visibles);
   const calculo = calcularPulso(visibles, series);
-  // La rueda del plazo manda. "Por defecto" es como siempre: nota de gestión y balance de 30 días
+  // La rueda del plazo manda. "Por defecto" es la nota de gestión. El balance cuenta con la misma regla que el valle,
+  // el clima y la lista (si no, el cartel decía 16/16 y el valle 14/18 a la vez)
   const per = periodoActual(), deFabrica = per.id === "def";
   const actual = deFabrica ? calcularNotas(calculo, visibles, prefs().pesos).at(-1) : notaDelPeriodo(calculo, visibles, prefs().pesos, per.meses);
-  const dias = prefs().diasContador || 30, g30 = deFabrica ? clasificar(visibles, series, dias) : null;
-  const tonos = visibles.map((i) => entendimiento(i).tono);
+  const dias = prefs().diasContador || 30;
+  const lecturas = visibles.map((i) => entendimiento(i)).filter((l) => !l.sinDatos), tonos = lecturas.map((l) => l.tono);
   const n = actual.nota;
   // Inflación acumulada en el plazo (los precios de hoy contra los de hace N meses)
   const inflS = (series.inflacion_mensual || []).slice(-(per.meses || 1));
@@ -288,9 +289,9 @@ export async function pantallaInicio(contenedor, r) {
   const d = {
     nota: n == null ? "—" : numero(n, 1), tonoNota: tonoNota(n), gobierno: actual.nombre,
     pulso: recortar(calculo.pulso.map(([m, v]) => [m, v]), 36), textoPulso: textoPulso(calculo.pulso.at(-1)?.[1]),
-    plazo: deFabrica ? "" : per.corto, dias, total: visibles.length,
+    plazo: deFabrica ? "" : per.corto, dias, total: lecturas.length,
     hoyFecha: (() => { const f = new Date(r.generado); return Number.isNaN(f.getTime()) ? "" : `${f.getDate()} ${MESES[f.getMonth()]}`; })(),
-    buenos: g30 ? g30.bueno.length : tonos.filter((t) => t === "bueno").length, malos: g30 ? g30.malo.length : tonos.filter((t) => t === "malo").length, rojas: senalesRojas(r).length,
+    buenos: tonos.filter((t) => t === "bueno").length, malos: tonos.filter((t) => t === "malo").length, rojas: senalesRojas(r).length,
     inflAcum: inflAcum == null ? null : `${numero(inflAcum, inflAcum >= 100 ? 0 : 1)}%`, inflDesde: inflS.length < per.meses && inflS[0] ? inflS[0][0].slice(0, 4) : null,
     seis: [...fijos, ...extra].slice(0, 6).map((ind) => datoVisual(ind, series[ind.id] || [])),
   };

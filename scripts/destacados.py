@@ -50,12 +50,22 @@ def racha(ind, puntos, minimo=3):
             "peso": n, "texto": f"{ind['nombre']}: {verbo} {n} {periodo} seguidos."}
 
 
-def extremo(ind, puntos, minimo_anios=2):
-    """'Está en su nivel más bajo desde marzo 2018'."""
+def _meses(a, b):
+    return (int(b[:4]) - int(a[:4])) * 12 + int(b[5:7]) - int(a[5:7])
+
+
+def extremo(ind, puntos, minimo_meses=24):
+    """'Está en su nivel más bajo desde marzo 2018'. Cuenta meses de verdad (antes restaba años: 2026 − 2024 = 2 años
+    aunque fueran 18 meses). En las series que cambian con la época del año (desempleo, pobreza) solo compara contra el
+    mismo trimestre o semestre de otros años: si no, un 1er trimestre siempre parecería un récord."""
     if len(puntos) < 3:
         return None
     fecha_ult, ultimo = puntos[-1]
     anteriores = puntos[:-1]
+    if ind.get("estacional"):
+        anteriores = [(f, v) for f, v in anteriores if f[5:7] == fecha_ult[5:7]]
+        if len(anteriores) < 2:
+            return None
     for direccion in ("baja", "sube"):
         palabra = "más bajo" if direccion == "baja" else "más alto"
         # Fechas anteriores en que el valor fue igual o más extremo que el actual.
@@ -68,10 +78,10 @@ def extremo(ind, puntos, minimo_anios=2):
             desde = anteriores[0][0]
             texto = f"{ind['nombre']}: en su nivel {palabra} de toda la serie (desde {desde[:4]})."
             peso_extra = 10
-        anios = int(fecha_ult[:4]) - int(desde[:4])
-        if anios >= minimo_anios:
+        meses = _meses(desde, fecha_ult)
+        if meses >= minimo_meses:
             return {"indicador": ind["id"], "tipo": "extremo", "tono": tono(direccion, ind.get("mejor")),
-                    "peso": peso_extra + anios, "texto": texto}
+                    "peso": peso_extra + meses // 12, "texto": texto}
     return None
 
 
@@ -86,12 +96,17 @@ def divergencia(ind_a, puntos_a, ind_b, puntos_b, umbral):
         return None
     fecha, va, vb = comunes[-1]
     diferencia = abs(va - vb)
-    if diferencia < umbral:
+    # Dos fuentes que miden distinto pueden diferir siempre (la UCA da ~4 puntos más pobreza que el INDEC): la noticia
+    # no es que difieran, sino que se separen MÁS de lo habitual
+    historicas = [abs(x - y) for _, x, y in comunes[:-1]]
+    habitual = sum(historicas) / len(historicas) if historicas else 0
+    fuente_a, fuente_b = ind_a["fuente"].split(" (")[0], ind_b["fuente"].split(" - ")[0].split(" (")[0]
+    if diferencia < max(umbral, habitual + umbral):
         return {"indicador": ind_a["id"], "tipo": "fuentes", "tono": "neutro", "peso": 3,
-                "texto": f"{ind_a['nombre']}: las dos fuentes coinciden (diferencia {diferencia:.1f} en {fecha[:4]})."}
+                "texto": f"{ind_a['nombre']}: {fuente_a} y {fuente_b} difieren {diferencia:.1f} en {fecha[:4]}, como suelen hacerlo."}
     return {"indicador": ind_a["id"], "tipo": "fuentes", "tono": "alerta", "peso": 20,
-            "texto": (f"{ind_a['nombre']}: las fuentes NO coinciden. {ind_a['fuente'].split(' (')[0]} "
-                      f"{va:.1f} vs. {ind_b['fuente'].split(' - ')[0].split(' (')[0]} {vb:.1f} ({nombre_mes(fecha, ind_a['frecuencia'])}).")}
+            "texto": (f"{ind_a['nombre']}: las fuentes se separaron más de lo habitual. {fuente_a} {va:.1f} vs. {fuente_b} {vb:.1f} "
+                      f"({nombre_mes(fecha, ind_a['frecuencia'])}); la diferencia típica era {habitual:.1f}.")}
 
 
 def generar(catalogo, series, umbral_divergencia=None):

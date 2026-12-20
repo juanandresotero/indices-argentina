@@ -1,16 +1,16 @@
 /* Indicadores por gobierno: los tres lado a lado, o uno solo con sus tarjetas. */
-import { el, numero, periodo, lectura, valorEn, GOBIERNOS, css, poner } from "../util.js";
+import { el, numero, periodo, lectura, valorEn, corteGobierno, GOBIERNOS, css, poner } from "../util.js";
 import { todasLasSeries } from "../datos.js";
 import { mini } from "../graficos.js";
 import { marcaMC } from "../tarjetas.js";
 import { subpestanas } from "./alertas.js";
 
 /** Valor al asumir y al irse (o hoy). Si el gobierno empezó antes de los datos, se usa el primer dato. */
-export function tramo(puntos, g) {
+export function tramo(puntos, g, frecuencia = "mensual") {
   if (!puntos?.length) return null;
-  let ini = valorEn(puntos, g.desde), primerDato = false;
+  let ini = valorEn(puntos, corteGobierno(g.desde, frecuencia)), primerDato = false;
   if (!ini && puntos[0][0] < (g.hasta || "9999")) { ini = puntos[0]; primerDato = true; }
-  const fin = g.hasta ? valorEn(puntos, g.hasta) : puntos.at(-1);
+  const fin = g.hasta ? valorEn(puntos, corteGobierno(g.hasta, frecuencia)) : puntos.at(-1);
   if (!ini || !fin || ini === fin || fin[0] < ini[0]) return null;
   return { ini, fin, primerDato };
 }
@@ -28,7 +28,7 @@ export async function pantallaGobiernos(contenedor, r, elegido = "todos") {
   for (const ind of visibles) {
     lecturas[ind.id] = {};
     for (const g of GOBIERNOS) {
-      const t = tramo(series[ind.id], g);
+      const t = tramo(series[ind.id], g, ind.frecuencia);
       if (t) lecturas[ind.id][g.id] = { ...t, l: lectura(ind, t.ini[1], t.fin[1]) };
     }
   }

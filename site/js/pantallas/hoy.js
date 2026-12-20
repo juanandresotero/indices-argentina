@@ -6,7 +6,6 @@ import { calcularPulso, calcularNotas, notaDelPeriodo, textoPulso } from "../pul
 import { entendimiento } from "../tarjetas.js";
 import { climaDeTodos } from "../clima.js";
 import { perroMirandoArriba } from "../perro.js";
-import { clasificar } from "../contadores.js";
 import { datoVisual, forma, trazo } from "../formas.js";
 import { seisDelInicio } from "./inicio.js";
 import { PERIODOS, periodoActual } from "../periodo.js";
@@ -180,8 +179,7 @@ export async function pantallaHoy(contenedor, r) {
   // El plazo de la rueda manda, igual que en el inicio: "Por defecto" es la nota de gestión y el balance de 30 días
   const per = periodoActual(), deFabrica = per.id === "def";
   const actual = deFabrica ? calcularNotas(calculo, visibles, p.pesos).at(-1) : notaDelPeriodo(calculo, visibles, p.pesos, per.meses);
-  const dias = p.diasContador || 30, g = deFabrica ? clasificar(visibles, series, dias) : null;
-  const tonos = visibles.map((i) => entendimiento(i).tono);
+  const tonos = visibles.map((i) => entendimiento(i)).filter((l) => !l.sinDatos).map((l) => l.tono);
   const hoy = new Date();
 
   const vista = el("div", { class: "hoy-vista" });
@@ -193,8 +191,8 @@ export async function pantallaHoy(contenedor, r) {
       fecha: `${hoy.getDate()} de ${["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][hoy.getMonth()]} de ${hoy.getFullYear()}`,
       nota: actual.nota == null ? "—" : numero(actual.nota, 1), notaRotulo: deFabrica ? actual.nombre : per.corto,
       tonoNota: actual.nota == null ? "quieto" : actual.nota >= 5.5 ? "bueno" : actual.nota <= 4.5 ? "malo" : "neutro",
-      buenos: g ? g.bueno.length : tonos.filter((t) => t === "bueno").length, malos: g ? g.malo.length : tonos.filter((t) => t === "malo").length,
-      plazoTexto: deFabrica ? "cada dato contra el anterior" : `mirado en ${per.corto.toLowerCase()}`, balanceRotulo: deFabrica ? `BALANCE · ${dias} DÍAS` : "BALANCE",
+      buenos: tonos.filter((t) => t === "bueno").length, malos: tonos.filter((t) => t === "malo").length,
+      plazoTexto: deFabrica ? "cada dato contra el anterior" : `mirado en ${per.corto.toLowerCase()}`, balanceRotulo: `BALANCE · ${tonos.length} DATOS`,
       nivel: climaDeTodos(visibles).nivel, textoPulso: textoPulso(calculo.pulso.at(-1)?.[1]),
       pulso: recortar(calculo.pulso.map(([m, v]) => [m, v]), 48),
       items: elegidos.map((id) => { const ind = visibles.find((i) => i.id === id); return datoVisual(ind, series[id] || []); }),

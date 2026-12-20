@@ -98,10 +98,18 @@ def escalar(puntos, factor):
     return [(fecha, valor * factor) for fecha, valor in puntos]
 
 
-def base_100(puntos):
+def base_100(puntos, desde=None):
+    """Lleva la serie a índice: 100 = el valor en la fecha base (AAAA-MM; el primer dato desde esa fecha).
+
+    Sin fecha base se usa el primer dato, pero eso depende de cuánto historial haya guardado: con historia desde 2004
+    un índice que dice "2016 = 100" quedaba en 157. Por eso todos los indicadores dicen su fecha base.
+    """
     if not puntos:
         return []
-    base = puntos[0][1]
+    candidatos = [v for f, v in puntos if desde is None or f[:7] >= desde]
+    if not candidatos:
+        raise ValueError(f"base_100: no hay datos desde {desde}")
+    base = candidatos[0]
     return [(fecha, valor / base * 100) for fecha, valor in puntos]
 
 
@@ -148,8 +156,8 @@ def aplicar(puntos, transformaciones, ipc=None):
             puntos = suma_12m(puntos)
         elif nombre == "suma_4_trimestres":
             puntos = suma_4_trimestres(puntos)
-        elif nombre == "base_100":
-            puntos = base_100(puntos)
+        elif nombre == "base_100" or nombre.startswith("base_100:"):
+            puntos = base_100(puntos, nombre.split(":", 1)[1] if ":" in nombre else None)
         elif nombre.startswith("correr_meses:"):
             puntos = correr_meses(puntos, int(nombre.split(":", 1)[1]))
         elif nombre.startswith("escalar:"):

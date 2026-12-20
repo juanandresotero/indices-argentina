@@ -1,5 +1,5 @@
 /* Alertas: zona roja (lo negativo), contradicciones (datos que se contradicen) y radar. */
-import { el, numero, periodo, cambio, css, poner, prefs, guardarPrefs } from "../util.js";
+import { el, numero, periodo, cambio, lectura, css, poner, prefs, guardarPrefs } from "../util.js";
 import { mini } from "../graficos.js";
 import { radar as cargarRadar } from "../datos.js";
 import { conGlosario } from "../glosario.js";
@@ -9,11 +9,14 @@ import { tarjeta } from "../tarjetas.js";
 export function senalesRojas(r) {
   const visibles = r.indicadores.filter((i) => !i.solo_comparacion);
   const salida = r.destacados.filter((d) => d.tono === "malo").map((d) => ({ id: d.indicador, texto: d.texto, peso: d.peso + 10 }));
+  const meses = (a, b) => { const [a1, m1] = a.split("-").map(Number), [a2, m2] = b.split("-").map(Number); return (a2 - a1) * 12 + (m2 - m1); };
   for (const ind of visibles) {
-    const e = ind.estado;
-    const base = e.hace_un_anio?.[1];
-    const c = cambio(ind, base, e.ultimo_valor);
-    if (!c || c.tono !== "malo" || salida.some((s) => s.id === ind.id)) continue;
+    const e = ind.estado, h = e.hace_un_anio;
+    if (!h || !e.ultima_fecha) continue;
+    const distancia = meses(h[0], e.ultima_fecha);
+    if (distancia < 11 || distancia > 13) continue; // "en un año" tiene que ser un año
+    const c = cambio(ind, h[1], e.ultimo_valor);
+    if (!c || lectura(ind, h[1], e.ultimo_valor).tono !== "malo" || salida.some((s) => s.id === ind.id)) continue;
     salida.push({ id: ind.id, texto: `${ind.nombre}: ${c.texto} en un año`, peso: 1 });
   }
   return salida.sort((a, b) => b.peso - a.peso);

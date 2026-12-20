@@ -24,9 +24,10 @@ export function marcaMC(ind) {
 export function chipEstado(ind) {
   const e = ind.estado;
   const base = comparacionBase(ind);
-  const c = cambio(ind, base.valor, e.ultimo_valor);
+  const c = cambio(ind, base.valor, e.ultimo_valor), l = lectura(ind, base.valor, e.ultimo_valor);
   return el("div", { class: "estado" },
-    c ? el("span", { class: `cambio ${c.tono}`, title: c.palabra || null }, `${c.flecha} ${c.texto} ${base.rotulo}`) : null,
+    c ? (l.tono === "quieto" ? el("span", { class: "cambio quieto" }, `≈ sin cambios ${base.rotulo}`)
+      : el("span", { class: `cambio ${l.tono}`, title: l.sello || null }, `${c.flecha} ${c.texto} ${base.rotulo}`)) : null,
     el("span", { class: "fecha", text: e.ultima_fecha ? periodo(e.ultima_fecha, ind.frecuencia) : "sin datos" }),
     e.atrasado ? el("span", { class: "aviso-mini", title: "La fuente no publicó lo esperado", text: "atrasado" }) : null);
 }

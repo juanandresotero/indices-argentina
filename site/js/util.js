@@ -1,7 +1,7 @@
 /* Herramientas comunes: armar nodos, formatear, preferencias guardadas en el dispositivo. */
 
 /** Versión de la app (va junto con la de sw.js). Se ve en Ajustes → App. */
-export const VERSION = "v75";
+export const VERSION = "v76";
 export const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 export const GOBIERNOS = [
   { id: "macri", nombre: "Macri", desde: "2015-12-10", hasta: "2019-12-10" },
@@ -35,6 +35,7 @@ export function el(tag, attrs = {}, ...hijos) {
 const formatos = {};
 export function numero(valor, decimales = 1) {
   if (valor == null || Number.isNaN(valor)) return "—";
+  if (Math.abs(valor) < 0.5 * 10 ** -decimales) valor = 0; // sin "-0,0"
   return (formatos[decimales] ??= new Intl.NumberFormat("es-AR", { minimumFractionDigits: decimales, maximumFractionDigits: decimales })).format(valor);
 }
 
@@ -55,9 +56,11 @@ export function cambio(ind, desde, hasta) {
   const diff = hasta - desde;
   const signo = diff >= 0 ? "+" : "−";
   let texto;
-  if (esPorcentaje(ind)) texto = `${signo}${numero(Math.abs(diff), 1)} pts`;
-  else if (desde > 0 && hasta > 0 && !ind.cambio_absoluto) texto = `${signo}${numero(Math.abs(diff / desde) * 100, 1)}%`;
-  else texto = `${signo}${numero(Math.abs(diff), ind.decimales ?? 1)} ${ind.unidad}`;
+  // Cuántos decimales hacen falta para que un cambio chico no se lea "0,0" (hasta 3)
+  const conDecimales = (v, d) => { while (d < 3 && v !== 0 && v < 0.5 * 10 ** -d) d++; return numero(v, d); };
+  if (esPorcentaje(ind)) texto = `${signo}${conDecimales(Math.abs(diff), 1)} pts`;
+  else if (desde > 0 && hasta > 0 && !ind.cambio_absoluto) texto = `${signo}${conDecimales(Math.abs(diff / desde) * 100, 1)}%`;
+  else texto = `${signo}${conDecimales(Math.abs(diff), ind.decimales ?? 1)} ${ind.unidad}`;
   const direccion = diff > 0 ? "sube" : diff < 0 ? "baja" : null;
   let tono = "neutro";
   if (direccion && ind.mejor) tono = direccion === ind.mejor ? "bueno" : "malo";
@@ -76,9 +79,29 @@ export function valorEn(puntos, fecha) {
 }
 
 export function restarMeses(fechaIso, meses) {
-  const d = new Date(fechaIso + "T12:00:00");
-  d.setMonth(d.getMonth() - meses);
-  return d.toISOString().slice(0, 10);
+  const [a, m, d] = fechaIso.slice(0, 10).split("-").map(Number);
+  const total = a * 12 + (m - 1) - meses, anio = Math.floor(total / 12), mes = total - anio * 12 + 1;
+  const dia = Math.min(d, new Date(Date.UTC(anio, mes, 0)).getUTCDate()); // el 31 menos un mes es el 30 (o el 28), no el 1 del mes siguiente
+  return `${anio}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+}
+
+/** La fecha de corte para medir a un gobierno: el último período que es entero del anterior. Los datos mensuales
+    (o más lentos) del mes en que asumió ya son en parte del nuevo (p.ej. la inflación de dic-2023), así que se usa el
+    mes anterior; los diarios, el día anterior. */
+export function corteGobierno(fecha, frecuencia) {
+  if (frecuencia === "diaria") { const d = new Date(`${fecha}T12:00:00`); d.setDate(d.getDate() - 1); return d.toISOString().slice(0, 10); }
+  const d = new Date(`${fecha.slice(0, 7)}-01T12:00:00`); d.setDate(0); return d.toISOString().slice(0, 10);
+}
+
+/** Cuándo salió el último dato: la fecha real si el proceso diario la anotó; si no, una estimada (próximo dato menos un
+    período). { fecha, real } o null (los diarios salen todos los días). */
+const DIAS_DEL_PERIODO = { mensual: 31, trimestral: 92, semestral: 184, anual: 366 }; // los de scripts/calidad.py
+export function cuandoSalio(ind) {
+  const e = ind.estado;
+  if (e.publicado) return { fecha: e.publicado, real: true };
+  if (!e.proximo_dato || !DIAS_DEL_PERIODO[ind.frecuencia]) return null;
+  const d = new Date(`${e.proximo_dato}T12:00:00`); d.setDate(d.getDate() - DIAS_DEL_PERIODO[ind.frecuencia]);
+  return { fecha: d.toISOString().slice(0, 10), real: false };
 }
 
 /** Recorta una serie a los últimos N meses (contados desde su último dato) y la aliviana si es muy larga. */
@@ -130,7 +153,8 @@ export function poner(contenedor, ...nodos) {
  * Devuelve { tono: "bueno"|"malo"|"neutro"|"quieto", simbolo, sello, frase, direccion }.
  */
 export function lectura(ind, desde, hasta, cuando = "") {
-  if (desde == null || hasta == null) return { tono: "quieto", simbolo: "·", sello: "sin datos", frase: "Todavía no hay datos para comparar.", fraseCorta: "Todavía no hay datos para comparar.", direccion: null };
+  // sinDatos: no cuenta en el clima, el balance ni los contadores (no es lo mismo que "quedó igual")
+  if (desde == null || hasta == null) return { tono: "quieto", sinDatos: true, simbolo: "·", sello: "sin datos", frase: "Todavía no hay datos para comparar.", fraseCorta: "Todavía no hay datos para comparar.", direccion: null };
   const diff = hasta - desde;
   const relativo = desde !== 0 ? Math.abs(diff / desde) : Math.abs(diff);
   const quieto = esPorcentaje(ind) ? Math.abs(diff) < 0.15 : relativo < 0.003;

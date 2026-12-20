@@ -43,6 +43,7 @@ def actualizar_crudo(ind, con_red):
     guardados = [tuple(p) for p in leer_json(ruta, [])]
     if not con_red or ind["origen"]["tipo"] == "derivado":
         return guardados, None
+    error_principal = None
     try:
         buscar = fuentes.BUSCADORES[ind["origen"]["tipo"]]
         if ind["origen"]["tipo"] in ("csv", "rigi"):
@@ -51,20 +52,41 @@ def actualizar_crudo(ind, con_red):
             nuevos = buscar(ind["origen"], DESDE_CRUDO)
         if not nuevos and guardados:
             raise RuntimeError("la fuente respondió vacía")
-        # Fuente directa más fresca (INDEC, Trabajo, Hacienda): completa y corrige los últimos meses.
-        for fresco in ind["origen"].get("frescos", []):
-            try:
-                nuevos = calidad.fusionar(nuevos, fuentes.FRESCOS[fresco["tipo"]](fresco, DESDE_CRUDO))
-            except Exception as e:  # noqa: BLE001 — si falla, queda el dato del servicio del gobierno
-                print(f"  aviso: la fuente directa de {ind['id']} no respondió ({e})")
     except Exception as e:  # noqa: BLE001 — una fuente caída no frena al resto
+        nuevos, error_principal = [], str(e)
+    # Fuente directa más fresca (INDEC, Trabajo, Hacienda): completa y corrige los últimos meses. Se prueba aunque
+    # la principal haya fallado: así un corte de datos.gob.ar no deja sin el último dato a quien lo tiene directo.
+    frescos = []
+    for fresco in ind["origen"].get("frescos", []):
+        try:
+            frescos = calidad.fusionar(frescos, fuentes.FRESCOS[fresco["tipo"]](fresco, DESDE_CRUDO))
+        except Exception as e:  # noqa: BLE001 — si falla, queda el dato del servicio del gobierno
+            print(f"  aviso: la fuente directa de {ind['id']} no respondió ({e})")
+    if error_principal and not frescos:
+        return guardados, error_principal
+    try:
+        if ind["origen"]["tipo"] in ("csv", "rigi"):
+            puntos = sorted(nuevos)  # la planilla manual manda: si se corrige un valor, se corrige
+        else:
+            puntos = calidad.fusionar(calidad.fusionar(guardados, nuevos), frescos)
+    except ValueError as e:  # los datos nuevos no se parecen al historial: no se toca, y se avisa
         return guardados, str(e)
-    if ind["origen"]["tipo"] in ("csv", "rigi"):
-        puntos = sorted(nuevos)  # la planilla manual manda: si se corrige un valor, se corrige
-    else:
-        puntos = calidad.fusionar(guardados, nuevos)
     escribir_json(ruta, puntos)
     return puntos, None
+
+
+# Para los récords ("lo más alto desde 2006") se usa la historia larga solo en series que no dependen de lo que medía el
+# INDEC intervenido (2007-2015): ni de su índice de precios (todo lo "de hoy" o real), ni de sus encuestas. Las demás
+# empiezan en 2016.
+HISTORIA_LARGA = {"exportaciones", "importaciones", "saldo_comercial", "empleo_registrado", "asalariados_privados", "empleo_publico",
+                  "inflacion_esperada"}
+
+
+def historia_confiable(ind):
+    if "deflactar" in ind.get("transformaciones", []) or "de hoy" in ind["unidad"] or ind["id"].startswith("inflacion_mensual") \
+            or ind["id"] == "inflacion_interanual":
+        return False
+    return ind["origen"]["tipo"] in ("bcra", "finanzas", "fmi", "argentinadatos") or ind["id"] in HISTORIA_LARGA
 
 
 def procesar(ind, crudo, completas):
@@ -193,7 +215,7 @@ def main(con_red=True):
         "indicadores": publico,
         "reglas_cruce": catalogo.get("contradicciones", []),
         "contradicciones": contradicciones.evaluar(catalogo.get("contradicciones", []), visibles, calculadas),
-        "destacados": destacados.generar(visibles, calculadas,
+        "destacados": destacados.generar(visibles, {i["id"]: (completas[i["id"]] if historia_confiable(i) else calculadas[i["id"]]) for i in visibles},
                                          {"pobreza": 3, "inflacion_mensual": 1}),
     })
     # Lista de series vigiladas por el radar, para el buscador de la app

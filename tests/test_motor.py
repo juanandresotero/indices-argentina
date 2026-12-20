@@ -132,7 +132,25 @@ class Destacados(unittest.TestCase):
         b = dict(IND, id="y", fuente="UCA")
         d = destacados.divergencia(a, [("2024-01-01", 38)], b, [("2024-01-01", 49)], 3)
         self.assertEqual(d["tono"], "alerta")
-        self.assertIn("NO coinciden", d["texto"])
+        self.assertIn("se separaron", d["texto"])
+
+    def test_divergencia_habitual_no_es_alerta(self):
+        # la UCA siempre da ~4 puntos más: que difieran 4 no es noticia; que difieran 8, sí
+        a, b = dict(IND, fuente="INDEC"), dict(IND, id="y", fuente="UCA")
+        fechas = [f"{x}-01-01" for x in range(2018, 2025)]
+        indec, uca = [(f, 30.0) for f in fechas], [(f, 34.0) for f in fechas]
+        self.assertEqual(destacados.divergencia(a, indec, b, uca, 3)["tono"], "neutro")
+        self.assertEqual(destacados.divergencia(a, indec, b, uca[:-1] + [(fechas[-1], 38.5)], 3)["tono"], "alerta")
+
+    def test_extremo_estacional_compara_el_mismo_trimestre(self):
+        ind = dict(IND, frecuencia="trimestral", estacional=True, mejor="baja")
+        # el 1er trimestre siempre es más alto: un 1er trimestre en 9 no es "lo más alto en años" si otros 1os fueron 10
+        pts = []
+        for anio in range(2018, 2026):
+            pts += [(f"{anio}-01-01", 10.0), (f"{anio}-04-01", 7.0), (f"{anio}-07-01", 7.0), (f"{anio}-10-01", 6.0)]
+        pts.append(("2026-01-01", 9.0))
+        d = destacados.extremo(ind, pts)
+        self.assertIn("más bajo", d["texto"])
 
 
 
@@ -153,6 +171,16 @@ class Contradicciones(unittest.TestCase):
         reglas[0]["si"] = ["baja", "baja"]
         self.assertEqual(contradicciones.evaluar(reglas, catalogo, series), [])
 
+    def test_regla_compara_el_mismo_periodo(self):
+        # salario mensual hasta octubre contra pobreza semestral (1er semestre): se mide el salario de ese semestre
+        catalogo = [{"id": "s", "unidad": "índice", "frecuencia": "mensual"}, {"id": "p", "unidad": "%", "frecuencia": "semestral"}]
+        salario = mensual([100] * 12 + [103] * 6 + [97] * 4, desde="2025-01")  # sube en el 1er semestre, cae después
+        pobreza = [("2025-01-01", 30.0), ("2025-07-01", 29.0), ("2026-01-01", 31.0)]
+        reglas = [{"a": "s", "b": "p", "si": ["sube", "sube"], "texto": "t", "explicacion": "e"}]
+        r = contradicciones.evaluar(reglas, catalogo, {"s": salario, "p": pobreza})
+        self.assertEqual(len(r), 1)
+        self.assertEqual(r[0]["fechas"], ["2026-06-01", "2026-06-01"])
+
     def test_regla_con_indicador_faltante_se_saltea(self):
         reglas = [{"a": "x", "b": "y", "si": ["sube", "baja"], "texto": "t", "explicacion": "e"}]
         self.assertEqual(contradicciones.evaluar(reglas, [], {}), [])
@@ -160,6 +188,34 @@ class Contradicciones(unittest.TestCase):
 
 
 import radar  # noqa: E402
+
+
+class BaseYFusion(unittest.TestCase):
+    def test_base_100_usa_la_fecha_base_y_no_el_primer_dato(self):
+        # con historial desde 2004, "2016 = 100" tiene que dar 100 en 2016 (antes daba 157 en 2026)
+        r = t.base_100([("2004-01-01", 50.0), ("2016-01-01", 200.0), ("2026-04-01", 210.0)], "2016-01")
+        self.assertAlmostEqual(dict(r)["2016-01-01"], 100)
+        self.assertAlmostEqual(dict(r)["2026-04-01"], 105)
+
+    def test_base_100_sin_datos_desde_la_base_avisa(self):
+        with self.assertRaises(ValueError):
+            t.base_100([("2004-01-01", 50.0)], "2016-01")
+
+    def test_fusionar_acepta_revisiones(self):
+        viejo = mensual([100, 101, 102, 103, 104, 105, 106])
+        nuevo = mensual([100, 101, 102, 103, 104, 105.5, 107, 108])
+        r = dict(calidad.fusionar(viejo, nuevo))
+        self.assertEqual(r["2020-06-01"], 105.5)
+        self.assertEqual(r["2020-08-01"], 108)
+
+    def test_fusionar_rechaza_un_cambio_de_base(self):
+        viejo = mensual([100, 101, 102, 103, 104, 105, 106])
+        with self.assertRaises(ValueError):
+            calidad.fusionar(viejo, [(f, v * 1.6) for f, v in viejo])
+
+    def test_fusionar_no_duplica_dias_con_hora(self):
+        r = calidad.fusionar([("2026-12-18", 1.0)], [("2026-12-18T00:00:00", 1.01)])
+        self.assertEqual(r, [("2026-12-18", 1.01)])
 
 
 class Publicacion(unittest.TestCase):

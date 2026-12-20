@@ -251,7 +251,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       ${tabla(gy - 60, true, "bueno", `↗ ${d.buenos}`)}${tabla(gy - 40, false, "malo", `↘ ${d.malos}`)}`;
     tapar(gy, posteBalance);
     medio += enlace("#/balance", "Balance: mejoras y caídas", `${sombra(cx, gy + 1, 10)}${posteBalance}
-      ${texto(cx, gy - 68, d.plazo ? `balance de ${d.total} datos` : `balance · ${d.dias} días`, "p-mini", "middle")}`);
+      ${texto(cx, gy - 68, `balance de ${d.total} datos`, "p-mini", "middle")}`);
   }
 
   // ---------- Almacén = inflación mensual: toldo verde si bajó, coral si subió; pizarra con el dato y los últimos meses ----------

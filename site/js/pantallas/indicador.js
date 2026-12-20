@@ -1,6 +1,6 @@
 /* Todo sobre un indicador: gráfico con filtros de fecha, estadísticas del período,
    comparación de fuentes, gobiernos, ficha, números y contador al próximo dato. */
-import { el, numero, periodo, cambio, css, valorEn, restarMeses, RANGOS, GOBIERNOS, diasHasta, prefs, poner } from "../util.js";
+import { el, numero, periodo, cambio, css, valorEn, restarMeses, corteGobierno, RANGOS, GOBIERNOS, diasHasta, prefs, poner } from "../util.js";
 import { lineaTiempo } from "../graficos.js";
 import { serie, historia } from "../datos.js";
 import { vistaMismoMes } from "../comparar.js";
@@ -114,9 +114,9 @@ export async function pantallaIndicador(contenedor, r, id) {
 
   // Gobiernos
   const filasGob = GOBIERNOS.map((g) => {
-    let ini = valorEn(puntos, g.desde), acl = "";
+    let ini = valorEn(puntos, corteGobierno(g.desde, ind.frecuencia)), acl = "";
     if (!ini && puntos.length && puntos[0][0] < (g.hasta || "9999")) { ini = puntos[0]; acl = ", primer dato"; }
-    const fin = g.hasta ? valorEn(puntos, g.hasta) : puntos.at(-1);
+    const fin = g.hasta ? valorEn(puntos, corteGobierno(g.hasta, ind.frecuencia)) : puntos.at(-1);
     if (!ini || !fin || ini === fin) return el("tr", {}, el("td", { text: g.nombre }), el("td", { colspan: "3", class: "sin", text: "sin datos suficientes" }));
     const c = cambio(ind, ini[1], fin[1]);
     return el("tr", {}, el("td", { text: g.hasta ? g.nombre : `${g.nombre} (hoy)` }),

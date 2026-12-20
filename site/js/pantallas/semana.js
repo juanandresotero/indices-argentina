@@ -3,24 +3,19 @@
    - cómo se movieron en 7 días los que cambian todos los días (dólar, riesgo país, reservas…),
    - qué récords quedaron, y qué datos se esperan para los próximos días.
    Se abre con la campanita de arriba (que también avisa con un número si hay datos nuevos desde la última visita). */
-import { el, lectura, referenciaDias, numero, periodo, poner, MESES } from "../util.js";
+import { el, lectura, referenciaDias, numero, periodo, poner, MESES, cuandoSalio } from "../util.js";
 import { todasLasSeries } from "../datos.js";
 import { indicadoresDelClima } from "../clima.js";
 import { GUIAS } from "../pulso.js";
 import { novedades, marcarVisto } from "./ajustes.js";
 
-const DIAS_PERIODO = { mensual: 31, trimestral: 92, semestral: 184, anual: 366 }; // los mismos que usa scripts/calidad.py
 const dia = (f) => { const [, m, d] = f.split("-").map(Number); return `${d} ${MESES[m - 1]}`; };
 const sumarDias = (f, n) => { const d = new Date(`${f}T12:00:00`); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const sinParentesis = (t) => t.replace(/ \(.*?\)/g, "");
+/** La unidad, corta, para un titular ("8,3%", "50.251 millones de US$"; los índices van sin unidad). */
+const unidadCorta = (u) => (/^%/.test(u) ? "%" : /^(índice|Gini)/i.test(u) ? "" : ` ${u}`);
 
-/** Cuándo salió el último dato: la fecha real si el proceso diario la anotó; si no, la estimada (próximo dato menos un período). */
-export function salio(ind) {
-  const e = ind.estado;
-  if (e.publicado) return { fecha: e.publicado, real: true };
-  if (!e.proximo_dato || !DIAS_PERIODO[ind.frecuencia]) return null;
-  return { fecha: sumarDias(e.proximo_dato, -DIAS_PERIODO[ind.frecuencia]), real: false };
-}
+export const salio = cuandoSalio;
 
 /** Arma las noticias de la semana que termina en `hoy` (AAAA-MM-DD). Devuelve { noticias, vienen, records }. */
 export function noticiasDeLaSemana(r, series, hoy) {
@@ -33,7 +28,7 @@ export function noticiasDeLaSemana(r, series, hoy) {
   for (const ind of visibles) {
     const e = ind.estado;
     if (e.ultimo_valor == null) continue;
-    const valor = `${numero(e.ultimo_valor, ind.decimales ?? 1)}${ind.unidad.length <= 8 ? ` ${ind.unidad}` : ""}`;
+    const valor = `${numero(e.ultimo_valor, ind.decimales ?? 1)}${unidadCorta(ind.unidad)}`;
     if (ind.frecuencia === "diaria") { // cuánto se movió en 7 días
       const puntos = series[ind.id] || [], ref = referenciaDias(puntos, 7);
       if (!ref || puntos.length < 2) continue;
@@ -44,7 +39,8 @@ export function noticiasDeLaSemana(r, series, hoy) {
     }
     const s = salio(ind);
     if (!s || s.fecha < desde || s.fecha > hoy) continue;
-    const l = lectura(ind, e.anterior_valor, e.ultimo_valor, "frente al dato anterior");
+    // los que cambian con la época del año (desempleo, pobreza) se comparan con el mismo período del año anterior
+    const l = ind.estacional && e.hace_un_anio ? lectura(ind, e.hace_un_anio[1], e.ultimo_valor, "frente a un año antes") : lectura(ind, e.anterior_valor, e.ultimo_valor, "frente al dato anterior");
     noticias.push({ ind, tipo: "nuevo", tono: l.tono, simbolo: l.simbolo, titular: `${sinParentesis(ind.nombre)} de ${periodo(e.ultima_fecha, ind.frecuencia)}: ${valor}`, bajada: l.fraseCorta,
       cuando: `salió ${s.real ? "el" : "≈"} ${dia(s.fecha)}`, puntaje: peso(ind) * (l.tono === "quieto" ? 0.5 : 1 + Math.min(1.5, tamano(ind, e.anterior_valor, e.ultimo_valor))) });
   }

@@ -87,10 +87,11 @@ async function inversiones(contenedor, r) {
   // Tasa real esperada
   if (v("tasa_plazo_fijo") != null && v("inflacion_esperada") != null) {
     const tasa = v("tasa_plazo_fijo"), inf = v("inflacion_esperada");
-    const real = ((1 + tasa / 100) / (1 + inf / 100) - 1) * 100;
+    const efectiva = ((1 + tasa / 1200) ** 12 - 1) * 100; // renovándolo todo el año: 22,7% nominal son 25,2% efectivos
+    const real = ((1 + efectiva / 100) / (1 + inf / 100) - 1) * 100;
     tarjetas.push(pieza("Plazo fijo contra inflación esperada",
       `${numero(real, 1)}% real anual`, real >= 0 ? "bueno" : "malo",
-      `Un plazo fijo paga ${numero(tasa, 1)}% anual y los economistas esperan ${numero(inf, 1)}% de inflación en 12 meses. Si se cumple, ${real >= 0 ? "le ganaría" : "perdería contra"} la inflación por ${numero(Math.abs(real), 1)} puntos. Los instrumentos que ajustan por inflación (CER) protegen de que la inflación sea mayor a la esperada; los de tasa fija ganan si es menor.`));
+      `Un plazo fijo paga ${numero(tasa, 1)}% anual (${numero(efectiva, 1)}% si se renueva todo el año) y los economistas esperan ${numero(inf, 1)}% de inflación en 12 meses. Si se cumple, ${real >= 0 ? "le ganaría" : "perdería contra"} la inflación por ${numero(Math.abs(real), 1)} puntos. Los instrumentos que ajustan por inflación (CER) protegen de que la inflación sea mayor a la esperada; los de tasa fija ganan si es menor.`));
   }
   // Dólar contra precios
   const dol = por.dolar_oficial, infA = v("inflacion_interanual");
