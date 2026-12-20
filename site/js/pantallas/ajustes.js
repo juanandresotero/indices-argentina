@@ -8,6 +8,7 @@ import { tarjeta } from "../tarjetas.js";
 import { buscarTodo } from "../buscador.js";
 import { guiaPrimeraVez, actualizarAhora } from "../guia.js";
 import { icono } from "../iconos.js";
+import { pais, COMPLETOS, cambiarPais } from "../pais.js";
 
 /* ---------- Tema (claro / oscuro / automático) ---------- */
 export function aplicarTema() {
@@ -112,7 +113,7 @@ export function pantallaAjustes(contenedor, r, paisesDatos) {
       fila("Período de los gráficos", segmentos(RANGOS.map((x) => [x.id, x.id]), p.rango || "1A", (v) => cambiar((q) => { q.rango = v; }))),
       fila("Contador de mejoras", segmentos([[7, "7 d"], [30, "30 d"], [90, "90 d"], [365, "1 año"], [1095, "3 años"], ["gob", "gestión"]], p.diasContador || 30, (v) => cambiar((q) => { q.diasContador = v; }))),
       filaMenu("#/nota", "nota", "Pesos de la nota", "cuánto cuenta cada indicador"),
-      filaMenu("#/pais", "pais", "País", paisesDatos?.paises[localStorage.getItem("indices-pais") || "ARG"] || "Argentina"),
+      filaMenu("#/pais", "pais", "País", paisesDatos?.paises[pais()] || COMPLETOS[pais()]?.nombre || "Argentina"),
     ]),
     grupo("App", [
       el("button", { type: "button", class: "fila-menu", onclick: () => { document.getElementById("instalar")?.click(); } },
@@ -140,24 +141,28 @@ function confirmar() {
 
 /* ---------- País ---------- */
 export function pantallaPais(contenedor, paisesDatos) {
-  const actual = localStorage.getItem("indices-pais") || "ARG";
+  const actual = pais();
+  // Primero los que tienen la app completa; después los que solo tienen el panorama anual
+  const todos = { ...Object.fromEntries(Object.entries(COMPLETOS).map(([c, p]) => [c, p.nombre])), ...(paisesDatos?.paises || {}) };
+  const orden = Object.entries(todos).sort(([a], [b]) => Number(!COMPLETOS[a]) - Number(!COMPLETOS[b]));
   poner(contenedor, el("section", { class: "grupo" }, el("div", { class: "lista-menu" },
-    Object.entries(paisesDatos?.paises || { ARG: "Argentina" }).map(([codigo, nombre]) => el("button", {
+    orden.map(([codigo, nombre]) => el("button", {
       type: "button", class: `fila-menu ${codigo === actual ? "elegida" : ""}`,
-      onclick: () => { localStorage.setItem("indices-pais", codigo); location.hash = "#/"; },
+      onclick: () => { if (codigo !== actual) cambiarPais(codigo); else location.hash = "#/"; },
     }, el("span", { class: "fm-icono codigo", text: codigo.slice(0, 2) }),
-    el("span", { class: "fm-texto" }, el("span", { class: "fm-titulo", text: nombre }), el("span", { class: "fm-sub", text: codigo === "ARG" ? "completo" : "datos anuales" })),
+    el("span", { class: "fm-texto" }, el("span", { class: "fm-titulo", text: nombre }), el("span", { class: "fm-sub", text: COMPLETOS[codigo] ? (COMPLETOS[codigo].enPrueba ? "completo · en prueba" : "completo") : "datos anuales" })),
     codigo === actual ? el("span", { class: "fm-insignia", text: "✓" }) : null)))));
 }
 
 /* ---------- Novedades: datos nuevos desde tu última visita ---------- */
+const claveVisto = () => (pais() === "ARG" ? "indices-visto" : `indices-visto-${pais()}`);
 export function novedades(r) {
-  const visto = JSON.parse(localStorage.getItem("indices-visto") || "null");
+  const visto = JSON.parse(localStorage.getItem(claveVisto()) || "null");
   if (!visto) return [];
   return r.indicadores.filter((i) => !i.solo_comparacion && i.frecuencia !== "diaria" && i.estado.ultima_fecha && i.estado.ultima_fecha > (visto[i.id] || ""));
 }
 export function marcarVisto(r) {
-  localStorage.setItem("indices-visto", JSON.stringify(Object.fromEntries(r.indicadores.map((i) => [i.id, i.estado.ultima_fecha || ""]))));
+  localStorage.setItem(claveVisto(), JSON.stringify(Object.fromEntries(r.indicadores.map((i) => [i.id, i.estado.ultima_fecha || ""]))));
 }
 /* ---------- Buscar ---------- */
 export function pantallaBuscar(contenedor, r) {

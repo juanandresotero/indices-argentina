@@ -114,6 +114,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     <linearGradient id="p-futuro" gradientUnits="userSpaceOnUse" x1="${L.colina[0]}" y1="0" x2="${W + 330}" y2="0"><stop offset="0" stop-color="${C.lila}" stop-opacity=".55"/><stop offset="1" stop-color="${C.lila}" stop-opacity="0"/></linearGradient>
     <radialGradient id="p-halo"><stop offset="0" stop-color="${C.arenaSuave}" stop-opacity=".9"/><stop offset="1" stop-color="${C.arenaSuave}" stop-opacity="0"/></radialGradient>
     <radialGradient id="p-sol" cx=".38" cy=".35"><stop offset="0" stop-color="#fff6d8"/><stop offset=".6" stop-color="${mezclar(C.arenaSuave, C.arena, 0.35)}"/><stop offset="1" stop-color="${mezclar(C.arenaSuave, C.arena, 0.7)}"/></radialGradient>
+    <radialGradient id="p-panza-nube" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#0d1420" stop-opacity=".45"/><stop offset=".55" stop-color="#0d1420" stop-opacity=".22"/><stop offset="1" stop-color="#0d1420" stop-opacity="0"/></radialGradient>
     <linearGradient id="p-nube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${oscuro ? mezclar(C.sup2, "#ffffff", 0.12) : "#ffffff"}"/><stop offset="1" stop-color="${mezclar(C.sup2, C.tinta2, 0.25)}"/></linearGradient>
     <linearGradient id="p-vidrio" x1="0" x2="1"><stop offset="0" stop-color="${C.sup}" stop-opacity=".95"/><stop offset=".5" stop-color="${C.sup}" stop-opacity=".7"/><stop offset="1" stop-color="${C.sup2}" stop-opacity=".95"/></linearGradient>
     <linearGradient id="p-camino" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${R ? R.camino[0] : mezclar(C.arenaSuave, C.sup2, 0.3)}"/><stop offset="1" stop-color="${R ? R.camino[1] : mezclar(C.arenaSuave, C.fondo, 0.4)}"/></linearGradient>`;
@@ -160,7 +161,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     atras += enlace(`#/indicador/${rp.id}`, "Riesgo país", `${rayos}<g transform="translate(0 6)" fill="#000" opacity=".12">${nube}</g>
       <g fill="url(#p-nube)">${nube}</g><g fill="${C.tinta2}" opacity="${f1(oscura)}">${nube}</g>
       <clipPath id="p-nube-forma">${nube}</clipPath><g clip-path="url(#p-nube-forma)">
-        <ellipse cx="${f1(cx + 6 * s)}" cy="${f1(cy + 34 * s)}" rx="${f1(78 * s)}" ry="${f1(22 * s)}" fill="#0d1420" opacity=".2"/>
+        <ellipse cx="${f1(cx + 6 * s)}" cy="${f1(cy + 40 * s)}" rx="${f1(80 * s)}" ry="${f1(30 * s)}" fill="url(#p-panza-nube)" opacity="${f1(0.25 + oscura)}"/>
         ${bolas.map(([dx, dy, rr]) => `<circle cx="${f1(cx + dx * s - rr * s * 0.28)}" cy="${f1(cy + dy * s - rr * s * 0.3)}" r="${f1(rr * s * 0.62)}" fill="${brillo}" opacity="${oscuro ? 0.06 : 0.22}"/>`).join("")}</g>
       ${(() => { // el dato va pintado EN la nube: el nombre curvado por el borde de arriba (como "NOTA DE GESTIÓN" en el sol)
         // y UN número en la panza, como los demás carteles: sin plazo, los puntos de hoy; con plazo de la rueda,

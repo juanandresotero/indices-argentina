@@ -1,4 +1,5 @@
-/* Carga de datos (una sola vez por sesión). */
+/* Carga de datos (una sola vez por sesión). Cada país con app completa tiene su carpeta (pais.js). */
+import { datosDe } from "./pais.js";
 
 const cache = {};
 
@@ -9,14 +10,14 @@ export async function json(ruta) {
   return cache[ruta];
 }
 
-export const resumen = () => json("data/resumen.json");
-export const radar = () => json("data/radar.json");
+export const resumen = () => json(datosDe("resumen.json"));
+export const radar = () => json(datosDe("radar.json"));
 export const paises = () => json("data/paises.json");
-export const ia = () => json("data/ia.json");
-export const serie = async (id) => (await json(`data/series/${id}.json`)) || [];
+export const ia = () => json(datosDe("ia.json"));
+export const serie = async (id) => (await json(datosDe(`series/${id}.json`))) || [];
 
 /** Historia larga (un dato por mes desde 2002) si existe; si no, la serie normal. */
-export const historia = async (id) => (await json(`data/historia/${id}.json`)) || serie(id);
+export const historia = async (id) => (await json(datosDe(`historia/${id}.json`))) || serie(id);
 
 /** Todas las series visibles (para el pulso y las estadísticas cruzadas). */
 export async function todasLasSeries(indicadores) {

@@ -7,6 +7,7 @@ import { destruirTodos } from "./graficos.js";
 import { alCambiarPrefs } from "./tarjetas.js";
 import { prepararInstalacion, guiaPrimeraVez } from "./guia.js";
 import { icono } from "./iconos.js";
+import { pais, PAIS, esCompleto } from "./pais.js";
 import { colgarListon } from "./liston.js";
 import { panoramaPais } from "./pantallas/resumen.js";
 import { pantallaInicio, pantallaPulso, pantallaBalance } from "./pantallas/inicio.js";
@@ -30,7 +31,6 @@ import { pantallaSerie } from "./pantallas/serie.js";
 
 let datos = null;
 let paisesDatos = null;
-const pais = () => localStorage.getItem("indices-pais") || "ARG";
 const SECCIONES = { indicadores: "Indicadores", alertas: "Alertas", analisis: "Análisis", futuro: "Futuro" };
 const SUB = {
   alertas: { roja: "Zona roja", cruces: "Contradicciones", radar: "Radar" },
@@ -51,7 +51,7 @@ function marcarPestana(ruta, sub) {
 function ubicacion(ruta, sub) {
   const ind = ruta === "indicador" ? datos.indicadores.find((i) => i.id === sub) : null;
   const mapa = {
-    "": ["Argentina", `Veleta · ${VERSION}`, null],
+    "": [PAIS.nombre, `Veleta · ${VERSION}${PAIS.enPrueba ? " · en prueba" : ""}`, null],
     s: [SECCIONES[sub] || "", "Inicio", "#/"],
     area: [nombreArea(datos, sub), "Indicadores", "#/s/indicadores"],
     indicador: [ind?.nombre.replace(/ \(.*?\)/g, "") || "Indicador", ind ? nombreArea(datos, ind.area) : "", ind ? `#/area/${ind.area}` : "#/s/indicadores"],
@@ -66,11 +66,11 @@ function ubicacion(ruta, sub) {
     buscar: ["Buscar", "Inicio", "#/"],
     novedades: ["La semana", "Inicio", "#/"],
     ajustes: ["Ajustes", "Inicio", "#/"],
-    hoy: ["Argentina hoy", "Inicio", "#/"],
+    hoy: [`${PAIS.nombre} hoy`, "Inicio", "#/"],
     inversion: ["Instrumento", "Inversiones", "#/futuro/inversiones"],
     pais: ["País", "Ajustes", "#/ajustes"],
   };
-  return mapa[ruta] || ["Argentina", "", null];
+  return mapa[ruta] || [PAIS.nombre, "", null];
 }
 
 /** Menos texto: los párrafos explicativos largos se pliegan en un botón ⓘ (salvo que en Ajustes pidas verlos). */
@@ -131,13 +131,13 @@ async function render() {
   delete document.documentElement.dataset.entrada;
   contenedor.classList.remove("entra", "entra-cortina"); void contenedor.offsetWidth; contenedor.classList.add(entrada);
 
-  if (pais() !== "ARG" && !["ajustes", "pais", "analisis", "buscar"].includes(ruta)) await panoramaPais(contenedor, pais(), paisesDatos);
+  if (!esCompleto() && !["ajustes", "pais", "analisis", "buscar"].includes(ruta)) await panoramaPais(contenedor, pais(), paisesDatos);
   else if (ruta === "s" && sub === "indicadores") await pantallaValle(contenedor, datos);
   else if (ruta === "s") await pantallaMenu(contenedor, datos, sub);
   else if (ruta === "area") pantallaArea(contenedor, datos, sub);
   else if (ruta === "indicador") await pantallaIndicador(contenedor, datos, sub);
   else if (ruta === "alertas") await pantallaAlertas(contenedor, datos, sub || "roja");
-  else if (ruta === "analisis") await pantallaAnalisis(contenedor, datos, pais() !== "ARG" ? "region" : sub || "cruces");
+  else if (ruta === "analisis") await pantallaAnalisis(contenedor, datos, !esCompleto() ? "region" : sub || "cruces");
   else if (ruta === "futuro") await pantallaFuturo(contenedor, datos, sub || "pronosticos");
   else if (ruta === "nota") await pantallaNota(contenedor, datos);
   else if (ruta === "gobiernos") await pantallaGobiernos(contenedor, datos, sub || "todos");

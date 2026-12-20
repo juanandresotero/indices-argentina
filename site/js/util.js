@@ -1,13 +1,11 @@
 /* Herramientas comunes: armar nodos, formatear, preferencias guardadas en el dispositivo. */
+import { PAIS } from "./pais.js";
 
 /** Versión de la app (va junto con la de sw.js). Se ve en Ajustes → App. */
-export const VERSION = "v85";
+export const VERSION = "v86";
 export const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-export const GOBIERNOS = [
-  { id: "macri", nombre: "Macri", desde: "2015-12-10", hasta: "2019-12-10" },
-  { id: "fernandez", nombre: "Fernández", desde: "2019-12-10", hasta: "2023-12-10" },
-  { id: "milei", nombre: "Milei", desde: "2023-12-10", hasta: null },
-];
+/** Los gobiernos del país que se mira (los de Argentina o los de Uruguay: ver pais.js). */
+export const GOBIERNOS = PAIS.gobiernos;
 export const RANGOS = [
   { id: "1M", meses: 1, texto: "1 mes" }, { id: "6M", meses: 6, texto: "6 meses" },
   { id: "1A", meses: 12, texto: "1 año" }, { id: "2A", meses: 24, texto: "2 años" },
@@ -123,13 +121,13 @@ export function diasHasta(fechaIso) {
 const CLAVE = "indices-prefs-v1";
 const BASE = { destacados: [], prioridad: {}, ocultos: [], fijados: null, contador: [], seguidos: {}, pesos: {}, rango: "1A" };
 
-export function prefs(pais = "AR") {
+export function prefs(pais = PAIS.prefs) {
   try {
     const todo = JSON.parse(localStorage.getItem(CLAVE) || "{}");
     return { ...BASE, ...(todo[pais] || {}) };
   } catch { return { ...BASE }; }
 }
-export function guardarPrefs(p, pais = "AR") {
+export function guardarPrefs(p, pais = PAIS.prefs) {
   const todo = JSON.parse(localStorage.getItem(CLAVE) || "{}");
   todo[pais] = p;
   localStorage.setItem(CLAVE, JSON.stringify(todo));

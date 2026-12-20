@@ -1,7 +1,8 @@
 """Actualiza todos los indicadores: busca → guarda historial → transforma → valida → publica.
 
-Uso:  python scripts/actualizar.py            (todo)
+Uso:  python scripts/actualizar.py            (todo, Argentina)
       python scripts/actualizar.py --sin-red  (recalcula con lo guardado, sin pedir datos)
+      python scripts/actualizar.py --pais uy  (Uruguay: su catálogo, su historial y su carpeta de la app)
 """
 import json
 import sys
@@ -17,8 +18,14 @@ import radar
 import transformaciones
 
 RAIZ = Path(__file__).resolve().parent.parent
-CRUDOS = RAIZ / "datos" / "crudos"          # tu copia propia del historial, nunca se borra
-SALIDA = RAIZ / "site" / "data"
+# Cada país con app completa: su catálogo, su copia propia del historial (nunca se borra) y su carpeta en la app
+PAISES = {
+    "ar": {"catalogo": RAIZ / "indicadores.json", "crudos": RAIZ / "datos" / "crudos", "salida": RAIZ / "site" / "data"},
+    "uy": {"catalogo": RAIZ / "indicadores_uy.json", "crudos": RAIZ / "datos" / "crudos" / "uy", "salida": RAIZ / "site" / "data" / "uy"},
+}
+PAIS = "ar"
+CRUDOS = PAISES["ar"]["crudos"]
+SALIDA = PAISES["ar"]["salida"]
 DESDE_CRUDO = "2001-01-01"                   # historia larga (para comparar el mismo mes en distintos años desde 2002)
 DESDE_MOSTRAR = "2016-01-01"                 # lo que usa la app en gráficos, pulso y nota
 DESDE_HISTORIA = "2002-01-01"
@@ -83,6 +90,8 @@ HISTORIA_LARGA = {"exportaciones", "importaciones", "saldo_comercial", "empleo_r
 
 
 def historia_confiable(ind):
+    if PAIS != "ar":  # lo del INDEC intervenido es solo de Argentina
+        return True
     if "deflactar" in ind.get("transformaciones", []) or "de hoy" in ind["unidad"] or ind["id"] in ("inflacion_mensual", "inflacion_interanual"):
         return False
     return ind["origen"]["tipo"] in ("bcra", "finanzas", "fmi", "argentinadatos") or ind["id"] in HISTORIA_LARGA
@@ -169,8 +178,14 @@ def actualizar_extras():
         print(f"países: ERROR ({e}); queda lo del día anterior")
 
 
-def main(con_red=True):
-    catalogo = json.loads((RAIZ / "indicadores.json").read_text(encoding="utf-8"))
+def elegir_pais(codigo):
+    global PAIS, CRUDOS, SALIDA
+    PAIS, CRUDOS, SALIDA = codigo, PAISES[codigo]["crudos"], PAISES[codigo]["salida"]
+
+
+def main(con_red=True, pais="ar"):
+    elegir_pais(pais)
+    catalogo = json.loads(PAISES[pais]["catalogo"].read_text(encoding="utf-8"))
     hoy = date.today()
     calculadas, completas, estados = {}, {}, {}
     # Primero las series base (el IPC interno primero), después las derivadas.
@@ -220,10 +235,11 @@ def main(con_red=True):
         "destacados": destacados.generar(visibles, {i["id"]: (completas[i["id"]] if historia_confiable(i) else calculadas[i["id"]]) for i in visibles},
                                          {"pobreza": 3, "inflacion_mensual": 1}),
     })
-    # Lista de series vigiladas por el radar, para el buscador de la app
-    escribir_json(SALIDA / "catalogo_radar.json", leer_json(RAIZ / "radar_series.json", []))
-    if con_red:
-        actualizar_extras()
+    if pais == "ar":  # el radar y la comparación entre países salen de Argentina
+        # Lista de series vigiladas por el radar, para el buscador de la app
+        escribir_json(SALIDA / "catalogo_radar.json", leer_json(RAIZ / "radar_series.json", []))
+        if con_red:
+            actualizar_extras()
     errores = [i for i, e in estados.items() if e["error"]]
     print(f"\nListo. {len(visibles)} indicadores, {len(errores)} con error: {', '.join(errores) or 'ninguno'}")
     # Si fallan muchas fuentes a la vez, que la tarea falle para que llegue el mail de aviso.
@@ -231,4 +247,5 @@ def main(con_red=True):
 
 
 if __name__ == "__main__":
-    sys.exit(main(con_red="--sin-red" not in sys.argv))
+    pais = sys.argv[sys.argv.index("--pais") + 1] if "--pais" in sys.argv else "ar"
+    sys.exit(main(con_red="--sin-red" not in sys.argv, pais=pais))
