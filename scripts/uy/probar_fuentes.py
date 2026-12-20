@@ -2,6 +2,7 @@
 Uso: python scripts/uy/probar_fuentes.py   → una línea por fuente: código HTTP, tamaño, tiempo o error."""
 import ssl
 import time
+from pathlib import Path
 import urllib.parse
 import urllib.request
 
@@ -35,15 +36,20 @@ POST = {
     "BCU cotizaciones": ("https://cotizaciones.bcu.gub.uy/wscotizaciones/servlet/awsultimocierre",
                          b'<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cot="Cotiza"><soapenv:Body><cot:wsultimocierre.Execute/></soapenv:Body></soapenv:Envelope>',
                          {"Content-Type": "text/xml; charset=utf-8"}),
-    "BPS series": ("https://observatorio.bps.gub.uy/DashboardNegocioWebRest/api/wsDashboardWeb/series", b"{}", {"Content-Type": "application/json"}),
 }
+GET["BPS series"] = "https://observatorio.bps.gub.uy/DashboardNegocioWebRest/api/wsDashboardWeb/series"
+
+# El BCU no manda completa su cadena de certificados (Linux no la completa solo): se suman los dos intermedios oficiales
+# de Certum (repository.certum.pl), que llegan a una raíz de confianza. La verificación sigue completa.
+CONTEXTO = ssl.create_default_context()
+CONTEXTO.load_verify_locations(cafile=str(Path(__file__).with_name("abitab_intermedio.pem")))
 
 
 def probar(nombre, url, datos=None, cabeceras=None):
     pedido = urllib.request.Request(url, data=datos, headers={"User-Agent": "Mozilla/5.0 (indicadores)", **(cabeceras or {})})
     t = time.time()
     try:
-        with urllib.request.urlopen(pedido, timeout=40, context=ssl.create_default_context()) as r:
+        with urllib.request.urlopen(pedido, timeout=40, context=CONTEXTO) as r:
             cuerpo = r.read()
             print(f"OK   {nombre:22} {r.status} {len(cuerpo):>9} bytes {time.time() - t:5.1f}s  {cuerpo[:60]!r}")
     except Exception as e:  # noqa: BLE001
