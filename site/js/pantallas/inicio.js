@@ -54,11 +54,12 @@ export function hojaDatos(r, visibles, series, conValle = false, noche = false) 
   }).join("");
   const hoja = el("div", { class: `hoja-datos${conValle ? " con-valle" : ""}`, role: "region", "aria-label": "El país por áreas" });
   // Con el valle, la solapa es una piedra: cerrada descansa al pie del paisaje; tirada para arriba crece, muestra
-  // Lista / Destacados / Buscar tallados en la roca y queda como techo del valle
+  // Lista / Destacados / Buscar tallados en la roca y queda como techo del valle. El título va fuera del botón: el botón
+  // cambia de tamaño al abrir (cerrado solo se agarra la roca) y el título no tiene que cambiar con él.
   const acceso = (href, ic, texto, variante) => `<a href="${href}">${lajaSVG(variante, noche)}${icono(ic).outerHTML}<span>${texto}</span></a>`;
   hoja.innerHTML = conValle
-    ? `<div class="h-piedra">${piedraImg(noche)}<button type="button" class="h-tirador" aria-expanded="false" aria-label="El país por áreas">
-        <span class="h-titulo">${lajaSVG(0, noche)}<b>El país por áreas</b><span>${visibles.length} datos · ${climaDeTodos(visibles).nombre}</span></span></button>
+    ? `<div class="h-piedra">${piedraImg(noche)}<button type="button" class="h-tirador" aria-expanded="false" aria-label="El país por áreas"></button>
+      <span class="h-titulo" aria-hidden="true">${lajaSVG(0, noche)}<b>El país por áreas</b><span>${visibles.length} datos · ${climaDeTodos(visibles).nombre}</span></span>
       <nav class="h-accesos" aria-label="Otras formas de ver los datos">${acceso("#/area/todos", "lista", "Lista", 1)}${acceso("#/area/destacados", "nota", "Destacados", 2)}${acceso("#/buscar", "buscar", "Buscar", 3)}</nav></div>
       <div class="h-valle" aria-label="El país por áreas"></div>`
     : `<button type="button" class="h-tirador" aria-expanded="false"><span class="asa"></span><span class="h-titulo"><b>El país por áreas</b> <span>${visibles.length} datos</span></span></button>`;

@@ -1,6 +1,8 @@
 /* El perrito del inicio: recorre todo el paisaje con un paseo largo y tranquilo, y vuelve a empezar.
    Camina entre la gente del camino, da vueltas alrededor del chanchito, duerme en la puerta del almacén, sube a la loma,
-   juega un rato persiguiendo una mariposa, se sienta a mirar el futuro, baja por las casas, saluda al gato y se va.
+   juega un rato persiguiendo una mariposa, se sienta a mirar el futuro, baja por las casas, juega y se pelea de mentira
+   con el gato (se corren en ronda, primero él y después el gato), y se va a dormir un buen rato junto al dato que mejor viene.
+   El paseo arranca en esa siesta: lo primero que se ve al entrar es cuál es su dato preferido.
 
    Profundidad: cada objeto del paisaje anota a qué altura está parado (d.tapas, ver paisaje.js). Si el perrito está más
    arriba (más lejos) que la base de un objeto, pasa por DETRÁS: se le pone encima una copia de ese objeto.
@@ -10,6 +12,7 @@ import { el } from "./util.js";
 
 const PASO = 17, TROTE = 32, CARRERA = 58; // velocidades, en puntos del dibujo por segundo
 const ANCHOS_CASA = [38, 46, 34, 42, 36]; // los mismos modelos de casa que usa el paisaje
+const SIESTA = 45; // segundos que duerme (o mira el cielo) junto a su dato preferido
 
 /** Por dónde pasa. Devuelve { perro, mariposa }: listas de paradas { x, y, vel, quieto, pose, salto }. */
 function recorrido(L, d) {
@@ -23,6 +26,10 @@ function recorrido(L, d) {
   const r = [{ x: -34, y: camino(-34) + 10 }], vuelo = [];
   const ir = (x, y, vel = TROTE, quieto = 0, pose = "sentado", salto = false) => r.push({ x, y, vel, quieto, pose, salto });
   const vueltas = (cx, cy, rx, ry, cuantas, vel = TROTE, desde = Math.PI) => { for (let i = 1; i <= cuantas * 8; i++) { const a = desde + (i * Math.PI) / 4; ir(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, vel); } };
+  const ronda = (cx, cy, rx, ry, desde, hasta, vel) => { // corre por una elipse, del ángulo `desde` al `hasta`
+    const n = Math.ceil(Math.abs(hasta - desde) / (Math.PI / 6));
+    for (let i = 1; i <= n; i++) { const a = desde + ((hasta - desde) * i) / n; ir(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, vel); }
+  };
 
   // 1. Entra por el camino y pasa caminando entre la gente: por detrás de uno, por delante del siguiente
   for (let i = 0; i < 10; i++) { const x = g0 + i * paso + paso / 2; ir(x, camino(x) + (i % 2 ? 13 : 1), PASO); }
@@ -51,9 +58,25 @@ function recorrido(L, d) {
   // 7. Baja a las casas: se asoma a cada puerta y rodea alguna por atrás
   const casas = L.casas.map(([x, b, e], i) => ({ puerta: [x + (ANCHOS_CASA[i % ANCHOS_CASA.length] * e) / 2, b + 6], atras: [x + (ANCHOS_CASA[i % ANCHOS_CASA.length] * e) / 2, b - 7] }));
   casas.forEach((c, i) => { if (i % 2) ir(c.atras[0], c.atras[1], TROTE); ir(c.puerta[0], c.puerta[1], TROTE, 1); });
-  // 8. Va a saludar al gato (si entra en la pantalla) y le da una vuelta y media
+  // 8. El gato (si entra en la pantalla): el perrito se le planta y lo invita a jugar, se arma una pelea de mentira
+  //    (una nube de polvo), el gato sale disparado y el perrito lo corre en ronda; después se planta y ahora el gato
+  //    lo corre a él para el otro lado. Al final hacen las paces: se sientan un rato uno frente al otro.
+  //    Acá solo se marca el camino del perrito; el gato lo sigue (o lo escapa) desde gatoEn().
+  let gato = null;
   const gx = g0 + 10 * paso + 110, gy = camino(gx) + 4;
-  if (gx < W - 20) { ir(gx - 24, gy + 4, TROTE, 2.4); vueltas(gx, gy - 1, 24, 7, 1.5, PASO * 1.4); ir(gx - 24, gy + 4, PASO, 1.4); }
+  if (gx < W - 20) {
+    const rx = Math.min(26, W - 10 - gx), ry = 8, cy = gy + ry, arriba = -Math.PI / 2; // la ronda pasa por el lugar del gato
+    ir(gx - 46, gy + 10, TROTE);
+    const reverencia = r.length; ir(gx - 32, gy + 8, PASO, 1.8, "juega");
+    const pelea = r.length; ir(gx, gy, CARRERA, 2.8, "pelea");
+    ronda(gx, cy, rx, ry, arriba, arriba + 4 * Math.PI, CARRERA * 0.85);      // dos vueltas corriendo al gato
+    const vuelta = r.length - 1; Object.assign(r[vuelta], { quieto: 1.1, pose: "juega" }); // se planta: ahora le toca escapar
+    ronda(gx, cy, rx, ry, arriba + 4 * Math.PI, arriba + Math.PI, CARRERA * 0.85); // vuelta y media al revés, con el gato atrás
+    const finRonda = r.length - 1;
+    ir(gx - 28, gy + 12, PASO);
+    const paces = r.length; ir(gx - 19, gy + 9, PASO, 3.5, "sentado");
+    gato = { casa: [gx, gy], centro: [gx, cy], rx, ry, adelanto: 0.95, reverencia, pelea, vuelta, finRonda, paces };
+  }
   // 9. Terminado el paseo, se va a dormir junto al dato que mejor viene (d.favorito, lo calcula el inicio).
   //    Si ese dato está en el cielo (el riesgo país o la nota), se sienta arriba de la loma a mirarlo.
   const enLoma = (x) => { const xx = Math.max(18, Math.min(hx - 16, x)); return [xx, loma(xx) + 2, "arriba"]; };
@@ -68,14 +91,14 @@ function recorrido(L, d) {
     nota: enLoma(Math.abs(L.sol[0] - L.cartel) < 30 ? L.cartel - 30 : L.sol[0]), // mirando el sol (sin pisar el cartel del balance)
   };
   const [fx, fy, comoDuerme] = camas[d.favorito] || camas.inflacion_mensual;
-  ir(fx, fy, PASO, 26, comoDuerme);
+  const cama = r.length; ir(fx, fy, PASO, SIESTA, `${comoDuerme}-fav`);
   // 10. Se despierta y se va caminando por el camino
   ir(W * 0.6, camino(W * 0.6) + 12, PASO);
   ir(W + 40, camino(W + 40) + 10, TROTE);
-  return { perro: r, desdeJuego, hastaJuego };
+  return { perro: r, desdeJuego, hastaJuego, gato, cama };
 }
 
-const NOMBRES = ["anda", "sentado", "echado", "juega", "arriba"]; // las poses
+const NOMBRES = ["anda", "sentado", "echado", "juega", "arriba", "pelea", "echado-fav", "arriba-fav"]; // las poses
 const PELO = "#f7f3ea", MANCHA = "#8a5a36", BORDE = "#3a2a1c", COLLAR = "#d8483b", LENGUA = "#f08aa0";
 const cola = (x, y) => `<div class="perro-cola" style="left:${x + 16 - 7}px;top:${y + 18 - 9}px"><svg viewBox="0 0 8 10"><path d="M7 9 q-5.500 -1.500 -5 -8" stroke="${BORDE}" stroke-width="3.400" fill="none" stroke-linecap="round"/><path d="M7 9 q-5.500 -1.500 -5 -8" stroke="${PELO}" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg></div>`;
 const cabeza = (x, y) => `<path d="M${x - 2.600} ${y - 2.800} q-2.600 2.600 -.6 5.400 q2.200 -.6 2.400 -3.800 z" fill="${MANCHA}" stroke="${BORDE}" stroke-width=".5"/>
@@ -86,7 +109,24 @@ const svg = (adentro) => `<svg viewBox="-16 -18 32 20">${adentro}</svg>`;
 const patas = (clase, p) => `<path class="${clase}" d="${p}" stroke="${BORDE}" stroke-width="1.800" stroke-linecap="round" fill="none"/>`;
 const capaPatas = (clase, p) => `<div class="perro-patas ${clase}">${svg(patas("", p))}</div>`; // capa aparte: las dos se alternan
 
+const corazon = (x, y, demora) => `<div class="perro-corazon" style="left:${x}px;top:${y}px;animation-delay:${demora}s"><svg viewBox="0 0 10 9"><path d="M5 8.400 q-4.800 -3 -4.800 -5.600 q0 -2.400 2.400 -2.400 q1.600 0 2.400 1.600 q.8 -1.600 2.400 -1.600 q2.400 0 2.400 2.400 q0 2.600 -4.800 5.600 z" fill="#e8607a" stroke="#9a2f45" stroke-width=".6"/></svg></div>`;
+/** La nube de la pelea de mentira: se asoman patas, colas y estrellitas que van cambiando. */
+function nubePelea() {
+  const bolas = [[-8, -8, 6.500], [0, -12.500, 8], [8, -8, 6.500], [-4, -3, 5.500], [5, -3, 5.500], [-13, -3.500, 4], [13, -3.500, 4]];
+  const contorno = bolas.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + .8}" fill="${BORDE}"/>`).join(""), relleno = bolas.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#f4efe4"/>`).join("");
+  const pata = (d, color) => `<path d="${d}" stroke="${BORDE}" stroke-width="3.200" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${color}" stroke-width="2" stroke-linecap="round" fill="none"/>`;
+  const estrella = (x, y, r) => `<path d="M${x} ${y - r} L${x + r * .3} ${y - r * .3} L${x + r} ${y} L${x + r * .3} ${y + r * .3} L${x} ${y + r} L${x - r * .3} ${y + r * .3} L${x - r} ${y} L${x - r * .3} ${y - r * .3} z" fill="#f2c94c" stroke="${BORDE}" stroke-width=".4"/>`;
+  const capa = (clase, adentro) => `<div class="perro-patas ${clase}">${svg(adentro)}</div>`;
+  return capa("pata-a", pata("M-12 -1 l-6 2.500", PELO) + pata("M10 -15 l5 -4.500", "#e2924a") + pata("M3 1 l2 4", "#e2924a") + estrella(-4, -23, 2.600) + estrella(9, -20, 1.800))
+    + capa("pata-b", pata("M-11 -12 l-6 -3", PELO) + pata("M12 -2 l6 2", "#e2924a") + pata("M-4 1 l-1.500 4", PELO) + estrella(4, -24, 2.200) + estrella(-10, -18, 1.600))
+    + svg(`<ellipse cx="0" cy="1" rx="15" ry="2.400" fill="#000" opacity=".16"/>${contorno}${relleno}
+      <path d="M-6 -10 q3 -3 6 0 q3 3 6 0 M-4 -4 q2 -2 4 0" stroke="#bfb3a0" stroke-width=".9" fill="none" stroke-linecap="round"/>`);
+}
+
 function dibujo(pose) {
+  if (pose === "pelea") return nubePelea();
+  if (pose === "echado-fav") return dibujo("echado") + corazon(22, -6, 0) + corazon(27, -9, 1.4);
+  if (pose === "arriba-fav") return dibujo("arriba") + corazon(13, -14, 0) + corazon(19, -16, 1.4);
   if (pose === "echado") return cola(-11, -2) + svg(`<ellipse cx="0" cy="-.5" rx="13" ry="2.400" fill="#000" opacity=".16"/>
     <path d="M-11 -1.500 q0 -7 9 -7 q8 0 9.500 5 l1.500 2 z" fill="${PELO}" stroke="${BORDE}" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="-3" cy="-5.500" rx="4" ry="2.300" fill="${MANCHA}"/>
     <path d="M5 -1.200 h7" stroke="${PELO}" stroke-width="2.400" stroke-linecap="round"/><path d="M6.500 -6.500 l1.200 4" stroke="${COLLAR}" stroke-width="1.500" stroke-linecap="round"/>
@@ -110,15 +150,74 @@ function dibujo(pose) {
     <path d="M6.500 -10.500 l1.500 4.500" stroke="${COLLAR}" stroke-width="1.600" stroke-linecap="round"/>${cabeza(10.500, -10.500)}`);
 }
 
+// El gato: un dibujo para cada cosa que hace. Mira para la derecha (como el perrito), salvo sentado, que es el del paisaje.
+const GPELO = "#e2924a", GRAYA = "#b3682a", GOJO = "#2b2118";
+const gsvg = (adentro) => `<svg viewBox="-14 -26 30 28">${adentro}</svg>`;
+const GATO = {
+  sentado: () => gsvg(`<ellipse cx="1" cy="1" rx="9" ry="2" fill="#000" opacity=".16"/>
+    <path d="M6 -1 q9 0 7 -9" stroke="${GPELO}" stroke-width="2.400" fill="none" stroke-linecap="round" class="p-cola"/>
+    <path d="M-6 0 q-1 -11 5 -13 q8 0 8 13 z" fill="${GPELO}" stroke="${GRAYA}" stroke-width=".7" stroke-linejoin="round"/>
+    <path d="M2 -9 l3 1 M2.500 -6 l3 .8 M2.500 -3 l2.600 .6" stroke="${GRAYA}" stroke-width="1" stroke-linecap="round"/>
+    <circle cx="-1.500" cy="-15.500" r="4.800" fill="${GPELO}" stroke="${GRAYA}" stroke-width=".7"/>
+    <path d="M-5.600 -18 l.6 -5 l3.400 3.200 z M-.2 -19.800 l3 -3.600 l1.200 4.800 z" fill="${GPELO}" stroke="${GRAYA}" stroke-width=".7" stroke-linejoin="round"/>
+    <circle cx="-3.400" cy="-16" r=".8" fill="${GOJO}"/><circle cx=".2" cy="-16" r=".8" fill="${GOJO}"/>
+    <path d="M-2.400 -14 l.8 .8 l.8 -.8 M-5 -14 h-3.400 M2 -14 h3.400" stroke="${GOJO}" stroke-width=".5" fill="none"/>`),
+  // el lomo arqueado y el pelo parado: bufa
+  erizado: () => gsvg(`<ellipse cx="0" cy="1" rx="10" ry="2" fill="#000" opacity=".16"/>
+    <path d="M-6 -4 l-.6 4 M-3 -4 l.6 4 M4 -4 l-.6 4 M7 -4 l.6 4" stroke="${GRAYA}" stroke-width="1.800" stroke-linecap="round"/>
+    <path d="M-7 -6 q-4 -5 -2 -14" stroke="${GRAYA}" stroke-width="5.200" fill="none" stroke-linecap="round"/><path d="M-7 -6 q-4 -5 -2 -14" stroke="${GPELO}" stroke-width="3.800" fill="none" stroke-linecap="round"/>
+    <path d="M-8 -3.500 q0 -13 7.500 -13 q7.500 0 7.500 13 z" fill="${GPELO}" stroke="${GRAYA}" stroke-width=".7" stroke-linejoin="round"/>
+    <path d="M-6.500 -10 l.4 -2.600 l1.200 1.800 l.8 -2.800 l1.200 2.200 l1 -2.800 l1 2.400 l1.200 -2.600 l.8 2.400 l1.400 -2.200 l.4 2.400" stroke="${GRAYA}" stroke-width=".8" fill="none" stroke-linejoin="round"/>
+    <path d="M6.400 -9.600 l-4 -2 l2.800 3 z M9.600 -10.800 l-1.600 -3.600 l3.600 2 z" fill="${GPELO}" stroke="${GRAYA}" stroke-width=".7" stroke-linejoin="round"/>
+    <circle cx="9.500" cy="-7" r="4.200" fill="${GPELO}" stroke="${GRAYA}" stroke-width=".7"/>
+    <path d="M9.400 -8.600 l2.200 .8" stroke="${GOJO}" stroke-width=".9" stroke-linecap="round"/>
+    <path d="M11.600 -5.400 q1.200 1.600 2.200 -.1 z" fill="${LENGUA}" stroke="${GOJO}" stroke-width=".4"/>
+    <path d="M15.400 -8 l2 -1.200 M15.800 -6 h2.400 M15.400 -4 l2 1.200" stroke="${GOJO}" stroke-width=".5" stroke-linecap="round"/>`),
+  // corriendo: estirado, la cola para atrás y las patas que se alternan
+  corre: () => [["pata-a", "M-6 -5 l-4 4.500 M-3 -5 l2 4.500 M4 -5 l-2 4.500 M7 -5 l4 4.500"], ["pata-b", "M-6 -5 l2 4.500 M-3 -5 l-3 4.500 M4 -5 l3 4.500 M7 -5 l-1 4.500"]]
+    .map(([clase, d]) => `<div class="perro-patas ${clase}">${gsvg(`<path d="${d}" stroke="${GRAYA}" stroke-width="1.800" stroke-linecap="round" fill="none"/>`)}</div>`).join("")
+    + gsvg(`<ellipse cx="0" cy="1" rx="10" ry="2" fill="#000" opacity=".16"/>
+    <path d="M-8 -8 q-7 -1 -10 -6" stroke="${GPELO}" stroke-width="2.400" fill="none" stroke-linecap="round"/>
+    <ellipse cx="0" cy="-7" rx="9" ry="3.400" fill="${GPELO}" stroke="${GRAYA}" stroke-width=".7"/>
+    <path d="M-3 -10 l1 3 M0 -10.400 l1 3 M3 -10 l1 2.600" stroke="${GRAYA}" stroke-width="1" stroke-linecap="round"/>
+    <path d="M6.500 -12.500 l-.5 -4.500 l3.400 2.600 z M10 -13.800 l2.600 -3.200 l.9 4.200 z" fill="${GPELO}" stroke="${GRAYA}" stroke-width=".7" stroke-linejoin="round"/>
+    <circle cx="9.500" cy="-10" r="4.200" fill="${GPELO}" stroke="${GRAYA}" stroke-width=".7"/>
+    <circle cx="11" cy="-10.600" r=".75" fill="${GOJO}"/><circle cx="13.500" cy="-9.400" r=".6" fill="${GOJO}"/><path d="M12.400 -8.600 h3.600" stroke="${GOJO}" stroke-width=".5"/>`),
+};
+const POSES_GATO = Object.keys(GATO);
+
+/** Dónde está el gato y qué hace en el segundo t del paseo: el perrito manda y el gato reacciona.
+    En la ronda va siempre `adelanto` radianes más allá del perrito: mientras el perrito gira para un lado, el gato
+    escapa adelante; cuando el perrito se da vuelta, ese mismo lugar queda atrás y es el gato el que lo corre. */
+function gatoEn(t, g, marcas, llegadas, salidas) {
+  const [hx, hy] = g.casa, [cx, cy] = g.centro, [px, py] = lugarEn(marcas, t);
+  const enRonda = (u) => { const [x, y] = lugarEn(marcas, u), a = Math.atan2((y - cy) / g.ry, (x - cx) / g.rx) + g.adelanto; return [cx + Math.cos(a) * g.rx, cy + Math.sin(a) * g.ry]; };
+  const enCasa = { x: hx, y: hy, pose: "sentado", mira: 1 };
+  if (t < llegadas[g.reverencia] - 0.4) return enCasa;
+  if (t < llegadas[g.pelea] - 0.25) return { x: hx, y: hy, pose: "erizado", mira: Math.sign(px - hx) || -1 }; // le bufa
+  if (t < salidas[g.pelea]) return { x: hx, y: hy, pose: null };                                             // adentro de la nube
+  const fin = llegadas[g.finRonda];
+  if (t < fin) {
+    const [x, y] = enRonda(t);
+    if (t >= llegadas[g.vuelta] && t < salidas[g.vuelta]) return { x, y, pose: "erizado", mira: Math.sign(px - x) || 1 };
+    return { x, y, pose: "corre", mira: Math.sign(enRonda(t + 0.1)[0] - x) || 1 };
+  }
+  const [x0, y0] = enRonda(fin), f = (t - fin) / (Math.hypot(hx - x0, hy - y0) / TROTE + 0.01); // vuelve trotando a su lugar
+  if (f < 1) return { x: x0 + (hx - x0) * f, y: y0 + (hy - y0) * f, pose: "corre", mira: Math.sign(hx - x0) || 1 };
+  return enCasa;
+}
+
 /** Pasa las paradas a marcas de tiempo: { t, x, y, pose, mira, salto }. */
 function cronometrar(paradas) {
-  const marcas = []; let t = 0;
+  const marcas = [], llegadas = [], salidas = []; let t = 0; // llegadas/salidas: cuándo llega a cada parada y cuándo sigue
   paradas.forEach((p, i) => {
     if (i) { const a = paradas[i - 1]; t += Math.hypot(p.x - a.x, p.y - a.y) / (p.vel || TROTE); }
     marcas.push({ t, x: p.x, y: p.y, pose: "anda", mira: i ? Math.sign(p.x - paradas[i - 1].x) || 0 : 1, salto: p.salto });
+    llegadas.push(t);
     if (p.quieto) { marcas.push({ t: t + 0.15, x: p.x, y: p.y, pose: p.pose }); t += p.quieto; marcas.push({ t: t - 0.15, x: p.x, y: p.y, pose: p.pose }); marcas.push({ t, x: p.x, y: p.y, pose: "anda" }); }
+    salidas.push(t);
   });
-  return { marcas, total: t };
+  return { marcas, total: t, llegadas, salidas };
 }
 
 /** Dónde está el perrito en el segundo t. */
@@ -155,8 +254,8 @@ function ponerTapas(caja, d, [mx, my], marcas, total) {
 /** Suelta al perrito sobre el paisaje del inicio. `margen` = [mx, myArriba] del dibujo (donde empieza el 0,0). */
 export function soltarPerro(caja, L, margen, d = {}) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const { perro: paradas, desdeJuego, hastaJuego } = recorrido(L, d), [mx, my] = margen;
-  const { marcas, total } = cronometrar(paradas), opciones = { duration: total * 1000, iterations: Infinity };
+  const { perro: paradas, desdeJuego, hastaJuego, gato: g, cama } = recorrido(L, d), [mx, my] = margen;
+  const { marcas, total, llegadas, salidas } = cronometrar(paradas), opciones = { duration: total * 1000, iterations: Infinity };
   const lejos = L.colina[1], cerca = L.H;
   const tamano = (y) => 0.7 + 0.42 * Math.max(0, Math.min(1, (y - lejos) / (cerca - lejos))); // más chico cuanto más lejos
   const lugar = (x, y, extra = "") => `translate3d(${(x + mx).toFixed(1)}px, ${(y + my).toFixed(1)}px, 0)${extra}`;
@@ -188,7 +287,27 @@ export function soltarPerro(caja, L, margen, d = {}) {
   vuelo.push({ offset: Math.min(1, (t1 + 2.5) / total), opacity: 0, transform: lugar(fx + 60, fy - 120) }, { offset: 1, opacity: 0, transform: lugar(fx + 60, fy - 120) });
   vuelo[1].opacity = 0;
   for (let i = 1; i < vuelo.length; i++) vuelo[i].offset = Math.max(vuelo[i].offset, vuelo[i - 1].offset);
-  mariposa.animate(vuelo, opciones);
+  const animaciones = [paseo, mariposa.animate(vuelo, opciones), salto.getAnimations()[0]];
+
+  // El gato: reemplaza al dibujado en el paisaje (que queda para cuando no hay movimiento)
+  let gato = null, poseGato = null, miraGato = 1, delante = null;
+  const cuadros = [], desdeGato = g ? llegadas[g.reverencia] - 0.5 : 0;
+  if (g) {
+    caja.querySelector(".gato-fijo")?.setAttribute("display", "none");
+    for (let t = desdeGato; t <= salidas[g.paces]; t += 0.1) cuadros.push(gatoEn(t, g, marcas, llegadas, salidas));
+    const posesGato = POSES_GATO.map((p) => { const n = el("div", { class: `gato-pose gato-${p}` }); n.innerHTML = GATO[p](); n.hidden = true; return n; });
+    const ladoGato = el("div", { class: "perro-lado" }, posesGato);
+    gato = { nodo: el("div", { class: "perro-paseador gato-paseador", "aria-hidden": "true" }, ladoGato), poses: posesGato, lado: ladoGato };
+    caja.append(gato.nodo);
+    const [hx, hy] = g.casa, enCasa = lugar(hx, hy, ` scale(${tamano(hy).toFixed(2)})`);
+    const pasos = [{ offset: 0, transform: enCasa }, { offset: desdeGato / total, transform: enCasa }];
+    cuadros.forEach((c, i) => pasos.push({ offset: Math.min(1, (desdeGato + i * 0.1) / total), transform: lugar(c.x, c.y, ` scale(${tamano(c.y).toFixed(2)})`) }));
+    pasos.push({ offset: 1, transform: enCasa });
+    for (let i = 1; i < pasos.length; i++) pasos[i].offset = Math.max(pasos[i].offset, pasos[i - 1].offset);
+    animaciones.push(gato.nodo.animate(pasos, opciones));
+  }
+  // El paseo arranca en la siesta: lo primero que se ve al entrar es junto a qué dato eligió dormir
+  for (const a of animaciones) if (a) a.currentTime = (llegadas[cama] + 0.2) * 1000;
 
   // El reloj del perrito: diez veces por segundo decide qué pose se ve, para dónde mira y qué objetos lo tapan.
   // (Animar cada una de esas cosas por separado le costaba al teléfono; así es casi gratis.)
@@ -204,5 +323,13 @@ export function soltarPerro(caja, L, margen, d = {}) {
     if (pose !== poseActual) { poseActual = pose; poses.forEach((n, i) => { n.hidden = NOMBRES[i] !== pose; }); }
     if (b.mira && b.mira !== miraActual && pose === "anda") { miraActual = b.mira; lado.style.transform = `scaleX(${miraActual})`; }
     for (const tapa of tapas) { const oculta = !(y < tapa.base - 1.5); if (tapa.nodo.hidden !== oculta) tapa.nodo.hidden = oculta; }
+    if (gato) { // el gato: qué hace, para dónde mira y si queda delante o detrás del perrito
+      const c = cuadros[Math.round((t - desdeGato) * 10)] || { pose: "sentado", mira: 1, y: g.casa[1] };
+      if (c.pose !== poseGato) { poseGato = c.pose; gato.poses.forEach((n, i) => { n.hidden = POSES_GATO[i] !== c.pose; }); }
+      const mira = c.pose === "sentado" ? 1 : c.mira || miraGato;
+      if (mira !== miraGato) { miraGato = mira; gato.lado.style.transform = `scaleX(${mira})`; }
+      const adelante = c.y > y;
+      if (adelante !== delante) { delante = adelante; gato.nodo.style.zIndex = adelante ? "2" : "1"; }
+    }
   }, 100);
 }

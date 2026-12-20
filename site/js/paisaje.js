@@ -427,16 +427,16 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
 `);
   }
 
-  // ---------- Un gato sentado al borde del camino (decorado): el perrito del inicio (js/perro.js) pasa a saludarlo ----------
+  // ---------- Un gato sentado al borde del camino (decorado). Con movimiento, js/perro.js lo cambia por uno que juega con el perrito ----------
   { const gx = L.gente[0] + 10 * L.gente[1] + 110, gy = camino(gx) + 4, pelo = "#e2924a", raya = "#b3682a";
-    if (gx < W - 20) { const gato = `${sombra(gx + 1, gy + 1, 9)}
+    if (gx < W - 20) { const gato = `<g class="gato-fijo">${sombra(gx + 1, gy + 1, 9)}
       <path d="M${f1(gx + 6)} ${f1(gy - 1)} q9 0 7 -9" stroke="${pelo}" stroke-width="2.4" fill="none" stroke-linecap="round" class="p-cola"/>
       <path d="M${f1(gx - 6)} ${f1(gy)} q-1 -11 5 -13 q8 0 8 13 z" fill="${pelo}" stroke="${raya}" stroke-width=".7" stroke-linejoin="round"/>
       <path d="M${f1(gx + 2)} ${f1(gy - 9)} l3 1 M${f1(gx + 2.5)} ${f1(gy - 6)} l3 .8 M${f1(gx + 2.5)} ${f1(gy - 3)} l2.6 .6" stroke="${raya}" stroke-width="1" stroke-linecap="round"/>
       <circle cx="${f1(gx - 1.5)}" cy="${f1(gy - 15.5)}" r="4.8" fill="${pelo}" stroke="${raya}" stroke-width=".7"/>
       <path d="M${f1(gx - 5.6)} ${f1(gy - 18)} l.6 -5 l3.4 3.2 z M${f1(gx - 0.2)} ${f1(gy - 19.8)} l3 -3.6 l1.2 4.8 z" fill="${pelo}" stroke="${raya}" stroke-width=".7" stroke-linejoin="round"/>
       <circle cx="${f1(gx - 3.4)}" cy="${f1(gy - 16)}" r=".8" fill="#2b2118"/><circle cx="${f1(gx + 0.2)}" cy="${f1(gy - 16)}" r=".8" fill="#2b2118"/>
-      <path d="M${f1(gx - 2.4)} ${f1(gy - 14)} l.8 .8 l.8 -.8 M${f1(gx - 5)} ${f1(gy - 14)} h-3.4 M${f1(gx + 2)} ${f1(gy - 14)} h3.4" stroke="#2b2118" stroke-width=".5" fill="none"/>`; tapar(gy, gato); frente += gato; } }
+      <path d="M${f1(gx - 2.4)} ${f1(gy - 14)} l.8 .8 l.8 -.8 M${f1(gx - 5)} ${f1(gy - 14)} h-3.4 M${f1(gx + 2)} ${f1(gy - 14)} h3.4" stroke="#2b2118" stroke-width=".5" fill="none"/></g>`; frente += gato; } }
 
   // ---------- Chanchito alcancía = superávit: con superávit le entran monedas por la ranura; con déficit se le escapan ----------
   const sup = k.resultado_financiero;
