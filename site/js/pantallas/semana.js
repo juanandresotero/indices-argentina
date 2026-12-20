@@ -81,6 +81,7 @@ export async function pantallaSemana(contenedor, r) {
       el("h2", { text: "La semana" }),
       el("span", { class: "sem-fecha", text: `del ${dia(sumarDias(hoy, -7))} al ${dia(hoy)} de ${hoy.slice(0, 4)}` })),
     el("p", { class: "sem-resumen", text: resumen }),
+    el("a", { class: "sem-vuelo", href: "#/vuelo" }, "✈ ", el("b", { text: "El vuelo de la semana" }), " · la salud del país en 30 segundos"),
     tapa && noticia(tapa, "tapa"),
     nuevos.length || iguales.length ? seccion("Salió esta semana", ...nuevos.map((n) => noticia(n)),
       iguales.length ? el("p", { class: "sem-iguales", text: `También ${iguales.length === 1 ? "salió" : "salieron"}, casi sin cambios: ${iguales.map((n) => sinParentesis(n.ind.nombre).toLowerCase()).join(", ")}.` }) : null) : null,

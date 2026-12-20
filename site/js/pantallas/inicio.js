@@ -7,6 +7,8 @@ import { dibujarValleEn, ponerGrano } from "../valle.js";
 import { icono } from "../iconos.js";
 import { ruedaPeriodo } from "../rueda.js";
 import { soltarPerro } from "../perro.js";
+import { avionEnElCielo } from "./vuelo.js";
+import { saludDelPais } from "../salud.js";
 import { ritmar, mover } from "../ritmo.js";
 import { piedraImg, lajaSVG, rocaComoFoto, ASOMA } from "../piedra.js";
 import { senalesRojas } from "./alertas.js";
@@ -276,6 +278,8 @@ function dibujarEscena(caja, d) {
     marco.style.setProperty("--luz", `radial-gradient(circle at ${(d.luz.x * 100).toFixed(1)}% ${(d.luz.y * 100).toFixed(1)}%, rgba(${rgb},${d.luz.fuerza}) 0, rgba(${rgb},${(d.luz.fuerza * 0.28).toFixed(3)}) 40%, rgba(${rgb},0) 85%)`);
   }
   soltarPerro(caja, L, margen, d); // el perrito que recorre todo el paisaje
+  // el avión del "vuelo de la semana", con la nota de salud del país en el cartel
+  if (d.saludNota != null) avionEnElCielo(caja, L, margen, `SALUD DEL PAÍS ${numero(d.saludNota, 1)}/10 · TOCÁ`);
   cuandoLibre(() => ritmar(caja), 2500); // las animaciones del paisaje, al ritmo de 24 cuadros por segundo (ver ritmo.js)
   caja.style.zoom = String(escala);
   document.body.classList.toggle("escena-noche", d.real && d.noche === true);
@@ -291,6 +295,7 @@ export async function pantallaInicio(contenedor, r) {
   const { fijos, extra } = seisDelInicio(r);
   const series = await todasLasSeries(visibles);
   const calculo = calcularPulso(visibles, series);
+  const saludNota = (() => { try { return saludDelPais(r, series).nota; } catch { return null; } })();
   // La rueda del plazo manda. "Por defecto" es la nota de gestión. El balance cuenta con la misma regla que el valle,
   // el clima y la lista (si no, el cartel decía 16/16 y el valle 14/18 a la vez)
   const per = periodoActual(), deFabrica = per.id === "def";
@@ -309,6 +314,7 @@ export async function pantallaInicio(contenedor, r) {
     buenos: tonos.filter((t) => t === "bueno").length, malos: tonos.filter((t) => t === "malo").length, rojas: senalesRojas(r).length,
     inflAcum: inflAcum == null ? null : `${numero(inflAcum, inflAcum >= 100 ? 0 : 1)}%`, inflDesde: inflS.length < per.meses && inflS[0] ? inflS[0][0].slice(0, 4) : null,
     seis: [...fijos, ...extra].slice(0, 6).map((ind) => datoVisual(ind, series[ind.id] || [])),
+    saludNota,
   };
   // Los datos que el paisaje dibuja, cada uno en su lugar
   d.claves = Object.fromEntries(["inflacion_mensual", "riesgo_pais", "pobreza", "salario_real", "emae", "resultado_financiero"]

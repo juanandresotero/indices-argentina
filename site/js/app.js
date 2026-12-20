@@ -15,6 +15,7 @@ import { pantallaInicio, pantallaPulso, pantallaBalance } from "./pantallas/inic
 import { pantallaMenu, pantallaArea, nombreArea } from "./pantallas/menus.js";
 import { pantallaAjustes, pantallaPais, pantallaBuscar, aplicarTema, novedades, marcarVisto } from "./pantallas/ajustes.js";
 import { pantallaSemana } from "./pantallas/semana.js";
+import { pantallaVuelo } from "./pantallas/vuelo.js";
 import { pantallaIndicador } from "./pantallas/indicador.js";
 import { pantallaAlertas, senalesRojas } from "./pantallas/alertas.js";
 import { crearNavegacion } from "./navegacion.js";
@@ -66,6 +67,7 @@ function ubicacion(ruta, sub) {
     serie: ["Serie oficial", "Buscar", "#/buscar"],
     buscar: ["Buscar", "Inicio", "#/"],
     novedades: ["La semana", "Inicio", "#/"],
+    vuelo: ["El vuelo de la semana", "Inicio", "#/"],
     ajustes: ["Ajustes", "Inicio", "#/"],
     hoy: [`${PAIS.nombre} hoy`, "Inicio", "#/"],
     inversion: ["Instrumento", "Inversiones", "#/futuro/inversiones"],
@@ -147,6 +149,7 @@ async function render() {
   else if (ruta === "balance") await pantallaBalance(contenedor, datos);
   else if (ruta === "buscar") pantallaBuscar(contenedor, datos);
   else if (ruta === "novedades") await pantallaSemana(contenedor, datos);
+  else if (ruta === "vuelo") await pantallaVuelo(contenedor, datos);
   else if (ruta === "hoy") await pantallaHoy(contenedor, datos);
   else if (ruta === "inversion") await pantallaInstrumento(contenedor, datos, sub);
   else if (ruta === "ajustes") pantallaAjustes(contenedor, datos, paisesDatos);
