@@ -7,9 +7,20 @@ export function prepararInstalacion() {
   const local = ["127.0.0.1", "localhost"].includes(location.hostname); // en pruebas locales, sin caché
   if ("serviceWorker" in navigator && !local) {
     const habiaVersion = Boolean(navigator.serviceWorker.controller);
-    navigator.serviceWorker.register("sw.js").catch(() => {});
-    // Cuando se instala una versión nueva de la app, recargar una vez para mostrarla
-    navigator.serviceWorker.addEventListener("controllerchange", () => { if (habiaVersion && !sessionStorage.getItem("recargada")) { sessionStorage.setItem("recargada", "1"); location.reload(); } });
+    const registro = navigator.serviceWorker.register("sw.js").catch(() => null);
+    // Cuando llega una versión nueva de la app, recargar para mostrarla (cada vez que llegue una;
+    // el tiempo mínimo entre recargas solo evita un bucle si algo falla)
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!habiaVersion) return;
+      const ultima = Number(sessionStorage.getItem("recargada-en") || 0);
+      if (Date.now() - ultima < 15000) return;
+      sessionStorage.setItem("recargada-en", String(Date.now()));
+      location.reload();
+    });
+    // La app instalada queda abierta en segundo plano: al volver a ella (y cada media hora) se fija si hay versión nueva
+    const buscarNueva = () => registro.then((r) => r?.update()).catch(() => {});
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") buscarNueva(); });
+    setInterval(buscarNueva, 30 * 60 * 1000);
   }
   const boton = $("#instalar");
   let evento = null;
