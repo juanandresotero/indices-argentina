@@ -42,9 +42,11 @@ def _ambito_riesgo():
     return f"{anio}-{mes}-{dia}", float(d["ultimo"].replace(".", "").replace(",", "."))
 
 
-CONTRASTES = {  # indicador → [(nombre de la otra fuente, cómo pedirla)]
-    "dolar_blue": [("Bluelytics", _bluelytics_blue), ("Ámbito", _ambito_blue)],
-    "riesgo_pais": [("Ámbito", _ambito_riesgo)],
+CONTRASTES = {  # país → indicador → [(nombre de la otra fuente, cómo pedirla)]. Por país: el "riesgo_pais" de
+    # Uruguay (UBI) no se puede comparar con el de Argentina (EMBI de Ámbito)
+    "ar": {"dolar_blue": [("Bluelytics", _bluelytics_blue), ("Ámbito", _ambito_blue)],
+           "riesgo_pais": [("Ámbito", _ambito_riesgo)]},
+    "uy": {},
 }
 
 
@@ -55,12 +57,13 @@ def _valor_en(puntos, fecha, tolerancia_dias=3):
     return previos[-1] if previos else None
 
 
-def contrastar(ind_id, puntos, con_red):
-    """Compara el dato propio contra cada segunda fuente. Devuelve la lista de resultados."""
-    if not con_red or ind_id not in CONTRASTES or not puntos:
+def contrastar(ind_id, puntos, con_red, pais="ar"):
+    """Compara el dato propio contra cada segunda fuente del país. Devuelve la lista de resultados."""
+    lista = CONTRASTES.get(pais, {}).get(ind_id)
+    if not con_red or not lista or not puntos:
         return []
     salida = []
-    for nombre, pedir in CONTRASTES[ind_id]:
+    for nombre, pedir in lista:
         try:
             fecha, otro = pedir()
             propio = _valor_en(puntos, fecha) or puntos[-1]
@@ -117,7 +120,7 @@ def auditar(pais, catalogo, visibles, calculadas, estados, revisiones, con_red, 
     for ind in visibles:
         iid, puntos, est = ind["id"], calculadas.get(ind["id"], []), estados[ind["id"]]
         motivos = []
-        c = contrastar(iid, puntos, con_red)
+        c = contrastar(iid, puntos, con_red, pais)
         if c:
             contrastes[iid] = c
             malos = [x for x in c if x["ok"] is False]

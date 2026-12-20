@@ -65,6 +65,11 @@
       "nombre": "Ministerio del Interior",
       "confiabilidad": "media",
       "nota": "Datos abiertos oficiales, una fila por víctima. Se actualizan cada tres meses y los últimos meses se corrigen."
+    },
+    "rafap": {
+      "nombre": "República AFAP (UBI)",
+      "confiabilidad": "media",
+      "nota": "Índice de riesgo país de Uruguay que calcula la AFAP del Banco República con los precios de los bonos uruguayos en dólares. Es el que cita la prensa uruguaya; no es una estadística oficial."
     }
   },
   "indicadores": [
@@ -249,6 +254,40 @@
       "lectura": {
         "sube": "El Banco Central tiene más dólares.",
         "baja": "El Banco Central tiene menos dólares."
+      }
+    },
+    {
+      "id": "riesgo_pais",
+      "nombre": "Riesgo país (UBI)",
+      "area": "dinero",
+      "frecuencia": "diaria",
+      "unidad": "puntos",
+      "decimales": 0,
+      "mejor": "baja",
+      "fuente": "República AFAP (UBI)",
+      "fuente_id": "rafap",
+      "fuente_no_oficial": true,
+      "descripcion": "Cuánto interés extra le piden los inversores a Uruguay respecto de Estados Unidos.",
+      "que_mide": "Uruguay Bond Index: la diferencia entre lo que rinden los bonos uruguayos en dólares y los del Tesoro de EE.UU. 100 puntos = 1% anual. Más alto = más desconfianza.",
+      "que_no_mide": "Lo calcula República AFAP (del Banco República), no un organismo de estadística: la app lo marca como no oficial. Se mueve también por lo que pasa en el mundo (tasas de EE.UU.), no solo por Uruguay.",
+      "enlaces": [
+        {
+          "texto": "República AFAP - UBI e IBI",
+          "url": "https://www.rafap.com.uy/mvdcms/Institucional/UBI-IBI-uc3851"
+        }
+      ],
+      "origen": {
+        "tipo": "rafap_ubi",
+        "indice": "UBI"
+      },
+      "rango": [
+        10,
+        5000
+      ],
+      "rezago_dias": 5,
+      "lectura": {
+        "sube": "Los inversores desconfían más: a Uruguay le cuesta más endeudarse.",
+        "baja": "Los inversores confían más: a Uruguay le cuesta menos endeudarse."
       }
     },
     {

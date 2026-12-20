@@ -202,6 +202,20 @@ def bcu_comercio(origen, desde):
     return _filtrar(dict(puntos).items(), desde)
 
 
+# ---------------- República AFAP ----------------
+def rafap_ubi(origen, desde):
+    """Riesgo país de Uruguay: UBI (Uruguay Bond Index) de República AFAP, diario desde 1999, en puntos básicos.
+    La página de indicadores trae toda la serie en un JSON dentro del HTML (id "ubi-ibi-datos"). No es una estadística
+    oficial: lo calcula la AFAP del Banco República con los bonos uruguayos (el auditor lo marca como no oficial)."""
+    html = pedir_bytes("https://www.rafap.com.uy/rafapmvdindicadores/servlet/com.mvdindicadores.ashowindicadores?UBI-IBI").decode("utf-8", "replace")
+    m = re.search(r'id="ubi-ibi-datos"[^>]*>(.*?)</', html, re.S)
+    if not m:
+        raise RuntimeError("la página de República AFAP ya no trae los datos del UBI")
+    datos = json.loads(m.group(1))
+    serie = next(i for i in datos["Indicadores"] if i["IndicadorCod"] == origen.get("indice", "UBI"))
+    return _filtrar([(v["ValorFecha"][:10], _num(v["ValorDato"])) for v in serie["valores"]], desde)
+
+
 # ---------------- BPS ----------------
 def bps_cotizantes(origen, desde):
     """Personas que aportan al BPS por mes (lo más parecido al empleo registrado del SIPA argentino). La API del
@@ -240,4 +254,4 @@ def snic(origen, desde):
 BUSCADORES = {"ine_ipc": ine_ipc, "ine_salario": ine_salario, "ine_industria": ine_industria, "ine_ech": ine_ech,
               "bcu_imae": bcu_imae, "bcu_reservas": bcu_reservas, "bcu_dolar": bcu_dolar, "bcu_expectativas": bcu_expectativas,
               "bcu_fiscal": bcu_fiscal, "bcu_deuda": bcu_deuda, "bcu_comercio": bcu_comercio, "bps_cotizantes": bps_cotizantes,
-              "interior_homicidios": interior_homicidios, "snic": snic}
+              "interior_homicidios": interior_homicidios, "snic": snic, "rafap_ubi": rafap_ubi}

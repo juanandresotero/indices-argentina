@@ -31,7 +31,7 @@ CONTEXTO_TLS.load_verify_locations(cafile=str(Path(__file__).with_name("certific
 
 def pedir_bytes(url, intentos=3, aceptar="*/*", datos=None, cabeceras=None):
     """Pide una URL con reintentos (también si el sitio responde "estoy ocupado": HTTP 429 o 5xx).
-    Un sitio se da por caído recién después de 3 pedidos seguidos que fallan del todo: antes, un solo corte de red
+    Un sitio se da por caído recién después de 2 pedidos seguidos que fallan del todo: antes, un solo corte de red
     hacía saltear al sitio el resto de la corrida (y con datos.gob.ar eso eran 27 indicadores)."""
     sitio = urllib.parse.urlparse(url).netloc
     if sitio in _SITIOS_CAIDOS:
@@ -40,7 +40,7 @@ def pedir_bytes(url, intentos=3, aceptar="*/*", datos=None, cabeceras=None):
     for intento in range(intentos):
         try:
             pedido = urllib.request.Request(url, data=datos, headers={"User-Agent": AGENTE, "Accept": aceptar, **(cabeceras or {})})
-            with urllib.request.urlopen(pedido, timeout=60, context=CONTEXTO_TLS) as r:
+            with urllib.request.urlopen(pedido, timeout=45, context=CONTEXTO_TLS) as r:
                 datos = r.read()
             _FALLAS[sitio] = 0
             return datos
@@ -52,7 +52,7 @@ def pedir_bytes(url, intentos=3, aceptar="*/*", datos=None, cabeceras=None):
             error = e
         time.sleep(4 * (intento + 1))
     _FALLAS[sitio] = _FALLAS.get(sitio, 0) + 1
-    if _FALLAS[sitio] >= 3:
+    if _FALLAS[sitio] >= 2:  # dos pedidos seguidos sin respuesta: el sitio se saltea el resto de la corrida
         _SITIOS_CAIDOS.add(sitio)
     raise RuntimeError(f"No respondió {url.split('?')[0]}: {error}")
 
