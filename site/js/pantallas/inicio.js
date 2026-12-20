@@ -2,7 +2,7 @@
 import { el, numero, prefs, RANGOS, css, periodo, recortar, poner } from "../util.js";
 import { registrarFavoritosBase, entendimiento, abrirMenu } from "../tarjetas.js";
 import { datoVisual, forma, trazo, colorTono } from "../formas.js";
-import { paisaje, disposicion } from "../paisaje.js";
+import { paisaje, disposicion, esOscuro } from "../paisaje.js";
 import { dibujarValleEn } from "../valle.js";
 import { icono } from "../iconos.js";
 import { ruedaPeriodo } from "../rueda.js";
@@ -41,7 +41,7 @@ const tonoNota = (n) => (n == null ? "quieto" : n >= 5.5 ? "bueno" : n <= 4.5 ? 
 
 
 /** Hoja de abajo con todos los datos, por área. Se sube tocándola o arrastrándola. */
-export function hojaDatos(r, visibles, series, conValle = false) {
+export function hojaDatos(r, visibles, series, conValle = false, noche = false) {
   const areas = r.areas.map((a) => {
     const inds = visibles.filter((i) => i.area === a.id);
     if (!inds.length) return "";
@@ -54,10 +54,10 @@ export function hojaDatos(r, visibles, series, conValle = false) {
   const hoja = el("div", { class: `hoja-datos${conValle ? " con-valle" : ""}`, role: "region", "aria-label": "El país por áreas" });
   // Con el valle, la solapa es una piedra: cerrada descansa al pie del paisaje; tirada para arriba crece, muestra
   // Lista / Destacados / Buscar tallados en la roca y queda como techo del valle
-  const acceso = (href, ic, texto, variante) => `<a href="${href}">${lajaSVG(variante)}${icono(ic).outerHTML}<span>${texto}</span></a>`;
+  const acceso = (href, ic, texto, variante) => `<a href="${href}">${lajaSVG(variante, noche)}${icono(ic).outerHTML}<span>${texto}</span></a>`;
   hoja.innerHTML = conValle
-    ? `<div class="h-piedra">${piedraImg()}<button type="button" class="h-tirador" aria-expanded="false" aria-label="El país por áreas">
-        <span class="h-titulo">${lajaSVG(0)}<b>El país por áreas</b><span>${visibles.length} datos</span></span></button>
+    ? `<div class="h-piedra">${piedraImg(noche)}<button type="button" class="h-tirador" aria-expanded="false" aria-label="El país por áreas">
+        <span class="h-titulo">${lajaSVG(0, noche)}<b>El país por áreas</b><span>${visibles.length} datos</span></span></button>
       <nav class="h-accesos" aria-label="Otras formas de ver los datos">${acceso("#/area/todos", "lista", "Lista", 1)}${acceso("#/area/destacados", "nota", "Destacados", 2)}${acceso("#/buscar", "buscar", "Buscar", 3)}</nav></div>
       <div class="h-valle" aria-label="El país por áreas"></div>`
     : `<button type="button" class="h-tirador" aria-expanded="false"><span class="asa"></span><span class="h-titulo"><b>El país por áreas</b> <span>${visibles.length} datos</span></span></button>`;
@@ -84,7 +84,8 @@ export function hojaDatos(r, visibles, series, conValle = false) {
   };
   const alternar = (abrir = !hoja.classList.contains("abierta")) => {
     enMovimiento();
-    hoja.classList.remove("arrastrando"); hoja.style.translate = "";
+    if (conValle) medirFluidez(abrir);
+    hoja.classList.remove("arrastrando"); hoja.style.transform = "";
     hoja.classList.toggle("abierta", abrir); boton.setAttribute("aria-expanded", String(abrir));
     document.body.classList.toggle("hoja-abierta", abrir); // lo de atrás queda en penumbra y quieto
     if (abrir) dibujarValle();
@@ -106,11 +107,12 @@ export function hojaDatos(r, visibles, series, conValle = false) {
   // así que al levantarla (un toque, un gesto o arrastrando) la ventana sube pegada a ella.
   // Arrastrar: la hoja sigue al dedo y, al soltar, sigue de largo para el lado al que iba (o al más cercano)
   let y0 = null, desde = 0, tope = 0, movio = false, ultimo = null, velocidad = 0, asa = null;
-  const posicionActual = () => { const t = getComputedStyle(hoja).translate.split(" ")[1]; return t ? parseFloat(t) : 0; };
+  const posicionActual = () => new DOMMatrixReadOnly(getComputedStyle(hoja).transform).m42;
   const cerradaEn = () => conValle ? hoja.offsetHeight - ASOMA : hoja.classList.contains("abierta") ? hoja.offsetHeight - 92 : posicionActual();
   for (const agarre of [boton]) {
     agarre.addEventListener("pointerdown", (e) => {
       y0 = e.clientY; movio = false; velocidad = 0; ultimo = [e.clientY, e.timeStamp]; asa = agarre;
+      enMovimiento(false); // apenas se apoya el dedo, los dibujos se quedan quietos: el teléfono queda libre para seguirlo
       desde = posicionActual(); tope = cerradaEn();
       agarre.setPointerCapture(e.pointerId);
     });
@@ -118,17 +120,17 @@ export function hojaDatos(r, visibles, series, conValle = false) {
       if (y0 == null || asa !== agarre) return;
       const d = e.clientY - y0;
       if (!movio && Math.abs(d) < 6) return;
-      if (!movio) enMovimiento(false);
       movio = true; hoja.classList.add("arrastrando");
-      hoja.style.translate = `0 ${Math.max(0, Math.min(tope, desde + d)).toFixed(1)}px`;
+      hoja.style.transform = `translate3d(0, ${Math.max(0, Math.min(tope, desde + d)).toFixed(1)}px, 0)`;
       const dt = e.timeStamp - ultimo[1];
       if (dt > 0) velocidad = 0.7 * ((e.clientY - ultimo[0]) / dt) + 0.3 * velocidad;
       ultimo = [e.clientY, e.timeStamp];
     });
-    const soltar = () => {
+    const soltar = (e) => {
       if (y0 == null || asa !== agarre) return;
       y0 = null; resueltoPorPuntero = true;
       setTimeout(() => { resueltoPorPuntero = false; }, 350);
+      if (!movio && e.type === "pointercancel") return enMovimiento(); // el teléfono canceló el toque: no pasa nada
       if (!movio) return alternar(); // un toque
       alternar(Math.abs(velocidad) > 0.3 ? velocidad < 0 : posicionActual() < tope * (hoja.classList.contains("abierta") ? 0.4 : 0.8));
     };
@@ -136,6 +138,18 @@ export function hojaDatos(r, visibles, series, conValle = false) {
     agarre.addEventListener("pointercancel", soltar);
   }
   return hoja;
+}
+
+/** Mide cuántos cuadros salen lentos al mover la solapa. Se lee en Ajustes → App → Diagnóstico (sirve para ver qué pasa en cada teléfono). */
+function medirFluidez(abrir) {
+  const t = [], fin = performance.now() + 520;
+  const paso = (x) => {
+    t.push(x);
+    if (x < fin) return requestAnimationFrame(paso);
+    const d = t.slice(1).map((v, i) => v - t[i]), lentos = d.filter((v) => v > 24).length;
+    try { sessionStorage.setItem("fluidez", `al ${abrir ? "abrir" : "cerrar"}, ${lentos} cuadros lentos de ${d.length} (el peor: ${Math.round(Math.max(...d))} ms)`); } catch { /* sin almacenamiento */ }
+  };
+  requestAnimationFrame(paso);
 }
 
 // Cuándo fue la última vez que se navegó "para atrás" (botón del teléfono o la flecha de la app)
@@ -207,8 +221,9 @@ export async function pantallaInicio(contenedor, r) {
   d.clima = climaDe(visibles);
   const caja = el("div", { class: "escena" });
   const marco = el("div", { class: "marco-escena" }, caja);
-  const hoja = hojaDatos(r, visibles, series, true);
-  poner(contenedor, marco, hoja, ruedaPeriodo());
+  const noche = d.real ? d.clima.nivel >= 3 : esOscuro();
+  const hoja = hojaDatos(r, visibles, series, true, noche);
+  poner(contenedor, marco, hoja, ruedaPeriodo(noche));
   dibujarEscena(caja, d);
   // Si se vuelve "para atrás" y la solapa había quedado abierta, se la encuentra abierta (no desde cero)
   let quedoAbierta = false;

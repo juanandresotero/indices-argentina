@@ -2,7 +2,7 @@
 import { activarAvisos, desactivarAvisos, probarAviso } from "../avisos.js";
 import { climaDe, climaAutomatico, indicadoresDelClima, CLIMA_BASE, NIVELES, climaManual } from "../clima.js";
 import { PERIODOS, periodoActual } from "../periodo.js";
-import { el, poner, prefs, guardarPrefs, RANGOS, aviso, periodo } from "../util.js";
+import { el, poner, prefs, guardarPrefs, RANGOS, aviso, periodo, VERSION } from "../util.js";
 import { filaMenu } from "./menus.js";
 import { tarjeta } from "../tarjetas.js";
 import { buscarTodo } from "../buscador.js";
@@ -120,6 +120,9 @@ export function pantallaAjustes(contenedor, r, paisesDatos) {
         el("span", { class: "fm-icono" }, icono("ia")), el("span", { class: "fm-texto" }, el("span", { class: "fm-titulo", text: "Ver cómo se usa" }))),
       el("button", { type: "button", class: "fila-menu peligro", onclick: () => { if (confirmar()) { localStorage.removeItem("indices-prefs-v1"); localStorage.removeItem("indices-visto"); aviso("Preferencias borradas"); redibujar(); } } },
         el("span", { class: "fm-icono" }, icono("cruces")), el("span", { class: "fm-texto" }, el("span", { class: "fm-titulo", text: "Restablecer preferencias" }), el("span", { class: "fm-sub", text: "destacados, orden, pesos, inicio" }))),
+      el("div", { class: "fila-ajuste columna" },
+        el("span", { class: "fm-titulo", text: `Diagnóstico · versión ${VERSION}` }),
+        el("span", { class: "fm-sub", text: `Solapa del inicio: ${(() => { try { return sessionStorage.getItem("fluidez"); } catch { return null; } })() || "todavía sin medir (abrila y cerrala en el inicio, y volvé acá)"}.` })),
     ]),
     el("p", { class: "pie-ajustes" }, `Datos del ${new Date(r.generado).toLocaleString("es-AR")}. Fuentes oficiales (INDEC, Banco Central, Economía, Trabajo, ANSES, FMI, Banco Mundial) y UCA. Uso personal.`));
 }

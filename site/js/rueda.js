@@ -6,7 +6,7 @@ import { piedraRuedaSVG } from "./piedra.js";
 
 const GRADOS = 30, RADIO = 30, PASO_PX = 16;
 
-export function ruedaPeriodo() {
+export function ruedaPeriodo(noche = false) {
   let actual = PERIODOS.indexOf(periodoActual()), corrimiento = 0;
   const items = PERIODOS.map((p, i) => el("li", { "data-i": String(i), text: p.rueda || p.corto }));
   const tambor = el("ul", { class: "rueda-tambor", "aria-hidden": "true" }, items);
@@ -68,7 +68,7 @@ export function ruedaPeriodo() {
   });
   pintar();
   const roca = el("div", { class: "rueda-roca" });
-  roca.innerHTML = piedraRuedaSVG();
+  roca.innerHTML = piedraRuedaSVG(noche);
   roca.append(rueda);
   return roca;
 }

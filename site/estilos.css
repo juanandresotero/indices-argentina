@@ -273,9 +273,9 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
 /* Hoja con todos los datos: asoma abajo con borde curvo y se sube */
 .hoja-datos { position: fixed; z-index: 40; left: 0; right: 0; margin: 0 auto; width: min(760px, 100%); bottom: 0; animation: none !important; height: min(90dvh, 820px);
   background: var(--color-suelo, var(--superficie)); border-radius: 50% 50% 0 0 / 34px 34px 0 0; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .08);
-  translate: 0 calc(100% - 92px - env(safe-area-inset-bottom)); transition: translate .4s cubic-bezier(.2, .8, .2, 1); display: flex; flex-direction: column; }
-.hoja-datos.abierta { translate: 0 0; }
-.hoja-datos { will-change: translate; transition: translate .42s cubic-bezier(.22, .9, .3, 1) !important; }
+  transform: translate3d(0, calc(100% - 92px - env(safe-area-inset-bottom)), 0); transition: transform .4s cubic-bezier(.2, .8, .2, 1); display: flex; flex-direction: column; }
+.hoja-datos.abierta { transform: translate3d(0, 0, 0); }
+.hoja-datos { will-change: transform; transition: transform .42s cubic-bezier(.22, .9, .3, 1) !important; }
 .hoja-datos.arrastrando, .hoja-datos.sin-transicion { transition: none !important; }
 .h-tirador { border: 0; background: none; cursor: pointer; padding: 10px 20px 8px; touch-action: none; }
 .h-tirador .asa { margin: 0 auto 10px; }
@@ -284,8 +284,8 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
 /* La roca está incrustada en el borde de la ventana del valle. Cerrada asoma solo la roca (abajo a la derecha);
    al levantarla sube la ventana: la cornisa de piedra con el título y los accesos grabados en lajas, y el valle. */
 .hoja-datos.con-valle { width: 100%; background: transparent; border-radius: 0; box-shadow: none; height: min(92dvh, 880px); pointer-events: none;
-  translate: 0 calc(100% - 60px - env(safe-area-inset-bottom)); }
-.hoja-datos.con-valle.abierta { translate: 0 0; pointer-events: auto; }
+  transform: translate3d(0, calc(100% - 60px - env(safe-area-inset-bottom)), 0); }
+.hoja-datos.con-valle.abierta { transform: translate3d(0, 0, 0); pointer-events: auto; }
 .h-piedra { position: relative; z-index: 3; flex: none; height: 240px; pointer-events: none; }
 .roca-solapa { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hoja-datos.con-valle .h-tirador { position: absolute; left: 0; right: 0; top: 0; height: 146px; padding: 0; display: block; pointer-events: auto; }
@@ -301,7 +301,7 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
   border: 0; border-radius: 0; background: none; box-shadow: none; color: #2c2620; font: 800 .68rem var(--texto); letter-spacing: .12em; text-transform: uppercase;
   text-shadow: 0 1px 0 rgba(255, 255, 255, .6); transition: transform .15s; }
 .hoja-datos.con-valle .h-accesos a > span { position: relative; }
-.hoja-datos.con-valle .h-accesos .icono { position: relative; flex: none; width: 18px; height: 18px; fill: none; stroke: #8a4f1c; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .6)); }
+.hoja-datos.con-valle .h-accesos .icono { position: relative; flex: none; width: 18px; height: 18px; fill: none; stroke: #8a4f1c; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .hoja-datos.con-valle .h-accesos a:hover { transform: translateY(-1px); }
 .hoja-datos.con-valle .h-accesos a:active { transform: translateY(2px); }
 .hoja-datos.con-valle .h-accesos a:focus-visible { outline: 2px solid var(--pastel); outline-offset: 3px; }
@@ -323,8 +323,6 @@ body.hoja-abierta .rueda-roca { visibility: hidden; pointer-events: none; }
 .rueda-roca > .rr-tierra { position: absolute; left: 0; bottom: 0; width: 160px; height: 16px; display: block; overflow: visible; }
 .rueda-roca .rueda-periodo { position: absolute; left: 25px; top: 23px; bottom: auto; width: 108px; height: 44px; }
 /* de noche las piedras no brillan */
-body.escena-noche .hoja-datos .roca-solapa, body.escena-noche .rueda-roca > svg { filter: brightness(.62) saturate(.85); }
-body.escena-noche .hoja-datos .laja { filter: brightness(.8) saturate(.9); }
 .rueda-titulo { position: absolute; left: 8px; top: 4px; font: 800 7px var(--texto); letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .55); }
 .rueda-ventana { position: absolute; left: 0; right: 16px; top: 0; bottom: 0; perspective: 120px; }
 .rueda-ventana::before, .rueda-ventana::after { content: ""; position: absolute; left: 8px; right: 6px; height: 1px; background: rgba(0, 0, 0, .45); box-shadow: 0 1px 0 rgba(255, 255, 255, .12); top: calc(50% - 9px); }
