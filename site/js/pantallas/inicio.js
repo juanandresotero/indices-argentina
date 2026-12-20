@@ -141,7 +141,7 @@ function dibujarEscena(caja, d) {
   // El dibujo va de arriba de todo (por detrás de la barra) hasta la hoja de abajo
   const barra = document.getElementById("barra")?.offsetHeight || 60;
   // abajo quedan la piedra de la rueda (izquierda) y la roca (derecha), que suben lo que ocupe la barra del teléfono
-  const asomaHoja = 90 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--barra-telefono")) || 0); de "El país por áreas"
+  const asomaHoja = 90 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--barra-telefono")) || 0);
   document.documentElement.style.setProperty("--alto-barra", `${barra}px`);
   const anchoDisp = marco?.clientWidth || innerWidth;
   // El marco ocupa toda la pantalla: la hoja de abajo se apoya sobre el mismo suelo (sin huecos en sus esquinas curvas)
