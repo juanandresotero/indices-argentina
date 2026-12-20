@@ -29,13 +29,16 @@ export function ritmar(raiz) {
   if (!reloj) arrancar();
 }
 
-/** Deja quieto (false) o vuelve a mover (true) un dibujo. Si todavía no se tomaron sus animaciones, se pausan directo. */
+/** Deja quieto (false) o vuelve a mover (true) un dibujo. Si todavía no se tomaron sus animaciones, se pausan directo.
+    Solo las que se repiten para siempre: las de una sola vez (el fundido con que aparece la pantalla) no se tocan. Si se
+    pausaba el fundido justo al aparecer (pasa al volver atrás con la solapa abierta, que se reabre sola), el paisaje
+    quedaba congelado en transparente y nadie lo volvía a arrancar: el inicio se veía vacío. */
 export function mover(raiz, si) {
   const svg = raiz?.querySelector?.("svg");
   const d = svg && dibujos.get(svg);
   if (d) { d.activo = si; return; }
   for (const a of raiz?.getAnimations?.({ subtree: true }) || []) {
-    if (esDeLosAnimales(a)) continue;
+    if (esDeLosAnimales(a) || a.effect?.getComputedTiming().iterations !== Infinity) continue;
     if (si) { if (a.playState === "paused") a.play(); } else if (a.playState === "running") a.pause();
   }
 }
