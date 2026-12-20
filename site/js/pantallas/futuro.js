@@ -9,9 +9,10 @@ import { conGlosario } from "../glosario.js";
 export async function pantallaFuturo(contenedor, r, sub = "pronosticos") {
   poner(contenedor, 
     el("div", { class: "cabecera-pantalla" }, el("h1", { class: "titulo-pantalla" }, "Hacia ", el("em", { text: "adelante" }))),
-    subpestanas(sub, [["pronosticos", "Pronósticos", "#/futuro/pronosticos"], ["ia", "Lectura con IA", "#/futuro/ia"], ["inversiones", "Para pensar inversiones", "#/futuro/inversiones"]]));
-  if (sub === "ia") await lecturaIa(contenedor);
-  else if (sub === "inversiones") await inversiones(contenedor, r);
+    // La lectura con IA y las inversiones son solo de Argentina por ahora: en los demás países no aparecen
+    subpestanas(sub, [["pronosticos", "Pronósticos", "#/futuro/pronosticos"], ...(esArgentina ? [["ia", "Lectura con IA", "#/futuro/ia"], ["inversiones", "Para pensar inversiones", "#/futuro/inversiones"]] : [])]));
+  if (sub === "ia" && esArgentina) await lecturaIa(contenedor);
+  else if (sub === "inversiones" && esArgentina) await inversiones(contenedor, r);
   else await pronosticos(contenedor, r);
 }
 
@@ -99,7 +100,7 @@ async function inversiones(contenedor, r) {
   if (dol?.estado?.hace_un_anio && infA != null) {
     const subaDolar = (dol.estado.ultimo_valor / dol.estado.hace_un_anio[1] - 1) * 100;
     const realDolar = ((1 + subaDolar / 100) / (1 + infA / 100) - 1) * 100;
-    tarjetas.push(pieza("Dólar oficial contra precios (último año)", `${realDolar >= 0 ? "+" : ""}${numero(realDolar, 1)}% real`, null,
+    tarjetas.push(pieza(esArgentina ? "Dólar oficial contra precios (último año)" : "Dólar contra precios (último año)", `${realDolar >= 0 ? "+" : ""}${numero(realDolar, 1)}% real`, null,
       `El dólar oficial subió ${numero(subaDolar, 1)}% y los precios ${numero(infA, 1)}%. ${realDolar < 0 ? "El dólar se abarató en términos reales: comprar dólares cuesta menos que hace un año medido en lo que compran los pesos." : "El dólar se encareció en términos reales."}`));
   }
   // Riesgo país
@@ -127,6 +128,7 @@ async function inversiones(contenedor, r) {
   }
   poner(contenedor, el("div", { class: "grilla-piedras" }, tarjetas));
 
+  if (!esArgentina) return; // la tabla habla de instrumentos argentinos (CER, letras, bonos en dólares)
   poner(contenedor, el("section", { class: "bloque" }, el("h2", { text: "Cómo le va a cada tipo de instrumento según el escenario" }),
     el("div", { class: "tabla-scroll" }, el("table", { class: "tabla" },
       el("thead", {}, el("tr", {}, el("th", { text: "Si pasa esto…" }), el("th", { text: "Suele favorecer" }), el("th", { text: "Suele perjudicar" }))),

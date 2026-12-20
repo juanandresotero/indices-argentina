@@ -1,6 +1,6 @@
 /* Menús: cada sección muestra sus submenús como lista (ícono, nombre, resumen corto, número, ›). */
 import { PAIS, esArgentina } from "../pais.js";
-import { el, poner, cambio, prefs, guardarPrefs, lectura } from "../util.js";
+import { el, poner, cambio, prefs, guardarPrefs, lectura, GOBIERNOS } from "../util.js";
 import { PERIODOS, periodoActual, baseEnPeriodo } from "../periodo.js";
 import { indicadoresDelClima } from "../clima.js";
 import { tarjeta, ordenar, entendimiento } from "../tarjetas.js";
@@ -74,7 +74,7 @@ async function listaMenu(contenedor, r, seccion, visibles) {
   if (seccion === "analisis") {
     poner(contenedor, grupo(null, [
       filaMenu("#/analisis/cruces", "estadisticas", "Estadísticas cruzadas", "qué mejoró, qué se mueve junto"),
-      filaMenu("#/gobiernos/todos", "gobiernos", "Por gobierno", "Macri · Fernández · Milei"),
+      filaMenu("#/gobiernos/todos", "gobiernos", "Por gobierno", GOBIERNOS.map((g) => g.nombre).join(" · ")),
       filaMenu("#/nota", "nota", "Nota en datos", "desglose y pesos"),
       filaMenu("#/pulso", "estadisticas", "Pulso del país", "una línea que resume todo"),
       filaMenu("#/analisis/region", "region", `${PAIS.nombre} y la región`, "11 países"),
@@ -84,8 +84,8 @@ async function listaMenu(contenedor, r, seccion, visibles) {
   if (seccion === "futuro") {
     poner(contenedor, grupo(null, [
       filaMenu("#/futuro/pronosticos", "pronosticos", "Pronósticos", "FMI y economistas, 1 a 5 años"),
-      filaMenu("#/futuro/ia", "ia", "Lectura con IA", "análisis cruzando todos los datos"),
-      filaMenu("#/futuro/inversiones", "inversiones", "Para pensar inversiones", "datos, no recomendaciones"),
+      esArgentina && filaMenu("#/futuro/ia", "ia", "Lectura con IA", "análisis cruzando todos los datos"),
+      esArgentina && filaMenu("#/futuro/inversiones", "inversiones", "Para pensar inversiones", "datos, no recomendaciones"),
     ]));
   }
 }

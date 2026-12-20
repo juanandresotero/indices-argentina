@@ -1,11 +1,18 @@
 /* Glosario: cualquier organismo o sigla nombrada se puede tocar para ver qué es. */
 import { el, $ } from "./util.js";
+import { esArgentina } from "./pais.js";
 
 let glosario = {};
 let patron = null;
 
 export async function cargarGlosario() {
   glosario = await fetch("glosario.json").then((r) => r.json()).catch(() => ({}));
+  // Fuera de Argentina: sin los términos argentinos (INDEC, BCRA, REM…) y con los propios del país (INE, BCU, BPS…)
+  if (!esArgentina) {
+    const propio = await fetch("glosario_uy.json").then((r) => r.json()).catch(() => ({}));
+    for (const t of propio.quitar || []) delete glosario[t];
+    Object.assign(glosario, propio.terminos || {});
+  }
   const terminos = Object.keys(glosario).sort((a, b) => b.length - a.length).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   patron = terminos.length ? new RegExp(`(^|[^\\p{L}])(${terminos.join("|")})(?![\\p{L}])`, "gu") : null;
   document.addEventListener("click", (e) => {

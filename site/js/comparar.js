@@ -1,9 +1,10 @@
 /* "Mismo mes, distintos años": el mismo dato en el mismo mes (o trimestre, o semestre) de cada año,
    desde 2002 si la fuente lo tiene. Verde si mejoró frente al año anterior, coral si empeoró. */
 import { el, numero, MESES } from "./util.js";
+import { PAIS, esArgentina } from "./pais.js";
 
 // Primer año (aproximado) de cada presidencia, para marcar dónde cambia el gobierno
-const PRESIDENCIAS = [[2002, "Duhalde"], [2003, "Kirchner"], [2008, "Fernández de Kirchner"], [2016, "Macri"], [2020, "Fernández"], [2024, "Milei"]];
+const PRESIDENCIAS = PAIS.presidencias;
 
 function opcionesDePeriodo(frecuencia) {
   if (frecuencia === "trimestral") return [1, 4, 7, 10].map((m, i) => [m, `${i + 1}º trim.`]);
@@ -35,7 +36,7 @@ export function vistaMismoMes(ind, puntos) {
   const selector = opciones.length ? el("div", { class: "selector suave meses" }) : null;
   const d = ind.decimales ?? 1;
   // 2007-2015: INDEC intervenido. Afecta sus datos y todo lo que se ajusta por inflación ("de hoy", "real").
-  const intervenido = ind.fuente_id === "indec" || /INDEC/.test(ind.fuente || "") || /de hoy|real/i.test(`${ind.unidad} ${ind.nombre}`);
+  const intervenido = esArgentina && (ind.fuente_id === "indec" || /INDEC/.test(ind.fuente || "") || /de hoy|real/i.test(`${ind.unidad} ${ind.nombre}`));
 
   function dibujar() {
     selector?.replaceChildren(...opciones.map(([m, t]) => el("button", { type: "button", "aria-pressed": String(m === mes), text: t, onclick: () => { mes = m; dibujar(); } })));

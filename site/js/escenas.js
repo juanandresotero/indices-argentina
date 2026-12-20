@@ -4,6 +4,7 @@
    - Alertas:   una tormenta (rayo = zona roja, veleta con vientos cruzados = contradicciones, antena = radar)
    - Análisis:  un observatorio (telescopio, tres edificios de gobierno, sol con la nota, línea del pulso, globo de la región)
    - Futuro:    el amanecer (caminos al horizonte = pronósticos, faro = lectura con IA, planta que crece = inversiones) */
+import { PAIS, esArgentina } from "./pais.js";
 import { el, css, prefs, numero } from "./util.js";
 import { mezclar, esOscuro, coloresReales } from "./paisaje.js";
 import { colorTono } from "./formas.js";
@@ -149,7 +150,7 @@ export function escenaAnalisis(notas, puntaje, pulso) {
     <g transform="rotate(-28 286 138)"><rect x="268" y="132" width="40" height="12" rx="3" fill="${P.sup}" stroke="${P.tinta2}"/><rect x="306" y="129" width="8" height="18" rx="2" fill="${P.lila}"/></g>
     ${texto(286, 196, "cruces", "p-nombre")}${texto(286, 210, "qué se mueve junto", "p-chico")}`);
   // Globo = región
-  s += enlace("#/analisis/region", "Argentina y la región", `${sombra(352, 172, 14)}<line x1="352" y1="172" x2="352" y2="156" stroke="${P.tinta2}" stroke-width="2"/><circle cx="352" cy="140" r="16" fill="${mezclar(P.cielo, P.sup, 0.4)}" stroke="${P.tinta2}"/>
+  s += enlace("#/analisis/region", `${PAIS.nombre} y la región`, `${sombra(352, 172, 14)}<line x1="352" y1="172" x2="352" y2="156" stroke="${P.tinta2}" stroke-width="2"/><circle cx="352" cy="140" r="16" fill="${mezclar(P.cielo, P.sup, 0.4)}" stroke="${P.tinta2}"/>
     <path d="M340 132 q8 4 6 12 q-2 6 6 10 M356 126 q6 6 2 12 q8 2 6 10" stroke="${P.tinta2}" fill="none" stroke-width="1"/>${texto(352, 196, "región", "p-nombre")}`);
   return s;
 }
@@ -166,13 +167,13 @@ export function escenaFuturo(puntaje) {
     <path d="M160 ${ALTO + 10} L218 152 L232 152 L280 ${ALTO + 10} Z" fill="${mezclar(P.arenaSuave, P.sup2, 0.5)}" opacity=".6"/>
     ${texto(118, 196, "pronósticos", "p-nombre")}${texto(118, 210, "FMI y economistas", "p-chico")}`);
   // Faro = lectura con IA
-  s += enlace("#/futuro/ia", "Lectura con IA", `<path d="M330 152 L360 52 L520 34 L520 92 Z" fill="${P.arenaSuave}" opacity=".35"/>
+  if (esArgentina) s += enlace("#/futuro/ia", "Lectura con IA", `<path d="M330 152 L360 52 L520 34 L520 92 Z" fill="${P.arenaSuave}" opacity=".35"/>
     ${sombra(336, 172, 16)}<path d="M326 172 l4 -70 h12 l4 70 z" fill="${P.sup}" stroke="${P.tinta2}"/>
     <rect x="328" y="122" width="16" height="7" fill="${P.malo}" opacity=".8"/><rect x="329" y="146" width="14" height="7" fill="${P.malo}" opacity=".8"/>
     <rect x="328" y="90" width="16" height="12" fill="${P.arenaSuave}" stroke="${P.tinta2}"/><path d="M326 90 l10 -10 l10 10 z" fill="${P.tinta2}"/>
     ${texto(336, 196, "lectura con IA", "p-nombre")}`);
   // Planta que crece con monedas = inversiones
-  s += enlace("#/futuro/inversiones", "Para pensar inversiones", `${sombra(258, 214, 16)}
+  if (esArgentina) s += enlace("#/futuro/inversiones", "Para pensar inversiones", `${sombra(258, 214, 16)}
     ${[0, 1, 2].map((k) => `<ellipse cx="258" cy="${212 - k * 4}" rx="11" ry="3.6" fill="${mezclar(P.arena, "#ffffff", 0.2)}" stroke="${mezclar(P.arena, P.tinta2, 0.3)}" stroke-width=".8"/>`).join("")}
     <path d="M258 202 q-2 -20 0 -34" stroke="${P.bueno}" stroke-width="3" fill="none"/><path d="M258 182 q-16 -4 -18 -16 q14 0 18 12" fill="${P.bueno}"/><path d="M258 174 q14 -6 18 -18 q-14 2 -18 14" fill="${P.bueno}"/>
     ${texto(258, 234, "inversiones", "p-nombre")}`);

@@ -1,4 +1,4 @@
-/* "Argentina hoy": un resumen armado como imagen para mandar (WhatsApp, mail, redes).
+/* "<País> hoy": un resumen armado como imagen para mandar (WhatsApp, mail, redes).
    En la app la misma imagen es tocable: cada dato abre su historia y el futuro abre los pronósticos. */
 import { el, numero, prefs, guardarPrefs, recortar, poner, aviso } from "../util.js";
 import { todasLasSeries } from "../datos.js";
@@ -166,7 +166,7 @@ async function dibujar(d) {
   ctx.textAlign = "left"; ctx.fillStyle = "#f4ecd8"; ctx.font = `500 21px ${TEXTO}`;
   ctx.fillText("Verde = mejoró · coral = empeoró (sea que el número suba o baje).", 60, H - 50);
   ctx.fillStyle = "rgba(244,236,216,.75)"; ctx.font = `400 19px ${TEXTO}`;
-  ctx.fillText("Fuentes: INDEC, BCRA, Ministerio de Economía, Secretaría de Trabajo, UCA y FMI.", 60, H - 22);
+  ctx.fillText(PAIS.fuentesImagen, 60, H - 22);
   return { lienzo, zonas };
 }
 
@@ -209,13 +209,13 @@ export async function pantallaHoy(contenedor, r) {
   const link = `${location.origin}${location.pathname}#/hoy`;
   const compartir = async () => {
     const blob = await new Promise((ok) => lienzo.toBlob(ok, "image/png"));
-    const archivo = new File([blob], "argentina-hoy.png", { type: "image/png" });
+    const archivo = new File([blob], `${PAIS.nombre.toLowerCase()}-hoy.png`, { type: "image/png" });
     if (navigator.canShare?.({ files: [archivo] })) {
       try { await navigator.share({ files: [archivo], title: `${PAIS.nombre} hoy`, text: `Cómo viene el país. Para ver la historia de cada dato: ${link}` }); } catch { /* lo cancelaste */ }
     } else descargar(blob);
   };
   const descargar = (blob) => {
-    const a = el("a", { href: URL.createObjectURL(blob), download: "argentina-hoy.png" });
+    const a = el("a", { href: URL.createObjectURL(blob), download: `${PAIS.nombre.toLowerCase()}-hoy.png` });
     document.body.append(a); a.click(); a.remove();
     aviso("Imagen descargada");
   };

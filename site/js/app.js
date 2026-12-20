@@ -7,7 +7,7 @@ import { destruirTodos } from "./graficos.js";
 import { alCambiarPrefs } from "./tarjetas.js";
 import { prepararInstalacion, guiaPrimeraVez } from "./guia.js";
 import { icono } from "./iconos.js";
-import { pais, PAIS, esCompleto, COMPLETOS, cambiarPais } from "./pais.js";
+import { pais, PAIS, esCompleto, COMPLETOS, cambiarPais, esArgentina } from "./pais.js";
 document.body.classList.add(`pais-${PAIS.codigo}`); // la bandera del encabezado del inicio
 import { colgarListon } from "./liston.js";
 import { panoramaPais } from "./pantallas/resumen.js";
@@ -36,7 +36,7 @@ const SECCIONES = { indicadores: "Indicadores", alertas: "Alertas", analisis: "A
 const SUB = {
   alertas: { roja: "Zona roja", cruces: "Contradicciones", radar: "Radar" },
   analisis: { cruces: "Estadísticas", region: "Región" },
-  futuro: { pronosticos: "Pronósticos", ia: "Lectura con IA", inversiones: "Inversiones" },
+  futuro: esArgentina ? { pronosticos: "Pronósticos", ia: "Lectura con IA", inversiones: "Inversiones" } : { pronosticos: "Pronósticos" },
 };
 
 /** Qué pestaña del menú de abajo queda marcada en cada pantalla. */

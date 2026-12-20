@@ -1,0 +1,103 @@
+{
+ "_nota": "Glosario de Uruguay: reemplaza o quita términos del glosario argentino (glosario.json). 'quitar' = términos que en Uruguay no van; 'terminos' = los propios (pisan a los argentinos del mismo nombre).",
+ "quitar": [
+  "INDEC",
+  "BCRA",
+  "UCA",
+  "ANSES",
+  "FGS",
+  "SIPA",
+  "EPH",
+  "REM",
+  "EMAE",
+  "JP Morgan",
+  "riesgo país",
+  "EMBI",
+  "Secretaría de Finanzas",
+  "Secretaría de Trabajo",
+  "Hacienda",
+  "ARCA",
+  "Leliq",
+  "swap con China",
+  "datos.gob.ar",
+  "argentinadatos.com",
+  "Vaca Muerta",
+  "Ciudad de Buenos Aires",
+  "base monetaria"
+ ],
+ "terminos": {
+  "INE": {
+   "nombre": "Instituto Nacional de Estadística (Uruguay)",
+   "texto": "El organismo oficial que mide inflación, desempleo, salarios, pobreza y casi todas las estadísticas del país.",
+   "url": "https://www.gub.uy/instituto-nacional-estadistica/"
+  },
+  "Banco Central": {
+   "nombre": "Banco Central del Uruguay (BCU)",
+   "texto": "Fija la tasa de interés de referencia para mantener la inflación en su meta, administra las reservas, regula a los bancos y publica las cuentas nacionales, la deuda, el comercio exterior y las cuentas fiscales.",
+   "url": "https://www.bcu.gub.uy"
+  },
+  "BCU": {
+   "alias": "Banco Central"
+  },
+  "BPS": {
+   "nombre": "Banco de Previsión Social",
+   "texto": "El organismo de la seguridad social: cobra los aportes, paga jubilaciones y pensiones. De sus registros sale cuánta gente trabaja en blanco.",
+   "url": "https://www.bps.gub.uy"
+  },
+  "IMAE": {
+   "nombre": "Indicador Mensual de Actividad Económica (BCU)",
+   "texto": "El termómetro mensual de la economía uruguaya: un adelanto del PBI que el Banco Central publica unos dos meses después.",
+   "url": "https://www.bcu.gub.uy/Estadisticas-e-Indicadores/Paginas/Informe-del-Indicador-Mensual-de-Actividad-Economica-(IMAE).aspx"
+  },
+  "ECH": {
+   "nombre": "Encuesta Continua de Hogares (INE)",
+   "texto": "La encuesta de la que salen desempleo, empleo, trabajo en negro, pobreza y desigualdad. Entre 2020 y 2021 se hizo por teléfono y cambió de diseño.",
+   "url": "https://www.gub.uy/instituto-nacional-estadistica/"
+  },
+  "MEF": {
+   "nombre": "Ministerio de Economía y Finanzas (Uruguay)",
+   "texto": "Maneja las cuentas del Estado y la deuda; publica el resultado fiscal cada mes.",
+   "url": "https://www.gub.uy/ministerio-economia-finanzas/"
+  },
+  "Ministerio del Interior": {
+   "nombre": "Ministerio del Interior (Uruguay)",
+   "texto": "A cargo de la policía. Publica en datos abiertos los delitos denunciados, entre ellos los homicidios, cada tres meses.",
+   "url": "https://catalogodatos.gub.uy/dataset/ministerio-del-interior-delitos_denunciados_en_el_uruguay"
+  },
+  "FMI": {
+   "nombre": "Fondo Monetario Internacional",
+   "texto": "Organismo internacional que presta a países con problemas de balanza de pagos a cambio de metas. También publica pronósticos para todos los países (World Economic Outlook) dos veces por año.",
+   "url": "https://www.imf.org/es"
+  },
+  "PBI": {
+   "nombre": "Producto Bruto Interno",
+   "texto": "El valor de todo lo que produce un país en un período. Medido 'a precios constantes' se le quita la inflación para ver si de verdad se produce más.",
+   "url": "https://www.bcu.gub.uy/Estadisticas-e-Indicadores/Paginas/Cuentas-Nacionales-e-Internacionales.aspx"
+  },
+  "IPC": {
+   "nombre": "Índice de Precios del Consumo",
+   "texto": "El índice con el que se mide la inflación: sigue el precio de una canasta de bienes y servicios que consume un hogar típico.",
+   "url": "https://www.gub.uy/instituto-nacional-estadistica/"
+  },
+  "Gini": {
+   "nombre": "Coeficiente de Gini",
+   "texto": "Mide la desigualdad del ingreso: 0 = todos ganan lo mismo; 1 = una sola persona se queda con todo. Uruguay ronda 0,40, de los más bajos de América Latina.",
+   "url": "https://www.gub.uy/instituto-nacional-estadistica/datos-y-estadisticas/estadisticas/pobreza"
+  },
+  "superávit": {
+   "nombre": "Superávit fiscal",
+   "texto": "Cuando el Estado gasta menos de lo que recauda. 'Primario' = sin contar intereses de la deuda; 'global' o 'financiero' = contando también los intereses. Si da negativo, es déficit.",
+   "url": "https://www.gub.uy/ministerio-economia-finanzas/"
+  },
+  "reservas": {
+   "nombre": "Reservas internacionales",
+   "texto": "Dólares, oro y otros activos externos del Banco Central del Uruguay. Las brutas incluyen depósitos de los bancos en el BCU que no son del Estado.",
+   "url": "https://www.bcu.gub.uy"
+  },
+  "zonas francas": {
+   "nombre": "Zonas francas",
+   "texto": "Áreas con régimen especial de impuestos (por ejemplo, las plantas de celulosa). Lo que se exporta desde ahí no figura en las exportaciones del BCU, así que el saldo comercial sale peor de lo que es.",
+   "url": "https://www.uruguayxxi.gub.uy/es/"
+  }
+ }
+}

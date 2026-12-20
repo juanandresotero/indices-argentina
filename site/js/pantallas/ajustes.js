@@ -53,7 +53,7 @@ export function pantallaAjustes(contenedor, r, paisesDatos) {
       fila("Colores del paisaje", segmentos([["reales", "Reales"], ["app", "De la app"]], p.colores || "reales", (v) => cambiar((q) => { q.colores = v; })),
         "reales: cielo celeste si los datos de la semana vienen bien, gris si vienen mal"),
       fila("Explicaciones", interruptor(p.textosCompletos === true, (v) => cambiar((q) => { q.textosCompletos = v; })), "mostrar los textos completos en vez de ⓘ"),
-      fila("Marcas M / C", interruptor(p.ocultarMarcas !== true, (v) => cambiar((q) => { q.ocultarMarcas = !v; })), "M = lo destaca Milei · C = contrapeso"),
+      esArgentina && fila("Marcas M / C", interruptor(p.ocultarMarcas !== true, (v) => cambiar((q) => { q.ocultarMarcas = !v; })), "M = lo destaca Milei · C = contrapeso"),
     ]),
     (() => {
       const clima = climaDe(visibles), elegidosClima = indicadoresDelClima(), per = periodoActual();
@@ -128,7 +128,7 @@ export function pantallaAjustes(contenedor, r, paisesDatos) {
         el("span", { class: "fm-titulo", text: `Diagnóstico · versión ${VERSION}` }),
         el("span", { class: "fm-sub", text: `Solapa del inicio: ${(() => { try { return sessionStorage.getItem("fluidez"); } catch { return null; } })() || "todavía sin medir (abrila y cerrala en el inicio, y volvé acá)"}.` })),
     ]),
-    el("p", { class: "pie-ajustes" }, `Datos del ${new Date(r.generado).toLocaleString("es-AR")}. Fuentes oficiales (INDEC, Banco Central, Economía, Trabajo, ANSES, FMI, Banco Mundial) y UCA. Uso personal.`));
+    el("p", { class: "pie-ajustes" }, `Datos del ${new Date(r.generado).toLocaleString("es-AR")}. Fuentes: ${PAIS.fuentes}. Uso personal.`));
 }
 
 // Confirmación sin ventanas del navegador: segundo toque dentro de 4 segundos.

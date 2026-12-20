@@ -5,7 +5,13 @@
    Elegidos (y probados con los datos reales) en la auditoría de diciembre 2026. Se descartaron, por engañosos: base
    monetaria contra inflación (la causa va al revés), brecha contra inflación esperada, "reservas netas" armadas a mano,
    y cualquier comparación del sueldo en dólares contra dic-2023 (el salto de la devaluación exagera todo). */
-import { numero, MESES } from "./util.js";
+import { numero, MESES, GOBIERNOS } from "./util.js";
+import { esArgentina } from "./pais.js";
+
+// El mes antes de que asumiera el gobierno actual (nov 2023 en Argentina, feb 2025 en Uruguay)
+const BASE_GOB = (() => { const d = GOBIERNOS.at(-1).desde; const t = Number(d.slice(0, 4)) * 12 + Number(d.slice(5, 7)) - 2; return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`; })();
+const SUELDOS = esArgentina ? "los sueldos en blanco" : "los sueldos";
+const SUELDO = esArgentina ? "el sueldo en blanco" : "el sueldo";
 
 // ---------- herramientas ----------
 const mesDe = (f) => f.slice(0, 7);
@@ -37,13 +43,13 @@ function sueldoContraPrecios(s) {
   const real = (sal.get(m) / sal.get(correr(m, -12)) - 1) * 100, precios = (P.get(m) / P.get(correr(m, -12)) - 1) * 100;
   const nominal = ((1 + real / 100) * (1 + precios / 100) - 1) * 100;
   const [pico, valorPico] = [...sal].reduce((a, b) => (b[1] > a[1] ? b : a));
-  const antes = sal.get("2023-11"), desdePico = (sal.get(m) / valorPico - 1) * 100;
+  const antes = sal.get(BASE_GOB), desdePico = (sal.get(m) / valorPico - 1) * 100;
   const resultado = Math.abs(real) < 0.5 ? "empataron" : real > 0 ? `le ganaron por ${pct(real)}` : `perdieron por ${pct(real)}`;
   return { id: "sueldo-precios", titulo: "¿El sueldo le gana a los precios?", tono: Math.abs(real) < 0.5 ? "quieto" : real > 0 ? "bueno" : "malo", ids: ["salario_real", "inflacion_mensual"],
-    frase: `En el último año (a ${nombreMes(m)}) los sueldos en blanco subieron ${pct(nominal)} y los precios ${pct(precios)}: ${resultado}.`
-      + (antes ? ` El poder de compra está ${pct((sal.get(m) / antes - 1) * 100)} ${sal.get(m) >= antes ? "arriba" : "abajo"} de nov 2023` : "")
+    frase: `En el último año (a ${nombreMes(m)}) ${SUELDOS} subieron ${pct(nominal)} y los precios ${pct(precios)}: ${resultado}.`
+      + (antes ? ` El poder de compra está ${pct((sal.get(m) / antes - 1) * 100)} ${sal.get(m) >= antes ? "arriba" : "abajo"} de ${nombreMes(BASE_GOB)}, antes de que asumiera ${GOBIERNOS.at(-1).nombre}` : "")
       + (desdePico < -1 ? ` y ${pct(desdePico)} abajo de su mejor momento (${nombreMes(pico)}).` : "."),
-    cuenta: "Salario real en blanco contra el de 12 meses antes. La suba en pesos sale de sumarle la inflación de esos 12 meses (encadenando la inflación mensual)." };
+    cuenta: "Salario real contra el de 12 meses antes. La suba en pesos sale de sumarle la inflación de esos 12 meses (encadenando la inflación mensual)." };
 }
 
 /** ¿El plazo fijo le ganó a la inflación? (mirando para atrás, renovándolo todos los meses) */
@@ -72,18 +78,18 @@ function interesesContraSuperavit(s) {
   return { id: "intereses", titulo: "¿Cuánto del superávit se va en intereses?", tono, ids: ["resultado_primario", "intereses_deuda", "resultado_financiero"],
     frase: `De cada $100 de superávit primario de los últimos 12 meses (a ${nombreMes(m)}), $${numero(Math.min(hoy, 999), 0)} se fueron en intereses de la deuda${antes != null ? `; un año antes eran $${numero(antes, 0)}` : ""}.`
       + (hoy > 100 ? " Es decir: los intereses superan lo que sobra, y el resultado final es déficit." : ""),
-    cuenta: "Intereses de la deuda dividido el superávit primario (lo que sobra antes de pagar intereses), sumando 12 meses y en pesos de hoy. Solo el Estado nacional." };
+    cuenta: `Intereses de la deuda dividido el superávit primario (lo que sobra antes de pagar intereses), sumando 12 meses y en pesos de hoy. ${esArgentina ? "Solo el Estado nacional." : "Gobierno Central y BPS."}` };
 }
 
 /** ¿El ajuste salió de recortar obra pública? (con una fecha base fija: nov 2023) */
 function ajusteEInversion(s) {
-  const prim = porMes(s.resultado_primario), inv = porMes(s.inversion_publica), m = ultimoMes(prim), base = "2023-11";
+  const prim = porMes(s.resultado_primario), inv = porMes(s.inversion_publica), m = ultimoMes(prim), base = BASE_GOB;
   if (!m || !prim.has(base) || !inv.has(base) || !inv.has(m) || m <= base) return null;
   const mejora = prim.get(m) - prim.get(base), recorte = inv.get(base) - inv.get(m);
   if (mejora <= 0 || recorte <= 0) return null;
   const parte = Math.round((recorte / mejora) * 10);
   return { id: "ajuste-inversion", titulo: "¿Cuánto del ajuste vino de la obra pública?", tono: "neutro", ids: ["resultado_primario", "inversion_publica"],
-    frase: `Desde nov 2023, el superávit primario de 12 meses mejoró $${numero(mejora, 1)} billones (de hoy). En el mismo período la inversión pública cayó $${numero(recorte, 1)} billones: equivale a unos ${parte} de cada 10 pesos de esa mejora.`,
+    frase: `Desde ${nombreMes(base)}, el superávit primario de 12 meses mejoró $${numero(mejora, 1)} billones (de hoy). En el mismo período la inversión pública cayó $${numero(recorte, 1)} billones: equivale a unos ${parte} de cada 10 pesos de esa mejora.`,
     cuenta: "Cambio del superávit primario y de la inversión pública nacional desde noviembre 2023 (el mes antes de asumir el gobierno actual), sumando 12 meses y en pesos de hoy. Es una cuenta de proporciones: no dice que el recorte 'causó' el superávit (también cambiaron otros gastos e ingresos)." };
 }
 
@@ -97,8 +103,8 @@ function sueldoEnDolares(s) {
   const dolarReal = (dol.get(m) / P.get(m)) / (dol.get(a) / P.get(a)) * 100 - 100;
   const valores = [...nominal.values()].sort((x, y) => y - x), puesto = valores.indexOf(nominal.get(m)) + 1;
   return { id: "sueldo-dolares", titulo: "El sueldo en dólares (y el dólar barato)", tono: "neutro", ids: ["salario_real", "dolar_oficial", "inflacion_mensual"],
-    frase: `Con el sueldo en blanco se compran ${pct(cambio)} ${cambio >= 0 ? "más" : "menos"} dólares oficiales que hace un año (a ${nombreMes(m)})${puesto <= 15 ? `: es uno de los ${puesto <= 5 ? 5 : puesto <= 10 ? 10 : 15} meses más altos desde 2016` : ""}. `
-      + `La otra cara: el dólar oficial está ${pct(dolarReal)} más ${dolarReal < 0 ? "barato" : "caro"} que hace un año, descontada la inflación. Bueno para quien cobra en pesos y compra afuera; difícil para quien exporta o compite con importados.`,
+    frase: `Con ${SUELDO} se compran ${pct(cambio)} ${cambio >= 0 ? "más" : "menos"} ${esArgentina ? "dólares oficiales" : "dólares"} que hace un año (a ${nombreMes(m)})${puesto <= 15 ? `: es uno de los ${puesto <= 5 ? 5 : puesto <= 10 ? 10 : 15} meses más altos desde 2016` : ""}. `
+      + `La otra cara: el dólar${esArgentina ? " oficial" : ""} está ${pct(dolarReal)} más ${dolarReal < 0 ? "barato" : "caro"} que hace un año, descontada la inflación. Bueno para quien cobra en pesos y compra afuera; difícil para quien exporta o compite con importados.`,
     cuenta: "Sueldo en pesos (salario real por el índice de precios) dividido el dólar oficial promedio del mes, contra 12 meses antes. Dólar real: dólar dividido el índice de precios. No descuenta la inflación de EE.UU." };
 }
 
