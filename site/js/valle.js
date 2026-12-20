@@ -448,7 +448,7 @@ function datosDelValle(r, visibles) {
 /** El granulado de ilustración que lleva el valle encima: se arma una sola vez, en una imagen chiquita que se repite
     (es una capa quieta: no le cuesta nada al teléfono cuando el dibujo se mueve). */
 let grano = false;
-function ponerGrano() {
+export function ponerGrano() {
   if (grano) return; grano = true;
   const c = document.createElement("canvas"); c.width = c.height = 96;
   const ctx = c.getContext("2d"), img = ctx.createImageData(96, 96);

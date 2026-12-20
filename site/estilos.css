@@ -160,6 +160,9 @@ body.es-inicio { position: fixed; inset: 0; width: 100%; }
 body.es-inicio .barra { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none !important; }
 body.es-inicio .barra #titulo { text-shadow: 0 1px 6px var(--halo-texto); }
 .marco-escena { position: relative; z-index: 0; display: flex; justify-content: center; align-items: flex-start; overflow: hidden; margin: 0 -16px; height: calc(100dvh - 64px - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 420px; }
+/* encima del paisaje del inicio: el mismo grano de ilustración del valle y los bordes apenas en penumbra (capa quieta, sin filtros) */
+body.es-inicio .marco-escena::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; will-change: transform;
+  background: var(--grano, none) 0 0 / 48px 48px, radial-gradient(135% 95% at 50% 42%, transparent 60%, rgba(12, 14, 24, .3)), var(--luz, none); }
 .escena { position: relative; flex: none; }
 /* Paisaje: textos y zonas tocables */
 .p-svg { display: block; overflow: visible; }
@@ -806,3 +809,6 @@ ul.enlaces, .reglas { padding-left: 18px; font-size: .86rem; }
 .cruces-que-explican .cruce h3 { font: 800 1rem var(--display); margin: 0 0 4px; }
 .cruces-que-explican .cruce > p { margin: 0; font-size: .92rem; line-height: 1.45; }
 .cruces-que-explican details { margin-top: 6px; } .cruces-que-explican summary { font-size: .78rem; color: var(--tinta-2); cursor: pointer; }
+/* el ícono de Veleta, chiquito, delante del nombre en el inicio */
+body.es-inicio .b-miga { white-space: nowrap; }
+body.es-inicio .b-miga::before { content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 6px; vertical-align: -3px; border-radius: 4px; background: url(iconos/icono-192.png) center / cover; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); }

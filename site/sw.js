@@ -3,7 +3,7 @@
      de nuevo a internet. Cuando se publica una versión nueva cambia VERSION, el teléfono baja todo fresco y se recarga sola.
    - Los datos (carpeta data/): se piden primero a internet, para ver lo último. Si no hay señal, si internet tarda más de
      4 segundos o si GitHub responde con error, se usa la última copia guardada (que no se borra al cambiar de versión). */
-const VERSION = "en-numeros-v81";
+const VERSION = "en-numeros-v82";
 const BASE = ["./", "index.html", "estilos.css", "glosario.json", "instrumentos.json", "manifest.webmanifest", "iconos/icono-192.png", "iconos/icono-512.png", "iconos/apple-touch-icon.png",
   "js/app.js", "js/avisos.js", "js/buscador.js", "js/clima.js", "js/comparar.js", "js/contadores.js", "js/cruces.js", "js/datos.js", "js/escenas.js", "js/formas.js", "js/glosario.js", "js/graficos.js", "js/guia.js", "js/iconos.js", "js/navegacion.js", "js/paisaje.js", "js/pantallas/ajustes.js", "js/pantallas/alertas.js", "js/pantallas/analisis.js", "js/pantallas/futuro.js", "js/pantallas/gobiernos.js", "js/pantallas/hoy.js", "js/pantallas/indicador.js", "js/pantallas/inicio.js", "js/pantallas/inversiones.js", "js/pantallas/menus.js", "js/pantallas/nota.js", "js/pantallas/resumen.js", "js/pantallas/semana.js", "js/pantallas/serie.js", "js/periodo.js", "js/perro.js", "js/piedra.js", "js/pulso.js", "js/ritmo.js", "js/rueda.js", "js/tarjetas.js", "js/util.js", "js/valle.js"];
 

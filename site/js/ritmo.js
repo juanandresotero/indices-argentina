@@ -20,12 +20,15 @@ export function ritmar(raiz) {
   const svg = raiz?.querySelector?.("svg");
   if (!svg?.isConnected) return;
   const previo = dibujos.get(svg);
-  const animaciones = raiz.getAnimations({ subtree: true })
-    .filter((a) => a.effect?.getComputedTiming().iterations === Infinity && !esDeLosAnimales(a));
+  const repetidas = raiz.getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().iterations === Infinity);
+  const animaciones = repetidas.filter((a) => !esDeLosAnimales(a));
+  // los animales siguen a ritmo completo, pero se anotan para poder frenarlos mientras se mueve la solapa
+  const animales = repetidas.filter(esDeLosAnimales);
   // Si el dibujo ya estaba quieto (p.ej. el valle con la solapa cerrada, que se pausa apenas se dibuja), sigue quieto
   const activo = previo ? previo.activo : animaciones.some((a) => a.playState === "running");
   for (const a of animaciones) a.pause();
-  dibujos.set(svg, { animaciones, activo });
+  dibujos.set(svg, { animaciones, animales, activo });
+  if (!activo) for (const a of animales) if (a.playState === "running") a.pause();
   if (!reloj) arrancar();
 }
 
@@ -36,9 +39,13 @@ export function ritmar(raiz) {
 export function mover(raiz, si) {
   const svg = raiz?.querySelector?.("svg");
   const d = svg && dibujos.get(svg);
-  if (d) { d.activo = si; return; }
+  if (d) { // el ambiente lo marca el reloj; los animales se frenan y se sueltan acá
+    d.activo = si;
+    for (const a of d.animales) { if (si) a.play(); else a.pause(); } // sin preguntar su estado: preguntar obliga a recalcular estilos
+    return;
+  }
   for (const a of raiz?.getAnimations?.({ subtree: true }) || []) {
-    if (esDeLosAnimales(a) || a.effect?.getComputedTiming().iterations !== Infinity) continue;
+    if (a.effect?.getComputedTiming().iterations !== Infinity) continue;
     if (si) { if (a.playState === "paused") a.play(); } else if (a.playState === "running") a.pause();
   }
 }

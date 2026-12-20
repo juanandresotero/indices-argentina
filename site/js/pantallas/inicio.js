@@ -3,7 +3,7 @@ import { el, numero, prefs, RANGOS, css, periodo, recortar, poner, MESES } from 
 import { registrarFavoritosBase, entendimiento, abrirMenu } from "../tarjetas.js";
 import { datoVisual, forma, trazo, colorTono } from "../formas.js";
 import { paisaje, disposicion, esOscuro } from "../paisaje.js";
-import { dibujarValleEn } from "../valle.js";
+import { dibujarValleEn, ponerGrano } from "../valle.js";
 import { icono } from "../iconos.js";
 import { ruedaPeriodo } from "../rueda.js";
 import { soltarPerro } from "../perro.js";
@@ -270,6 +270,11 @@ function dibujarEscena(caja, d) {
   caja.style.width = `${L.W + 2 * margen[0]}px`;
   caja.style.height = `${L.H + margen[1] + margen[2]}px`;
   caja.innerHTML = paisaje(d, L, margen);
+  ponerGrano(); // el granulado de ilustración que lleva encima (ver .marco-escena::after)
+  if (d.luz && marco) { // el halo de luz del sol, en la misma capa quieta del grano
+    const hex = d.luz.color, rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(",");
+    marco.style.setProperty("--luz", `radial-gradient(circle at ${(d.luz.x * 100).toFixed(1)}% ${(d.luz.y * 100).toFixed(1)}%, rgba(${rgb},${d.luz.fuerza}) 0, rgba(${rgb},${(d.luz.fuerza * 0.28).toFixed(3)}) 40%, rgba(${rgb},0) 85%)`);
+  }
   soltarPerro(caja, L, margen, d); // el perrito que recorre todo el paisaje
   cuandoLibre(() => ritmar(caja), 2500); // las animaciones del paisaje, al ritmo de 24 cuadros por segundo (ver ritmo.js)
   caja.style.zoom = String(escala);
