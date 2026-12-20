@@ -1,7 +1,8 @@
 /* Nota en datos por gobierno: desglose transparente y pesos que elige el usuario. */
 import { el, numero, css, prefs, guardarPrefs, periodo, poner } from "../util.js";
 import { barras } from "../graficos.js";
-import { calcularPulso, calcularNotas } from "../pulso.js";
+import { calcularPulso, calcularNotas, notaDelSol } from "../pulso.js";
+import { periodoActual } from "../periodo.js";
 import { todasLasSeries } from "../datos.js";
 
 export async function pantallaNota(contenedor, r) {
@@ -18,9 +19,12 @@ export async function pantallaNota(contenedor, r) {
 
   function dibujar() {
     const pesos = prefs().pesos;
-    const notas = calcularNotas(calculo, visibles, pesos);
+    const notas = calcularNotas(calculo, visibles, pesos), per = periodoActual(), sol = notaDelSol(calculo, visibles, pesos, per);
     cuerpo.replaceChildren(
-      el("div", { class: "notas-gobiernos" }, notas.map((n) => el("div", { class: "nota-gobierno" },
+      // La misma nota que el sol del inicio, con su plazo: para que el número que se toca sea el que se ve
+      el("div", { class: "nota-del-sol" }, el("span", { class: "rotulo", text: "La nota que ves en el sol" }),
+        el("strong", { text: sol.nota == null ? "—" : numero(sol.nota, 1) }), el("span", { class: "sub", text: sol.rotulo })),
+      el("div", { class: "notas-gobiernos" }, notas.map((n) => el("div", { class: `nota-gobierno ${(per.id === "def" && n === notas.at(-1)) || per.gobierno?.id === n.id ? "es-la-del-sol" : ""}` },
         el("span", { class: "rotulo", text: n.hasta ? `${n.nombre} (${n.desde.slice(0, 4)}-${n.hasta.slice(0, 4)})` : `${n.nombre} (desde ${n.desde.slice(0, 4)})` }),
         el("strong", { text: n.nota == null ? "—" : numero(n.nota, 1) }),
         el("span", { class: "sub", text: `${n.desglose.length} indicadores` })))),

@@ -2,7 +2,7 @@
    En la app la misma imagen es tocable: cada dato abre su historia y el futuro abre los pronósticos. */
 import { el, numero, prefs, guardarPrefs, recortar, poner, aviso } from "../util.js";
 import { todasLasSeries } from "../datos.js";
-import { calcularPulso, calcularNotas, notaDelPeriodo, textoPulso } from "../pulso.js";
+import { calcularPulso, calcularNotas, notaDelPeriodo, notaDelSol, textoPulso } from "../pulso.js";
 import { entendimiento } from "../tarjetas.js";
 import { climaDeTodos } from "../clima.js";
 import { perroMirandoArriba } from "../perro.js";
@@ -179,8 +179,7 @@ export async function pantallaHoy(contenedor, r) {
   const calculo = calcularPulso(visibles, series);
   // El plazo de la rueda manda, igual que en el inicio: "Por defecto" es la nota de gestión y el balance de 30 días
   const per = periodoActual(), deFabrica = per.id === "def";
-  const actual = deFabrica ? calcularNotas(calculo, visibles, p.pesos).at(-1)
-    : per.gobierno ? calcularNotas(calculo, visibles, p.pesos, [per.gobierno])[0] : notaDelPeriodo(calculo, visibles, p.pesos, per.meses);
+  const actual = notaDelSol(calculo, visibles, p.pesos, per);
   const tonos = visibles.map((i) => entendimiento(i)).filter((l) => !l.sinDatos).map((l) => l.tono);
   const hoy = new Date();
 

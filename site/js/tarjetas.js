@@ -7,7 +7,7 @@ import { mini } from "./graficos.js";
 import { serie } from "./datos.js";
 import { info } from "./glosario.js";
 import { forma, datoVisual } from "./formas.js";
-import { baseEnPeriodo, valorFinal } from "./periodo.js";
+import { baseEnPeriodo, valorFinal, datoFinalDelGobierno } from "./periodo.js";
 
 let alCambiar = () => {};
 export function alCambiarPrefs(fn) { alCambiar = fn; }
@@ -63,7 +63,7 @@ function extras(ind, p) {
 /** Renglón compacto: flecha de color, nombre, fecha, número. La frase explicativa va en el botón ⓘ. */
 export function tarjeta(ind, { etiqueta = null } = {}) {
   const p = prefs();
-  const lec = entendimiento(ind);
+  const fin = datoFinalDelGobierno(ind), lec = entendimiento(ind);
   const destacado = p.destacados.includes(ind.id);
   const nodo = el("a", {
     class: `renglon tono-${lec.tono} ${destacado ? "destacada" : ""}`,
@@ -76,11 +76,12 @@ export function tarjeta(ind, { etiqueta = null } = {}) {
     el("div", { class: "r-texto" },
       el("span", { class: "r-nombre" }, destacado ? el("span", { class: "estrella", text: "★ " }) : null, ind.nombre, marcaMC(ind)),
       el("span", { class: "r-fecha" }, etiqueta ? el("span", { class: "etiqueta-dinamica", text: `${etiqueta} · ` }) : null,
-        ind.estado.ultima_fecha ? periodo(ind.estado.ultima_fecha, ind.frecuencia) : "sin datos",
+        // Con un gobierno que ya terminó, el dato con el que terminó (no el de hoy)
+        fin ? `al final: ${periodo(fin[0], ind.frecuencia)}` : ind.estado.ultima_fecha ? periodo(ind.estado.ultima_fecha, ind.frecuencia) : "sin datos",
         ind.estado.atrasado ? el("span", { class: "aviso-mini", text: "atrasado" }) : null),
       extras(ind, p)),
     el("div", { class: "r-numero" },
-      el("span", { class: "r-valor", text: numero(ind.estado.ultimo_valor, ind.decimales ?? 1) }),
+      el("span", { class: "r-valor", text: numero(fin ? fin[1] : ind.estado.ultimo_valor, ind.decimales ?? 1) }),
       el("span", { class: "r-unidad", text: ind.unidad }),
       el("span", { class: `r-cambio t-${lec.tono}`, text: `${lec.simbolo} ${lec.sello}` })),
     info(lec.frase, lec.sello[0].toUpperCase() + lec.sello.slice(1))));
@@ -95,7 +96,7 @@ export function mosaico(ind, { rangoMeses = 12, etiqueta = null } = {}) {
   const lec = entendimiento(ind);
   const lienzo = el("canvas", { "aria-hidden": "true" });
   const base = comparacionBase(ind);
-  const c = cambio(ind, base.valor, ind.estado.ultimo_valor);
+  const c = cambio(ind, base.valor, valorFinal(ind));
   const nodo = el("a", { class: `mosaico tono-${lec.tono}`, href: `#/indicador/${ind.id}`, "aria-label": `${ind.nombre}: ${lec.frase}` },
     el("span", { class: "m-nombre", text: ind.nombre.replace(/ \(.*?\)/g, "") }),
     el("span", { class: "m-valor" }, numero(ind.estado.ultimo_valor, ind.decimales ?? 1), el("span", { class: "m-unidad", text: ind.unidad.length <= 6 ? ` ${ind.unidad}` : "" })),

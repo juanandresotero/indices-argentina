@@ -13,7 +13,7 @@ import { ritmar, mover } from "../ritmo.js";
 import { piedraImg, lajaSVG, rocaComoFoto, ASOMA } from "../piedra.js";
 import { senalesRojas } from "./alertas.js";
 import { lineaTiempo, mini } from "../graficos.js";
-import { calcularPulso, calcularNotas, notaDelPeriodo, textoPulso } from "../pulso.js";
+import { calcularPulso, calcularNotas, notaDelPeriodo, notaDelSol, textoPulso } from "../pulso.js";
 import { periodoActual, baseEnPeriodo } from "../periodo.js";
 import { todasLasSeries } from "../datos.js";
 import { contadores } from "../contadores.js";
@@ -300,8 +300,7 @@ export async function pantallaInicio(contenedor, r) {
   // el clima y la lista (si no, el cartel decía 16/16 y el valle 14/18 a la vez)
   const per = periodoActual(), deFabrica = per.id === "def";
   // Un gobierno elegido en la rueda: su propia nota (la misma cuenta que "Por gobierno")
-  const actual = deFabrica ? calcularNotas(calculo, visibles, prefs().pesos).at(-1)
-    : per.gobierno ? calcularNotas(calculo, visibles, prefs().pesos, [per.gobierno])[0] : notaDelPeriodo(calculo, visibles, prefs().pesos, per.meses);
+  const actual = notaDelSol(calculo, visibles, prefs().pesos, per);
   const dias = prefs().diasContador || 30;
   const lecturas = visibles.map((i) => entendimiento(i)).filter((l) => !l.sinDatos), tonos = lecturas.map((l) => l.tono);
   const n = actual.nota;

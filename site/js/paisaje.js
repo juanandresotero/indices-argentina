@@ -56,6 +56,28 @@ const tonoSobreClaro = (tono) => tono === "neutro" ? "#3a3340" : mezclar(colorTo
 /** Con un plazo elegido en la rueda, el número grande es cuánto se movió; sin plazo, el valor de hoy. */
 const grande = (d, x) => (d.plazo ? `${x.delta} ${x.simbolo}` : valorDe(x));
 const sombra = (x, y, rx, ry = rx * 0.22) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="#000" opacity=".16"/>`;
+/** Contorno suave de una nube hecha de bolas [x, y, r]: el borde más lejano en cada dirección desde el centro,
+    con la base aplanada (las nubes de tormenta y de buen tiempo tienen la panza chata) y suavizado. */
+function contornoNube(bolas, cx, cy, base) {
+  const N = 96, pts = [];
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2, ux = Math.cos(a), uy = Math.sin(a);
+    let lejos = 0;
+    for (const [x, y, r] of bolas) { // intersección del rayo con cada círculo: la más lejana
+      const ox = x - cx, oy = y - cy, b = ox * ux + oy * uy, c = ox * ox + oy * oy - r * r, d = b * b - c;
+      if (d >= 0) lejos = Math.max(lejos, b + Math.sqrt(d));
+    }
+    pts.push([cx + ux * lejos, Math.min(cy + uy * lejos, base)]);
+  }
+  // Catmull-Rom cerrado → curvas Bézier
+  let dd = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
+  for (let i = 0; i < N; i++) {
+    const p0 = pts[(i - 1 + N) % N], p1 = pts[i], p2 = pts[(i + 1) % N], p3 = pts[(i + 2) % N];
+    dd += ` C${f1(p1[0] + (p2[0] - p0[0]) / 6)} ${f1(p1[1] + (p2[1] - p0[1]) / 6)} ${f1(p2[0] - (p3[0] - p1[0]) / 6)} ${f1(p2[1] - (p3[1] - p1[1]) / 6)} ${f1(p2[0])} ${f1(p2[1])}`;
+  }
+  return dd + "Z";
+}
+
 /** Mezcla dos colores hex (t = 0 → a, 1 → b). */
 export function mezclar(a, b, t) {
   const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
@@ -114,6 +136,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     <linearGradient id="p-futuro" gradientUnits="userSpaceOnUse" x1="${L.colina[0]}" y1="0" x2="${W + 330}" y2="0"><stop offset="0" stop-color="${C.lila}" stop-opacity=".55"/><stop offset="1" stop-color="${C.lila}" stop-opacity="0"/></linearGradient>
     <radialGradient id="p-halo"><stop offset="0" stop-color="${C.arenaSuave}" stop-opacity=".9"/><stop offset="1" stop-color="${C.arenaSuave}" stop-opacity="0"/></radialGradient>
     <radialGradient id="p-sol" cx=".38" cy=".35"><stop offset="0" stop-color="#fff6d8"/><stop offset=".6" stop-color="${mezclar(C.arenaSuave, C.arena, 0.35)}"/><stop offset="1" stop-color="${mezclar(C.arenaSuave, C.arena, 0.7)}"/></radialGradient>
+    <radialGradient id="p-lomo-nube" cx=".42" cy=".42" r=".6"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
     <radialGradient id="p-panza-nube" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#0d1420" stop-opacity=".45"/><stop offset=".55" stop-color="#0d1420" stop-opacity=".22"/><stop offset="1" stop-color="#0d1420" stop-opacity="0"/></radialGradient>
     <linearGradient id="p-nube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${oscuro ? mezclar(C.sup2, "#ffffff", 0.12) : "#ffffff"}"/><stop offset="1" stop-color="${mezclar(C.sup2, C.tinta2, 0.25)}"/></linearGradient>
     <linearGradient id="p-vidrio" x1="0" x2="1"><stop offset="0" stop-color="${C.sup}" stop-opacity=".95"/><stop offset=".5" stop-color="${C.sup}" stop-opacity=".7"/><stop offset="1" stop-color="${C.sup2}" stop-opacity=".95"/></linearGradient>
@@ -136,7 +159,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       const p = (rr, da) => `${f1(sx + rr * Math.cos(a + da))} ${f1(sy + rr * Math.sin(a + da))}`;
       return `<path d="M${p(r + 5, -ancho)} L${p(r + 5 + largo, 0)} L${p(r + 5, ancho)} Z"/>`;
     }).join("");
-    atras += enlace("#/s/analisis", "Nota en datos y análisis", `<circle cx="${sx}" cy="${sy}" r="78" fill="url(#p-halo)"/>
+    atras += enlace("#/nota", "Nota en datos", `<circle cx="${sx}" cy="${sy}" r="78" fill="url(#p-halo)"/>
       <g fill="${mezclar(C.arenaSuave, C.arena, 0.55)}" class="p-rayos" style="transform-origin:${sx}px ${sy}px">${rayos}</g>
       <circle cx="${sx}" cy="${sy}" r="${r}" fill="url(#p-sol)"/><circle cx="${sx}" cy="${sy}" r="${r}" fill="none" stroke="${C.arena}" stroke-opacity=".35"/>
       ${(() => { // la flecha va adentro del sol, debajo del número: "↗ subió" / "↘ bajó"
@@ -155,14 +178,17 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     const bolas = [[-44, 14, 22], [-20, -6, 30], [12, -16, 32], [40, -2, 26], [56, 16, 18], [-4, 18, 28], [28, 20, 24]];
     // Si el riesgo país empeoró, la nube se oscurece y tira rayos; si mejoró, queda más clara
     const oscura = rp.tono === "malo" ? 0.55 : rp.tono === "bueno" ? 0.04 : 0.25;
-    const nube = bolas.map(([dx, dy, rr]) => `<circle cx="${f1(cx + dx * s)}" cy="${f1(cy + dy * s)}" r="${f1(rr * s)}"/>`).join("");
+    // Un solo contorno que envuelve todas las bolas (antes eran círculos sueltos, cada uno con su degradé y su brillo,
+    // y se notaban): se recorre la nube en 96 direcciones desde el centro, se toma el borde más lejano y se suaviza
+    const nube = `<path d="${contornoNube(bolas.map(([dx, dy, rr]) => [cx + dx * s, cy + dy * s, rr * s]), cx + 6 * s, cy + 6 * s, cy + 40 * s)}"/>`;
     const rayos = rp.tono === "malo" ? [[-46, 0], [50, 0.9]].map(([dx, demora]) => { const bx = cx + dx * s, by = cy + 22 * s;
       return `<path d="M${f1(bx)} ${f1(by)} l-9 22 h9 l-11 28 l26 -36 h-11 l9 -16 z" fill="#ffe27a" stroke="#fff3b0" stroke-width="1" class="p-rayo-nube" style="animation-delay:${demora}s"/>`; }).join("") : "";
     atras += enlace(`#/indicador/${rp.id}`, "Riesgo país", `${rayos}<g transform="translate(0 6)" fill="#000" opacity=".12">${nube}</g>
       <g fill="url(#p-nube)">${nube}</g><g fill="${C.tinta2}" opacity="${f1(oscura)}">${nube}</g>
       <clipPath id="p-nube-forma">${nube}</clipPath><g clip-path="url(#p-nube-forma)">
         <ellipse cx="${f1(cx + 6 * s)}" cy="${f1(cy + 40 * s)}" rx="${f1(80 * s)}" ry="${f1(30 * s)}" fill="url(#p-panza-nube)" opacity="${f1(0.25 + oscura)}"/>
-        ${bolas.map(([dx, dy, rr]) => `<circle cx="${f1(cx + dx * s - rr * s * 0.28)}" cy="${f1(cy + dy * s - rr * s * 0.3)}" r="${f1(rr * s * 0.62)}" fill="${brillo}" opacity="${oscuro ? 0.06 : 0.22}"/>`).join("")}</g>
+        <ellipse cx="${f1(cx - 4 * s)}" cy="${f1(cy - 16 * s)}" rx="${f1(56 * s)}" ry="${f1(26 * s)}" fill="url(#p-lomo-nube)" opacity="${oscuro ? 0.25 : 0.85}"/>
+      </g>
       ${(() => { // el dato va pintado EN la nube: el nombre curvado por el borde de arriba (como "NOTA DE GESTIÓN" en el sol)
         // y UN número en la panza, como los demás carteles: sin plazo, los puntos de hoy; con plazo de la rueda,
         // cuánto se movió en ese plazo (y abajo, chico, los puntos de hoy)
@@ -304,8 +330,8 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       <rect x="${x + 33}" y="${f1(gy - 20)}" width="13" height="20" fill="${mezclar(pared, "#5a3d22", 0.6)}"/>
       <g class="p-pizarra"><path d="M${f1(px + 2)} ${f1(gy)} L${f1(px + 9)} ${f1(py)} M${f1(px + 30)} ${f1(gy)} L${f1(px + 23)} ${f1(py)}" stroke="#7a5a3a" stroke-width="2"/>
       <rect x="${f1(px - 2)}" y="${f1(py - 6)}" width="${d.inflAcum ? 46 : 40}" height="${d.inflAcum ? 47 : 36}" rx="2" fill="#26302b" stroke="#7a5a3a" stroke-width="2"/>
-      ${d.inflAcum ? `<text x="${f1(px + 21)}" y="${f1(py + 37)}" text-anchor="middle" class="p-tiza-chica">mes: ${esc(inf.valor)}%</text>` : ""}
-      <text x="${f1(px + (d.inflAcum ? 21 : 18))}" y="${f1(py + 1.5)}" text-anchor="middle" class="p-tiza-chica">${d.inflAcum && d.inflDesde ? esc(`desde ${d.inflDesde}`) : "inflación"}</text>
+      ${d.inflAcum ? `<text x="${f1(px + 21)}" y="${f1(py + 37)}" text-anchor="middle" class="p-tiza-chica">mes: ${esc(inf.valor)}%<tspan dx="2" fill="${inf.tono === "bueno" ? "#9be3b4" : inf.tono === "malo" ? "#ffb4a2" : "#e8e4d8"}">${inf.simbolo}</tspan></text>` : ""}
+      <text x="${f1(px + (d.inflAcum ? 21 : 18))}" y="${f1(py + 1.5)}" text-anchor="middle" class="p-tiza-chica">${d.inflAcum ? (d.inflDesde ? esc(`desde ${d.inflDesde}`) : "acumulada") : "inflación"}</text>
       <text x="${f1(px + (d.inflAcum ? 21 : 18))}" y="${f1(py + 13)}" text-anchor="middle" class="p-tiza">${d.inflAcum ? esc(d.inflAcum) : `${esc(inf.valor)}%${inf.simbolo}`}</text>${barras}</g></g>`;
     tapar(gy, tienda);
     medio += enlace(`#/indicador/${inf.id}`, "Inflación del mes", tienda);

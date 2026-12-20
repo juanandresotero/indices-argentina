@@ -105,6 +105,14 @@ export function calcularNotas(calculo, indicadores, pesos = {}, gobiernos = GOBI
 
 /** La misma nota, pero para los últimos N meses (lo que marca la rueda), no para un gobierno: cada indicador se mide
     desde su último dato real hacia atrás (así no entra como "quedó igual" un mes que todavía no salió). */
+/** La nota que muestra el sol del inicio, según el plazo de la rueda (UNA sola cuenta para el sol, la imagen para
+    compartir y "Nota en datos": si no, mostraban números distintos). per = periodoActual(). */
+export function notaDelSol(calculo, indicadores, pesos, per) {
+  if (per.id === "def") return { ...calcularNotas(calculo, indicadores, pesos).at(-1), rotulo: "Nota de gestión del gobierno actual" };
+  if (per.gobierno) return { ...calcularNotas(calculo, indicadores, pesos, [per.gobierno])[0], rotulo: `Nota de ${per.corto}` };
+  return { ...notaDelPeriodo(calculo, indicadores, pesos, per.meses), rotulo: `Nota del período elegido en la rueda (${per.corto})` };
+}
+
 export function notaDelPeriodo(calculo, indicadores, pesos, meses) {
   return calcularNotas(calculo, indicadores, pesos, [{ id: "periodo", nombre: "período", meses, hasta: null }])[0];
 }

@@ -7,6 +7,7 @@
    - 1 mes, y de 1 a 12 años.
    Mueve juntos las flechas, los colores, el valle y el clima. */
 import { prefs, restarMeses, valorEn, periodo, GOBIERNOS, corteGobierno } from "./util.js";
+import { PAIS } from "./pais.js";
 import { historia, serie } from "./datos.js";
 
 function mesesEntre(a, b) { const [a1, m1] = a.split("-").map(Number), [a2, m2] = b.split("-").map(Number); return (a2 - a1) * 12 + (m2 - m1); }
@@ -15,10 +16,10 @@ export const PERIODOS = [
   // "rueda": el nombre corto en inglés para que entre en la rueda (pedido del usuario); el resto de la app sigue en castellano
   { id: "def", corto: "Por defecto", rueda: "Default", cuando: "frente al dato anterior (los diarios, frente a hace un año)" },
   { id: "ult", corto: "Últimos datos", rueda: "Latest", cuando: "frente al dato anterior", meses: 1 },
-  // Un renglón por gobierno, del más reciente al más viejo (salen de los gobiernos del país elegido)
-  ...[...GOBIERNOS].reverse().map((g) => {
+  // Un renglón por presidente (los últimos 4), del más reciente al más viejo (salen del país elegido)
+  ...[...GOBIERNOS, ...(PAIS.anteriores || [])].sort((a, b) => b.desde.localeCompare(a.desde)).slice(0, 4).map((g) => {
     const desde = g.desde.slice(0, 4), hasta = g.hasta ? g.hasta.slice(0, 4) : "hoy";
-    return { id: `gob-${g.id}`, gobierno: g, rueda: g.nombre, corto: `${g.nombre} (${desde}–${hasta})`, cuando: `con ${g.nombre} (${desde}–${hasta})`,
+    return { id: `gob-${g.id}`, gobierno: g, rueda: g.corto || g.nombre, corto: `${g.nombre} (${desde}–${hasta})`, cuando: `con ${g.nombre} (${desde}–${hasta})`,
       etiqueta: `${g.nombre.toUpperCase()} · ${desde}–${hasta.toUpperCase()}`, meses: Math.max(1, mesesEntre(g.desde, new Date().toISOString().slice(0, 10)) + 1) };
   }),
   { id: "1m", corto: "1 mes", rueda: "1 month", cuando: "frente al dato anterior", meses: 1 },
@@ -97,6 +98,13 @@ export function baseEnPeriodo(ind) {
 
 /** Hasta dónde se mira: el último dato, salvo con un gobierno que ya terminó (el mes antes de que asumiera el siguiente).
     Mientras no llegó la historia, el último dato (al llegar se redibuja). */
+/** Con un gobierno que ya terminó: el último dato de su mandato ([fecha, valor]); si no, null. */
+export function datoFinalDelGobierno(ind) {
+  const g = periodoActual().gobierno;
+  if (!g?.hasta || !historias[ind.id]) return null;
+  return valorEn(historias[ind.id], corteGobierno(g.hasta, ind.frecuencia));
+}
+
 export function valorFinal(ind) {
   const g = periodoActual().gobierno;
   if (!g?.hasta || !historias[ind.id]) return ind.estado.ultimo_valor;

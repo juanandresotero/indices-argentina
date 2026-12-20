@@ -973,3 +973,6 @@ body.con-historia { overflow: hidden; }
 .fuente-ind { margin: 6px 0; font-size: .8rem; color: var(--tinta-2); }
 .fuente-ficha ul { margin: 4px 0; padding-left: 18px; font-size: .86rem; }
 .fuente-contraste, .fuente-nota { margin: 6px 0 0; font-size: .8rem; color: var(--tinta-2); }
+.nota-del-sol { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 6px 0 16px; padding: 14px; border-radius: 16px; background: var(--superficie-2); text-align: center; }
+.nota-del-sol strong { font: 900 2.6rem var(--display); }
+.nota-gobierno.es-la-del-sol { outline: 2px solid var(--acento, #7c66dc); outline-offset: 2px; border-radius: 12px; }

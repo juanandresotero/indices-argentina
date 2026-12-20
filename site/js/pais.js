@@ -26,7 +26,9 @@ const TODOS = {
       { id: "macri", nombre: "Macri", desde: "2015-12-10", hasta: "2019-12-10" },
       { id: "fernandez", nombre: "Fernández", desde: "2019-12-10", hasta: "2023-12-10" },
       { id: "milei", nombre: "Milei", desde: "2023-12-10", hasta: null },
-    ] },
+    ],
+    // Para la rueda (los últimos 4 presidentes): los de antes de 2015 no entran en las notas (datos del INDEC intervenido)
+    anteriores: [{ id: "cfk", nombre: "Cristina Kirchner", corto: "Cristina", desde: "2011-12-10", hasta: "2015-12-10" }] },
   URY: { codigo: "URY", nombre: "Uruguay", carpeta: "data/uy/", prefs: "UY", gentilicio: "uruguayo", enPrueba: true,
     encuesta: "encuesta de expectativas del Banco Central del Uruguay", region: ["ARG", "BRA", "CHL"],
     fuentes: "INE, Banco Central del Uruguay, BPS, Ministerio del Interior, FMI y Banco Mundial",
@@ -36,7 +38,8 @@ const TODOS = {
       { id: "vazquez", nombre: "Vázquez", desde: "2015-03-01", hasta: "2020-03-01" },
       { id: "lacalle", nombre: "Lacalle Pou", desde: "2020-03-01", hasta: "2025-03-01" },
       { id: "orsi", nombre: "Orsi", desde: "2025-03-01", hasta: null },
-    ] },
+    ],
+    anteriores: [{ id: "mujica", nombre: "Mujica", desde: "2010-03-01", hasta: "2015-03-01" }] },
 };
 
 export const COMPLETOS = Object.fromEntries(Object.entries(TODOS).filter(([c]) => c !== "URY" || URUGUAY_LISTO));
