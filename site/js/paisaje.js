@@ -36,7 +36,7 @@ export function disposicion(anchoDisp, altoDisp) {
   const H = 540, W = Math.round(H * Math.min(aspecto, 3)), x = (f) => Math.round(W * f);
   return { modo: "ancho", W, H, cieloAlto: 250, pajaros: [x(0.42), 160], sol: [x(0.08), 50, 6], cartel: x(0.3), nube: [x(0.62), 70, 1],
     montes: [292, 318], colina: [x(0.84), 284, 338], plano: 420, almacen: [x(0.03), 474, 1.3], arboles: [x(0.58), 4],
-    casas: [[x(0.42), 432, 1], [x(0.5), 404, 0.72], [x(0.58), 450, 1.1], [x(0.68), 410, 0.78], [x(0.77), 462, 1.3]], rotCasas: [x(0.61), 466],
+    casas: [[x(0.42), 432, 1], [x(0.5), 404, 0.72], [x(0.58), 450, 1.1], [x(0.68), 410, 0.78], [x(0.77), 462, 1.3]], rotCasas: [x(0.635), 448],
     balanza: [x(0.86), 372], camino: [522, 36 / W], gente: [x(0.05), 30], rotPobreza: [x(0.05) + 410, 498], notaCorta: false, pancarta: [6, 9] };
 }
 
@@ -172,22 +172,12 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
 
   // ---------- Montañas al fondo (decorado, sin datos) ----------
   // Cordillera continua de borde a borde (en pantallas anchas también)
-  const cordillera = (y0, picos, alto, semilla, suave) => {
-    let azar = semilla; const r = () => ((azar = (azar * 9301 + 49297) % 233280) / 233280);
-    let x = -900, d = `M-900 ${y0 + 80} L-900 ${y0}`, nieves = "";
-    while (x < W + 900) {
-      const ancho = 50 + r() * 70, a = alto * (0.35 + 0.65 * r()), px = x + ancho * (0.35 + 0.3 * r()), py = y0 - a;
-      if (suave) d += ` Q${f1(px)} ${f1(py - a * 0.5)} ${f1(x + ancho)} ${f1(y0 - a * 0.25 * r())}`;
-      else {
-        d += ` L${f1(px - ancho * 0.12)} ${f1(py + a * 0.18)} L${f1(px)} ${f1(py)} L${f1(px + ancho * 0.2)} ${f1(py + a * 0.3)} L${f1(x + ancho)} ${f1(y0 - a * 0.15 * r())}`;
-        if (picos && a > alto * 0.7) nieves += `M${f1(px)} ${f1(py)} l-${f1(a * 0.14)} ${f1(a * 0.2)} l${f1(a * 0.06)} -${f1(a * 0.03)} l${f1(a * 0.05)} ${f1(a * 0.05)} l${f1(a * 0.05)} -${f1(a * 0.06)} l${f1(a * 0.07)} ${f1(a * 0.04)} z `;
-      }
-      x += ancho;
-    }
-    return { d: `${d} L${W + 900} ${y0 + 80} Z`, nieves };
-  };
-  const lejos = cordillera(L.montes[0], true, 100, 11), cerca = cordillera(L.montes[1], false, 46, 5, true);
-  atras += `<path d="${lejos.d}" fill="url(#p-montana)" stroke-linejoin="round"/><path d="${lejos.nieves}" fill="#fff" opacity="${oscuro ? 0.35 : 0.8}"/>
+  const lejos = cordillera({ x0: -900, x1: W + 900, y0: L.montes[0], alto: 100, semilla: 11 });
+  const cerca = cordillera({ x0: -900, x1: W + 900, y0: L.montes[1], alto: 46, semilla: 5, picos: false, suave: true });
+  atras += `<path d="${lejos.d}" fill="url(#p-montana)" stroke-linejoin="round"/><path d="${lejos.sombras}" fill="#1b2140" opacity="${oscuro ? 0.24 : 0.13}"/>
+    <path d="${lejos.nieves}" fill="#fff" opacity="${oscuro ? 0.35 : 0.8}"/>
+    <defs><linearGradient id="p-bruma" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${oscuro ? "#0c1224" : "#ffffff"}" stop-opacity="0"/><stop offset="1" stop-color="${oscuro ? "#0c1224" : "#ffffff"}" stop-opacity="${oscuro ? 0.4 : 0.3}"/></linearGradient></defs>
+    <rect x="-900" y="${L.montes[0] - 50}" width="${W + 1800}" height="76" fill="url(#p-bruma)"/>
     <path d="${cerca.d}" fill="url(#p-montana2)" stroke-linejoin="round"/>`;
 
   // ---------- Colina = pulso del país; futuro = amanecer ----------
@@ -200,6 +190,39 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     const [a, b] = [xy[i - 1], xy[i]]; return a[1] + ((x - a[0]) / (b[0] - a[0])) * (b[1] - a[1]);
   };
   medio += `<path d="M-900 ${H + 400} L-900 ${f1(t.xy[0][1])} L${t.xy.map((p) => p.map(f1).join(" ")).join(" L")} L${W + 900} ${f1(hy)} L${W + 900} ${H + 400} Z" fill="url(#p-suelo)"/>`;
+  // ---------- Vida del suelo (decorado, va detrás de todo): loma suave, pasto, flores de día o luciérnagas de noche, arbustos y piedras ----------
+  {
+    const az = ((sem) => () => (sem = (sem * 9301 + 49297) % 233280) / 233280)(31);
+    const pastoOsc = mezclar(sueloC[1], "#000000", 0.22), pastoClaro = mezclar(sueloC[0], "#ffffff", 0.14);
+    const yb = L.colina[2] + 46, yCamino = (x) => L.camino[0] - x * L.camino[1];
+    let vida = `<path d="M-900 ${yb} Q${f1(W * 0.3)} ${yb - 28} ${f1(W * 0.62)} ${yb - 4} T${W + 900} ${yb - 12} L${W + 900} ${yb + 90} L-900 ${yb + 64} Z" fill="${pastoClaro}" opacity=".3"/>
+      <path d="M-900 ${yb + 70} Q${f1(W * 0.45)} ${yb + 40} ${f1(W * 0.8)} ${yb + 66} T${W + 900} ${yb + 60} L${W + 900} ${yb + 130} L-900 ${yb + 130} Z" fill="${pastoOsc}" opacity=".16"/>`;
+    for (let i = 0; i < 5; i++) { // arbustos
+      const x = -mx + (W + 2 * mx) * az(), tope = yCamino(x) - 34, y = yb + (tope - yb) * az(), k = 0.7 + 0.6 * az();
+      vida += `<ellipse cx="${f1(x)}" cy="${f1(y + 1)}" rx="${f1(13 * k)}" ry="${f1(3 * k)}" fill="#000" opacity=".14"/>
+        <circle cx="${f1(x - 6 * k)}" cy="${f1(y - 5 * k)}" r="${f1(6 * k)}" fill="${pastoOsc}"/><circle cx="${f1(x + 5 * k)}" cy="${f1(y - 6 * k)}" r="${f1(7 * k)}" fill="${mezclar(pastoOsc, sueloC[0], 0.25)}"/>
+        <circle cx="${f1(x)}" cy="${f1(y - 9 * k)}" r="${f1(6 * k)}" fill="${mezclar(pastoOsc, sueloC[0], 0.4)}"/><circle cx="${f1(x - 2 * k)}" cy="${f1(y - 11 * k)}" r="${f1(2.2 * k)}" fill="#ffffff" opacity=".12"/>`;
+    }
+    for (let i = 0; i < 44; i++) { // matas de pasto, más grandes cuanto más cerca
+      const x = -mx + (W + 2 * mx) * az(), tope = yCamino(x) - 26, y = yb - 14 + (tope - yb + 14) * az(), h = 4 + 5 * Math.max(0, (y - yb) / Math.max(1, tope - yb));
+      vida += `<path d="M${f1(x - h * 0.6)} ${f1(y)} l${f1(h * 0.3)} ${f1(-h)} l${f1(h * 0.2)} ${f1(h * 0.75)} l${f1(h * 0.25)} ${f1(-h * 1.1)} l${f1(h * 0.2)} ${f1(h * 1.05)} l${f1(h * 0.3)} ${f1(-h * 0.8)} l${f1(h * 0.1)} ${f1(h * 0.8)} z" fill="${az() < 0.6 ? pastoOsc : pastoClaro}"/>`;
+    }
+    for (let i = 0; i < 16; i++) { // pasto del lado de acá del camino
+      const x = -mx + (W + 2 * mx) * az(), y = yCamino(x) + 30 + (H + myAbajo - yCamino(x) - 40) * az(), h = 8 + 4 * az();
+      vida += `<path d="M${f1(x - h * 0.6)} ${f1(y)} l${f1(h * 0.3)} ${f1(-h)} l${f1(h * 0.2)} ${f1(h * 0.75)} l${f1(h * 0.25)} ${f1(-h * 1.1)} l${f1(h * 0.2)} ${f1(h * 1.05)} l${f1(h * 0.3)} ${f1(-h * 0.8)} l${f1(h * 0.1)} ${f1(h * 0.8)} z" fill="${az() < 0.6 ? pastoOsc : pastoClaro}"/>`;
+    }
+    for (let i = 0; i < 20; i++) {
+      const x = -mx + (W + 2 * mx) * az(), tope = yCamino(x) - 24, y = yb + (tope - yb) * az();
+      vida += oscuro ? `<circle cx="${f1(x)}" cy="${f1(y - 12)}" r="1.6" fill="#fff3a0" class="v-luciernaga" style="animation-delay:-${f1(az() * 3)}s"/>`
+        : `<path d="M${f1(x)} ${f1(y)} v-5" stroke="${pastoOsc}" stroke-width=".8"/><circle cx="${f1(x)}" cy="${f1(y - 5)}" r="2" fill="${["#ffffff", "#f6c945", "#f29bb8", "#ffffff"][i % 4]}"/><circle cx="${f1(x)}" cy="${f1(y - 5)}" r=".8" fill="#d9952f"/>`;
+    }
+    for (let i = 0; i < 7; i++) { // piedras
+      const x = -mx + (W + 2 * mx) * az(), tope = yCamino(x) - 24, y = yb + (tope - yb) * az(), k = 0.7 + az();
+      vida += `<path d="M${f1(x - 5 * k)} ${f1(y)} l${f1(1.5 * k)} ${f1(-3.5 * k)} l${f1(3.5 * k)} ${f1(-1.5 * k)} l${f1(3 * k)} ${f1(2 * k)} l${f1(2 * k)} ${f1(3 * k)} z" fill="${oscuro ? "#6e6a63" : "#a8a398"}" stroke="${oscuro ? "#2a2723" : "#5f5a52"}" stroke-width=".7" stroke-linejoin="round"/>
+        <path d="M${f1(x - 3.5 * k)} ${f1(y - 3.5 * k)} l${f1(3.5 * k)} ${f1(-1.5 * k)} l${f1(1 * k)} ${f1(3 * k)} z" fill="#ffffff" opacity=".25"/>`;
+    }
+    medio += vida;
+  }
   medio += enlace("#/s/futuro", "Futuro", `<path d="M${hx} ${hy} L${W + 330} ${hy - 170} L${W + 330} ${hy + 60} Z" fill="url(#p-futuro)"/>
     <path d="M${hx} ${hy} L${W + 330} ${hy - 60}" stroke="${C.lila}" stroke-width="2" stroke-dasharray="3 5" fill="none"/>
     <path d="M${hx} ${hy} L${W + 330} ${hy - 130}" stroke="${C.lila}" stroke-width="1" stroke-dasharray="2 6" fill="none" opacity=".6"/>
@@ -278,8 +301,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       dibujo += `<path d="M${f1(x1)} ${f1(y1)} Q${f1(mx2)} ${f1(my2 + 6)} ${f1(x2)} ${f1(y2)}" stroke="${C.tinta2}" stroke-width=".7" fill="none"/>`
         + [0.3, 0.5, 0.7].map((t, j) => { const px = x1 + (x2 - x1) * t, py = (1 - t) * (1 - t) * y1 + 2 * t * (1 - t) * (my2 + 6) + t * t * y2;
           return `<g class="p-ropa" style="transform-origin:${f1(px)}px ${f1(py)}px;animation-delay:-${j * 0.6}s"><rect x="${f1(px - 3)}" y="${f1(py)}" width="6" height="${j === 1 ? 9 : 7}" rx="1" fill="${["#f29bb8", "#7fc0e8", "#f6c945"][j]}"/></g>`; }).join(""); }
-    const [rx, ry] = L.rotCasas;
-    const cw = d.plazo ? 112 : 84, poste = rx - 6;
+    const cw = d.plazo ? 106 : 84, ry = L.rotCasas[1], rx = Math.min(L.rotCasas[0], W - cw - 44), poste = rx - 6;
     const cartel = `<rect x="${f1(poste - 1.5)}" y="${f1(ry - 22)}" width="3" height="62" fill="#7a5a3a"/><rect x="${f1(poste)}" y="${f1(ry - 22)}" width="${cw + 8}" height="3" fill="#7a5a3a"/>
       <path d="M${f1(rx + 8)} ${f1(ry - 19)} v5 M${f1(rx + cw - 8)} ${f1(ry - 19)} v5" stroke="#5b5048" stroke-width="1"/>
       <rect x="${f1(rx)}" y="${f1(ry - 14)}" width="${cw}" height="${d.plazo ? 43 : 34}" rx="3" fill="#ffffff" stroke="${C.tinta2}" stroke-width=".8"/>
@@ -323,6 +345,16 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
   const camino = (x) => L.camino[0] - x * L.camino[1];
   frente += `<path d="M-900 ${f1(camino(-900) + 18)} L${W + 900} ${f1(camino(W + 900) + 18)} L${W + 900} ${f1(camino(W + 900) - 16)} L-900 ${f1(camino(-900) - 16)} Z" fill="url(#p-camino)"/>
     <path d="M-900 ${f1(camino(-900))} L${W + 900} ${f1(camino(W + 900))}" stroke="${C.fondo}" stroke-width="2" stroke-dasharray="12 10" opacity=".6"/>`;
+  { // pastito y piedritas en los bordes del camino
+    const az = ((sem) => () => (sem = (sem * 9301 + 49297) % 233280) / 233280)(17), verde = mezclar(sueloC[1], "#000000", 0.25);
+    let borde = "";
+    for (let x = -mx; x < W + mx; x += 12 + az() * 22) {
+      const y = camino(x) + (az() < 0.55 ? -15 : 19), h = 4 + az() * 4;
+      borde += az() < 0.82 ? `<path d="M${f1(x - 3)} ${f1(y)} l1.5 ${f1(-h)} l1 ${f1(h * 0.7)} l1.5 ${f1(-h * 1.1)} l1 ${f1(h)} l1.5 ${f1(-h * 0.8)} l.5 ${f1(h * 0.8)} z" fill="${verde}"/>`
+        : `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="2.6" ry="1.6" fill="${oscuro ? "#6e6a63" : "#b3ad9f"}" stroke="#5f5a52" stroke-width=".5"/>`;
+    }
+    frente += borde;
+  }
   const pob = k.pobreza;
   if (pob) {
     const g = GOBIERNOS.at(-1), antesP = valorEn(pob.todos, g.desde) || pob.todos[0];
@@ -483,4 +515,22 @@ export function solChico(tonos) {
   const rayos = tonos.map((t, i) => { const a = (i * 60 - 90) * Math.PI / 180;
     return `<line x1="${f1(28 + 15 * Math.cos(a))}" y1="${f1(28 + 15 * Math.sin(a))}" x2="${f1(28 + 23 * Math.cos(a))}" y2="${f1(28 + 23 * Math.sin(a))}" stroke="${colorTono(t)}" stroke-width="4.5" stroke-linecap="round"/>`; }).join("");
   return `${rayos}<circle cx="28" cy="28" r="10" fill="${css("--arena")}" opacity=".85"/>`;
+}
+
+/** Cordillera de borde a borde (inicio y valle): cada pico tiene su cara en sombra, y nieve si es alto. */
+export function cordillera({ x0, x1, y0, alto, semilla, picos = true, suave = false }) {
+  let azar = semilla; const r = () => ((azar = (azar * 9301 + 49297) % 233280) / 233280);
+  let x = x0, d = `M${f1(x0)} ${y0 + 80} L${f1(x0)} ${y0}`, nieves = "", sombras = "";
+  while (x < x1) {
+    const ancho = 50 + r() * 70, a = alto * (0.35 + 0.65 * r()), px = x + ancho * (0.35 + 0.3 * r()), py = y0 - a;
+    if (suave) d += ` Q${f1(px)} ${f1(py - a * 0.5)} ${f1(x + ancho)} ${f1(y0 - a * 0.25 * r())}`;
+    else {
+      const fin = y0 - a * 0.15 * r();
+      d += ` L${f1(px - ancho * 0.12)} ${f1(py + a * 0.18)} L${f1(px)} ${f1(py)} L${f1(px + ancho * 0.2)} ${f1(py + a * 0.3)} L${f1(x + ancho)} ${f1(fin)}`;
+      sombras += `M${f1(px)} ${f1(py)} L${f1(px + ancho * 0.2)} ${f1(py + a * 0.3)} L${f1(x + ancho)} ${f1(fin)} L${f1(x + ancho)} ${y0 + 80} L${f1(px + ancho * 0.1)} ${y0 + 80} L${f1(px - ancho * 0.02)} ${f1(py + a * 0.45)} Z `;
+      if (picos && a > alto * 0.7) nieves += `M${f1(px)} ${f1(py)} l-${f1(a * 0.14)} ${f1(a * 0.2)} l${f1(a * 0.06)} -${f1(a * 0.03)} l${f1(a * 0.05)} ${f1(a * 0.05)} l${f1(a * 0.05)} -${f1(a * 0.06)} l${f1(a * 0.07)} ${f1(a * 0.04)} z `;
+    }
+    x += ancho;
+  }
+  return { d: `${d} L${f1(x1)} ${y0 + 80} Z`, nieves, sombras };
 }

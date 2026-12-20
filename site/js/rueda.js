@@ -2,6 +2,7 @@
    las flechas del teclado o tocando el renglón de arriba o de abajo) y elige con cuánto tiempo se mira todo. */
 import { el, prefs, guardarPrefs } from "./util.js";
 import { PERIODOS, periodoActual } from "./periodo.js";
+import { piedraRuedaSVG } from "./piedra.js";
 
 const GRADOS = 30, RADIO = 30, PASO_PX = 16;
 
@@ -66,5 +67,8 @@ export function ruedaPeriodo() {
     if (["ArrowDown", "ArrowLeft"].includes(e.key)) { e.preventDefault(); elegir(actual - 1); }
   });
   pintar();
-  return rueda;
+  const roca = el("div", { class: "rueda-roca" });
+  roca.innerHTML = piedraRuedaSVG();
+  roca.append(rueda);
+  return roca;
 }
