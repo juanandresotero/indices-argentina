@@ -958,3 +958,4 @@ body.con-historia { overflow: hidden; }
 .avion-cielo .av-helice { animation: v-helice .14s linear infinite; transform-box: fill-box; transform-origin: center; }
 .v-rotulo { font: 800 12px var(--display); paint-order: stroke; stroke: rgba(255, 255, 255, .85); stroke-width: 3px; }
 .sem-vuelo { display: block; margin: 4px 0 14px; padding: 10px 14px; border-radius: 12px; background: rgba(0, 0, 0, .05); color: inherit; text-decoration: none; font-size: .9rem; }
+.sem-aclaracion { margin: 0 0 14px; padding: 10px 14px; border-left: 3px solid var(--neutro); background: rgba(0, 0, 0, .035); font-size: .88rem; line-height: 1.45; }

@@ -592,15 +592,15 @@
       "id": "pobreza",
       "nombre": "Pobreza",
       "area": "social",
-      "frecuencia": "anual",
+      "frecuencia": "semestral",
       "unidad": "% de personas",
       "decimales": 1,
       "mejor": "baja",
       "fuente": "INE (carga manual del informe anual)",
       "fuente_id": "ine_uy",
       "descripcion": "Qué parte de la gente vive con ingresos por debajo de la línea de pobreza.",
-      "que_mide": "Personas en hogares con ingresos menores a la línea de pobreza (metodología 2017 del INE), total país, por año.",
-      "que_no_mide": "El INE la publica en informes (dos por año), no en una planilla: se carga a mano. Con la metodología nueva (2017) la serie arranca en 2024 en esta app; los años anteriores con la vieja no son comparables. Primer semestre 2026: 14,8% (no comparable con un año entero).",
+      "que_mide": "Personas en hogares con ingresos menores a la línea de pobreza (metodología 2017 del INE), total país, por semestre.",
+      "que_no_mide": "El INE la publica en informes (dos por año), no en una planilla: se carga a mano. Con la metodología nueva (2017) hay datos desde 2024; los años anteriores con la metodología vieja no son comparables. Falta el 2do semestre de 2025 (el año 2025 entero dio 16,6%). Por defecto se compara con el mismo semestre del año anterior.",
       "enlaces": [
         {
           "texto": "INE - Pobreza",
@@ -616,11 +616,12 @@
         1,
         60
       ],
-      "rezago_dias": 120,
+      "rezago_dias": 100,
       "lectura": {
         "sube": "Más gente es pobre.",
         "baja": "Menos gente es pobre."
-      }
+      },
+      "estacional": true
     },
     {
       "id": "gini",
@@ -936,6 +937,16 @@
       ],
       "texto": "La inflación baja, pero el salario real también.",
       "explicacion": "Puede pasar en meses sin ajuste de salarios: los aumentos de los consejos de salarios llegan en enero y julio."
+    },
+    {
+      "a": "resultado_primario",
+      "b": "resultado_financiero",
+      "si": [
+        "sube",
+        "baja"
+      ],
+      "texto": "Mejora el resultado sin contar intereses, pero empeora el total.",
+      "explicacion": "No es un error: el resultado total es el primario menos los intereses de la deuda. Si los intereses crecen más de lo que mejora el primario, el total empeora igual. Mirá 'Intereses de la deuda'."
     }
   ]
 }

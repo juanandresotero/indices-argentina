@@ -59,6 +59,17 @@ const noticia = (n, clase = "") => el("a", { class: `sem-noticia ${n.tono} ${cla
   el("span", { class: "sem-cuerpo" }, el("b", { text: n.titular }), el("span", { class: "sem-bajada", text: n.bajada }),
     el("span", { class: "sem-cuando", text: n.cuando + (n.nuevo ? " · nuevo para vos" : "") })));
 
+/** Si salieron el resultado primario y el total y van para lados distintos, se aclara que no se contradicen:
+    total = primario − intereses (los intereses explican la diferencia). */
+function aclaracionFiscal(noticias, r) {
+  const n = (id) => noticias.find((x) => x.ind.id === id), prim = n("resultado_primario"), tot = n("resultado_financiero");
+  if (!prim || !tot || prim.tono === tot.tono || prim.tono === "quieto" || tot.tono === "quieto") return null;
+  const int = r.indicadores.find((i) => i.id === "intereses_deuda")?.estado;
+  const subieron = int?.ultimo_valor != null && int.anterior_valor != null && int.ultimo_valor > int.anterior_valor;
+  return el("p", { class: "sem-aclaracion" }, el("b", { text: "¿Se contradicen los dos resultados fiscales? " }),
+    `No. El total es el primario menos los intereses de la deuda${subieron ? ", y los intereses subieron más de lo que mejoró el primario" : ""}: por eso uno ${prim.tono === "bueno" ? "mejora" : "empeora"} y el otro ${tot.tono === "bueno" ? "mejora" : "empeora"}.`);
+}
+
 export async function pantallaSemana(contenedor, r) {
   const visibles = r.indicadores.filter((i) => !i.solo_comparacion);
   const series = await todasLasSeries(visibles.filter((i) => i.frecuencia === "diaria"));
@@ -81,6 +92,7 @@ export async function pantallaSemana(contenedor, r) {
       el("h2", { text: "La semana" }),
       el("span", { class: "sem-fecha", text: `del ${dia(sumarDias(hoy, -7))} al ${dia(hoy)} de ${hoy.slice(0, 4)}` })),
     el("p", { class: "sem-resumen", text: resumen }),
+    aclaracionFiscal(noticias, r),
     el("a", { class: "sem-vuelo", href: "#/vuelo" }, "✈ ", el("b", { text: "El vuelo de la semana" }), " · la salud del país en 30 segundos"),
     tapa && noticia(tapa, "tapa"),
     nuevos.length || iguales.length ? seccion("Salió esta semana", ...nuevos.map((n) => noticia(n)),

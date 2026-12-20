@@ -334,14 +334,24 @@ ${[tA, tB].map((tx) => `<rect x="${f1(tx - 3)}" y="${py - 34}" width="6" height=
   // Carrera por el camino (actividad): una persona por dato. Las que mejoraron corren adelante, cerca de la llegada;
   // las que quedaron igual caminan; las que empeoraron se quedaron sentadas atrás.
   const pa = piezas("actividad");
-  const piernas = (cx, cy, color, k) => `<path d="M${f1(cx - 1.5 * k)} ${f1(cy - 5 * k)} L${f1(cx - 2.6 * k)} ${f1(cy)} M${f1(cx + 1.5 * k)} ${f1(cy - 5 * k)} L${f1(cx + 2.6 * k)} ${f1(cy)}" stroke="${color}" stroke-width="${f1(1.9 * k)}" stroke-linecap="round"/>`;
   const corredor = (t, cx, cy, k, i) => t === "bueno"
     ? `<g class="v-corre" style="animation-delay:-${i * 0.25}s" fill="${verde}" stroke="${verde}"><circle cx="${f1(cx + 2 * k)}" cy="${f1(cy - 15 * k)}" r="${f1(3 * k)}" stroke="none"/>
       <path d="M${f1(cx)} ${f1(cy - 11 * k)} l${f1(2 * k)} ${f1(6 * k)}" stroke-width="${f1(3.4 * k)}" stroke-linecap="round"/>
       <path d="M${f1(cx + 2 * k)} ${f1(cy - 5 * k)} l${f1(-5 * k)} ${f1(5 * k)} M${f1(cx + 2 * k)} ${f1(cy - 5 * k)} l${f1(5 * k)} ${f1(4 * k)}" stroke-width="${f1(1.8 * k)}" stroke-linecap="round" fill="none"/>
       <path d="M${f1(cx)} ${f1(cy - 9 * k)} l${f1(-4 * k)} ${f1(2 * k)} M${f1(cx + 1 * k)} ${f1(cy - 9 * k)} l${f1(4 * k)} ${f1(-2 * k)}" stroke-width="${f1(1.5 * k)}" stroke-linecap="round" fill="none"/></g>`
-    : t === "malo" ? `<g>${persona(cx, cy + 4 * k, coral, k)}<path d="M${f1(cx - 3 * k)} ${f1(cy)} h${f1(8 * k)}" stroke="${coral}" stroke-width="${f1(2 * k)}" stroke-linecap="round"/></g>`
-      : `<g class="v-camina" style="animation-delay:-${i * 0.3}s">${persona(cx, cy - 4.5 * k, gris, k)}${piernas(cx, cy + 0.5 * k, gris, k)}</g>`;
+    // Empeoró: sentado en el piso, abrazado a las rodillas y con la cabeza gacha (mismo trazo que el que corre)
+    : t === "malo" ? `<g fill="${coral}" stroke="${coral}" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="${f1(cx + 2 * k)}" cy="${f1(cy + 0.5 * k)}" rx="${f1(6 * k)}" ry="${f1(1.4 * k)}" fill="#000" stroke="none" opacity=".16"/>
+      <circle cx="${f1(cx + 1.2 * k)}" cy="${f1(cy - 10.6 * k)}" r="${f1(2.9 * k)}" stroke="none"/>
+      <path d="M${f1(cx - 1.4 * k)} ${f1(cy - 1.2 * k)} L${f1(cx - 0.6 * k)} ${f1(cy - 7.6 * k)}" stroke-width="${f1(3.4 * k)}" fill="none"/>
+      <path d="M${f1(cx - 1.4 * k)} ${f1(cy - 1.2 * k)} L${f1(cx + 3.4 * k)} ${f1(cy - 5 * k)} L${f1(cx + 5.6 * k)} ${f1(cy)}" stroke-width="${f1(1.9 * k)}" fill="none"/>
+      <path d="M${f1(cx - 0.6 * k)} ${f1(cy - 6.4 * k)} L${f1(cx + 3.6 * k)} ${f1(cy - 4.4 * k)}" stroke-width="${f1(1.5 * k)}" fill="none"/></g>`
+    // Quedó igual: camina erguido, sin apuro
+    : `<g class="v-camina" style="animation-delay:-${i * 0.3}s" fill="${gris}" stroke="${gris}" stroke-linecap="round">
+      <circle cx="${f1(cx)}" cy="${f1(cy - 15.5 * k)}" r="${f1(3 * k)}" stroke="none"/>
+      <path d="M${f1(cx)} ${f1(cy - 11.8 * k)} L${f1(cx)} ${f1(cy - 5.4 * k)}" stroke-width="${f1(3.4 * k)}" fill="none"/>
+      <path d="M${f1(cx)} ${f1(cy - 5.4 * k)} L${f1(cx - 2.4 * k)} ${f1(cy)} M${f1(cx)} ${f1(cy - 5.4 * k)} L${f1(cx + 2.2 * k)} ${f1(cy)}" stroke-width="${f1(1.8 * k)}" fill="none"/>
+      <path d="M${f1(cx)} ${f1(cy - 10.4 * k)} L${f1(cx - 2.2 * k)} ${f1(cy - 6.4 * k)} M${f1(cx)} ${f1(cy - 10.4 * k)} L${f1(cx + 2 * k)} ${f1(cy - 6.6 * k)}" stroke-width="${f1(1.4 * k)}" fill="none"/></g>`;
   { const [mxx, myy] = enCamino(L.meta), k = profundidad(myy), bw2 = 100, bh = 24, x0 = mxx - bw2 / 2, techo = myy - 44 * k - bh;
     const cuadros = Array.from({ length: 20 }, (_, i) => `<rect x="${f1(x0 + i * 5)}" y="${f1(techo)}" width="5" height="4" fill="${i % 2 ? "#ffffff" : "#2b2a33"}"/><rect x="${f1(x0 + i * 5)}" y="${f1(techo + 4)}" width="5" height="4" fill="${i % 2 ? "#2b2a33" : "#ffffff"}"/>`).join("");
     const [dgx, dgy] = enCamino(0.1), kd = profundidad(dgy) * e;
@@ -397,8 +407,11 @@ ${[tA, tB].map((tx) => `<rect x="${f1(tx - 3)}" y="${py - 34}" width="6" height=
   // apagado, torcido y con el vidrio roto si empeoró; a media luz si quedó igual. El primero lleva el cartel.
   { const ps = piezas("seguridad");
     if (ps.length) {
-      const pos = [0.46, 0.6, 0.74, 0.88].slice(0, Math.min(4, ps.length)).map((t, i) => { const [x, y] = enCamino(t), k = profundidad(y) * e;
-        return { x: x - anchoCamino(y) / 2 - 12 * k, y, k, t: ps[i] }; });
+      // Después de la llegada de la carrera (actividad), entre la meta y el puente, del lado del río: fuera de la zona
+      // de los corredores y del cartel de la llegada
+      const tramo = [0.76, 0.85, 0.93, 0.99].slice(0, Math.min(4, ps.length));
+      const pos = tramo.map((t, i) => { const [x, y] = enCamino(t), k = profundidad(y) * e;
+        return { x: x + anchoCamino(y) / 2 + 9 * k, y, k, t: ps[i] }; });
       const farol = ({ x, y, k, t }) => {
         const roto = t === "malo", luz = t === "bueno" ? 1 : t === "malo" ? 0 : 0.45, alto = 40 * k, gira = roto ? 7 : 0;
         const vidrio = luz ? mezclar("#fff2b0", "#ffcf5a", 1 - luz) : "#3c4350";
@@ -414,9 +427,9 @@ ${[tA, tB].map((tx) => `<rect x="${f1(tx - 3)}" y="${py - 34}" width="6" height=
             <path d="M${f1(x + 6.5 * k)} ${f1(y - alto + 2 * k)} h${f1(7 * k)} l${f1(-1 * k)} ${f1(-2 * k)} h${f1(-5 * k)} z" fill="#2f3540"/>
           </g>${roto ? `<path d="M${f1(x + 9 * k)} ${f1(y - 0.5)} l${f1(1.5 * k)} ${f1(-1.2 * k)} l${f1(1 * k)} ${f1(1 * k)} M${f1(x + 13 * k)} ${f1(y)} l${f1(1.2 * k)} ${f1(-1 * k)}" stroke="#aab2bf" stroke-width="${f1(0.6 * k)}"/>` : ""}`;
       };
-      // El cartel cuelga arriba del primer farol, siempre adentro de la pantalla
-      const p0 = pos[0], cw = 74, ch = 26, cx0 = Math.max(4, Math.min(W - cw - 4, p0.x + 6 * p0.k - cw / 2)), cy0 = p0.y - 44 * p0.k - ch - 8;
-      const cartel = `<path d="M${f1(p0.x + 6 * p0.k)} ${f1(cy0 + ch)} v${f1(8 + 2 * p0.k)}" stroke="#2f3540" stroke-width="1.2"/>
+      // El cartel cuelga del primer farol, a su derecha (hacia el río), siempre adentro de la pantalla
+      const p0 = pos[0], cw = 74, ch = 26, cx0 = Math.max(4, Math.min(W - cw - 4, p0.x + 16 * p0.k)), cy0 = p0.y - 30 * p0.k - ch / 2;
+      const cartel = `<path d="M${f1(p0.x + 1.3 * p0.k)} ${f1(cy0 + ch / 2)} H${f1(cx0)}" stroke="#2f3540" stroke-width="1.2"/>
         <rect x="${f1(cx0)}" y="${f1(cy0)}" width="${cw}" height="${ch}" rx="4" fill="#2f3540" stroke="#1d222a"/>
         <text x="${f1(cx0 + cw / 2)}" y="${f1(cy0 + 11)}" text-anchor="middle" class="v-dialogo" fill="#ffe9a3">SEGURIDAD</text>
         <text x="${f1(cx0 + cw / 2)}" y="${f1(cy0 + 22)}" text-anchor="middle" class="v-t">${flechas("seguridad", false)}</text>`;

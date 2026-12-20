@@ -2355,6 +2355,16 @@
       ],
       "texto": "Se achica el superávit, pero crecen los intereses de la deuda.",
       "explicacion": "El superávit primario es lo que sobra antes de pagar intereses. Si se achica mientras los intereses crecen, queda menos margen para pagar la deuda sin pedir más."
+    },
+    {
+      "a": "resultado_primario",
+      "b": "resultado_financiero",
+      "si": [
+        "sube",
+        "baja"
+      ],
+      "texto": "Mejora el resultado sin contar intereses, pero empeora el total.",
+      "explicacion": "No es un error: el resultado total es el primario menos los intereses de la deuda. Si los intereses crecen más de lo que mejora el primario, el total empeora igual. Mirá 'Intereses de la deuda'."
     }
   ]
 }
