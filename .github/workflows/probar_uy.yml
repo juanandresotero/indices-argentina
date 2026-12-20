@@ -1,0 +1,14 @@
+# Prueba a mano (pestaña Actions → "Probar fuentes de Uruguay"): si los sitios uruguayos responden desde GitHub
+name: Probar fuentes de Uruguay
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/uy/probar_fuentes.py
