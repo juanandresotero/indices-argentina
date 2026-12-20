@@ -19,6 +19,15 @@ export function prepararInstalacion() {
     });
     // La app instalada queda abierta en segundo plano: al volver a ella (y cada media hora) se fija si hay versión nueva
     const buscarNueva = () => registro.then((r) => r?.update()).catch(() => {});
+    // Cuando empieza a bajar una versión nueva se avisa (tarda unos segundos: son todos los archivos de la app);
+    // si la descarga se corta a mitad (pasa con poca señal), se vuelve a intentar sola
+    let reintentos = 0;
+    registro.then((r) => r?.addEventListener("updatefound", () => {
+      const nueva = r.installing;
+      if (!nueva || !habiaVersion) return;
+      aviso("Llegó una versión nueva: actualizando…");
+      nueva.addEventListener("statechange", () => { if (nueva.state === "redundant" && reintentos++ < 3) setTimeout(buscarNueva, 12000); });
+    }));
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") buscarNueva(); });
     setInterval(buscarNueva, 30 * 60 * 1000);
   }
@@ -64,4 +73,15 @@ export function guiaPrimeraVez(forzar = false) {
   const cerrar = () => { localStorage.setItem(CLAVE_GUIA, "1"); capa.remove(); document.querySelectorAll(".resaltado").forEach((n) => n.classList.remove("resaltado")); };
   document.body.append(capa);
   dibujar();
+}
+
+/** Baja la app de cero: borra lo guardado de la versión que haya y vuelve a entrar. Para cuando una versión nueva no llega sola.
+    (No toca las preferencias ni los destacados.) */
+export async function actualizarAhora() {
+  aviso("Bajando la última versión…");
+  try {
+    for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    for (const k of await caches.keys()) if (k !== "avisos") await caches.delete(k);
+  } catch { /* sin permiso para tocar lo guardado: igual se recarga */ }
+  location.replace(`${location.pathname}?v=${Date.now()}`);
 }

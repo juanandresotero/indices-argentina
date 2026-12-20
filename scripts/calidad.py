@@ -44,3 +44,17 @@ def proximo_dato(ultima_fecha, frecuencia, rezago_dias=None):
         return None
     estimada = date.fromisoformat(ultima_fecha) + timedelta(days=DIAS_PERIODO[frecuencia] * 2 + rezago)
     return estimada.isoformat()
+
+
+def fecha_publicacion(ultima_fecha, estado_anterior, hoy):
+    """El día en que apareció el último dato (el primero en que este proceso lo vio).
+
+    `ultima_fecha` dice a qué período corresponde el dato (noviembre), no cuándo salió (12 de diciembre).
+    Si el dato es el mismo de ayer se conserva la fecha guardada; si cambió, salió hoy.
+    Sin historia no se inventa: queda vacío.
+    """
+    if not ultima_fecha or not estado_anterior:
+        return None
+    if estado_anterior.get("ultima_fecha") == ultima_fecha:
+        return estado_anterior.get("publicado")
+    return hoy.isoformat()

@@ -6,7 +6,7 @@ import { el, poner, prefs, guardarPrefs, RANGOS, aviso, periodo, VERSION } from 
 import { filaMenu } from "./menus.js";
 import { tarjeta } from "../tarjetas.js";
 import { buscarTodo } from "../buscador.js";
-import { guiaPrimeraVez } from "../guia.js";
+import { guiaPrimeraVez, actualizarAhora } from "../guia.js";
 import { icono } from "../iconos.js";
 
 /* ---------- Tema (claro / oscuro / automático) ---------- */
@@ -120,6 +120,8 @@ export function pantallaAjustes(contenedor, r, paisesDatos) {
         el("span", { class: "fm-icono" }, icono("ia")), el("span", { class: "fm-texto" }, el("span", { class: "fm-titulo", text: "Ver cómo se usa" }))),
       el("button", { type: "button", class: "fila-menu peligro", onclick: () => { if (confirmar()) { localStorage.removeItem("indices-prefs-v1"); localStorage.removeItem("indices-visto"); aviso("Preferencias borradas"); redibujar(); } } },
         el("span", { class: "fm-icono" }, icono("cruces")), el("span", { class: "fm-texto" }, el("span", { class: "fm-titulo", text: "Restablecer preferencias" }), el("span", { class: "fm-sub", text: "destacados, orden, pesos, inicio" }))),
+      el("button", { type: "button", class: "fila-menu", onclick: actualizarAhora },
+        el("span", { class: "fm-icono" }, icono("futuro")), el("span", { class: "fm-texto" }, el("span", { class: "fm-titulo", text: "Actualizar la app ahora" }), el("span", { class: "fm-sub", text: `tenés la ${VERSION}; baja la última de cero (no borra tus preferencias)` }))),
       el("div", { class: "fila-ajuste columna" },
         el("span", { class: "fm-titulo", text: `Diagnóstico · versión ${VERSION}` }),
         el("span", { class: "fm-sub", text: `Solapa del inicio: ${(() => { try { return sessionStorage.getItem("fluidez"); } catch { return null; } })() || "todavía sin medir (abrila y cerrala en el inicio, y volvé acá)"}.` })),
@@ -156,19 +158,6 @@ export function novedades(r) {
 export function marcarVisto(r) {
   localStorage.setItem("indices-visto", JSON.stringify(Object.fromEntries(r.indicadores.map((i) => [i.id, i.estado.ultima_fecha || ""]))));
 }
-export function pantallaNovedades(contenedor, r) {
-  const nuevos = novedades(r);
-  if (!localStorage.getItem("indices-visto")) {
-    poner(contenedor, el("p", { class: "vacio", text: "Desde ahora, acá vas a ver qué datos nuevos salieron desde tu última visita." }));
-  } else if (!nuevos.length) {
-    poner(contenedor, el("p", { class: "vacio", text: "No salieron datos nuevos desde tu última visita." }));
-  } else {
-    poner(contenedor, el("p", { class: "sub", text: `${nuevos.length} datos nuevos desde tu última visita` }),
-      el("section", { class: "grupo" }, el("div", { class: "lista-menu renglones" }, nuevos.map((ind) => tarjeta(ind, { etiqueta: `nuevo: ${periodo(ind.estado.ultima_fecha, ind.frecuencia)}` })))));
-  }
-  marcarVisto(r);
-}
-
 /* ---------- Buscar ---------- */
 export function pantallaBuscar(contenedor, r) {
   const entrada = el("input", { type: "search", class: "buscador", placeholder: "Inflación, cemento, Neuquén, turismo…", "aria-label": "Buscar" });

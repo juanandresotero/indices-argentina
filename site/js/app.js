@@ -10,7 +10,8 @@ import { icono } from "./iconos.js";
 import { panoramaPais } from "./pantallas/resumen.js";
 import { pantallaInicio, pantallaPulso, pantallaBalance } from "./pantallas/inicio.js";
 import { pantallaMenu, pantallaArea, nombreArea } from "./pantallas/menus.js";
-import { pantallaAjustes, pantallaPais, pantallaNovedades, pantallaBuscar, aplicarTema, novedades, marcarVisto } from "./pantallas/ajustes.js";
+import { pantallaAjustes, pantallaPais, pantallaBuscar, aplicarTema, novedades, marcarVisto } from "./pantallas/ajustes.js";
+import { pantallaSemana } from "./pantallas/semana.js";
 import { pantallaIndicador } from "./pantallas/indicador.js";
 import { pantallaAlertas, senalesRojas } from "./pantallas/alertas.js";
 import { crearNavegacion } from "./navegacion.js";
@@ -62,7 +63,7 @@ function ubicacion(ruta, sub) {
     futuro: [SUB.futuro[sub] || "Futuro", "Futuro", "#/s/futuro"],
     serie: ["Serie oficial", "Buscar", "#/buscar"],
     buscar: ["Buscar", "Inicio", "#/"],
-    novedades: ["Novedades", "Inicio", "#/"],
+    novedades: ["La semana", "Inicio", "#/"],
     ajustes: ["Ajustes", "Inicio", "#/"],
     hoy: ["Argentina hoy", "Inicio", "#/"],
     inversion: ["Instrumento", "Inversiones", "#/futuro/inversiones"],
@@ -140,7 +141,7 @@ async function render() {
   else if (ruta === "pulso") await pantallaPulso(contenedor, datos);
   else if (ruta === "balance") await pantallaBalance(contenedor, datos);
   else if (ruta === "buscar") pantallaBuscar(contenedor, datos);
-  else if (ruta === "novedades") pantallaNovedades(contenedor, datos);
+  else if (ruta === "novedades") await pantallaSemana(contenedor, datos);
   else if (ruta === "hoy") await pantallaHoy(contenedor, datos);
   else if (ruta === "inversion") await pantallaInstrumento(contenedor, datos, sub);
   else if (ruta === "ajustes") pantallaAjustes(contenedor, datos, paisesDatos);
@@ -173,7 +174,7 @@ async function iniciar() {
   aplicarTema();
   $("#volver").append(icono("volver"));
   $("#ir-buscar").append(icono("buscar"));
-  $("#ir-novedades").prepend(icono("novedades"));
+  $("#ir-novedades").prepend(icono("diario"));
   $("#ir-ajustes").append(icono("ajustes"));
   // "Atrás" vuelve a la pantalla de la que viniste (si no hay, a la sección de arriba)
   $("#volver").addEventListener("click", (e) => {

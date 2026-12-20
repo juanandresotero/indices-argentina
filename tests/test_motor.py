@@ -162,6 +162,23 @@ class Contradicciones(unittest.TestCase):
 import radar  # noqa: E402
 
 
+class Publicacion(unittest.TestCase):
+    """Cuándo salió el último dato (el día en que la app lo vio por primera vez): para las noticias de la semana."""
+
+    def test_dato_nuevo_se_fecha_hoy(self):
+        antes = {"ultima_fecha": "2026-10-01", "publicado": "2026-11-14"}
+        self.assertEqual(calidad.fecha_publicacion("2026-11-01", antes, date(2026, 12, 12)), "2026-12-12")
+
+    def test_mismo_dato_conserva_su_fecha(self):
+        antes = {"ultima_fecha": "2026-11-01", "publicado": "2026-12-12"}
+        self.assertEqual(calidad.fecha_publicacion("2026-11-01", antes, date(2026, 12, 19)), "2026-12-12")
+
+    def test_sin_historia_no_inventa(self):
+        self.assertIsNone(calidad.fecha_publicacion("2026-11-01", None, date(2026, 12, 19)))
+        self.assertIsNone(calidad.fecha_publicacion("2026-11-01", {"ultima_fecha": "2026-11-01"}, date(2026, 12, 19)))
+        self.assertIsNone(calidad.fecha_publicacion(None, {"ultima_fecha": "2026-11-01", "publicado": "2026-12-12"}, date(2026, 12, 19)))
+
+
 class Radar(unittest.TestCase):
     SERIE = {"nombre": "Serie"}
     HOY = date(2026, 12, 19)

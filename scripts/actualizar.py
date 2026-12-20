@@ -168,6 +168,11 @@ def main(con_red=True):
         print(f"{ind['id']:28} {len(puntos):5} puntos  último={estados[ind['id']]['ultima_fecha']}  {marca}"
               + (f"  ({error})" if error else ""))
 
+    # Cuándo salió cada dato (para las noticias de la semana): se compara con lo publicado ayer
+    de_ayer = {i["id"]: i["estado"] for i in leer_json(SALIDA / "resumen.json", {}).get("indicadores", [])}
+    for clave, estado in estados.items():
+        estado["publicado"] = calidad.fecha_publicacion(estado["ultima_fecha"], de_ayer.get(clave), hoy)
+
     visibles = [i for i in catalogo["indicadores"] if not i.get("oculto")]
     for ind in visibles:
         escribir_json(SALIDA / "series" / f"{ind['id']}.json",

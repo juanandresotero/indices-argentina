@@ -82,7 +82,7 @@ export function hojaDatos(r, visibles, series, conValle = false, noche = false) 
     if (!hoja.classList.contains("abierta")) moverDibujo(caja, false);
   };
   const roca = hoja.querySelector(".roca-solapa");
-  if (conValle) (window.requestIdleCallback || ((f) => setTimeout(f, 700)))(() => { dibujarValle(); cerradaEn(); rocaComoFoto(roca, noche); }, { timeout: 1500 });
+  if (conValle) cuandoLibre(() => { dibujarValle(); cerradaEn(); rocaComoFoto(roca, noche); animacionesDe(escenaInicio()); }, 1500);
   const alCambiarTamano = () => {
     if (!hoja.isConnected) return window.removeEventListener("resize", alCambiarTamano);
     alto = 0; valleListo = false;
@@ -95,12 +95,19 @@ export function hojaDatos(r, visibles, series, conValle = false, noche = false) 
   // los dos dibujos enteros en cada toque (medido: hasta 0,4 s de congelamiento en un procesador de celular).
   let finMovimiento = null;
   const aquietar = () => { clearTimeout(finMovimiento); moverDibujo(escenaInicio(), false); moverDibujo(caja, false); };
+  // Se reanuda un rato después de que la hoja llegó (no en el mismo instante: eso se notaba como un tirón al final),
+  // y después, con el teléfono libre, se vuelve a anotar qué animaciones hay (pueden haber cambiado)
   const reanudar = () => {
     clearTimeout(finMovimiento);
-    finMovimiento = setTimeout(() => moverDibujo(hoja.classList.contains("abierta") ? caja : escenaInicio(), true), 460);
+    finMovimiento = setTimeout(() => {
+      const visible = hoja.classList.contains("abierta") ? caja : escenaInicio();
+      moverDibujo(visible, true);
+      cuandoLibre(() => { if (!quietos.has(visible?.querySelector?.("svg"))) animacionesDe(visible, true); }, 2500);
+    }, 640);
   };
   let ultimoPolvo = 0;
-  const levantarPolvo = (fuerza) => { if (!conValle || Date.now() - ultimoPolvo < 700) return; ultimoPolvo = Date.now(); requestAnimationFrame(() => polvo(fuerza)); };
+  // El polvo se arma un instante después: primero arranca la hoja, que es lo que tiene que responder al dedo
+  const levantarPolvo = (fuerza) => { if (!conValle || Date.now() - ultimoPolvo < 700) return; ultimoPolvo = Date.now(); setTimeout(() => polvo(fuerza), 70); };
   const alternar = (abrir = !hoja.classList.contains("abierta")) => {
     const estabaAbierta = hoja.classList.contains("abierta"), deUna = hoja.classList.contains("sin-transicion");
     aquietar();
@@ -112,7 +119,7 @@ export function hojaDatos(r, visibles, series, conValle = false, noche = false) 
     // La roca levanta polvo al arrancarla del suelo, y un poco al volver a apoyarse
     if (!deUna && abrir && !estabaAbierta) levantarPolvo(1);
     if (!deUna && !abrir && estabaAbierta) setTimeout(() => { ultimoPolvo = 0; levantarPolvo(0.6); }, 330);
-    if (conValle) try { sessionStorage.setItem("hoja-abierta", abrir ? "1" : ""); } catch { /* sin almacenamiento */ }
+    if (conValle) cuandoLibre(() => { try { sessionStorage.setItem("hoja-abierta", abrir ? "1" : ""); } catch { /* sin almacenamiento */ } }, 1200);
   };
   // Abrirla de una, sin deslizar (cuando se vuelve "para atrás" y había quedado abierta)
   hoja.abrirYa = () => {
@@ -162,11 +169,30 @@ export function hojaDatos(r, visibles, series, conValle = false, noche = false) 
   return hoja;
 }
 
-/** Deja quietas (o vuelve a mover) las animaciones de un dibujo, sin tocar sus estilos. */
+const cuandoLibre = (f, tope = 1500) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: tope }) : setTimeout(f, Math.min(tope, 700)));
+
+// Las animaciones de cada dibujo, anotadas una sola vez. Buscarlas es lo caro (obliga al teléfono a recalcular estilos:
+// medido, 16 a 31 ms en un procesador de celular, contra 1 a 5 ms de pausarlas), así que no se buscan en cada toque.
+// Se anotan contra el dibujo en sí: si se redibuja (otro tamaño, otro plazo), la lista vieja se descarta sola.
+// Solo se anotan las que se repiten para siempre y están andando (las de una sola vez, al reanudarlas, volverían a
+// empezar), y no las de adentro del perrito y el gato (aparecen y desaparecen con cada pose; son chiquitas y pueden seguir).
+const anotadas = new WeakMap(), quietos = new WeakSet();
+function animacionesDe(raiz, deNuevo = false) {
+  const dibujo = raiz?.querySelector?.("svg");
+  if (!dibujo) return [];
+  if (deNuevo || !anotadas.has(dibujo)) anotadas.set(dibujo, raiz.getAnimations({ subtree: true }).filter((a) =>
+    a.playState === "running" && a.effect?.getComputedTiming().iterations === Infinity && !a.effect.target?.closest?.(".perro-pose, .gato-pose")));
+  return anotadas.get(dibujo);
+}
+
+/** Deja quietas (o vuelve a mover) las animaciones de un dibujo, sin tocar sus estilos. La app lleva la cuenta de qué
+    dibujo está quieto: preguntárselo a cada animación obligaba al teléfono a recalcular estilos en pleno toque. */
 function moverDibujo(raiz, mover) {
-  for (const a of raiz?.getAnimations?.({ subtree: true }) || []) {
-    if (mover) { if (a.playState === "paused") a.play(); } else if (a.playState === "running") a.pause();
-  }
+  const dibujo = raiz?.querySelector?.("svg");
+  if (!dibujo || quietos.has(dibujo) === !mover) return; // ya está como se pide
+  const lista = animacionesDe(raiz);
+  if (mover) quietos.delete(dibujo); else quietos.add(dibujo);
+  for (const a of lista) { if (mover) a.play(); else a.pause(); }
 }
 
 // Después de tocar o soltar la hoja, por un instante no se aceptan clics: si no, el mismo toque
@@ -174,21 +200,21 @@ function moverDibujo(raiz, mover) {
 let sinClicsHasta = 0;
 document.addEventListener("click", (e) => { if (Date.now() < sinClicsHasta) { e.preventDefault(); e.stopPropagation(); } }, true);
 
-/** Polvo y piedritas que saltan cuando la roca se arranca del suelo (o vuelve a apoyarse). */
+/** Polvo y piedritas que saltan cuando la roca se arranca del suelo (o vuelve a apoyarse). Pocas partículas, cada una
+    animada con sus valores ya resueltos: así las mueve la placa gráfica sola, sin pedirle nada al resto de la página. */
 function polvo(fuerza = 1) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const azar = (a, b) => a + Math.random() * (b - a);
   const nube = el("div", { class: "polvo", "aria-hidden": "true" });
-  for (let i = 0; i < Math.round(10 * fuerza); i++) {
-    const p = el("i"), t = azar(24, 58) * (0.7 + 0.3 * fuerza);
-    p.style.cssText = `right:${azar(-10, 170).toFixed(0)}px;width:${t.toFixed(0)}px;height:${t.toFixed(0)}px;--dx:${azar(-70, 30).toFixed(0)}px;--dy:${azar(-64, -16).toFixed(0)}px;animation-delay:${azar(0, 0.16).toFixed(2)}s`;
-    nube.append(p);
-  }
-  for (let i = 0; i < Math.round(7 * fuerza); i++) {
-    const p = el("b"), t = azar(4, 8);
-    p.style.cssText = `right:${azar(10, 160).toFixed(0)}px;width:${t.toFixed(1)}px;height:${(t * 0.8).toFixed(1)}px;--dx:${azar(-90, 40).toFixed(0)}px;--dy:${azar(-70, -26).toFixed(0)}px;animation-delay:${azar(0, 0.1).toFixed(2)}s`;
-    nube.append(p);
-  }
+  const particula = (etiqueta, estilo, dx, dy, crece, demora) => {
+    const p = el(etiqueta); p.style.cssText = estilo; nube.append(p);
+    p.animate([{ opacity: 0, transform: "translate3d(0, 0, 0) scale(.35)" }, { opacity: 0.9, offset: 0.18 }, { opacity: 0, transform: `translate3d(${dx}px, ${dy}px, 0) scale(${crece})` }],
+      { duration: 900, delay: demora * 1000, easing: "ease-out", fill: "both" });
+  };
+  for (let i = 0; i < Math.round(6 * fuerza); i++) { const t = azar(30, 64) * (0.7 + 0.3 * fuerza);
+    particula("i", `right:${azar(-10, 170).toFixed(0)}px;width:${t.toFixed(0)}px;height:${t.toFixed(0)}px`, azar(-70, 30).toFixed(0), azar(-64, -16).toFixed(0), 2, azar(0, 0.16)); }
+  for (let i = 0; i < Math.round(4 * fuerza); i++) { const t = azar(4, 8);
+    particula("b", `right:${azar(10, 160).toFixed(0)}px;width:${t.toFixed(1)}px;height:${(t * 0.8).toFixed(1)}px`, azar(-90, 40).toFixed(0), azar(-70, -26).toFixed(0), 1, azar(0, 0.1)); }
   document.body.append(nube);
   setTimeout(() => nube.remove(), 1300);
 }
@@ -200,7 +226,8 @@ function medirFluidez(abrir) {
     t.push(x);
     if (x < fin) return requestAnimationFrame(paso);
     const d = t.slice(1).map((v, i) => v - t[i]), lentos = d.filter((v) => v > 24).length;
-    try { sessionStorage.setItem("fluidez", `al ${abrir ? "abrir" : "cerrar"}, ${lentos} cuadros lentos de ${d.length} (el peor: ${Math.round(Math.max(...d))} ms)`); } catch { /* sin almacenamiento */ }
+    const texto = `al ${abrir ? "abrir" : "cerrar"}, ${lentos} cuadros lentos de ${d.length} (el peor: ${Math.round(Math.max(...d))} ms)`;
+    cuandoLibre(() => { try { sessionStorage.setItem("fluidez", texto); } catch { /* sin almacenamiento */ } }, 1500);
   };
   requestAnimationFrame(paso);
 }

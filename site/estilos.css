@@ -383,9 +383,9 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
 /* Polvo y piedritas cuando la roca se arranca del suelo (solo se mueven y se desvanecen: liviano para el teléfono) */
 .polvo { position: fixed; z-index: 42; right: 0; bottom: 0; width: 240px; height: 140px; pointer-events: none; }
 .polvo i { position: absolute; bottom: 4px; border-radius: 50%; opacity: 0; will-change: transform, opacity;
-  background: radial-gradient(circle, rgba(222, 212, 192, .95) 0, rgba(210, 198, 176, .55) 45%, rgba(210, 198, 176, 0) 70%); animation: polvo .9s ease-out forwards; }
+  background: radial-gradient(circle, rgba(222, 212, 192, .95) 0, rgba(210, 198, 176, .55) 45%, rgba(210, 198, 176, 0) 70%); }
 @keyframes polvo { 0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.35); } 18% { opacity: .9; } 100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) scale(2); } }
-.polvo b { position: absolute; bottom: 8px; border-radius: 40% 55% 45% 60%; background: #9a948a; border: 1px solid #3a3631; opacity: 0; will-change: transform, opacity; animation: piedrita .75s cubic-bezier(.3, .5, .6, 1) forwards; }
+.polvo b { position: absolute; bottom: 8px; border-radius: 40% 55% 45% 60%; background: #9a948a; border: 1px solid #3a3631; opacity: 0; will-change: transform, opacity; }
 @keyframes piedrita { 0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0); } 45% { opacity: 1; transform: translate3d(calc(var(--dx) * .6), var(--dy), 0) rotate(170deg); } 100% { opacity: 0; transform: translate3d(var(--dx), 16px, 0) rotate(340deg); } }
 body.escena-noche .polvo i { background: radial-gradient(circle, rgba(150, 146, 140, .9) 0, rgba(130, 126, 120, .5) 45%, rgba(130, 126, 120, 0) 70%); }
 /* Con la hoja abierta, lo de atrás queda en penumbra: un velo que va pegado a la hoja (tocarlo la cierra).
@@ -771,3 +771,27 @@ ul.enlaces, .reglas { padding-left: 18px; font-size: .86rem; }
   .estadisticas-rango { grid-template-columns: repeat(4, 1fr); }
   .lienzo.alto { height: 340px; }
 }
+/* La semana: una hoja de diario (papel crema y tinta, con cualquier tema), con el borde de abajo cortado en serrucho */
+.semana { max-width: 620px; margin: 8px auto 28px; padding: 18px 16px 30px; background: #f4ecd8; color: #2b2620;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%; }
+.sem-cabecera { text-align: center; border-bottom: 3px double #2b2620; padding-bottom: 9px; margin-bottom: 10px; }
+.sem-marca { display: block; font: 700 .6rem var(--texto); letter-spacing: .24em; text-transform: uppercase; color: #6a5f52; }
+.sem-cabecera h2 { font: 800 2.9rem/1 var(--display); letter-spacing: -.03em; margin: 4px 0 6px; }
+.sem-fecha { display: block; font: 600 .7rem var(--texto); letter-spacing: .14em; text-transform: uppercase; border-top: 1px solid #2b2620; padding-top: 6px; }
+.sem-resumen { font: italic 600 .98rem var(--texto); text-align: center; margin: 10px 6px 4px; }
+.sem-noticia { display: flex; gap: 11px; padding: 12px 0; border-top: 1px solid rgba(43, 38, 32, .22); color: inherit; text-decoration: none; }
+.sem-noticia.tapa { border-top: 0; padding-top: 8px; }
+.sem-flecha { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 800 1rem var(--display); color: #fff; background: #8a8f98; }
+.sem-noticia.bueno .sem-flecha { background: #1a6e42; } .sem-noticia.malo .sem-flecha { background: #c4553b; }
+.sem-cuerpo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sem-cuerpo b { font: 800 1.04rem/1.2 var(--display); } .sem-noticia.tapa .sem-cuerpo b { font-size: 1.55rem; line-height: 1.1; }
+.sem-bajada { font-size: .88rem; line-height: 1.35; color: #4a423a; } .sem-noticia.tapa .sem-bajada { font-size: .98rem; }
+.sem-cuando { font: 600 .64rem var(--texto); letter-spacing: .1em; text-transform: uppercase; color: #8a7d6c; }
+.sem-seccion h3 { font: 800 .68rem var(--texto); letter-spacing: .24em; text-transform: uppercase; text-align: center; border-top: 2px solid #2b2620; border-bottom: 1px solid #2b2620; padding: 5px 0; margin: 14px 0 0; }
+.sem-seccion h3 + a { border-top: 0; }
+.sem-record, .sem-viene { display: block; padding: 9px 0; border-top: 1px solid rgba(43, 38, 32, .22); color: inherit; font-size: .88rem; line-height: 1.35; text-decoration: none; }
+.sem-record.bueno::before { content: "★ "; color: #1a6e42; } .sem-record.malo::before { content: "▼ "; color: #c4553b; }
+.sem-viene span { color: #6a5f52; }
+.sem-iguales { font: italic 400 .84rem/1.4 var(--texto); color: #6a5f52; margin: 0; padding: 9px 0; border-top: 1px solid rgba(43, 38, 32, .22); }
+.sem-pie { font-size: .72rem; line-height: 1.4; color: #8a7d6c; margin: 16px 0 0; }
+.semana a:focus-visible { outline: 2px solid #6f55d6; outline-offset: 2px; }
