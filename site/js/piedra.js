@@ -99,23 +99,29 @@ export function piedraSVG() {
 let comoImagen = null;
 export const piedraImg = () => (comoImagen ??= `<img class="piedra" alt="" draggable="false" src="data:image/svg+xml,${encodeURIComponent(piedraSVG().replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))}">`);
 
-/** La piedra donde está tallada la rueda del plazo (abajo a la izquierda): una laja con musgo, apoyada en la tierra. */
+/** La piedra donde está tallada la rueda del plazo (abajo a la izquierda): una laja con musgo, clavada en la tierra.
+    El cuerpo sigue hacia abajo todo lo que haga falta (hasta el borde real de la pantalla, por debajo de la barra del teléfono)
+    y la tierra con pasto se dibuja aparte, pegada al borde de abajo: así siempre queda apoyada. */
 export function piedraRuedaSVG() {
   const t = ["#b9b3a6", "#a49e92", "#8f897e", "#655f57"], v = ["#46732f", "#588a3d", "#73a552"];
   const cara = (p, color) => `<path d="M${pts(p)} Z" fill="${color}"/>`;
-  const silueta = [[4, 74], [2, 44], [10, 24], [28, 12], [58, 7], [96, 5], [126, 9], [143, 20], [150, 40], [148, 74]];
+  const F = 140; // fondo del dibujo: bastante más abajo de lo que se ve
+  const silueta = [[4, F], [2, 44], [10, 24], [28, 12], [58, 7], [96, 5], [126, 9], [143, 20], [150, 40], [148, F]];
   const mata = (x, y, n) => Array.from({ length: n }, (_, i) => `<circle cx="${x + i * 5}" cy="${y + (i % 2) * 2}" r="${4 - (i % 2)}" fill="${v[i % 3]}"/>`).join("");
-  return `<svg viewBox="0 0 152 80" aria-hidden="true">
-    <ellipse cx="76" cy="75" rx="74" ry="5" fill="#000" opacity=".2"/>
-    ${cara([[10, 24], [28, 12], [58, 7], [96, 5], [126, 9], [118, 20], [24, 22]], t[0])}${cara([[2, 44], [10, 24], [24, 22], [18, 74], [4, 74]], t[1])}
-    ${cara([[24, 22], [118, 20], [128, 74], [18, 74]], t[2])}${cara([[118, 20], [126, 9], [143, 20], [150, 40], [148, 74], [128, 74]], t[3])}
-    <path d="M132 24 l-4 12 l6 9 l-3 12 M8 40 l5 9 l-3 10" stroke="#1e1a17" stroke-width="1.6" fill="none" opacity=".6"/>
-    <path d="M${pts(silueta)} Z" fill="none" stroke="#1d1916" stroke-width="2.4" stroke-linejoin="miter"/>
+  return `<svg class="rr-piedra" viewBox="0 0 152 ${F}" aria-hidden="true">
+    ${cara([[10, 24], [28, 12], [58, 7], [96, 5], [126, 9], [118, 20], [24, 22]], t[0])}${cara([[2, 44], [10, 24], [24, 22], [16, F], [4, F]], t[1])}
+    ${cara([[24, 22], [118, 20], [130, F], [16, F]], t[2])}${cara([[118, 20], [126, 9], [143, 20], [150, 40], [148, F], [130, F]], t[3])}
+    <path d="M132 24 l-4 12 l6 9 l-3 12 l4 14 M8 40 l5 9 l-3 10 l3 12 M60 72 l6 8 l-3 9" stroke="#1e1a17" stroke-width="1.6" fill="none" opacity=".6"/>
+    <path d="M${pts(silueta)}" fill="none" stroke="#1d1916" stroke-width="2.4" stroke-linejoin="miter"/>
     ${mata(24, 13, 4)}${mata(84, 5, 5)}${mata(128, 12, 3)}
     <path d="M40 9 q-2 6 0 11 M100 6 q2 5 0 9 M136 16 q3 6 1 12" stroke="${v[0]}" stroke-width="2" fill="none" stroke-linecap="round"/>
     <circle cx="62" cy="5" r="1.8" fill="#f4f0e2"/><circle cx="112" cy="5" r="1.6" fill="#f2c94c"/>
-    <path d="M0 80 C8 72 20 73 34 74 C60 71 96 75 120 72 C136 71 148 74 152 80 Z" fill="#6b4f35"/>
-    ${[8, 30, 58, 92, 122, 144].map((x, i) => `<path d="M${x - 4} ${75 + (i % 2)} l2 -${6 + (i % 3) * 2} l1.5 5 l2 -${8 + (i % 2) * 3} l1.5 8 l2 -5 l1 6 z" fill="${v[i % 3]}"/>`).join("")}
+  </svg>
+  <svg class="rr-tierra" viewBox="0 0 160 16" aria-hidden="true">
+    <path d="M0 16 C6 7 20 8 36 9 C62 5 98 10 124 6 C142 5 154 8 160 16 Z" fill="#6b4f35"/>
+    <path d="M0 16 C6 8.500 20 9.500 36 10.500 C62 6.500 98 11.500 124 7.500 C142 6.500 154 9.500 160 16" stroke="#4a3624" stroke-width="1.2" fill="none"/>
+    ${[8, 30, 58, 92, 122, 148].map((x, i) => `<path d="M${x - 4} ${11 + (i % 2)} l2 -${6 + (i % 3) * 2} l1.5 5 l2 -${8 + (i % 2) * 2} l1.5 8 l2 -5 l1 6 z" fill="${v[i % 3]}"/>`).join("")}
+    <ellipse cx="46" cy="13" rx="3" ry="1.8" fill="#9a958b" stroke="#3a3631" stroke-width=".5"/><ellipse cx="110" cy="12.500" rx="2.400" ry="1.500" fill="#8f8a80" stroke="#3a3631" stroke-width=".5"/>
   </svg>`;
 }
 
