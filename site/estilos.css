@@ -78,12 +78,26 @@ body.sin-marcas .marca { display: none; }
 #titulo { font-size: 1.35rem; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* En el inicio, "Argentina" lleva un emblema (franjas y sol) y una bajada chica arriba: un título armado, no una palabra suelta */
 body.es-inicio .b-titulo { padding-left: 36px; position: relative; }
-body.es-inicio .b-titulo::before { content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border-radius: 50%;
-  background: radial-gradient(circle, #f6b40e 0 3.2px, transparent 3.6px), linear-gradient(#74acdf 0 33%, #ffffff 33% 67%, #74acdf 67%);
+/* La bandera es un botón: tocándola se elige el país (Argentina / Uruguay) */
+.b-bandera { display: none; }
+body.es-inicio .b-bandera { display: block; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; padding: 0;
+  border: 0; border-radius: 50%; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s; }
+body.es-inicio .b-bandera::after { content: ""; position: absolute; inset: -9px; } /* más fácil de tocar con el dedo */
+body.es-inicio .b-bandera:active { transform: translateY(-50%) scale(.9); }
+.bandera-ARG, body.es-inicio .b-bandera { background: radial-gradient(circle, #f6b40e 0 3.2px, transparent 3.6px), linear-gradient(#74acdf 0 33%, #ffffff 33% 67%, #74acdf 67%);
   box-shadow: 0 0 0 2px rgba(255, 255, 255, .55), 0 2px 8px rgba(0, 0, 0, .25); }
 /* Uruguay: el sol en el cantón blanco y las franjas blancas y azules */
-body.es-inicio.pais-URY .b-titulo::before { background: radial-gradient(circle at 26% 28%, #f2b51b 0 3.3px, transparent 3.7px),
+.bandera-URY, body.es-inicio.pais-URY .b-bandera { background: radial-gradient(circle at 26% 28%, #f2b51b 0 3.3px, transparent 3.7px),
   linear-gradient(#ffffff, #ffffff) 0 0 / 50% 52% no-repeat, repeating-linear-gradient(#ffffff 0 3.1px, #2f5fa8 3.1px 6.2px); }
+/* El menú de países: baja de la bandera como una tarjetita */
+.menu-pais { position: fixed; z-index: 60; min-width: 196px; padding: 6px; border-radius: 16px; background: var(--superficie); color: var(--tinta);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .45); border: 1px solid var(--linea); transform-origin: 18px 0; animation: menu-pais .18s cubic-bezier(.2, .9, .3, 1.2) both; }
+@keyframes menu-pais { from { opacity: 0; transform: scale(.85) translateY(-6px); } }
+.menu-pais button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 11px; background: none; color: inherit; font: 600 .95rem var(--texto); text-align: left; cursor: pointer; }
+.menu-pais button:hover, .menu-pais button[aria-checked="true"] { background: var(--superficie-2); }
+.menu-pais .mp-bandera { flex: none; width: 26px; height: 26px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12); }
+.menu-pais small { display: block; font-weight: 500; font-size: .72rem; color: var(--tinta-2); }
+.menu-pais .mp-marca { margin-left: auto; color: var(--bueno); font-weight: 800; }
 body.es-inicio .b-miga { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .62rem; color: var(--tinta-2); }
 .es-inicio #titulo { font-size: 1.6rem; }
 .b-insignia { position: absolute; top: 5px; right: 5px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--malo); color: var(--fondo); font-size: .62rem; font-weight: 700; display: grid; place-items: center; }

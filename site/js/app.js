@@ -7,7 +7,7 @@ import { destruirTodos } from "./graficos.js";
 import { alCambiarPrefs } from "./tarjetas.js";
 import { prepararInstalacion, guiaPrimeraVez } from "./guia.js";
 import { icono } from "./iconos.js";
-import { pais, PAIS, esCompleto } from "./pais.js";
+import { pais, PAIS, esCompleto, COMPLETOS, cambiarPais } from "./pais.js";
 document.body.classList.add(`pais-${PAIS.codigo}`); // la bandera del encabezado del inicio
 import { colgarListon } from "./liston.js";
 import { panoramaPais } from "./pantallas/resumen.js";
@@ -164,6 +164,29 @@ function entrarAlInicio() {
 }
 
 /** Un link vivo compartido trae el plazo (?plazo=24): la app se abre mirando todo en ese plazo, y después se puede cambiar. */
+/* La bandera del inicio es un botón: abre un menú con los países que tienen la app completa (Argentina, Uruguay). */
+function menuDePaises(boton) {
+  const cerrar = () => { document.querySelector(".menu-pais")?.remove(); boton.setAttribute("aria-expanded", "false"); };
+  if (document.querySelector(".menu-pais")) { cerrar(); return; }
+  const r = boton.getBoundingClientRect();
+  const menu = el("div", { class: "menu-pais", role: "menu", style: `left:${Math.max(8, r.left - 6)}px; top:${r.bottom + 10}px` },
+    Object.values(COMPLETOS).map((p) => el("button", { type: "button", role: "menuitemradio", "aria-checked": String(p.codigo === PAIS.codigo),
+      onclick: () => { cerrar(); if (p.codigo !== PAIS.codigo) cambiarPais(p.codigo); } },
+      el("span", { class: `mp-bandera bandera-${p.codigo}` }),
+      el("span", {}, p.nombre, el("small", { text: p.enPrueba ? "en prueba" : "completo" })),
+      p.codigo === PAIS.codigo ? el("span", { class: "mp-marca", text: "✓" }) : null)));
+  document.body.append(menu);
+  boton.setAttribute("aria-expanded", "true");
+  // Se cierra tocando afuera, con Escape o al cambiar de pantalla
+  setTimeout(() => {
+    const fuera = (e) => { if (!menu.contains(e.target) && e.target !== boton) { cerrar(); quitar(); } };
+    const tecla = (e) => { if (e.key === "Escape") { cerrar(); quitar(); } };
+    const quitar = () => { document.removeEventListener("pointerdown", fuera, true); document.removeEventListener("keydown", tecla); window.removeEventListener("hashchange", alCambiar); };
+    const alCambiar = () => { cerrar(); quitar(); };
+    document.addEventListener("pointerdown", fuera, true); document.addEventListener("keydown", tecla); window.addEventListener("hashchange", alCambiar);
+  });
+}
+
 function aplicarPlazoDelLink() {
   const u = new URL(location.href), id = u.searchParams.get("plazo");
   u.searchParams.delete("pais"); // pais.js ya lo adoptó al arrancar
@@ -181,6 +204,8 @@ async function iniciar() {
   $("#volver").append(icono("volver"));
   $("#ir-buscar").append(icono("buscar"));
   $("#ir-novedades").prepend(icono("diario"));
+  $("#bandera").setAttribute("aria-label", `${PAIS.nombre}: tocá para cambiar de país`);
+  $("#bandera").addEventListener("click", (e) => menuDePaises(e.currentTarget));
   colgarListon($("#ir-novedades"), () => { document.documentElement.dataset.entrada = "cortina"; location.hash = "#/novedades"; });
   $("#ir-ajustes").append(icono("ajustes"));
   // "Atrás" vuelve a la pantalla de la que viniste (si no hay, a la sección de arriba)
