@@ -4,9 +4,9 @@
    (con el título y las placas Lista / Destacados / Buscar) y, debajo, el valle.
    Se dibuja una vez a 1600 px de ancho alineada a la derecha: la roca siempre queda en la esquina. */
 
-export const ANCHO = 1600, ALTO = 190, ASOMA = 60; // ASOMA: cuánto se ve de la roca con la ventana cerrada
+export const ANCHO = 1600, ALTO = 240, ASOMA = 60; // ASOMA: cuánto se ve de la roca con la ventana cerrada
 const CORNISA = 74; // a qué altura empieza la cornisa (queda escondida bajo el borde cuando está cerrada)
-const BASE = 168; // donde empieza el borde de abajo (irregular)
+const BASE = 216; // donde empieza el borde de abajo (irregular)
 const f1 = (n) => n.toFixed(1);
 const azar = (semilla) => () => (semilla = (semilla * 9301 + 49297) % 233280) / 233280;
 const pts = (lista) => lista.map(([x, y]) => `${f1(x)} ${f1(y)}`).join(" L");
@@ -31,7 +31,7 @@ export function piedraSVG() {
   let caras = "";
   // Caras de la cornisa: planos de arriba claros y bloques que bajan, con sombra a la derecha
   for (let i = 0; i < cornisa.length - 1; i++) {
-    const [x0, y0] = cornisa[i], [x1, y1] = cornisa[i + 1], fondo = entre(118, 150);
+    const [x0, y0] = cornisa[i], [x1, y1] = cornisa[i + 1], fondo = entre(BASE - 54, BASE - 18);
     caras += `<path d="M${pts([[x0, y0], [x1, y1], [x1 - entre(4, 12), y1 + entre(18, 30)], [x0 + entre(2, 10), y0 + entre(16, 26)]])} Z" fill="${tonos[i % 2]}"/>`;
     caras += `<path d="M${pts([[x0 + entre(2, 10), y0 + 20], [x1 - 8, y1 + 22], [x1 - entre(0, 10), fondo], [x0 + entre(0, 8), fondo + entre(-8, 8)]])} Z" fill="${tonos[2 + (i % 3)]}"/>`;
     caras += `<path d="M${pts([[x1 - 8, y1 + 20], [x1, y1], [x1 + 4, fondo + 10], [x1 - 6, fondo]])} Z" fill="${tonos[5]}" opacity=".7"/>`;
@@ -42,12 +42,12 @@ export function piedraSVG() {
     const luz = (roca[i][0] - 1420) / 210;
     caras += `<path d="M${pts([roca[i], roca[i + 1], centro])} Z" fill="${tonos[Math.min(5, Math.floor(luz * 5))]}"/>`;
   }
-  caras += `<path d="M${pts([[1420, CORNISA + 8], centro, [1630, 70], [1630, 150], [1418, 150]])} Z" fill="${tonos[3]}"/>`;
-  caras += `<path d="M${pts([centro, [1630, 70], [1630, 150], [1540, 140]])} Z" fill="${tonos[5]}"/>`;
+  caras += `<path d="M${pts([[1420, CORNISA + 8], centro, [1630, 70], [1630, BASE - 18], [1418, BASE - 18]])} Z" fill="${tonos[3]}"/>`;
+  caras += `<path d="M${pts([centro, [1630, 70], [1630, BASE - 18], [1540, BASE - 28]])} Z" fill="${tonos[5]}"/>`;
   // Grietas profundas (oscuras, con filo de luz), rayado, pintitas y líquenes
   let marcas = "";
   for (let i = 0; i < 30; i++) {
-    let x = entre(0, 1600), y = entre(CORNISA + 10, 120), g = `M${f1(x)} ${f1(y)}`;
+    let x = entre(0, 1600), y = entre(CORNISA + 10, BASE - 50), g = `M${f1(x)} ${f1(y)}`;
     for (let j = 0, n = Math.round(entre(2, 4)); j < n; j++) { x += entre(-10, 10); y += entre(10, 20); g += ` L${f1(x)} ${f1(y)}`; }
     marcas += `<path d="${g}" stroke="#1e1a17" stroke-width="2.2" fill="none" stroke-linejoin="miter" opacity=".7"/><path d="${g}" transform="translate(1.6 .4)" stroke="#e3dccd" stroke-width=".9" fill="none" opacity=".4"/>`;
   }
@@ -56,8 +56,8 @@ export function piedraSVG() {
     marcas += `<path d="M${f1(x)} ${f1(y)} l${f1(l * 0.6)} ${f1(-l)}" stroke="#2a2622" stroke-width="1" opacity="${f1(entre(0.15, 0.35))}"/>`;
   }
   for (let i = 0; i < 360; i++) marcas += `<circle cx="${f1(entre(0, 1600))}" cy="${f1(entre(4, BASE))}" r="${f1(entre(0.5, 1.5))}" fill="${r() < 0.4 ? "#eee7d8" : "#221e1b"}" opacity="${f1(entre(0.12, 0.3))}"/>`;
-  for (let i = 0; i < 26; i++) { const x = entre(0, 1600), y = entre(CORNISA + 20, 150); marcas += [0, 1, 2].map(() => `<circle cx="${f1(x + entre(-6, 6))}" cy="${f1(y + entre(-4, 4))}" r="${f1(entre(1.5, 3.5))}" fill="#cfc98e" opacity=".3"/>`).join(""); }
-  marcas += `<rect x="-40" y="120" width="1700" height="70" fill="url(#pd-abajo)"/>`;
+  for (let i = 0; i < 26; i++) { const x = entre(0, 1600), y = entre(CORNISA + 20, BASE - 18); marcas += [0, 1, 2].map(() => `<circle cx="${f1(x + entre(-6, 6))}" cy="${f1(y + entre(-4, 4))}" r="${f1(entre(1.5, 3.5))}" fill="#cfc98e" opacity=".3"/>`).join(""); }
+  marcas += `<rect x="-40" y="${BASE - 48}" width="1700" height="72" fill="url(#pd-abajo)"/>`;
 
   // Musgo en matas irregulares metido en las grietas de arriba; pasto filoso; hebras y raíces que cuelgan
   const verdes = ["#365f28", "#46732f", "#588a3d", "#73a552"];
@@ -95,6 +95,10 @@ export function piedraSVG() {
   return hecha;
 }
 
+/** La roca como imagen (una sola pieza, no mil): el teléfono la dibuja una vez y después solo la desliza. */
+let comoImagen = null;
+export const piedraImg = () => (comoImagen ??= `<img class="piedra" alt="" draggable="false" src="data:image/svg+xml,${encodeURIComponent(piedraSVG().replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))}">`);
+
 /** La piedra donde está tallada la rueda del plazo (abajo a la izquierda): una laja con musgo, apoyada en la tierra. */
 export function piedraRuedaSVG() {
   const t = ["#b9b3a6", "#a49e92", "#8f897e", "#655f57"], v = ["#46732f", "#588a3d", "#73a552"];
@@ -112,5 +116,41 @@ export function piedraRuedaSVG() {
     <circle cx="62" cy="5" r="1.8" fill="#f4f0e2"/><circle cx="112" cy="5" r="1.6" fill="#f2c94c"/>
     <path d="M0 80 C8 72 20 73 34 74 C60 71 96 75 120 72 C136 71 148 74 152 80 Z" fill="#6b4f35"/>
     ${[8, 30, 58, 92, 122, 144].map((x, i) => `<path d="M${x - 4} ${75 + (i % 2)} l2 -${6 + (i % 3) * 2} l1.5 5 l2 -${8 + (i % 2) * 3} l1.5 8 l2 -5 l1 6 z" fill="${v[i % 3]}"/>`).join("")}
+  </svg>`;
+}
+
+/** Una laja: placa de piedra clara, tallada a mano, donde van grabados el título y los accesos.
+    Hay 4 dibujos distintos (variante 0 a 3). Se estira a lo ancho sin que se le deformen los trazos. */
+export function lajaSVG(variante = 0) {
+  const formas = [
+    [[3, 7], [36, 2], [118, 4], [196, 2], [199, 28], [195, 45], [112, 47], [32, 44], [5, 46], [1, 24]],
+    [[2, 4], [70, 3], [150, 1], [197, 6], [199, 40], [160, 46], [60, 44], [5, 46], [1, 20]],
+    [[4, 3], [100, 2], [195, 5], [198, 24], [196, 44], [120, 46], [40, 45], [2, 41], [1, 18]],
+    [[2, 6], [54, 2], [140, 5], [198, 2], [199, 22], [196, 46], [90, 44], [28, 47], [3, 43]],
+  ];
+  const f = formas[variante % formas.length], cx = 100, cy = 24;
+  const adentro = (k) => f.map(([x, y]) => [cx + (x - cx) * (1 - k * 0.5), cy + (y - cy) * (1 - k * 2.2)]);
+  const cara = adentro(0.09), nv = "vector-effect=\"non-scaling-stroke\"";
+  // bisel: de arriba y a la izquierda da la luz; abajo y a la derecha, la sombra
+  let bisel = "";
+  for (let i = 0; i < f.length; i++) {
+    const j = (i + 1) % f.length, mx = (f[i][0] + f[j][0]) / 2, my = (f[i][1] + f[j][1]) / 2;
+    const luz = my < cy - 8 || mx < 20 ? "#f4efe3" : my > cy + 8 || mx > 180 ? "#8d867a" : "#b9b2a4";
+    bisel += `<path d="M${pts([f[i], f[j], cara[j], cara[i]])} Z" fill="${luz}"/>`;
+  }
+  const grietas = [
+    "M150 5 l-4 9 l5 7 l-3 8", "M30 44 l5 -9 l-4 -8", "M168 46 l-3 -10 l6 -6", "M60 3 l3 8 l-5 6",
+  ][variante % 4];
+  const verdes = ["#46732f", "#588a3d", "#73a552"];
+  const musgo = [[8, 6], [176, 5], [20, 5], [164, 6]][variante % 4];
+  return `<svg class="laja" viewBox="0 0 200 48" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M${pts(f.map(([x, y]) => [x + 2, y + 4]))} Z" fill="#000" opacity=".35"/>
+    <path d="M${pts(f)} Z" fill="#d6cfbf"/>${bisel}
+    <path d="M${pts(cara)} Z" fill="#d9d2c3"/>
+    <path d="${grietas}" stroke="#4a443c" stroke-width="1.3" fill="none" stroke-linejoin="miter" opacity=".65" ${nv}/>
+    ${[[24, 14], [70, 36], [132, 12], [176, 34], [100, 40], [52, 10]].map(([x, y], i) => `<circle cx="${x + variante * 7}" cy="${y}" r="${i % 2 ? 0.9 : 1.3}" fill="${i % 2 ? "#ffffff" : "#6f685d"}" opacity=".45"/>`).join("")}
+    <path d="M${pts(f)} Z" fill="none" stroke="#2a2520" stroke-width="2" stroke-linejoin="miter" ${nv}/>
+    ${[0, 1, 2].map((i) => `<ellipse cx="${musgo[0] + i * 7}" cy="${musgo[1] - (i % 2) * 2}" rx="5" ry="${4 - (i % 2)}" fill="${verdes[i]}"/>`).join("")}
+    <path d="M${musgo[0] + 4} ${musgo[1] + 2} q-1 5 1 9" stroke="${verdes[0]}" stroke-width="1.8" fill="none" stroke-linecap="round" ${nv}/>
   </svg>`;
 }

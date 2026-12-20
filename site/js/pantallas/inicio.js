@@ -6,7 +6,7 @@ import { paisaje, disposicion } from "../paisaje.js";
 import { dibujarValleEn } from "../valle.js";
 import { icono } from "../iconos.js";
 import { ruedaPeriodo } from "../rueda.js";
-import { piedraSVG, ASOMA } from "../piedra.js";
+import { piedraImg, lajaSVG, ASOMA } from "../piedra.js";
 import { senalesRojas } from "./alertas.js";
 import { lineaTiempo, mini } from "../graficos.js";
 import { calcularPulso, calcularNotas, notaDelPeriodo, textoPulso } from "../pulso.js";
@@ -54,9 +54,12 @@ export function hojaDatos(r, visibles, series, conValle = false) {
   const hoja = el("div", { class: `hoja-datos${conValle ? " con-valle" : ""}`, role: "region", "aria-label": "El país por áreas" });
   // Con el valle, la solapa es una piedra: cerrada descansa al pie del paisaje; tirada para arriba crece, muestra
   // Lista / Destacados / Buscar tallados en la roca y queda como techo del valle
+  const acceso = (href, ic, texto, variante) => `<a href="${href}">${lajaSVG(variante)}${icono(ic).outerHTML}<span>${texto}</span></a>`;
   hoja.innerHTML = conValle
-    ? `<div class="h-piedra">${piedraSVG()}<button type="button" class="h-tirador" aria-expanded="false"><span class="h-titulo"><b>El país por áreas</b> <span>${visibles.length} datos</span></span></button>
-      <nav class="h-accesos" aria-label="Otras formas de ver los datos"><a href="#/area/todos">${icono("lista").outerHTML}<span>Lista</span></a><a href="#/area/destacados">${icono("nota").outerHTML}<span>Destacados</span></a><a href="#/buscar">${icono("buscar").outerHTML}<span>Buscar</span></a></nav></div><div class="h-valle" aria-label="El país por áreas"></div>`
+    ? `<div class="h-piedra">${piedraImg()}<button type="button" class="h-tirador" aria-expanded="false" aria-label="El país por áreas">
+        <span class="h-titulo">${lajaSVG(0)}<b>El país por áreas</b><span>${visibles.length} datos</span></span></button>
+      <nav class="h-accesos" aria-label="Otras formas de ver los datos">${acceso("#/area/todos", "lista", "Lista", 1)}${acceso("#/area/destacados", "nota", "Destacados", 2)}${acceso("#/buscar", "buscar", "Buscar", 3)}</nav></div>
+      <div class="h-valle" aria-label="El país por áreas"></div>`
     : `<button type="button" class="h-tirador" aria-expanded="false"><span class="asa"></span><span class="h-titulo"><b>El país por áreas</b> <span>${visibles.length} datos</span></span></button>`;
   hoja.insertAdjacentHTML("beforeend", `
     <div class="h-areas" ${conValle ? "hidden" : ""}>${areas}
@@ -70,13 +73,20 @@ export function hojaDatos(r, visibles, series, conValle = false) {
   const dibujarValle = () => {
     if (!conValle || !hoja.isConnected) return;
     const m = `${caja.clientWidth}x${caja.clientHeight}`;
-    if (m !== medida) { dibujarValleEn(caja, r, [16, 0]); medida = m; }
+    if (m !== medida) { dibujarValleEn(caja, r, [30, 0]); medida = m; }
   };
   if (conValle) (window.requestIdleCallback || ((f) => setTimeout(f, 700)))(dibujarValle, { timeout: 1500 });
+  // Mientras la hoja se mueve, los dibujos se quedan quietos: así el teléfono solo tiene que deslizarla
+  let finMovimiento = null;
+  const enMovimiento = (termina = true) => {
+    document.body.classList.add("hoja-moviendo"); clearTimeout(finMovimiento);
+    if (termina) finMovimiento = setTimeout(() => document.body.classList.remove("hoja-moviendo"), 480);
+  };
   const alternar = (abrir = !hoja.classList.contains("abierta")) => {
+    enMovimiento();
     hoja.classList.remove("arrastrando"); hoja.style.translate = "";
     hoja.classList.toggle("abierta", abrir); boton.setAttribute("aria-expanded", String(abrir));
-    document.body.classList.toggle("hoja-abierta", abrir); // lo de atrás queda desenfocado
+    document.body.classList.toggle("hoja-abierta", abrir); // lo de atrás queda en penumbra y quieto
     if (abrir) dibujarValle();
   };
   // Con el teclado (o un toque que ya resolvió el puntero) se abre y se cierra con el clic
@@ -102,6 +112,7 @@ export function hojaDatos(r, visibles, series, conValle = false) {
       if (y0 == null || asa !== agarre) return;
       const d = e.clientY - y0;
       if (!movio && Math.abs(d) < 6) return;
+      if (!movio) enMovimiento(false);
       movio = true; hoja.classList.add("arrastrando");
       hoja.style.translate = `0 ${Math.max(0, Math.min(tope, desde + d)).toFixed(1)}px`;
       const dt = e.timeStamp - ultimo[1];
