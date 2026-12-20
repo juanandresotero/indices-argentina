@@ -829,3 +829,8 @@ body.es-inicio .liston { --tiro: 0px; display: block; position: absolute; top: -
 body.es-inicio #ir-novedades .b-insignia { z-index: 1; }
 @keyframes liston-vaiven { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
 @media (prefers-reduced-motion: reduce) { .liston { animation: none !important; } }
+/* Entrada a La semana desde el listón: baja desde arriba como una cortina, con el borde de abajo que se asienta */
+.pantalla.entra-cortina { animation: cortina .55s cubic-bezier(.2, .85, .25, 1) backwards; transform-origin: 50% 0; }
+.pantalla.entra-cortina > * { animation: aparece .3s .18s ease backwards; }
+@keyframes cortina { from { clip-path: inset(0 0 100% 0); transform: translateY(-18px); } 70% { clip-path: inset(0 0 0 0); transform: translateY(3px); } to { clip-path: inset(0 0 0 0); transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pantalla.entra-cortina, .pantalla.entra-cortina > * { animation: none; } }

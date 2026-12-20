@@ -26,7 +26,7 @@ export function colgarListon(boton, abrir) {
   const soltar = (px, despues) => {
     liston.classList.remove("tirando");
     poner(px);
-    if (despues) setTimeout(despues, 220);
+    if (despues) setTimeout(despues, 120);
   };
 
   liston.addEventListener("pointerdown", (e) => {

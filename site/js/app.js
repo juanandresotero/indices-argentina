@@ -126,7 +126,10 @@ async function render() {
   ponerNumerito(nuevos);
   $("#insignia-novedades").hidden = !nuevos;
   $("#insignia-novedades").textContent = String(nuevos);
-  contenedor.classList.remove("entra"); void contenedor.offsetWidth; contenedor.classList.add("entra");
+  // Si se llegó tirando del listón, la pantalla baja como una cortina (sigue el tirón); si no, el fundido de siempre
+  const entrada = document.documentElement.dataset.entrada === "cortina" ? "entra-cortina" : "entra";
+  delete document.documentElement.dataset.entrada;
+  contenedor.classList.remove("entra", "entra-cortina"); void contenedor.offsetWidth; contenedor.classList.add(entrada);
 
   if (pais() !== "ARG" && !["ajustes", "pais", "analisis", "buscar"].includes(ruta)) await panoramaPais(contenedor, pais(), paisesDatos);
   else if (ruta === "s" && sub === "indicadores") await pantallaValle(contenedor, datos);
@@ -176,7 +179,7 @@ async function iniciar() {
   $("#volver").append(icono("volver"));
   $("#ir-buscar").append(icono("buscar"));
   $("#ir-novedades").prepend(icono("diario"));
-  colgarListon($("#ir-novedades"), () => { location.hash = "#/novedades"; });
+  colgarListon($("#ir-novedades"), () => { document.documentElement.dataset.entrada = "cortina"; location.hash = "#/novedades"; });
   $("#ir-ajustes").append(icono("ajustes"));
   // "Atrás" vuelve a la pantalla de la que viniste (si no hay, a la sección de arriba)
   $("#volver").addEventListener("click", (e) => {
