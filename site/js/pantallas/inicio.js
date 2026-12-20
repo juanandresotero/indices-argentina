@@ -88,6 +88,12 @@ export function hojaDatos(r, visibles, series, conValle = false) {
     hoja.classList.toggle("abierta", abrir); boton.setAttribute("aria-expanded", String(abrir));
     document.body.classList.toggle("hoja-abierta", abrir); // lo de atrás queda en penumbra y quieto
     if (abrir) dibujarValle();
+    if (conValle) try { sessionStorage.setItem("hoja-abierta", abrir ? "1" : ""); } catch { /* sin almacenamiento */ }
+  };
+  // Abrirla de una, sin deslizar (cuando se vuelve "para atrás" y había quedado abierta)
+  hoja.abrirYa = () => {
+    hoja.classList.add("sin-transicion"); alternar(true);
+    requestAnimationFrame(() => requestAnimationFrame(() => hoja.classList.remove("sin-transicion")));
   };
   // Con el teclado (o un toque que ya resolvió el puntero) se abre y se cierra con el clic
   let resueltoPorPuntero = false;
@@ -131,6 +137,10 @@ export function hojaDatos(r, visibles, series, conValle = false) {
   }
   return hoja;
 }
+
+// Cuándo fue la última vez que se navegó "para atrás" (botón del teléfono o la flecha de la app)
+let volvioAtras = 0;
+window.addEventListener("popstate", () => { volvioAtras = Date.now(); });
 
 let escenaActual = null;
 window.addEventListener("resize", () => escenaActual?.caja.isConnected && dibujarEscena(escenaActual.caja, escenaActual.d));
@@ -200,6 +210,11 @@ export async function pantallaInicio(contenedor, r) {
   const hoja = hojaDatos(r, visibles, series, true);
   poner(contenedor, marco, hoja, ruedaPeriodo());
   dibujarEscena(caja, d);
+  // Si se vuelve "para atrás" y la solapa había quedado abierta, se la encuentra abierta (no desde cero)
+  let quedoAbierta = false;
+  try { quedoAbierta = sessionStorage.getItem("hoja-abierta") === "1"; } catch { /* sin almacenamiento */ }
+  if (quedoAbierta && Date.now() - volvioAtras < 4000) hoja.abrirYa();
+  else try { sessionStorage.removeItem("hoja-abierta"); } catch { /* sin almacenamiento */ }
   // Mantener apretado un dato del paisaje abre sus opciones (destacar, fijar, contador…)
   caja.querySelectorAll('a[href^="#/indicador/"]').forEach((a) => {
     const ind = visibles.find((i) => a.getAttribute("href").endsWith(`/${i.id}`));

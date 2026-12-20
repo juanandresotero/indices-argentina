@@ -81,7 +81,7 @@ export function piedraSVG() {
     cuelga += `<path d="M${f1(x)} ${f1(y)} q${f1(entre(-4, 4))} ${f1(largo / 2)} ${f1(entre(-3, 3))} ${f1(largo)}" stroke="${raiz ? "#5e432b" : verdes[Math.floor(r() * 3)]}" stroke-width="${f1(raiz ? entre(1, 1.8) : entre(1.8, 3))}" fill="none" stroke-linecap="round"/>`;
   }
 
-  hecha = `<svg class="piedra" viewBox="0 0 ${ANCHO} ${ALTO}" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">
+  hecha = `<svg class="roca-solapa" viewBox="0 0 ${ANCHO} ${ALTO}" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">
     <defs>
       <linearGradient id="pd-abajo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1815" stop-opacity="0"/><stop offset="1" stop-color="#1b1815" stop-opacity=".45"/></linearGradient>
       <clipPath id="pd-recorte"><path d="${cuerpo}"/></clipPath>
@@ -97,7 +97,7 @@ export function piedraSVG() {
 
 /** La roca como imagen (una sola pieza, no mil): el teléfono la dibuja una vez y después solo la desliza. */
 let comoImagen = null;
-export const piedraImg = () => (comoImagen ??= `<img class="piedra" alt="" draggable="false" src="data:image/svg+xml,${encodeURIComponent(piedraSVG().replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))}">`);
+export const piedraImg = () => (comoImagen ??= `<img class="roca-solapa" alt="" draggable="false" src="data:image/svg+xml,${encodeURIComponent(piedraSVG().replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))}">`);
 
 /** La piedra donde está tallada la rueda del plazo (abajo a la izquierda): una laja con musgo, clavada en la tierra.
     El cuerpo sigue hacia abajo todo lo que haga falta (hasta el borde real de la pantalla, por debajo de la barra del teléfono)
