@@ -89,15 +89,26 @@ function anotarRecorrido() {
   else if (recorrido.at(-1) !== h) recorrido.push(h);
 }
 
+// Lo que llega después (gráficos, búsquedas) también se pliega
+const plegador = new MutationObserver(() => plegarTextos($("#pantalla")));
+function observarPantalla(nodo) {
+  plegador.disconnect();
+  plegador.observe(nodo, { childList: true, subtree: true });
+}
+
 async function render() {
   anotarRecorrido();
   document.body.classList.remove("hoja-abierta");
   document.querySelector(".burbuja")?.remove();
-  const contenedor = $("#pantalla");
+  // Cada pantalla se arma en un contenedor nuevo: si una pantalla anterior termina de cargar tarde
+  // (por ejemplo, el inicio mientras ya entraste a Ajustes), lo suyo cae en el viejo, que ya no se ve.
+  const viejo = $("#pantalla");
   const scrollAntes = window.scrollY;
-  const mismaRuta = contenedor.dataset.ruta === location.hash;
+  const mismaRuta = viejo.dataset.ruta === location.hash;
   destruirTodos();
-  contenedor.replaceChildren();
+  const contenedor = viejo.cloneNode(false);
+  viejo.replaceWith(contenedor);
+  observarPantalla(contenedor);
   contenedor.dataset.ruta = location.hash;
   const [, ruta = "", sub] = (location.hash || "#/").slice(1).split("/");
   const [titulo, miga, padre] = ubicacion(ruta, sub);
@@ -172,7 +183,7 @@ async function iniciar() {
     window.addEventListener("redibujar", render);
     window.addEventListener("hashchange", render);
     // Lo que llega después (gráficos, búsquedas) también se pliega
-    new MutationObserver(() => plegarTextos($("#pantalla"))).observe($("#pantalla"), { childList: true, subtree: true });
+    observarPantalla($("#pantalla"));
     await render();
     guiaPrimeraVez();
   } catch (e) {
