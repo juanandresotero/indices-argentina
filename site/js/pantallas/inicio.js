@@ -6,7 +6,7 @@ import { paisaje, disposicion } from "../paisaje.js";
 import { dibujarValleEn } from "../valle.js";
 import { icono } from "../iconos.js";
 import { ruedaPeriodo } from "../rueda.js";
-import { piedraSVG, piedritaSVG } from "../piedra.js";
+import { piedraSVG, ASOMA } from "../piedra.js";
 import { senalesRojas } from "./alertas.js";
 import { lineaTiempo, mini } from "../graficos.js";
 import { calcularPulso, calcularNotas, notaDelPeriodo, textoPulso } from "../pulso.js";
@@ -75,7 +75,6 @@ export function hojaDatos(r, visibles, series, conValle = false) {
   if (conValle) (window.requestIdleCallback || ((f) => setTimeout(f, 700)))(dibujarValle, { timeout: 1500 });
   const alternar = (abrir = !hoja.classList.contains("abierta")) => {
     hoja.classList.remove("arrastrando"); hoja.style.translate = "";
-    if (hoja.piedra) { hoja.piedra.classList.remove("arrastrando"); hoja.piedra.style.transform = ""; hoja.piedra.style.opacity = ""; }
     hoja.classList.toggle("abierta", abrir); boton.setAttribute("aria-expanded", String(abrir));
     document.body.classList.toggle("hoja-abierta", abrir); // lo de atrás queda desenfocado
     if (abrir) dibujarValle();
@@ -87,15 +86,13 @@ export function hojaDatos(r, visibles, series, conValle = false) {
   const velo = el("div", { class: "velo-hoja", "aria-hidden": "true" });
   velo.addEventListener("click", () => alternar(false));
   hoja.prepend(velo);
-  // Con el valle, cerrada no hay franja: es una piedra incrustada en la tierra, abajo a la derecha.
-  // Un toque la manda para arriba; también se la puede tirar con un gesto o arrastrar siguiendo al dedo.
-  const piedrita = conValle ? el("button", { type: "button", class: "piedra-boton", "aria-label": "Abrir El país por áreas" }) : null;
-  if (piedrita) { piedrita.innerHTML = piedritaSVG(); hoja.piedra = piedrita; }
+  // Con el valle, cerrada solo asoma la roca (abajo a la derecha): está incrustada en el borde de la ventana,
+  // así que al levantarla (un toque, un gesto o arrastrando) la ventana sube pegada a ella.
   // Arrastrar: la hoja sigue al dedo y, al soltar, sigue de largo para el lado al que iba (o al más cercano)
   let y0 = null, desde = 0, tope = 0, movio = false, ultimo = null, velocidad = 0, asa = null;
   const posicionActual = () => { const t = getComputedStyle(hoja).translate.split(" ")[1]; return t ? parseFloat(t) : 0; };
-  const cerradaEn = () => conValle ? hoja.offsetHeight + 12 : hoja.classList.contains("abierta") ? hoja.offsetHeight - 92 : posicionActual();
-  for (const agarre of [boton, piedrita].filter(Boolean)) {
+  const cerradaEn = () => conValle ? hoja.offsetHeight - ASOMA : hoja.classList.contains("abierta") ? hoja.offsetHeight - 92 : posicionActual();
+  for (const agarre of [boton]) {
     agarre.addEventListener("pointerdown", (e) => {
       y0 = e.clientY; movio = false; velocidad = 0; ultimo = [e.clientY, e.timeStamp]; asa = agarre;
       desde = posicionActual(); tope = cerradaEn();
@@ -107,7 +104,6 @@ export function hojaDatos(r, visibles, series, conValle = false) {
       if (!movio && Math.abs(d) < 6) return;
       movio = true; hoja.classList.add("arrastrando");
       hoja.style.translate = `0 ${Math.max(0, Math.min(tope, desde + d)).toFixed(1)}px`;
-      if (agarre === piedrita) { piedrita.classList.add("arrastrando"); piedrita.style.transform = `translateY(${Math.min(0, d).toFixed(1)}px) rotate(${(Math.min(0, d) / 40).toFixed(1)}deg)`; piedrita.style.opacity = String(Math.max(0, 1 + d / 220)); }
       const dt = e.timeStamp - ultimo[1];
       if (dt > 0) velocidad = 0.7 * ((e.clientY - ultimo[0]) / dt) + 0.3 * velocidad;
       ultimo = [e.clientY, e.timeStamp];
@@ -116,13 +112,12 @@ export function hojaDatos(r, visibles, series, conValle = false) {
       if (y0 == null || asa !== agarre) return;
       y0 = null; resueltoPorPuntero = true;
       setTimeout(() => { resueltoPorPuntero = false; }, 350);
-      if (!movio) return alternar(agarre === piedrita ? true : undefined); // un toque
-      alternar(Math.abs(velocidad) > 0.3 ? velocidad < 0 : posicionActual() < tope * (agarre === piedrita ? 0.8 : 0.5));
+      if (!movio) return alternar(); // un toque
+      alternar(Math.abs(velocidad) > 0.3 ? velocidad < 0 : posicionActual() < tope * (hoja.classList.contains("abierta") ? 0.4 : 0.8));
     };
     agarre.addEventListener("pointerup", soltar);
     agarre.addEventListener("pointercancel", soltar);
   }
-  if (piedrita) piedrita.addEventListener("click", () => { if (resueltoPorPuntero) { resueltoPorPuntero = false; return; } alternar(true); });
   return hoja;
 }
 
@@ -172,7 +167,7 @@ export async function pantallaInicio(contenedor, r) {
   const n = actual.nota;
   // Inflación acumulada en el plazo (los precios de hoy contra los de hace N meses)
   const inflS = (series.inflacion_mensual || []).slice(-(per.meses || 1));
-  const inflAcum = false && per.meses > 1 && inflS.length ? (inflS.reduce((a, p) => a * (1 + p[1] / 100), 1) - 1) * 100 : null;
+  const inflAcum = per.meses > 1 && inflS.length ? (inflS.reduce((a, p) => a * (1 + p[1] / 100), 1) - 1) * 100 : null;
   const d = {
     nota: n == null ? "—" : numero(n, 1), tonoNota: tonoNota(n), gobierno: actual.nombre,
     pulso: recortar(calculo.pulso.map(([m, v]) => [m, v]), 36), textoPulso: textoPulso(calculo.pulso.at(-1)?.[1]),
@@ -191,7 +186,7 @@ export async function pantallaInicio(contenedor, r) {
   const caja = el("div", { class: "escena" });
   const marco = el("div", { class: "marco-escena" }, caja);
   const hoja = hojaDatos(r, visibles, series, true);
-  poner(contenedor, marco, hoja, hoja.piedra, ruedaPeriodo());
+  poner(contenedor, marco, hoja, ruedaPeriodo());
   dibujarEscena(caja, d);
   // Mantener apretado un dato del paisaje abre sus opciones (destacar, fijar, contador…)
   caja.querySelectorAll('a[href^="#/indicador/"]').forEach((a) => {

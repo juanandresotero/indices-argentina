@@ -26,6 +26,7 @@ export function datoVisual(ind, puntos = []) {
     valor: numero(ind.estado.ultimo_valor, ind.decimales ?? 1), valorNum: ind.estado.ultimo_valor,
     unidadCorta: ind.unidad.length <= 8 ? ind.unidad : "", tono: lec.tono, simbolo: lec.simbolo, frase: lec.fraseCorta,
     cambio: c ? c.texto.replace(/ (billones|miles|millones).*$/, "") : lec.sello,
+    delta: c ? c.texto.replace(/ (billones|miles de millones|millones|miles)( de .*)?$/, "") : "s/d",
     // Cuánto se movió en el plazo de la rueda, para escribirlo en el dibujo ("−120 pts en 1 año")
     variacion: c ? `${c.texto.replace(/ (billones|miles de millones|millones|miles)( de .*)?$/, " $1")} ${b.rotulo}` : `sin datos ${b.rotulo}`,
     puntos: recortar(puntos, 12), puntos24: recortar(puntos, 24), todos: puntos,

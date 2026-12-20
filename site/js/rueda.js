@@ -7,7 +7,7 @@ const GRADOS = 30, RADIO = 30, PASO_PX = 16;
 
 export function ruedaPeriodo() {
   let actual = PERIODOS.indexOf(periodoActual()), corrimiento = 0;
-  const items = PERIODOS.map((p, i) => el("li", { "data-i": String(i), text: p.corto }));
+  const items = PERIODOS.map((p, i) => el("li", { "data-i": String(i), text: p.rueda || p.corto }));
   const tambor = el("ul", { class: "rueda-tambor", "aria-hidden": "true" }, items);
   const estrias = el("span", { class: "rueda-estrias", "aria-hidden": "true" });
   const rueda = el("div", { class: "rueda-periodo", role: "slider", tabindex: "0", "aria-label": "Plazo para comparar los datos",

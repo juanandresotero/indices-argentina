@@ -8,10 +8,11 @@ import { prefs, restarMeses, valorEn } from "./util.js";
 import { historia } from "./datos.js";
 
 export const PERIODOS = [
-  { id: "def", corto: "Por defecto", cuando: "frente al dato anterior" },
-  { id: "ult", corto: "Últimos datos", cuando: "frente al dato anterior", meses: 1 },
-  { id: "1m", corto: "1 mes", cuando: "frente al dato anterior", meses: 1 },
-  ...Array.from({ length: 12 }, (_, i) => ({ id: String(12 * (i + 1)), corto: i ? `${i + 1} años` : "1 año", cuando: i ? `en ${i + 1} años` : "en un año", meses: 12 * (i + 1) })),
+  // "rueda": el nombre corto en inglés para que entre en la rueda (pedido del usuario); el resto de la app sigue en castellano
+  { id: "def", corto: "Por defecto", rueda: "Default", cuando: "frente al dato anterior" },
+  { id: "ult", corto: "Últimos datos", rueda: "Latest", cuando: "frente al dato anterior", meses: 1 },
+  { id: "1m", corto: "1 mes", rueda: "1 month", cuando: "frente al dato anterior", meses: 1 },
+  ...Array.from({ length: 12 }, (_, i) => ({ id: String(12 * (i + 1)), corto: i ? `${i + 1} años` : "1 año", rueda: i ? `${i + 1} years` : "1 year", cuando: i ? `en ${i + 1} años` : "en un año", meses: 12 * (i + 1) })),
 ];
 // Nombres viejos (antes el plazo era solo para el clima, y hubo un "desde que asumió")
 const VIEJOS = { ultimo: "ult", 1: "12", 2: "24", 5: "60", gobierno: "36", gob: "36" };
