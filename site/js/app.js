@@ -7,6 +7,7 @@ import { destruirTodos } from "./graficos.js";
 import { alCambiarPrefs } from "./tarjetas.js";
 import { prepararInstalacion, guiaPrimeraVez } from "./guia.js";
 import { icono } from "./iconos.js";
+import { colgarListon } from "./liston.js";
 import { panoramaPais } from "./pantallas/resumen.js";
 import { pantallaInicio, pantallaPulso, pantallaBalance } from "./pantallas/inicio.js";
 import { pantallaMenu, pantallaArea, nombreArea } from "./pantallas/menus.js";
@@ -175,6 +176,7 @@ async function iniciar() {
   $("#volver").append(icono("volver"));
   $("#ir-buscar").append(icono("buscar"));
   $("#ir-novedades").prepend(icono("diario"));
+  colgarListon($("#ir-novedades"), () => { location.hash = "#/novedades"; });
   $("#ir-ajustes").append(icono("ajustes"));
   // "Atrás" vuelve a la pantalla de la que viniste (si no hay, a la sección de arriba)
   $("#volver").addEventListener("click", (e) => {

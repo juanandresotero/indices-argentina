@@ -812,3 +812,20 @@ ul.enlaces, .reglas { padding-left: 18px; font-size: .86rem; }
 /* el ícono de Veleta, chiquito, delante del nombre en el inicio */
 body.es-inicio .b-miga { white-space: nowrap; }
 body.es-inicio .b-miga::before { content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 6px; vertical-align: -3px; border-radius: 4px; background: url(iconos/icono-192.png) center / cover; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+
+/* Listón de "La semana": en el inicio cuelga del techo (en vez del ícono del diario) y se tira para abajo */
+.liston { display: none; }
+body.es-inicio #ir-novedades > .icono { display: none; }
+body.es-inicio #ir-novedades:hover { background: none; }
+body.es-inicio .liston { --tiro: 0px; display: block; position: absolute; top: -6px; left: 50%; width: 30px; margin-left: -15px; height: 104px;
+  transform-origin: 50% 0; animation: liston-vaiven 6s ease-in-out infinite; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
+.liston-hilo { position: absolute; left: 14px; top: 0; width: 2px; height: 14px; background: #c9a25a; border-radius: 1px;
+  transform-origin: 50% 0; transform: scaleY(calc(1 + var(--tiro) / 14px)); transition: transform .34s cubic-bezier(.3, 1.7, .5, 1); }
+.liston-cinta { position: absolute; left: 0; top: 10px; width: 30px; height: 92px; display: block;
+  transform: translateY(var(--tiro)); transition: transform .34s cubic-bezier(.3, 1.7, .5, 1); filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .28)); }
+.liston-cinta svg { display: block; width: 30px; height: 92px; }
+.liston.tirando { animation-play-state: paused; cursor: grabbing; }
+.liston.tirando :is(.liston-hilo, .liston-cinta) { transition: none; }
+body.es-inicio #ir-novedades .b-insignia { z-index: 1; }
+@keyframes liston-vaiven { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@media (prefers-reduced-motion: reduce) { .liston { animation: none !important; } }
