@@ -96,6 +96,7 @@ function tooltipBase() {
  */
 export function lineaTiempo(lienzo, series, { unidad = "", decimales = 1, gobiernos = true, frecuencia = "mensual", cero = true } = {}) {
   graficos.get(lienzo)?.destroy();
+  if (!window.Chart) return null; // sin la librería de gráficos (no cargó): la pantalla sigue, sin el gráfico
   const g = new Chart(lienzo, {
     type: "line",
     data: {
@@ -153,6 +154,7 @@ export function lineaTiempo(lienzo, series, { unidad = "", decimales = 1, gobier
  */
 export function mini(lienzo, puntos, opcion = css("--neutro")) {
   graficos.get(lienzo)?.destroy();
+  if (!window.Chart) return null; // sin la librería de gráficos: la pantalla sigue, sin el gráfico
   const semantico = typeof opcion === "object" && opcion !== null;
   const tramos = semantico ? coloresPorTramo(puntos.map((p) => p[1]), opcion.mejor, { ventana: Math.max(1, Math.round(puntos.length / 10)) }) : null;
   const final = tramos?.at(-1) || (semantico ? css("--neutro") : opcion);
@@ -174,6 +176,7 @@ export function mini(lienzo, puntos, opcion = css("--neutro")) {
 /** Gráfico anual por país (FMI/Banco Mundial), con pronósticos punteados. */
 export function lineaAnual(lienzo, conjuntos, { unidad = "", ultimoReal } = {}) {
   graficos.get(lienzo)?.destroy();
+  if (!window.Chart) return null; // sin la librería de gráficos (no cargó): la pantalla sigue, sin el gráfico
   const g = new Chart(lienzo, {
     type: "line",
     data: { datasets: conjuntos.map((d) => ({
@@ -221,6 +224,7 @@ export function lineaAnual(lienzo, conjuntos, { unidad = "", ultimoReal } = {}) 
 /** Barras horizontales (ranking de cambios, desglose de la nota). */
 export function barras(lienzo, etiquetas, valores, colores, { sufijo = "", min, max } = {}) {
   graficos.get(lienzo)?.destroy();
+  if (!window.Chart) return null; // sin la librería de gráficos (no cargó): la pantalla sigue, sin el gráfico
   const g = new Chart(lienzo, {
     type: "bar",
     data: { labels: etiquetas, datasets: [{ data: valores, backgroundColor: colores, borderRadius: 8, borderSkipped: false, barThickness: 14 }] },

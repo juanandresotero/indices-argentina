@@ -27,7 +27,8 @@ const plegable = (id, resumen, ...contenido) => {
 };
 const segmentos = (opciones, actual, alElegir) => el("div", { class: "segmentos" },
   opciones.map(([valor, texto]) => el("button", { type: "button", class: valor === actual ? "activo" : "", text: texto, onclick: () => alElegir(valor) })));
-const fila = (titulo, control, sub = "") => el("div", { class: "fila-ajuste" },
+const fila = (titulo, control, sub = "") => { if (control?.getAttribute?.("role") === "switch") control.setAttribute("aria-label", titulo); return filaSola(titulo, control, sub); };
+const filaSola = (titulo, control, sub = "") => el("div", { class: "fila-ajuste" },
   el("span", { class: "fa-texto" }, el("span", { class: "fm-titulo", text: titulo }), sub ? el("span", { class: "fm-sub", text: sub }) : null), control);
 const interruptor = (activo, alCambiar) => {
   const b = el("button", { type: "button", role: "switch", class: "interruptor", "aria-checked": String(activo) });

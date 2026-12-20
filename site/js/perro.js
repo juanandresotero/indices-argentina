@@ -318,7 +318,7 @@ export function soltarPerro(caja, L, margen, d = {}) {
   const tapas = ponerTapas(caja, d, margen, marcas, total);
   let poseActual = null, miraActual = 1, indice = 1;
   const reloj = setInterval(() => {
-    if (!perro.isConnected) return clearInterval(reloj);
+    if (!perro.isConnected) { for (const a of animaciones) a?.cancel(); return clearInterval(reloj); } // si no, retienen el inicio viejo entero
     const t = ((paseo.currentTime || 0) / 1000) % total;
     if (marcas[indice - 1].t > t) indice = 1;
     while (indice < marcas.length - 1 && marcas[indice].t < t) indice++;

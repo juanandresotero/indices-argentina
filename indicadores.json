@@ -332,7 +332,8 @@
       "lectura": {
         "sube": "El dólar informal está más caro.",
         "baja": "El dólar informal está más barato."
-      }
+      },
+      "fuente_no_oficial": true
     },
     {
       "id": "brecha",
@@ -374,7 +375,8 @@
       "lectura": {
         "sube": "Se separan el dólar blue y el oficial: señal de tensión.",
         "baja": "Se acercan el blue y el oficial: menos tensión cambiaria."
-      }
+      },
+      "fuente_no_oficial": true
     },
     {
       "id": "reservas",
@@ -443,7 +445,8 @@
       "lectura": {
         "sube": "Los inversores desconfían más: a Argentina le cuesta más endeudarse.",
         "baja": "Los inversores confían más: a Argentina le cuesta menos endeudarse."
-      }
+      },
+      "fuente_no_oficial": true
     },
     {
       "id": "base_monetaria_real",
@@ -629,7 +632,7 @@
       "fuente_id": "finanzas",
       "descripcion": "Todo lo que debe el Estado nacional, en dólares.",
       "que_mide": "La deuda bruta de la Administración Central (sin la deuda pendiente de reestructurar), en dólares al tipo de cambio de cada fecha.",
-      "que_no_mide": "Es bruta: incluye lo que el Estado se debe a sí mismo (al Banco Central, a la ANSES, al Banco Nación), que es casi el 40%. No incluye la deuda del Banco Central ni la de las provincias. Si el peso se devalúa, la deuda en pesos \"baja\" medida en dólares sin que se haya pagado nada.",
+      "que_no_mide": "Es bruta: incluye lo que el Estado se debe a sí mismo (al Banco Central, a la ANSES, al Banco Nación), que es casi el 40%. No incluye la deuda del Banco Central ni la de las provincias. Si el peso se devalúa, la deuda en pesos \"baja\" medida en dólares sin que se haya pagado nada. No incluye unos US$2.400 millones de deuda que quedó afuera de las reestructuraciones (bonos que no entraron al canje); el desglose por acreedor (privados, Estado, organismos) sí los cuenta, por eso esa suma da un poco más.",
       "enlaces": [
         {
           "texto": "Finanzas - Datos trimestrales de la deuda",
@@ -1119,7 +1122,8 @@
         5,
         80
       ],
-      "rezago_dias": 150
+      "rezago_dias": 160,
+      "dato_puntual": true
     },
     {
       "id": "desempleo",
@@ -1388,6 +1392,45 @@
       }
     },
     {
+      "id": "jubilacion_minima_con_bono_real",
+      "nombre": "Jubilación mínima con el bono, en pesos de hoy",
+      "area": "bolsillo",
+      "frecuencia": "mensual",
+      "unidad": "$ de hoy",
+      "decimales": 0,
+      "mejor": "sube",
+      "lo_destaca": "C",
+      "fuente": "ANSES; ajustado por inflación",
+      "fuente_id": "anses",
+      "descripcion": "Lo que cobra de verdad quien tiene la jubilación mínima: el haber más el bono de $70.000, descontada la inflación.",
+      "que_mide": "El haber mínimo de la ANSES más el bono extraordinario de $70.000 (fijo desde marzo 2024), pasado a pesos de hoy. Empieza en marzo 2024, cuando el bono quedó en ese monto.",
+      "que_no_mide": "Supone que el bono sigue en $70.000 todos los meses (el gobierno lo renueva por decreto mes a mes). Como el bono no se actualiza, cada mes pesa menos: por eso esta línea puede bajar aunque el haber suba con la inflación.",
+      "enlaces": [
+        {
+          "texto": "ANSES",
+          "url": "https://www.anses.gob.ar/jubilaciones-y-pensiones"
+        }
+      ],
+      "origen": {
+        "tipo": "datos_gob",
+        "serie": "58.1_MP_0_M_24"
+      },
+      "transformaciones": [
+        "desde:2024-03",
+        "sumar:70000",
+        "deflactar"
+      ],
+      "rango": [
+        1000,
+        100000000.0
+      ],
+      "rezago_dias": 10,
+      "lectura": {
+        "sube": "La jubilación mínima alcanza para más.",
+        "baja": "La jubilación mínima alcanza para menos."
+      }
+    },
+    {
       "id": "pbi",
       "nombre": "PBI (producción total del país)",
       "area": "actividad",
@@ -1481,7 +1524,17 @@
       ],
       "origen": {
         "tipo": "datos_gob",
-        "serie": "453.1_SERIE_DESEADA_0_0_24_58"
+        "serie": "453.1_SERIE_DESEADA_0_0_24_58",
+        "frescos": [
+          {
+            "tipo": "indec_mensual_xls",
+            "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_ipi_manufacturero_{anio}.xls",
+            "hoja": "Cuadro 1",
+            "col_anio": 1,
+            "col_mes": 2,
+            "columna": 7
+          }
+        ]
       },
       "rango": [
         30,
@@ -1515,7 +1568,15 @@
       ],
       "origen": {
         "tipo": "datos_gob",
-        "serie": "33.2_ISAC_SIN_EDAD_0_M_23_56"
+        "serie": "33.2_ISAC_SIN_EDAD_0_M_23_56",
+        "frescos": [
+          {
+            "tipo": "indec_mensual_xls",
+            "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_isac_{anio}.xls",
+            "hoja": "Cuadro 1",
+            "columna": 6
+          }
+        ]
       },
       "rango": [
         30,
@@ -1586,7 +1647,15 @@
       ],
       "origen": {
         "tipo": "datos_gob",
-        "serie": "455.1_VENTAS_PREADA_0_M_44_44"
+        "serie": "455.1_VENTAS_PREADA_0_M_44_44",
+        "frescos": [
+          {
+            "tipo": "indec_mensual_xls",
+            "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_supermercados.xlsx",
+            "hoja": "Cuadro 1",
+            "columna": 5
+          }
+        ]
       },
       "rango": [
         30,

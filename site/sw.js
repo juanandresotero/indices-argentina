@@ -1,17 +1,45 @@
 /* Modo sin conexión y arranque rápido.
-   - La app en sí (pantalla, estilos, programa): se usa lo guardado de ESTA versión, sin pedirlo de nuevo a internet.
-     Cuando se publica una versión nueva cambia VERSION, el teléfono baja todo fresco y la app se recarga sola.
-   - Los datos (carpeta data/): siempre se piden primero a internet, para ver lo último; lo guardado es solo por si no hay señal. */
-const VERSION = "en-numeros-v76";
+   - La app en sí (pantalla, estilos, programa, y la librería de gráficos): se usa lo guardado de ESTA versión, sin pedirlo
+     de nuevo a internet. Cuando se publica una versión nueva cambia VERSION, el teléfono baja todo fresco y se recarga sola.
+   - Los datos (carpeta data/): se piden primero a internet, para ver lo último. Si no hay señal, si internet tarda más de
+     4 segundos o si GitHub responde con error, se usa la última copia guardada (que no se borra al cambiar de versión). */
+const VERSION = "en-numeros-v78";
 const BASE = ["./", "index.html", "estilos.css", "glosario.json", "instrumentos.json", "manifest.webmanifest", "iconos/icono-192.png", "iconos/icono-512.png", "iconos/apple-touch-icon.png",
   "js/app.js", "js/avisos.js", "js/buscador.js", "js/clima.js", "js/comparar.js", "js/contadores.js", "js/cruces.js", "js/datos.js", "js/escenas.js", "js/formas.js", "js/glosario.js", "js/graficos.js", "js/guia.js", "js/iconos.js", "js/navegacion.js", "js/paisaje.js", "js/pantallas/ajustes.js", "js/pantallas/alertas.js", "js/pantallas/analisis.js", "js/pantallas/futuro.js", "js/pantallas/gobiernos.js", "js/pantallas/hoy.js", "js/pantallas/indicador.js", "js/pantallas/inicio.js", "js/pantallas/inversiones.js", "js/pantallas/menus.js", "js/pantallas/nota.js", "js/pantallas/resumen.js", "js/pantallas/semana.js", "js/pantallas/serie.js", "js/periodo.js", "js/perro.js", "js/piedra.js", "js/pulso.js", "js/rueda.js", "js/tarjetas.js", "js/util.js", "js/valle.js"];
 
+const DATOS = "en-numeros-datos"; // la copia de los datos: sobrevive a las versiones
+// La librería de gráficos viene de internet: se guarda al instalar (si no, la primera vez sin señal no había gráficos)
+const EXTERNOS = ["https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js",
+  "https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"];
+
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(BASE.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
+  // "?v=" para que ni el navegador ni GitHub entreguen una copia vieja de algún archivo justo después de publicar
+  e.waitUntil(caches.open(VERSION).then(async (c) => {
+    await c.addAll(BASE.map((u) => new Request(`${u}${u.includes("?") ? "&" : "?"}v=${VERSION}`, { cache: "reload" })));
+    await Promise.all(EXTERNOS.map((u) => fetch(u, { mode: "cors" }).then((r) => (r.ok ? c.put(u, r) : null)).catch(() => null))); // si falla, se guarda al usarla
+  }).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  const quedan = [VERSION, DATOS, "avisos"]; // "avisos": lo que ya se avisó (si se borra, vuelve a avisar lo viejo)
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => !quedan.includes(k)).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
+
+/** Datos: internet primero; si no hay señal, tarda o da error, la última copia guardada. */
+async function dato(e, propio) {
+  const red = fetch(e.request, propio ? { cache: "no-cache" } : {});
+  const seguir = (p) => { try { e.waitUntil(p); } catch { /* el evento ya terminó: igual corre */ } };
+  const guardar = (r) => { if (propio && r.ok) { const copia = r.clone(); seguir(caches.open(DATOS).then((c) => c.put(e.request, copia))); } return r; };
+  const copia = () => caches.open(DATOS).then((c) => c.match(e.request));
+  try {
+    const r = await Promise.race([red, new Promise((_, no) => setTimeout(() => no(new Error("tarda")), 4000))]);
+    if (r.ok) return guardar(r);
+    return (await copia()) || r;
+  } catch {
+    const g = await copia();
+    if (g) { seguir(red.then(guardar).catch(() => null)); return g; } // se muestra la copia y se actualiza por atrás
+    return red; // sin copia: hay que esperar a internet
+  }
+}
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url), propio = url.origin === location.origin;
@@ -23,15 +51,14 @@ self.addEventListener("fetch", (e) => {
       const guardado = await c.match(e.request, { ignoreSearch: propio });
       if (guardado) return guardado;
       const r = await fetch(e.request, propio ? { cache: "no-cache" } : {});
-      if (r.ok || r.type === "opaque") c.put(e.request, r.clone());
+      // las respuestas "opacas" (otro sitio, sin poder ver si salió bien) solo se guardan de las tipografías
+      if (r.ok || (r.type === "opaque" && url.hostname.includes("fonts.g"))) c.put(e.request, r.clone());
       return r;
     }));
     return;
   }
-  e.respondWith(fetch(e.request, propio ? { cache: "no-cache" } : {}).then((r) => {
-    if (r.ok && esDato) { const copia = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, copia)); }
-    return r;
-  }).catch(() => caches.match(e.request)));
+  // los datos propios se guardan; las búsquedas en apis.datos.gob.ar no (serían infinitas)
+  if (esDato) e.respondWith(dato(e, propio));
 });
 
 /* ---------- Avisos de buenas noticias (con la app cerrada) ----------

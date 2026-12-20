@@ -130,13 +130,14 @@ function saldoComercial(s) {
 
 /** Jubilación mínima contra salario */
 function jubilacionContraSalario(s) {
-  const jub = porMes(s.jubilacion_minima_real), sal = porMes(s.salario_real), m = [ultimoMes(jub), ultimoMes(sal)].sort()[0], base = "2017-10";
+  const jub = porMes(s.jubilacion_minima_real), sal = porMes(s.salario_real), bono = porMes(s.jubilacion_minima_con_bono_real), m = [ultimoMes(jub), ultimoMes(sal)].sort()[0], base = "2017-10";
   if (!m || !jub.has(base) || !sal.has(base) || !jub.has(correr(m, -12)) || !sal.has(correr(m, -12))) return null;
   const c = (mapa, desde) => (mapa.get(m) / mapa.get(desde) - 1) * 100;
   // neutro: el último año y los años largos pueden contar historias opuestas, y un color solo engañaría
-  return { id: "jubilacion-salario", titulo: "La jubilación mínima contra el sueldo", tono: "neutro", ids: ["jubilacion_minima_real", "salario_real"],
-    frase: `Descontada la inflación, desde oct 2017 el sueldo en blanco ${c(sal, base) >= 0 ? "subió" : "cayó"} ${pct(c(sal, base))} y la jubilación mínima ${c(jub, base) >= 0 ? "subió" : "cayó"} ${pct(c(jub, base))}. En el último año (a ${nombreMes(m)}): sueldo ${signo(c(sal, correr(m, -12)))}%, jubilación ${signo(c(jub, correr(m, -12)))}%. Es el haber mínimo sin los bonos que a veces se le suman.`,
-    cuenta: "Haber mínimo jubilatorio y salario real en blanco, los dos descontada la inflación, contra octubre 2017 (el mejor momento del salario) y contra un año antes." };
+  return { id: "jubilacion-salario", titulo: "La jubilación mínima contra el sueldo", tono: "neutro", ids: ["jubilacion_minima_real", "jubilacion_minima_con_bono_real", "salario_real"],
+    frase: `Descontada la inflación, desde oct 2017 el sueldo en blanco ${c(sal, base) >= 0 ? "subió" : "cayó"} ${pct(c(sal, base))} y la jubilación mínima ${c(jub, base) >= 0 ? "subió" : "cayó"} ${pct(c(jub, base))}. En el último año (a ${nombreMes(m)}): sueldo ${signo(c(sal, correr(m, -12)))}%, jubilación ${signo(c(jub, correr(m, -12)))}%`
+      + (bono.has(m) && bono.has(correr(m, -12)) ? `; contando el bono de $70.000 (que no se actualiza), ${signo(c(bono, correr(m, -12)))}%.` : ". Es el haber mínimo sin el bono."),
+    cuenta: "Haber mínimo jubilatorio y salario real en blanco, los dos descontada la inflación, contra octubre 2017 (el mejor momento del salario) y contra un año antes. Con el bono: el haber más $70.000 por mes (fijo desde marzo 2024)." };
 }
 
 const TODOS = [sueldoContraPrecios, plazoFijoContraInflacion, interesesContraSuperavit, ajusteEInversion, sueldoEnDolares, economistasContraInflacion, saldoComercial, jubilacionContraSalario];

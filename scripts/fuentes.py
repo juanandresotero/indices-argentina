@@ -280,25 +280,54 @@ def _numero(celda):
 
 
 def _hoja_xls(contenido, nombre):
+    """Las filas de una hoja, sea .xls viejo (xlrd) o .xlsx (openpyxl)."""
+    if contenido[:2] == b"PK":
+        import io
+        import openpyxl
+        libro = openpyxl.load_workbook(io.BytesIO(contenido), read_only=True, data_only=True)
+        return [list(f) for f in (libro[nombre] if nombre else libro.worksheets[0]).iter_rows(values_only=True)]
     import xlrd  # solo para los .xls viejos del INDEC
     libro = xlrd.open_workbook(file_contents=contenido)
     hoja = libro.sheet_by_name(nombre) if nombre else libro.sheet_by_index(0)
     return [hoja.row_values(i) for i in range(hoja.nrows)]
 
 
+def _bajar_del_anio(url):
+    """Algunas planillas del INDEC llevan el año en el nombre (sh_isac_2026.xls): se prueba este año y el anterior."""
+    if "{anio}" not in url:
+        return bajar_archivo(url)
+    error = None
+    for anio in (date.today().year, date.today().year - 1):
+        try:
+            return bajar_archivo(url.format(anio=anio))
+        except Exception as e:  # noqa: BLE001 — en enero puede no estar todavía la del año nuevo
+            error = e
+    raise error
+
+
 def indec_mensual_xls(origen, desde):
-    """Planillas mensuales del INDEC con el año en la columna A (solo en enero) y el mes en la B."""
-    filas = _hoja_xls(bajar_archivo(origen["url"]), origen.get("hoja"))
+    """Planillas mensuales del INDEC: el año en una columna (solo en enero; a veces con asterisco) y el mes en la
+    siguiente, o directamente una fecha. Columnas configurables: col_anio (0), col_mes (1), columna (el valor)."""
+    filas = _hoja_xls(_bajar_del_anio(origen["url"]), origen.get("hoja"))
+    ca, cm = origen.get("col_anio", 0), origen.get("col_mes", 1)
     puntos, anio = [], None
     for fila in filas:
-        a = str(fila[0]).replace("*", "").strip()
-        if a[:4].isdigit():
-            anio = int(float(a))
-        mes = str(fila[1]).strip().lower()[:3]
-        if anio and mes in MESES_ES:
-            valor = _numero(fila[origen["columna"]])
-            if valor is not None:
-                puntos.append((f"{anio:04d}-{MESES_ES.index(mes) + 1:02d}-01", valor * origen.get("factor", 1)))
+        if len(fila) <= max(ca, cm, origen["columna"]):
+            continue
+        celda = fila[ca]
+        if hasattr(celda, "year"):  # una fecha (las planillas .xlsx nuevas)
+            fecha = f"{celda.year:04d}-{celda.month:02d}-01"
+        else:
+            a = str(celda).replace("*", "").strip()
+            if a[:4].isdigit():
+                anio = int(float(a))
+            mes = str(fila[cm]).strip().lower()[:3]
+            if not (anio and mes in MESES_ES):
+                continue
+            fecha = f"{anio:04d}-{MESES_ES.index(mes) + 1:02d}-01"
+        valor = _numero(fila[origen["columna"]])
+        if valor is not None:
+            puntos.append((fecha, valor * origen.get("factor", 1)))
     return [p for p in puntos if p[0] >= desde]
 
 

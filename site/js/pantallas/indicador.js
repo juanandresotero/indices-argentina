@@ -164,7 +164,7 @@ export async function pantallaIndicador(contenedor, r, id) {
     (() => {
       // Mismo mes en distintos años (con la historia larga, que llega a 2002 si la fuente la tiene)
       const s = el("section", { class: "bloque" }, el("h2", { text: "Mismo mes, distintos años" }), el("p", { class: "cargando", text: "buscando la historia…" }));
-      historia(ind.id).then((larga) => s.lastChild.replaceWith(vistaMismoMes(ind, larga)));
+      (ind.con_historia === false ? serie(ind.id) : historia(ind.id)).then((larga) => s.lastChild.replaceWith(vistaMismoMes(ind, larga)));
       return s;
     })(),
     el("section", { class: "bloque" }, el("h2", { text: "Con cada gobierno" }),

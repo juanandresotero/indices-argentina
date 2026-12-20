@@ -29,6 +29,7 @@ export function chipEstado(ind) {
     c ? (l.tono === "quieto" ? el("span", { class: "cambio quieto" }, `≈ sin cambios ${base.rotulo}`)
       : el("span", { class: `cambio ${l.tono}`, title: l.sello || null }, `${c.flecha} ${c.texto} ${base.rotulo}`)) : null,
     el("span", { class: "fecha", text: e.ultima_fecha ? periodo(e.ultima_fecha, ind.frecuencia) : "sin datos" }),
+    ind.fuente_no_oficial ? el("span", { class: "aviso-mini", title: "El dato no lo publica el Estado: viene de un índice privado o de un sitio comunitario que junta cotizaciones de los medios.", text: "fuente no oficial" }) : null,
     e.atrasado ? el("span", { class: "aviso-mini", title: "La fuente no publicó lo esperado", text: "atrasado" }) : null);
 }
 

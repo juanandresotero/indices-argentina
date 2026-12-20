@@ -218,6 +218,14 @@ class BaseYFusion(unittest.TestCase):
         self.assertEqual(r, [("2026-12-18", 1.01)])
 
 
+class ProximoDato(unittest.TestCase):
+    def test_dato_puntual_anual(self):
+        # la UCA releva julio-octubre y publica en diciembre: el dato de 2026 (fecha 2026-07-01) anuncia dic-2027, no 2028
+        self.assertEqual(calidad.proximo_dato("2026-07-01", "anual", 160, puntual=True)[:7], "2027-12")
+        self.assertFalse(calidad.esta_atrasado("2026-07-01", "anual", date(2027, 12, 10), 160, puntual=True))
+        self.assertTrue(calidad.esta_atrasado("2026-07-01", "anual", date(2028, 1, 31), 160, puntual=True))
+
+
 class Publicacion(unittest.TestCase):
     """Cuándo salió el último dato (el día en que la app lo vio por primera vez): para las noticias de la semana."""
 

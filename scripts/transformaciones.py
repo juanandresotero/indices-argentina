@@ -160,6 +160,10 @@ def aplicar(puntos, transformaciones, ipc=None):
             puntos = base_100(puntos, nombre.split(":", 1)[1] if ":" in nombre else None)
         elif nombre.startswith("correr_meses:"):
             puntos = correr_meses(puntos, int(nombre.split(":", 1)[1]))
+        elif nombre.startswith("desde:"):  # se queda con los datos desde AAAA-MM
+            puntos = [(f, v) for f, v in puntos if f[:7] >= nombre.split(":", 1)[1]]
+        elif nombre.startswith("sumar:"):  # suma un monto fijo (p.ej. el bono de la jubilación mínima)
+            puntos = [(f, v + float(nombre.split(":", 1)[1])) for f, v in puntos]
         elif nombre.startswith("escalar:"):
             puntos = escalar(puntos, float(nombre.split(":", 1)[1]))
         else:

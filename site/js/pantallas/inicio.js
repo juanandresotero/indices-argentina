@@ -82,14 +82,18 @@ export function hojaDatos(r, visibles, series, conValle = false, noche = false) 
     if (!hoja.classList.contains("abierta")) moverDibujo(caja, false);
   };
   const roca = hoja.querySelector(".roca-solapa");
-  if (conValle) cuandoLibre(() => { dibujarValle(); cerradaEn(); rocaComoFoto(roca, noche); animacionesDe(escenaInicio()); }, 1500);
-  const alCambiarTamano = () => {
-    if (!hoja.isConnected) return window.removeEventListener("resize", alCambiarTamano);
+  // Lo que se prepara de antemano va en pedazos, cada uno cuando el teléfono está libre: todo junto era una tarea de
+  // más de un segundo (medido en un procesador de celular) en la que un toque no respondía
+  if (conValle) {
+    const pasos = [() => dibujarValle(), () => cerradaEn(), () => rocaComoFoto(roca, noche), () => animacionesDe(escenaInicio())];
+    const siguiente = () => { const paso = pasos.shift(); if (!paso || !hoja.isConnected) return; paso(); cuandoLibre(siguiente, 1500); };
+    cuandoLibre(siguiente, 1500);
+  }
+  hojaViva = { hoja, alCambiar: () => {
     alto = 0; valleListo = false;
     if (roca) rocaComoFoto(roca, noche);
     if (hoja.classList.contains("abierta")) dibujarValle();
-  };
-  window.addEventListener("resize", alCambiarTamano);
+  } };
   // Mientras la hoja se mueve, los dos dibujos quedan quietos; después se mueve solo el que se está mirando.
   // Se pausan las animaciones directamente: hacerlo con clases de CSS obligaba al teléfono a recalcular
   // los dos dibujos enteros en cada toque (medido: hasta 0,4 s de congelamiento en un procesador de celular).
@@ -168,6 +172,11 @@ export function hojaDatos(r, visibles, series, conValle = false, noche = false) 
   boton.addEventListener("pointercancel", soltar);
   return hoja;
 }
+
+// La hoja que está en pantalla: un solo oyente de cambio de tamaño para todas (antes se sumaba uno por visita al inicio,
+// y cada uno retenía su hoja vieja con el valle y la roca)
+let hojaViva = null;
+window.addEventListener("resize", () => { if (hojaViva?.hoja.isConnected) hojaViva.alCambiar(); else hojaViva = null; });
 
 const cuandoLibre = (f, tope = 1500) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: tope }) : setTimeout(f, Math.min(tope, 700)));
 

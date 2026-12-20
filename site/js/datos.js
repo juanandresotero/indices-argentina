@@ -3,7 +3,9 @@
 const cache = {};
 
 export async function json(ruta) {
-  if (!(ruta in cache)) cache[ruta] = fetch(ruta, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  // Lo que falló no se recuerda: la próxima vez se vuelve a pedir (antes, un corte dejaba esa pantalla rota toda la sesión)
+  if (!(ruta in cache)) cache[ruta] = fetch(ruta, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    .then((v) => { if (v == null) delete cache[ruta]; return v; });
   return cache[ruta];
 }
 

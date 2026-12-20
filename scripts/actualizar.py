@@ -79,12 +79,11 @@ def actualizar_crudo(ind, con_red):
 # INDEC intervenido (2007-2015): ni de su índice de precios (todo lo "de hoy" o real), ni de sus encuestas. Las demás
 # empiezan en 2016.
 HISTORIA_LARGA = {"exportaciones", "importaciones", "saldo_comercial", "empleo_registrado", "asalariados_privados", "empleo_publico",
-                  "inflacion_esperada"}
+                  "inflacion_esperada", "brecha", "inflacion_mensual_caba", "pobreza_uca"}  # la brecha sale del dólar; CABA y UCA miden por su cuenta
 
 
 def historia_confiable(ind):
-    if "deflactar" in ind.get("transformaciones", []) or "de hoy" in ind["unidad"] or ind["id"].startswith("inflacion_mensual") \
-            or ind["id"] == "inflacion_interanual":
+    if "deflactar" in ind.get("transformaciones", []) or "de hoy" in ind["unidad"] or ind["id"] in ("inflacion_mensual", "inflacion_interanual"):
         return False
     return ind["origen"]["tipo"] in ("bcra", "finanzas", "fmi", "argentinadatos") or ind["id"] in HISTORIA_LARGA
 
@@ -144,8 +143,8 @@ def resumen_estado(ind, puntos, error, descartados, hoy):
         "ultimo_valor": redondear(ultimo[1]) if ultimo else None,
         "anterior_valor": redondear(puntos[-2][1]) if len(puntos) > 1 else None,
         "hace_un_anio": [hace_un_anio[0], redondear(hace_un_anio[1])] if hace_un_anio else None,
-        "atrasado": calidad.esta_atrasado(ultimo[0] if ultimo else None, ind["frecuencia"], hoy, ind.get("rezago_dias")),
-        "proximo_dato": calidad.proximo_dato(ultimo[0], ind["frecuencia"], ind.get("rezago_dias")) if ultimo else None,
+        "atrasado": calidad.esta_atrasado(ultimo[0] if ultimo else None, ind["frecuencia"], hoy, ind.get("rezago_dias"), ind.get("dato_puntual", False)),
+        "proximo_dato": calidad.proximo_dato(ultimo[0], ind["frecuencia"], ind.get("rezago_dias"), ind.get("dato_puntual", False)) if ultimo else None,
         "error": error,
         "descartados": [[f, redondear(v)] for f, v in descartados][:5],
     }
@@ -204,7 +203,10 @@ def main(con_red=True):
         if larga and larga[0][0] < DESDE_MOSTRAR:
             escribir_json(SALIDA / "historia" / f"{ind['id']}.json", historia_mensual(larga))
     publico = [{k: v for k, v in ind.items() if k not in ("origen", "transformaciones", "rango", "extra_archivo")}
-               | {"estado": estados[ind["id"]], "datos_crudos": enlace_crudo(ind["origen"])}
+               | {"estado": estados[ind["id"]], "datos_crudos": enlace_crudo(ind["origen"]),
+                  # antes de esta fecha la historia depende del INDEC intervenido (2007-2015): la app no compara contra eso
+                  "confiable_desde": None if historia_confiable(ind) else DESDE_MOSTRAR,
+                  "con_historia": bool(completas[ind["id"]]) and completas[ind["id"]][0][0] < DESDE_MOSTRAR}
                | ({"extra": leer_json(RAIZ / ind["extra_archivo"], None)} if ind.get("extra_archivo") else {})
                for ind in visibles]
     escribir_json(SALIDA / "resumen.json", {

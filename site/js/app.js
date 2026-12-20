@@ -170,7 +170,7 @@ function aplicarPlazoDelLink() {
 async function iniciar() {
   aplicarPlazoDelLink();
   entrarAlInicio();
-  Chart.defaults.font.family = '"Instrument Sans", "Segoe UI", sans-serif';
+  if (window.Chart) Chart.defaults.font.family = '"Instrument Sans", "Segoe UI", sans-serif'; // si no cargó, la app arranca igual
   aplicarTema();
   $("#volver").append(icono("volver"));
   $("#ir-buscar").append(icono("buscar"));
@@ -199,7 +199,9 @@ async function iniciar() {
     await render();
     guiaPrimeraVez();
   } catch (e) {
-    $("#pantalla").replaceChildren(el("div", { class: "vacio", text: "No se pudieron cargar los datos. Probá recargar." }));
+    $("#pantalla").replaceChildren(el("div", { class: "vacio" }, el("p", { text: "No se pudieron cargar los datos (¿sin señal?)." }),
+      el("button", { type: "button", class: "boton-principal", onclick: () => location.reload() }, "Reintentar")));
+    window.addEventListener("online", () => location.reload(), { once: true }); // vuelve la señal: se reintenta solo
     console.error(e);
   }
 }

@@ -35,10 +35,16 @@ def fusionar(guardados, nuevos, tolerancia=0.03):
     return sorted(union.items())
 
 
-def esta_atrasado(ultima_fecha, frecuencia, hoy=None, rezago_dias=None):
+def _periodos_hasta_el_proximo(puntual):
+    # Un dato de período (el IPC de marzo) se cierra al final del período siguiente: 2 períodos desde su inicio.
+    # Un dato puntual (la UCA releva una vez por año, entre julio y octubre) vuelve a medirse un período después.
+    return 1 if puntual else 2
+
+
+def esta_atrasado(ultima_fecha, frecuencia, hoy=None, rezago_dias=None, puntual=False):
     """¿Ya debería haber salido un dato más nuevo?
 
-    El período siguiente al último termina en inicio + 2 períodos; la fuente lo publica
+    El período siguiente al último termina en inicio + 2 períodos (1 si el dato es puntual); la fuente lo publica
     'rezago_dias' después. Se da un margen antes de avisar.
     """
     if ultima_fecha is None:
@@ -46,17 +52,17 @@ def esta_atrasado(ultima_fecha, frecuencia, hoy=None, rezago_dias=None):
     hoy = hoy or date.today()
     rezago = REZAGO_TIPICO[frecuencia] if rezago_dias is None else rezago_dias
     margen = 5 if frecuencia == "diaria" else 15
-    limite = DIAS_PERIODO[frecuencia] * 2 + rezago + margen
+    limite = DIAS_PERIODO[frecuencia] * _periodos_hasta_el_proximo(puntual) + rezago + margen
     return (hoy - date.fromisoformat(ultima_fecha)).days > limite
 
 
-def proximo_dato(ultima_fecha, frecuencia, rezago_dias=None):
+def proximo_dato(ultima_fecha, frecuencia, rezago_dias=None, puntual=False):
     """Fecha estimada en que la fuente publica el próximo dato (para el contador)."""
     from datetime import timedelta
     rezago = REZAGO_TIPICO[frecuencia] if rezago_dias is None else rezago_dias
     if frecuencia == "diaria":
         return None
-    estimada = date.fromisoformat(ultima_fecha) + timedelta(days=DIAS_PERIODO[frecuencia] * 2 + rezago)
+    estimada = date.fromisoformat(ultima_fecha) + timedelta(days=DIAS_PERIODO[frecuencia] * _periodos_hasta_el_proximo(puntual) + rezago)
     return estimada.isoformat()
 
 

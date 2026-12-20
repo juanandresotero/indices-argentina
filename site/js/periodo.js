@@ -27,20 +27,20 @@ const historias = {}, pedidas = new Set();
 let tanda = null;
 // Los diarios: la serie diaria (desde 2016) y, para más atrás, la historia larga (que tiene un solo dato por mes:
 // usarla para "hace un mes" daba una base de hasta 49 días atrás y podía dar vuelta la flecha).
-async function traer(id, diaria) {
-  const larga = (await historia(id).catch(() => null)) || [];
+async function traer(id, diaria, conHistoria) {
+  const larga = (await (conHistoria === false ? serie(id) : historia(id)).catch(() => null)) || [];
   if (!diaria) return larga;
   const diario = (await serie(id).catch(() => null)) || [];
   return diario.length ? [...larga.filter((p) => p[0] < diario[0][0]), ...diario] : larga;
 }
-function pedir(id, diaria) {
+function pedir(id, diaria, conHistoria) {
   if (pedidas.has(id)) return;
   pedidas.add(id);
   tanda ??= new Map();
-  tanda.set(id, diaria);
+  tanda.set(id, [diaria, conHistoria]);
   if (tanda.size === 1) setTimeout(() => {
     const lista = [...tanda]; tanda = null;
-    Promise.all(lista.map(async ([x, d]) => { historias[x] = await traer(x, d); }))
+    Promise.all(lista.map(async ([x, [d, h]]) => { historias[x] = await traer(x, d, h); }))
       .then(() => window.dispatchEvent(new Event("redibujar")));
   }, 0);
 }
@@ -66,9 +66,12 @@ export function baseEnPeriodo(ind) {
   if (per.id === "12") return UN_ANIO(e, ind);
   const fecha = restarMeses(e.ultima_fecha, per.meses);
   if (!historias[ind.id]) {
-    pedir(ind.id, diaria);
+    pedir(ind.id, diaria, ind.con_historia);
     return diaria ? UN_ANIO(e, ind) : ANTERIOR(e); // mientras llega la historia, lo de siempre
   }
+  // Comparar contra la historia de 2007-2015 sería comparar contra datos del INDEC intervenido (precios, pobreza, empleo):
+  // en esos indicadores, mejor decir que no hay con qué
+  if (ind.confiable_desde && fecha < ind.confiable_desde) return { valor: null, cuando: per.cuando, rotulo: `sin datos confiables de hace ${per.corto}` };
   const punto = valorEn(historias[ind.id], fecha);
   return { valor: punto ? punto[1] : null, cuando: per.id === "1m" ? "en un mes" : per.cuando, rotulo: `en ${per.corto}` };
 }

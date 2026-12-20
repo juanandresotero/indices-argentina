@@ -39,5 +39,19 @@ class Sitio(unittest.TestCase):
         self.assertEqual(en_sw, en_app, "la versión de sw.js y la de js/util.js tienen que ser la misma")
 
 
+class Huella(unittest.TestCase):
+    def test_si_cambio_el_codigo_cambio_la_version(self):
+        import json
+        import sys
+        sys.path.insert(0, str(SITIO.parent / "scripts"))
+        import version
+        anotada = json.loads((SITIO.parent / "tests" / "huella.json").read_text(encoding="utf-8"))
+        self.assertEqual(anotada["version"], version.version_actual(),
+                         "la versión cambió pero no se anotó: correr  python scripts/version.py")
+        self.assertEqual(anotada["huella"], version.huella(),
+                         "cambió el código de la app sin subir la versión (los teléfonos no se enterarían): "
+                         "correr  python scripts/version.py vNN  con el número siguiente")
+
+
 if __name__ == "__main__":
     unittest.main()
