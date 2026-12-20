@@ -23,7 +23,7 @@ export function datoVisual(ind, puntos = []) {
   const c = cambio(ind, base, ind.estado.ultimo_valor);
   return {
     id: ind.id, ind, nombre: ind.nombre.replace(/ \(.*?\)/g, ""), unidad: ind.unidad, mejor: ind.mejor,
-    valor: numero(ind.estado.ultimo_valor, ind.decimales ?? 1), valorNum: ind.estado.ultimo_valor,
+    valor: numero(ind.estado.ultimo_valor, ind.decimales ?? 1), valorNum: ind.estado.ultimo_valor, base,
     unidadCorta: ind.unidad.length <= 8 ? ind.unidad : "", tono: lec.tono, simbolo: lec.simbolo, frase: lec.fraseCorta,
     cambio: c ? c.texto.replace(/ (billones|miles|millones).*$/, "") : lec.sello,
     delta: c ? c.texto.replace(/ (billones|miles de millones|millones|miles)( de .*)?$/, "") : "s/d",

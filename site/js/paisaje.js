@@ -162,20 +162,20 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       <clipPath id="p-nube-forma">${nube}</clipPath><g clip-path="url(#p-nube-forma)">
         <ellipse cx="${f1(cx + 6 * s)}" cy="${f1(cy + 34 * s)}" rx="${f1(78 * s)}" ry="${f1(22 * s)}" fill="#0d1420" opacity=".2"/>
         ${bolas.map(([dx, dy, rr]) => `<circle cx="${f1(cx + dx * s - rr * s * 0.28)}" cy="${f1(cy + dy * s - rr * s * 0.3)}" r="${f1(rr * s * 0.62)}" fill="${brillo}" opacity="${oscuro ? 0.06 : 0.22}"/>`).join("")}</g>
-      ${(() => { // el dato va pintado EN la nube (no en un aparato pegado): el nombre curvado por el borde de arriba, como
-        // "NOTA DE GESTIÓN" en el sol; el número en la panza; y abajo una fila de copitos que se oscurecen según cuánto
-        // riesgo hay contra el máximo de la serie (la nube misma hace de medidor)
-        const max = Math.max(...rp.todos.map((p) => p[1]), rp.valorNum) * 1.05, fr = Math.min(1, rp.valorNum / max);
+      ${(() => { // el dato va pintado EN la nube: el nombre curvado por el borde de arriba (como "NOTA DE GESTIÓN" en el sol)
+        // y UN número en la panza, como los demás carteles: sin plazo, los puntos de hoy; con plazo de la rueda,
+        // cuánto se movió en ese plazo (y abajo, chico, los puntos de hoy)
         const tormenta = oscura > 0.4, tinta = tormenta ? "#ffffff" : "#25303c", suave = tormenta ? "rgba(255,255,255,.78)" : "rgba(37,48,60,.7)";
+        const flecha = tormenta ? (rp.tono === "malo" ? "#ffd2c4" : "#d4f6dd") : tonoSobreClaro(rp.tono);
         const mx = cx + 8 * s; // la nube pesa más a la derecha: ahí está su centro a la vista
         const R = 40 * s, arco = `M${f1(mx - R)} ${f1(cy + 8 * s)} A${f1(R)} ${f1(R * 0.8)} 0 0 1 ${f1(mx + R)} ${f1(cy + 8 * s)}`;
-        const copos = Array.from({ length: 9 }, (_, i) => { const f = i / 8, x = mx - 30 * s + 60 * s * f, y = cy + 30 * s - Math.sin(Math.PI * f) * 3 * s, lleno = f <= fr + 0.001;
-          return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1((lleno ? 3 : 2.5) * s)}" fill="${lleno ? colorTono(rp.tono) : (tormenta ? "rgba(255,255,255,.3)" : "rgba(37,48,60,.15)")}" ${lleno ? `stroke="#ffffff" stroke-opacity=".85" stroke-width=".7"` : ""}/>`; }).join("");
+        // el riesgo país se dice en puntos ("bajó 120"), no en porcentaje
+        const dif = rp.base == null ? null : rp.valorNum - rp.base;
+        const cifra = !d.plazo ? rp.valor : dif == null ? "s/d" : `${dif >= 0 ? "+" : "−"}${numero(Math.abs(dif), 0)}`;
         return `<path id="p-arco-nube" d="${arco}" fill="none"/>
           <text class="p-arco-nube" fill="${suave}"><textPath href="#p-arco-nube" startOffset="50%" text-anchor="middle">RIESGO PAÍS</textPath></text>
-          <text x="${f1(mx)}" y="${f1(cy + 11 * s)}" text-anchor="middle" class="p-nube-v" fill="${tinta}">${esc(rp.valor)}<tspan class="p-nube-u" dx="3">puntos</tspan></text>
-          <text x="${f1(mx)}" y="${f1(cy + 21 * s)}" text-anchor="middle" class="p-nube-c" fill="${tormenta ? (rp.tono === "malo" ? "#ffd2c4" : "#d4f6dd") : tonoSobreClaro(rp.tono)}">${esc(`${rp.simbolo} ${rp.variacion}`)}</text>
-          ${copos}`;
+          <text x="${f1(mx)}" y="${f1(cy + 13 * s)}" text-anchor="middle" class="p-nube-v" fill="${tinta}">${esc(cifra)}<tspan class="p-nube-u" dx="3">pts</tspan><tspan dx="3" fill="${flecha}">${rp.simbolo}</tspan></text>
+          ${d.plazo ? `<text x="${f1(mx)}" y="${f1(cy + 24 * s)}" text-anchor="middle" class="p-nube-c" fill="${suave}">hoy ${esc(rp.valor)}</text>` : ""}`;
       })()}`);
   }
 
