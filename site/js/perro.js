@@ -123,6 +123,13 @@ function nubePelea() {
       <path d="M-6 -10 q3 -3 6 0 q3 3 6 0 M-4 -4 q2 -2 4 0" stroke="#bfb3a0" stroke-width=".9" fill="none" stroke-linecap="round"/>`);
 }
 
+const ARRIBA = `<ellipse cx="0" cy=".4" rx="9" ry="2.200" fill="#000" opacity=".16"/>
+    <path d="M-6.500 0 q-2 -9 3 -12 q5.500 -1 6.500 4 l1 8 z" fill="${PELO}" stroke="${BORDE}" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="-2" cy="-5" rx="3" ry="3.400" fill="${MANCHA}"/>
+    <path d="M2.500 -5 v5" stroke="${BORDE}" stroke-width="1.800" stroke-linecap="round"/><path d="M-.5 -11.500 l4.500 1.500" stroke="${COLLAR}" stroke-width="1.600" stroke-linecap="round"/>
+    <g transform="rotate(-42 1.500 -11.500)">${cabeza(4.500, -13.500)}</g>`;
+/** El perrito sentado mirando el cielo, como dibujo suelto (para la imagen para compartir): pies en 0,0, mira a la derecha. */
+export const perroMirandoArriba = () => `<path d="M-7 -1 q-5.500 -1.500 -5 -8" stroke="${BORDE}" stroke-width="3.400" fill="none" stroke-linecap="round"/><path d="M-7 -1 q-5.500 -1.500 -5 -8" stroke="${PELO}" stroke-width="2.200" fill="none" stroke-linecap="round"/>${ARRIBA}`;
+
 function dibujo(pose) {
   if (pose === "pelea") return nubePelea();
   if (pose === "echado-fav") return dibujo("echado") + corazon(22, -6, 0) + corazon(27, -9, 1.4);
@@ -136,10 +143,7 @@ function dibujo(pose) {
   if (pose === "sentado") return cola(-7, -1) + svg(`<ellipse cx="0" cy=".4" rx="9" ry="2.200" fill="#000" opacity=".16"/>
     <path d="M-6.500 0 q-2 -9 3 -12 q5.500 -1 6.500 4 l1 8 z" fill="${PELO}" stroke="${BORDE}" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="-2" cy="-5" rx="3" ry="3.400" fill="${MANCHA}"/>
     <path d="M2.500 -5 v5" stroke="${BORDE}" stroke-width="1.800" stroke-linecap="round"/><path d="M-.5 -11.500 l4.500 1.500" stroke="${COLLAR}" stroke-width="1.600" stroke-linecap="round"/>${cabeza(4.500, -13.500)}`);
-  if (pose === "arriba") return cola(-7, -1) + svg(`<ellipse cx="0" cy=".4" rx="9" ry="2.200" fill="#000" opacity=".16"/>
-    <path d="M-6.500 0 q-2 -9 3 -12 q5.500 -1 6.500 4 l1 8 z" fill="${PELO}" stroke="${BORDE}" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="-2" cy="-5" rx="3" ry="3.400" fill="${MANCHA}"/>
-    <path d="M2.500 -5 v5" stroke="${BORDE}" stroke-width="1.800" stroke-linecap="round"/><path d="M-.5 -11.500 l4.500 1.500" stroke="${COLLAR}" stroke-width="1.600" stroke-linecap="round"/>
-    <g transform="rotate(-42 1.500 -11.500)">${cabeza(4.500, -13.500)}</g>`); // sentado, con la cabeza levantada mirando el cielo
+  if (pose === "arriba") return cola(-7, -1) + svg(ARRIBA); // sentado, con la cabeza levantada mirando el cielo
   if (pose === "juega") return cola(-8.500, -11) + svg(`<ellipse cx="1" cy=".6" rx="12" ry="2.200" fill="#000" opacity=".16"/>
     ${patas("", "M-7.500 -6 l-.5 6.500 M-4.500 -6 l.5 6.500 M4 -3.500 l8 3 M6 -2.500 l7.500 3")}
     <ellipse cx="-1" cy="-6.800" rx="9" ry="4.100" fill="${PELO}" stroke="${BORDE}" stroke-width=".8" transform="rotate(17 -1 -6.800)"/><ellipse cx="-3.500" cy="-8.500" rx="4" ry="2.500" fill="${MANCHA}" transform="rotate(17 -3.500 -8.500)"/>

@@ -43,14 +43,32 @@ export function piedraSVG() {
     caras += `<path d="M${pts([[x0 + entre(2, 10), y0 + 20], [x1 - 8, y1 + 22], [x1 - entre(0, 10), fondo], [x0 + entre(0, 8), fondo + entre(-8, 8)]])} Z" fill="${tonos[2 + (i % 3)]}"/>`;
     caras += `<path d="M${pts([[x1 - 8, y1 + 20], [x1, y1], [x1 + 4, fondo + 10], [x1 - 6, fondo]])} Z" fill="${tonos[5]}" opacity=".7"/>`;
   }
-  // Caras de la roca: cada par de picos forma una cara hacia un centro; las de la izquierda reciben la luz
-  const centro = [1515, CORNISA + 36];
-  for (let i = 0; i < roca.length - 1; i++) {
-    const luz = (roca[i][0] - 1420) / 210;
-    caras += `<path d="M${pts([roca[i], roca[i + 1], centro])} Z" fill="${tonos[Math.min(5, Math.floor(luz * 5))]}"/>`;
+  // Caras de la roca: lajas verticales separadas por fisuras que bajan desde cada muesca (antes todas las caras iban a
+  // un mismo centro y se veían como los rayos de una rueda). Cada laja tiene su cara de luz (la luz viene de la
+  // izquierda) y su cara de sombra, y una fractura de costado la parte en bloques.
+  const pie = BASE - 18, fisura = ([x, y]) => [[x, y], [x + entre(-10, 10), y + (pie - y) * entre(0.35, 0.55)], [x + entre(-16, 16), pie]];
+  const muescas = [0];
+  for (let i = 1; i < roca.length - 1; i++) if (roca[i][1] > roca[i - 1][1] && roca[i][1] > roca[i + 1][1]) muescas.push(i);
+  muescas.push(roca.length - 1);
+  const fisuras = muescas.map((i) => fisura(roca[i]));
+  for (let k = 0; k < muescas.length - 1; k++) {
+    const desde = muescas[k], hasta = muescas[k + 1], borde = roca.slice(desde, hasta + 1), izq = fisuras[k], der = fisuras[k + 1];
+    const tono = Math.min(3, Math.floor((k / Math.max(1, muescas.length - 2)) * 3.2));
+    const laja = [...borde, der[1], der[2], izq[2], izq[1]];
+    caras += `<path d="M${pts(laja)} Z" fill="${tonos[Math.min(5, tono + 2)]}"/>`;
+    // la cara de luz: desde la fisura de la izquierda hasta el pico, y una arista que baja quebrada
+    const iPico = borde.reduce((m, q, j) => (q[1] < borde[m][1] ? j : m), 0), [cx, cy] = borde[iPico];
+    const arista = [[cx + entre(2, 8), cy + (pie - cy) * entre(0.25, 0.4)], [cx + entre(-4, 12), cy + (pie - cy) * entre(0.6, 0.75)], [cx + entre(0, 16), pie]];
+    caras += `<path d="M${pts([...borde.slice(0, iPico + 1), ...arista, izq[2], izq[1]])} Z" fill="${tonos[tono]}"/>`;
+    // filo de luz en la arista de arriba
+    caras += `<path d="M${pts(borde.slice(0, iPico + 1))}" stroke="#ece5d6" stroke-width="1.6" fill="none" opacity=".55" stroke-linejoin="round"/>`;
+    // una fractura de costado: lo de abajo queda apenas más oscuro, con la línea en sombra y su filo de luz
+    const yf = entre(pie - 70, pie - 34), fr = [[izq[1][0] + 2, yf], [(izq[1][0] + der[1][0]) / 2, yf + entre(-8, 6)], [der[1][0] - 2, yf + entre(-6, 8)]];
+    caras += `<path d="M${pts([...fr, der[2], izq[2]])} Z" fill="#1e1a17" opacity=".12"/><path d="M${pts(fr)}" stroke="#1e1a17" stroke-width="1.8" fill="none" opacity=".55"/><path d="M${pts(fr)}" transform="translate(0 1.6)" stroke="#e3dccd" stroke-width=".8" fill="none" opacity=".35"/>`;
   }
-  caras += `<path d="M${pts([[1420, CORNISA + 8], centro, [1630, 70], [1630, BASE - 18], [1418, BASE - 18]])} Z" fill="${tonos[3]}"/>`;
-  caras += `<path d="M${pts([centro, [1630, 70], [1630, BASE - 18], [1540, BASE - 28]])} Z" fill="${tonos[5]}"/>`;
+  // las fisuras entre laja y laja, marcadas
+  for (const f of fisuras.slice(1, -1)) caras += `<path d="M${pts(f)}" stroke="#1e1a17" stroke-width="2" fill="none" opacity=".6"/>`;
+  caras += `<path d="M${pts([...fisuras.at(-1), [1630, pie], [1630, 70]])} Z" fill="${tonos[5]}"/>`;
   // Grietas profundas (oscuras, con filo de luz), rayado, pintitas y líquenes
   let marcas = "";
   for (let i = 0; i < 30; i++) {
