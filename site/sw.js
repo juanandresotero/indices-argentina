@@ -2,7 +2,7 @@
    - La app en sí (pantalla, estilos, programa): se usa lo guardado de ESTA versión, sin pedirlo de nuevo a internet.
      Cuando se publica una versión nueva cambia VERSION, el teléfono baja todo fresco y la app se recarga sola.
    - Los datos (carpeta data/): siempre se piden primero a internet, para ver lo último; lo guardado es solo por si no hay señal. */
-const VERSION = "en-numeros-v73";
+const VERSION = "en-numeros-v74";
 const BASE = ["./", "index.html", "estilos.css", "glosario.json", "instrumentos.json", "manifest.webmanifest", "iconos/icono-192.png", "iconos/icono-512.png", "iconos/apple-touch-icon.png",
   "js/app.js", "js/avisos.js", "js/buscador.js", "js/clima.js", "js/comparar.js", "js/contadores.js", "js/datos.js", "js/escenas.js", "js/formas.js", "js/glosario.js", "js/graficos.js", "js/guia.js", "js/iconos.js", "js/navegacion.js", "js/paisaje.js", "js/pantallas/ajustes.js", "js/pantallas/alertas.js", "js/pantallas/analisis.js", "js/pantallas/futuro.js", "js/pantallas/gobiernos.js", "js/pantallas/hoy.js", "js/pantallas/indicador.js", "js/pantallas/inicio.js", "js/pantallas/inversiones.js", "js/pantallas/menus.js", "js/pantallas/nota.js", "js/pantallas/resumen.js", "js/pantallas/semana.js", "js/pantallas/serie.js", "js/periodo.js", "js/perro.js", "js/piedra.js", "js/pulso.js", "js/rueda.js", "js/tarjetas.js", "js/util.js", "js/valle.js"];
 

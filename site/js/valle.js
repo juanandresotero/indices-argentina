@@ -165,7 +165,10 @@ export function valle(d, L, margen = [0, 0, 0]) {
   const sombraV = (x, y, rx) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(rx * 0.2)}" fill="#000" opacity=".16"/>`;
   const trazo = P.tinta2, e = L.e;
   const profundidad = (y) => 0.55 + 0.6 * Math.max(0, Math.min(1, (y - L.horizonte) / (H - L.horizonte)));
-  const persona = (px, py, color, k = 1) => `<g fill="${color}"><circle cx="${f1(px)}" cy="${f1(py - 15 * k)}" r="${f1(3 * k)}"/><path d="M${f1(px - 3.2 * k)} ${f1(py - 5 * k)} v${f1(-5 * k)} a${f1(3.2 * k)} ${f1(3.2 * k)} 0 0 1 ${f1(6.4 * k)} 0 v${f1(5 * k)} z"/></g>`;
+  const persona = (px, py, color, k = 1) => `<ellipse cx="${f1(px + 1.5 * k)}" cy="${f1(py - 4.6 * k)}" rx="${f1(5 * k)}" ry="${f1(1.3 * k)}" fill="#000" opacity=".16"/>
+    <g fill="${color}"><circle cx="${f1(px)}" cy="${f1(py - 15 * k)}" r="${f1(3 * k)}"/><path d="M${f1(px - 3.2 * k)} ${f1(py - 5 * k)} v${f1(-5 * k)} a${f1(3.2 * k)} ${f1(3.2 * k)} 0 0 1 ${f1(6.4 * k)} 0 v${f1(5 * k)} z"/></g>
+    <path d="M${f1(px + 0.4 * k)} ${f1(py - 5 * k)} V${f1(py - 13.1 * k)} A${f1(3.2 * k)} ${f1(3.2 * k)} 0 0 1 ${f1(px + 3.2 * k)} ${f1(py - 10 * k)} V${f1(py - 5 * k)} Z M${f1(px + 0.6 * k)} ${f1(py - 12.1 * k)} A${f1(3 * k)} ${f1(3 * k)} 0 0 0 ${f1(px + 0.6 * k)} ${f1(py - 17.9 * k)} A${f1(4.4 * k)} ${f1(4.4 * k)} 0 0 1 ${f1(px + 0.6 * k)} ${f1(py - 12.1 * k)} Z" fill="#000" opacity=".2"/>
+    <circle cx="${f1(px - 1.1 * k)}" cy="${f1(py - 16.1 * k)}" r="${f1(0.95 * k)}" fill="#fff" opacity=".45"/>`;
 
   // Camino de tierra: sube desde abajo hasta el puente y sigue del otro lado hacia el horizonte
   const cinta = (pts, anchoEn) => { const a = [], b = [];
@@ -263,17 +266,26 @@ export function valle(d, L, margen = [0, 0, 0]) {
     const pe = piezas("estado"), cols = pe.length > 1 ? pe : [...pe, "neutro", "neutro"].slice(0, 2), paso = (gw * 0.8) / (cols.length - 1), ancho = Math.min(6.5 * e, paso * 0.5), marmol = mezclar(rosa, "#ffffff", 0.6);
     const columna = (t, i) => { const x = gbx - gw * 0.4 + i * paso, y1 = gby - 6, rota = t === "malo", alto = (y1 - top - 1) * (rota ? 0.6 : 1), y0 = y1 - alto;
       return `<rect x="${f1(x - ancho / 2)}" y="${f1(y0)}" width="${f1(ancho)}" height="${f1(alto)}" fill="${marmol}" stroke="${rosaOsc}" stroke-width=".5"/>
+        <rect x="${f1(x + ancho * 0.12)}" y="${f1(y0)}" width="${f1(ancho * 0.38)}" height="${f1(alto)}" fill="${rosaOsc}" opacity=".4"/><rect x="${f1(x - ancho * 0.38)}" y="${f1(y0)}" width="${f1(ancho * 0.16)}" height="${f1(alto)}" fill="#fff" opacity=".6"/>
         ${rota ? `<path d="M${f1(x - ancho / 2)} ${f1(y0 + 0.5)} l${f1(ancho * 0.3)} ${f1(-2.4 * e)} l${f1(ancho * 0.25)} ${f1(2.8 * e)} l${f1(ancho * 0.45)} ${f1(-1.8 * e)} v${f1(1.9 * e)} z" fill="${marmol}" stroke="${rosaOsc}" stroke-width=".5"/>
           <path d="M${f1(x + 0.5)} ${f1(y0 + 1)} l${f1(-1.4 * e)} ${f1(alto * 0.3)} l${f1(1.8 * e)} ${f1(alto * 0.25)}" stroke="${coralOsc}" stroke-width="1" fill="none"/>
           <path d="M${f1(x + ancho * 0.7)} ${f1(y1)} l${f1(1.5 * e)} ${f1(-2.4 * e)} l${f1(2 * e)} ${f1(2.4 * e)} z" fill="${marmol}" stroke="${rosaOsc}" stroke-width=".5"/>`
           : `<rect x="${f1(x - ancho / 2 - 1)}" y="${f1(y0)}" width="${f1(ancho + 2)}" height="${f1(2.6 * e)}" fill="${t === "bueno" ? verde : marmol}" stroke="${rosaOsc}" stroke-width=".4"/>`}
         <rect x="${f1(x - ancho / 2 - 1)}" y="${f1(y1 - 2.8 * e)}" width="${f1(ancho + 2)}" height="${f1(2.8 * e)}" fill="${t === "bueno" || t === "malo" ? colorPieza(t) : marmol}" stroke="${rosaOsc}" stroke-width=".4"/>`; };
-    s += zona("estado", `${sombraV(gbx, gby + 3, gw * 0.75)}
+    const fondoE = 13 * e, subeE = 6 * e, costado = mezclar(rosa, "#2a1a14", 0.5), dx = gbx + gw / 2; // el costado: se va hacia atrás y un poco arriba
+    s += zona("estado", `${sombraV(gbx + fondoE * 0.6, gby + 4, gw * 0.85)}
+      <path d="M${f1(dx)} ${f1(top)} l${f1(fondoE)} ${f1(-subeE)} V${f1(gby - 6 - subeE)} L${f1(dx)} ${f1(gby - 6)} Z" fill="${costado}" stroke="${trazo}" stroke-width=".7" stroke-linejoin="round"/>
+      ${[0.3, 0.68].map((f) => `<path d="M${f1(dx + fondoE * f - 1.6 * e)} ${f1(top - subeE * f + 9 * e)} v${f1(11 * e)} h${f1(3.2 * e)} v${f1(-11 * e - 1.4 * e)} z" fill="${mezclar(rosa, "#1c120a", 0.82)}"/>`).join("")}
+      <path d="M${f1(dx + 3)} ${f1(top - fr)} l${f1(fondoE)} ${f1(-subeE)} V${f1(top - subeE)} L${f1(dx + 3)} ${f1(top)} Z" fill="${mezclar(rosa, "#2a1a14", 0.36)}" stroke="${trazo}" stroke-width=".7" stroke-linejoin="round"/>
+      <path d="M${f1(gbx)} ${f1(top - fr - ft)} l${f1(fondoE)} ${f1(-subeE)} L${f1(dx + 5 + fondoE)} ${f1(top - fr - subeE)} L${f1(dx + 5)} ${f1(top - fr)} Z" fill="${mezclar(rosa, "#2a1a14", 0.28)}" stroke="${trazo}" stroke-width=".7" stroke-linejoin="round"/>
+      <rect x="${f1(gbx - gw / 2 - 10)}" y="${f1(gby + 0.5)}" width="${f1(gw + 20)}" height="3.5" fill="${mezclar(rosaOsc, "#000000", 0.18)}"/>
       <rect x="${f1(gbx - gw / 2 - 6)}" y="${f1(gby - 3)}" width="${f1(gw + 12)}" height="4" fill="${rosaOsc}"/><rect x="${f1(gbx - gw / 2 - 2)}" y="${f1(gby - 6)}" width="${f1(gw + 4)}" height="3.5" fill="${mezclar(rosa, "#ffffff", 0.25)}"/>
       <rect x="${f1(gbx - gw / 2)}" y="${f1(top)}" width="${f1(gw)}" height="${f1(gh - 6)}" fill="${mezclar(rosa, "#3a2a18", 0.45)}" stroke="${trazo}" stroke-width=".8"/>
       <path d="M${f1(gbx - 5 * e)} ${f1(gby - 6)} v${f1(-13 * e)} a${f1(5 * e)} ${f1(5 * e)} 0 0 1 ${f1(10 * e)} 0 v${f1(13 * e)} z" fill="${mezclar(rosa, "#1c120a", 0.8)}"/>
+      <rect x="${f1(gbx - gw / 2)}" y="${f1(top)}" width="${f1(gw)}" height="${f1(6 * e)}" fill="#000" opacity=".22"/>
       ${cols.map(columna).join("")}
       <rect x="${f1(gbx - gw / 2 - 3)}" y="${f1(top - fr)}" width="${f1(gw + 6)}" height="${f1(fr)}" fill="${mezclar(rosa, "#ffffff", 0.3)}" stroke="${trazo}" stroke-width=".8"/>
+      <rect x="${f1(gbx - gw / 2 - 3)}" y="${f1(top - 2)}" width="${f1(gw + 6)}" height="2" fill="#000" opacity=".16"/>
       <text x="${f1(gbx)}" y="${f1(top - fr / 2 + 3.2)}" text-anchor="middle" class="v-t"><tspan fill="${mezclar(rosa, "#2a1a10", 0.8)}">ESTADO</tspan>${flechas("estado", true, 6)}</text>
       <path d="M${f1(gbx - gw / 2 - 5)} ${f1(top - fr)} L${f1(gbx)} ${f1(top - fr - ft)} L${f1(gbx + gw / 2 + 5)} ${f1(top - fr)} Z" fill="${rosa}" stroke="${trazo}" stroke-width=".8" stroke-linejoin="round"/>
       <circle cx="${f1(gbx)}" cy="${f1(top - fr - ft * 0.45)}" r="${f1(3.2 * e)}" fill="#f6c945" stroke="${rosaOsc}" stroke-width=".6"/>
@@ -286,9 +298,12 @@ export function valle(d, L, margen = [0, 0, 0]) {
   const [px0, px1, py] = L.puente, cDeuda = col("deuda");
   const pCentro = (px0 + px1) / 2, tA = px0 + (px1 - px0) * 0.18, tB = px1 - (px1 - px0) * 0.18, cd = cnt("deuda"), panelW = Math.max(tB - tA + 18, 78);
   s += zona("deuda", `${sombraV(pCentro, py + 8, (px1 - px0) / 2)}
-    <path d="M${f1(px0)} ${py} L${f1(px1)} ${py}" stroke="#7d6a55" stroke-width="5"/>
+${[tA, tB].map((tx) => `<rect x="${f1(tx - 4)}" y="${py + 2}" width="8" height="13" fill="#4f483f"/><rect x="${f1(tx)}" y="${py + 2}" width="4" height="13" fill="#000" opacity=".25"/><ellipse cx="${f1(tx)}" cy="${py + 15}" rx="8" ry="2" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width=".9"/>`).join("")}
+    <path d="M${f1(px0)} ${py + 3.4} L${f1(px1)} ${py + 3.4}" stroke="#4d4033" stroke-width="2.4"/>
+    <path d="M${f1(px0)} ${py} L${f1(px1)} ${py}" stroke="#8a7560" stroke-width="5"/><path d="M${f1(px0)} ${py - 2} L${f1(px1)} ${py - 2}" stroke="#c9b79c" stroke-width="1" opacity=".8"/>
+    <path d="M${f1(px0)} ${py - 6.4} L${f1(px1)} ${py - 6.4}" stroke="#5b4f43" stroke-width="1"/>
     ${Array.from({ length: 12 }, (_, k) => `<line x1="${f1(px0 + ((px1 - px0) * (k + 0.5)) / 12)}" y1="${py - 2}" x2="${f1(px0 + ((px1 - px0) * (k + 0.5)) / 12)}" y2="${py - 6}" stroke="#7d6a55" stroke-width="1"/>`).join("")}
-    <rect x="${f1(tA - 2.5)}" y="${py - 34}" width="5" height="36" fill="#6f665c"/><rect x="${f1(tB - 2.5)}" y="${py - 34}" width="5" height="36" fill="#6f665c"/>
+${[tA, tB].map((tx) => `<rect x="${f1(tx - 3)}" y="${py - 34}" width="6" height="36" fill="#857b6f"/><rect x="${f1(tx + 0.4)}" y="${py - 34}" width="2.6" height="36" fill="#3f3a34" opacity=".55"/><rect x="${f1(tx - 4)}" y="${py - 37}" width="8" height="3.5" rx="1" fill="#5b544b"/>`).join("")}
     <path d="M${f1(px0)} ${py - 2} Q${f1(tA)} ${py - 36} ${f1(tA)} ${py - 34} Q${f1(pCentro)} ${py - 6} ${f1(tB)} ${py - 34} Q${f1(tB)} ${py - 36} ${f1(px1)} ${py - 2}" fill="none" stroke="${oscuro ? "#b9b2a4" : "#5b544b"}" stroke-width="2.2"/>
     ${(() => { const pd = piezas("deuda"), tirantes = pd.length ? pd : ["neutro"]; // cada tirante es un dato; los que empeoraron están cortados
       return tirantes.map((t, k) => { const xx = tA + ((tB - tA) * (k + 1)) / (tirantes.length + 1), u = (xx - tA) / (tB - tA), yy = py - 34 + 28 * (1 - Math.pow(2 * u - 1, 2)), corte = yy + (py - yy) * 0.45;
@@ -341,7 +356,10 @@ export function valle(d, L, margen = [0, 0, 0]) {
     const cx0 = ax - 30, cy0 = ay - 6, cw = 60, ch = 24;
     s += zona("bolsillo", `${sombraV(ax, ay + 1, copa)}<path d="M${f1(ax - 5 * e)} ${ay} q2 ${f1(-20 * e)} 1 ${f1(-36 * e)} h${f1(8 * e)} q-1 ${f1(16 * e)} 1 ${f1(36 * e)} z" fill="#7a5a3a"/>
       <circle cx="${f1(ax)}" cy="${f1(ay - 58 * e)}" r="${f1(copa)}" fill="${verdeCopa}"/><circle cx="${f1(ax - copa * 0.55)}" cy="${f1(ay - 46 * e)}" r="${f1(copa * 0.6)}" fill="${mezclar(verdeCopa, "#000000", 0.12)}"/>
-      <circle cx="${f1(ax + copa * 0.55)}" cy="${f1(ay - 48 * e)}" r="${f1(copa * 0.58)}" fill="${mezclar(verdeCopa, "#000000", 0.06)}"/><circle cx="${f1(ax - copa * 0.3)}" cy="${f1(ay - 70 * e)}" r="${f1(copa * 0.3)}" fill="#ffffff" opacity=".12"/>
+      <circle cx="${f1(ax + copa * 0.55)}" cy="${f1(ay - 48 * e)}" r="${f1(copa * 0.58)}" fill="${mezclar(verdeCopa, "#000000", 0.06)}"/>
+      <path d="M${f1(ax + 1.5 * e)} ${ay} q1 ${f1(-18 * e)} 0 ${f1(-34 * e)} h${f1(2.5 * e)} q-1 ${f1(16 * e)} 1 ${f1(34 * e)} z" fill="#000" opacity=".25"/>
+      ${[[0.5, 0.25, 0.42], [0.2, 0.52, 0.36], [0.72, -0.1, 0.3]].map(([fx, fy, fr2]) => `<circle cx="${f1(ax + fx * copa)}" cy="${f1(ay - 58 * e + fy * copa)}" r="${f1(copa * fr2)}" fill="#0f2a14" opacity=".22"/>`).join("")}
+      ${[[-0.45, -0.45, 0.3], [-0.05, -0.68, 0.26], [-0.7, -0.05, 0.24], [0.3, -0.5, 0.22], [-0.25, -0.15, 0.2]].map(([fx, fy, fr2]) => `<circle cx="${f1(ax + fx * copa)}" cy="${f1(ay - 58 * e + fy * copa)}" r="${f1(copa * fr2)}" fill="${brillo}" opacity=".17"/>`).join("")}
       ${fr}${caidas}
       <rect x="${f1(cx0)}" y="${f1(cy0)}" width="${cw}" height="${ch}" rx="2" fill="#a9773f" stroke="#6b4b2a"/>
       <line x1="${f1(cx0)}" y1="${f1(cy0 + ch / 2)}" x2="${f1(cx0 + cw)}" y2="${f1(cy0 + ch / 2)}" stroke="#6b4b2a" stroke-width=".6" opacity=".6"/>
@@ -364,14 +382,25 @@ export function valle(d, L, margen = [0, 0, 0]) {
   // Puerto (comercio): muelle, grúa, contenedores y el barco con su nombre pintado en el casco
   const [ptx, pty] = L.puerto, [bcx, bcy] = L.barco, esb = 1.7 * e;
   s += zona("comercio", `<rect x="${f1(ptx - 34 * e)}" y="${f1(pty - 6)}" width="${f1(60 * e)}" height="8" fill="#8a6a4a"/>${[0, 1, 2].map((k) => `<rect x="${f1(ptx - 30 * e + k * 22 * e)}" y="${f1(pty + 2)}" width="3" height="10" fill="#6b5136"/>`).join("")}
-    ${[["#9aa0a8", 0, 0], ["#7f8791", 14, 0], ["#b0b5bc", 7, -9]].map(([cc, dx, dy]) => `<rect x="${f1(ptx - 26 * e + dx * e)}" y="${f1(pty - 15 + dy * e)}" width="${f1(13 * e)}" height="${f1(9 * e)}" fill="${cc}" stroke="${trazo}" stroke-width=".6"/>`).join("")}
+    <rect x="${f1(ptx - 34 * e)}" y="${f1(pty - 6)}" width="${f1(60 * e)}" height="2.2" fill="#fff" opacity=".25"/><rect x="${f1(ptx - 34 * e)}" y="${f1(pty - 1)}" width="${f1(60 * e)}" height="3" fill="#000" opacity=".22"/>
+    ${[["#9aa0a8", 0, 0], ["#7f8791", 14, 0], ["#b0b5bc", 7, -9]].map(([cc, dx, dy]) => { const x = ptx - 26 * e + dx * e, y = pty - 6 - 9 * e + dy * e, w = 13 * e, h = 9 * e, q = 2.4 * e;
+      return `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="${cc}" stroke="${trazo}" stroke-width=".6"/><path d="M${f1(x)} ${f1(y)} l${f1(q)} ${f1(-q)} h${f1(w)} l${f1(-q)} ${f1(q)} z" fill="${mezclar(cc, "#ffffff", 0.4)}" stroke="${trazo}" stroke-width=".5" stroke-linejoin="round"/>
+        <path d="M${f1(x + w)} ${f1(y)} l${f1(q)} ${f1(-q)} v${f1(h)} l${f1(-q)} ${f1(q)} z" fill="${mezclar(cc, "#000000", 0.35)}" stroke="${trazo}" stroke-width=".5" stroke-linejoin="round"/><path d="M${f1(x + w / 3)} ${f1(y)} v${f1(h)} M${f1(x + (2 * w) / 3)} ${f1(y)} v${f1(h)}" stroke="#000" stroke-opacity=".18" stroke-width=".6"/>`; }).join("")}
     <path d="M${f1(ptx + 12 * e)} ${f1(pty - 6)} v${f1(-46 * e)}" stroke="#e0a43a" stroke-width="${f1(2.4 * e)}" fill="none"/>
     <g class="v-grua" style="transform-origin:${f1(ptx + 12 * e)}px ${f1(pty - 52 * e)}px"><path d="M${f1(ptx + 18 * e)} ${f1(pty - 52 * e)} h${f1(-36 * e)} M${f1(ptx - 12 * e)} ${f1(pty - 52 * e)} v${f1(14 * e)}" stroke="#e0a43a" stroke-width="${f1(2.4 * e)}" fill="none"/>
     <rect x="${f1(ptx - 16 * e)}" y="${f1(pty - 38 * e)}" width="${f1(9 * e)}" height="${f1(6 * e)}" fill="${gris}" stroke="${trazo}" stroke-width=".5"/></g>
     <g transform="translate(${f1(bcx)} ${f1(bcy)})"><g class="v-barco"><g transform="scale(${esb})">${(() => { const cargas = piezas("comercio"), cajas = cargas.length ? cargas : ["neutro"]; // cada contenedor es un dato
-      return `<ellipse cx="0" cy="0" rx="30" ry="6" fill="#000" opacity=".16"/><path d="M-32 -16 h64 l-8 14 h-48 z" fill="${mezclar(P.cielo, P.tinta2, 0.2)}" stroke="${P.tinta2}" stroke-linejoin="round"/>
-        ${cajas.map((t, i) => { const x = -24 + (i % 3) * 14, y = -27 - Math.floor(i / 3) * 11; return `<rect x="${x}" y="${y}" width="13" height="11" fill="${colorPieza(t)}" stroke="${P.tinta2}" stroke-width=".7"/><path d="M${x + 4.3} ${y} v11 M${x + 8.7} ${y} v11" stroke="#000" stroke-opacity=".18" stroke-width=".6"/>`; }).join("")}
-        <rect x="20" y="-34" width="7" height="18" fill="${P.sup}" stroke="${P.tinta2}"/>`; })()}</g>
+      return `<ellipse cx="0" cy="0" rx="34" ry="6" fill="#000" opacity=".2"/>
+        <path d="M-32 -16 h64 l-8 14 h-48 z" fill="${mezclar(P.cielo, P.tinta2, 0.2)}" stroke="${P.tinta2}" stroke-linejoin="round"/>
+        <path d="M-26.200 -5 h52.400 l-1.700 3 h-49 z" fill="#8f2f24"/><path d="M-26.600 -5.700 h53.200" stroke="#ffffff" stroke-width=".8" opacity=".75"/>
+        <path d="M-31 -14.800 h62" stroke="#ffffff" stroke-width="1.200" opacity=".35"/><path d="M12 -16 h20 l-8 14 h-6 z" fill="#000" opacity=".16"/>
+        ${cajas.map((t, i) => { const x = -27 + (i % 3) * 14, y = -27 - Math.floor(i / 3) * 11, cc = colorPieza(t); return `<rect x="${x}" y="${y}" width="13" height="11" fill="${cc}" stroke="${P.tinta2}" stroke-width=".7"/>
+          <path d="M${x} ${y} l2.600 -2.600 h13 l-2.600 2.600 z" fill="${mezclar(cc, "#ffffff", 0.35)}" stroke="${P.tinta2}" stroke-width=".5" stroke-linejoin="round"/><path d="M${x + 13} ${y} l2.600 -2.600 v11 l-2.600 2.600 z" fill="${mezclar(cc, "#000000", 0.32)}" stroke="${P.tinta2}" stroke-width=".5" stroke-linejoin="round"/>
+          <path d="M${x + 4.3} ${y} v11 M${x + 8.7} ${y} v11" stroke="#000" stroke-opacity=".18" stroke-width=".6"/>`; }).join("")}
+        <path d="M17 -38 h12 v22 h-12 z" fill="${P.sup}" stroke="${P.tinta2}"/><path d="M25 -38 h4 v22 h-4 z" fill="#000" opacity=".16"/>
+        <path d="M18.500 -35.500 h9 v3 h-9 z M18.500 -30 h9 v2.400 h-9 z" fill="#3c6f96"/><path d="M15.500 -38 h15" stroke="${P.tinta2}" stroke-width="1.400" stroke-linecap="round"/>
+        <path d="M20 -38 v-8 h5.500 v8 z" fill="#c4553b" stroke="${P.tinta2}" stroke-width=".7"/><path d="M20 -43.500 h5.500" stroke="#fff" stroke-width="1.300"/>
+        <g fill="#e9e6df" opacity=".7"><circle cx="24" cy="-50" r="2.600"/><circle cx="28" cy="-54.500" r="3.400"/><circle cx="33.500" cy="-58" r="4.200"/></g>`; })()}</g>
     <text x="0" y="${f1(-8.2 * esb)}" text-anchor="middle" class="v-casco"><tspan fill="#ffffff">COMERCIO</tspan>${flechas("comercio", false, 7)}</text></g></g>`,
     [Math.min(ptx - 40, bcx - 70), pty - 70 * e, 160 * e, 120 * e]);
   { const x0 = -mx, ancho2 = W + 2 * mx;
