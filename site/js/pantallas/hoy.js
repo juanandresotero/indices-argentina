@@ -179,7 +179,8 @@ export async function pantallaHoy(contenedor, r) {
   const calculo = calcularPulso(visibles, series);
   // El plazo de la rueda manda, igual que en el inicio: "Por defecto" es la nota de gestión y el balance de 30 días
   const per = periodoActual(), deFabrica = per.id === "def";
-  const actual = deFabrica ? calcularNotas(calculo, visibles, p.pesos).at(-1) : notaDelPeriodo(calculo, visibles, p.pesos, per.meses);
+  const actual = deFabrica ? calcularNotas(calculo, visibles, p.pesos).at(-1)
+    : per.gobierno ? calcularNotas(calculo, visibles, p.pesos, [per.gobierno])[0] : notaDelPeriodo(calculo, visibles, p.pesos, per.meses);
   const tonos = visibles.map((i) => entendimiento(i)).filter((l) => !l.sinDatos).map((l) => l.tono);
   const hoy = new Date();
 

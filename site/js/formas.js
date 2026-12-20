@@ -10,7 +10,7 @@
 import { css, numero, recortar, cambio, valorEn, GOBIERNOS } from "./util.js";
 import { coloresPorTramo } from "./graficos.js";
 import { entendimiento } from "./tarjetas.js";
-import { baseEnPeriodo } from "./periodo.js";
+import { baseEnPeriodo, valorFinal } from "./periodo.js";
 
 const NS = 'xmlns="http://www.w3.org/2000/svg"';
 export const colorTono = (t) => css(t === "bueno" ? "--linea-bueno" : t === "malo" ? "--linea-malo" : "--neutro");
@@ -20,10 +20,11 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 export function datoVisual(ind, puntos = []) {
   const lec = entendimiento(ind);
   const b = baseEnPeriodo(ind), base = b.valor;
-  const c = cambio(ind, base, ind.estado.ultimo_valor);
+  // Con un gobierno que ya terminó, el valor que se muestra es el del final de ese gobierno
+  const fin = valorFinal(ind) ?? ind.estado.ultimo_valor, c = cambio(ind, base, fin);
   return {
     id: ind.id, ind, nombre: ind.nombre.replace(/ \(.*?\)/g, ""), unidad: ind.unidad, mejor: ind.mejor,
-    valor: numero(ind.estado.ultimo_valor, ind.decimales ?? 1), valorNum: ind.estado.ultimo_valor, base,
+    valor: numero(fin, ind.decimales ?? 1), valorNum: fin, base,
     unidadCorta: ind.unidad.length <= 8 ? ind.unidad : "", tono: lec.tono, simbolo: lec.simbolo, frase: lec.fraseCorta,
     cambio: c ? c.texto.replace(/ (billones|miles|millones).*$/, "") : lec.sello,
     delta: c ? c.texto.replace(/ (billones|miles de millones|millones|miles)( de .*)?$/, "") : "s/d",

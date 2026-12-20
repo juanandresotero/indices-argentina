@@ -299,12 +299,15 @@ export async function pantallaInicio(contenedor, r) {
   // La rueda del plazo manda. "Por defecto" es la nota de gestión. El balance cuenta con la misma regla que el valle,
   // el clima y la lista (si no, el cartel decía 16/16 y el valle 14/18 a la vez)
   const per = periodoActual(), deFabrica = per.id === "def";
-  const actual = deFabrica ? calcularNotas(calculo, visibles, prefs().pesos).at(-1) : notaDelPeriodo(calculo, visibles, prefs().pesos, per.meses);
+  // Un gobierno elegido en la rueda: su propia nota (la misma cuenta que "Por gobierno")
+  const actual = deFabrica ? calcularNotas(calculo, visibles, prefs().pesos).at(-1)
+    : per.gobierno ? calcularNotas(calculo, visibles, prefs().pesos, [per.gobierno])[0] : notaDelPeriodo(calculo, visibles, prefs().pesos, per.meses);
   const dias = prefs().diasContador || 30;
   const lecturas = visibles.map((i) => entendimiento(i)).filter((l) => !l.sinDatos), tonos = lecturas.map((l) => l.tono);
   const n = actual.nota;
   // Inflación acumulada en el plazo (los precios de hoy contra los de hace N meses)
-  const inflS = (series.inflacion_mensual || []).slice(-(per.meses || 1));
+  const inflS = per.gobierno ? (series.inflacion_mensual || []).filter(([f]) => f >= per.gobierno.desde.slice(0, 7) && (!per.gobierno.hasta || f < per.gobierno.hasta.slice(0, 7)))
+    : (series.inflacion_mensual || []).slice(-(per.meses || 1));
   const inflAcum = per.meses > 1 && inflS.length ? (inflS.reduce((a, p) => a * (1 + p[1] / 100), 1) - 1) * 100 : null;
   const d = {
     nota: n == null ? "—" : numero(n, 1), tonoNota: tonoNota(n), gobierno: actual.nombre,
@@ -312,9 +315,11 @@ export async function pantallaInicio(contenedor, r) {
     plazo: deFabrica ? "" : per.corto, dias, total: lecturas.length,
     hoyFecha: (() => { const f = new Date(r.generado); return Number.isNaN(f.getTime()) ? "" : `${f.getDate()} ${MESES[f.getMonth()]}`; })(),
     buenos: tonos.filter((t) => t === "bueno").length, malos: tonos.filter((t) => t === "malo").length, rojas: senalesRojas(r).length,
-    inflAcum: inflAcum == null ? null : `${numero(inflAcum, inflAcum >= 100 ? 0 : 1)}%`, inflDesde: inflS.length < per.meses && inflS[0] ? inflS[0][0].slice(0, 4) : null,
+    inflAcum: inflAcum == null ? null : `${numero(inflAcum, inflAcum >= 100 ? 0 : 1)}%`, inflDesde: inflS[0] && (per.gobierno ? inflS[0][0].slice(0, 7) > per.gobierno.desde.slice(0, 7) : inflS.length < per.meses) ? inflS[0][0].slice(0, 4) : null,
     seis: [...fijos, ...extra].slice(0, 6).map((ind) => datoVisual(ind, series[ind.id] || [])),
     saludNota,
+    // Con un gobierno en la rueda: su nombre y sus años en la leyenda del sol, y "al final" si ya terminó
+    etiquetaPlazo: per.gobierno ? per.etiqueta : null, hoyTexto: per.gobierno?.hasta ? "al final" : "hoy", gobierno: per.gobierno || null,
   };
   // Los datos que el paisaje dibuja, cada uno en su lugar
   d.claves = Object.fromEntries(["inflacion_mensual", "riesgo_pais", "pobreza", "salario_real", "emae", "resultado_financiero"]

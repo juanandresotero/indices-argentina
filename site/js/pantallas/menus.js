@@ -1,7 +1,7 @@
 /* Menús: cada sección muestra sus submenús como lista (ícono, nombre, resumen corto, número, ›). */
 import { PAIS, esArgentina } from "../pais.js";
 import { el, poner, cambio, prefs, guardarPrefs, lectura, GOBIERNOS } from "../util.js";
-import { PERIODOS, periodoActual, baseEnPeriodo } from "../periodo.js";
+import { PERIODOS, periodoActual, baseEnPeriodo, valorFinal } from "../periodo.js";
 import { indicadoresDelClima } from "../clima.js";
 import { tarjeta, ordenar, entendimiento } from "../tarjetas.js";
 import { icono } from "../iconos.js";
@@ -101,7 +101,7 @@ const ORDENES = [
 
 /** Cuánto mejoró (positivo) o empeoró (negativo) un indicador en el plazo elegido, en proporción a su valor. */
 function puntajeDeCambio(ind) {
-  const desde = baseEnPeriodo(ind).valor, hasta = ind.estado.ultimo_valor;
+  const desde = baseEnPeriodo(ind).valor, hasta = valorFinal(ind);
   if (desde == null || hasta == null) return null;
   const tono = lectura(ind, desde, hasta).tono, tamano = desde !== 0 ? Math.abs((hasta - desde) / desde) : Math.abs(hasta - desde);
   return tono === "bueno" ? tamano : tono === "malo" ? -tamano : 0;

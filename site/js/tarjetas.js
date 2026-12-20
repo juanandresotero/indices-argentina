@@ -7,7 +7,7 @@ import { mini } from "./graficos.js";
 import { serie } from "./datos.js";
 import { info } from "./glosario.js";
 import { forma, datoVisual } from "./formas.js";
-import { baseEnPeriodo } from "./periodo.js";
+import { baseEnPeriodo, valorFinal } from "./periodo.js";
 
 let alCambiar = () => {};
 export function alCambiarPrefs(fn) { alCambiar = fn; }
@@ -24,7 +24,7 @@ export function marcaMC(ind) {
 export function chipEstado(ind) {
   const e = ind.estado;
   const base = comparacionBase(ind);
-  const c = cambio(ind, base.valor, e.ultimo_valor), l = lectura(ind, base.valor, e.ultimo_valor);
+  const fin = valorFinal(ind), c = cambio(ind, base.valor, fin), l = lectura(ind, base.valor, fin);
   return el("div", { class: "estado" },
     c ? (l.tono === "quieto" ? el("span", { class: "cambio quieto" }, `≈ sin cambios ${base.rotulo}`)
       : el("span", { class: `cambio ${l.tono}`, title: l.sello || null }, `${c.flecha} ${c.texto} ${base.rotulo}`)) : null,
@@ -36,7 +36,7 @@ export function chipEstado(ind) {
 /** Lo que la app entiende del último movimiento: sello simbólico + frase simple. */
 export function entendimiento(ind) {
   const base = comparacionBase(ind);
-  return lectura(ind, base.valor, ind.estado.ultimo_valor, base.cuando);
+  return lectura(ind, base.valor, valorFinal(ind), base.cuando);
 }
 
 export function sello(l) {
