@@ -42,7 +42,7 @@ GET["BPS series"] = "https://observatorio.bps.gub.uy/DashboardNegocioWebRest/api
 # El BCU no manda completa su cadena de certificados (Linux no la completa solo): se suman los dos intermedios oficiales
 # de Certum (repository.certum.pl), que llegan a una raíz de confianza. La verificación sigue completa.
 CONTEXTO = ssl.create_default_context()
-CONTEXTO.load_verify_locations(cafile=str(Path(__file__).with_name("abitab_intermedio.pem")))
+CONTEXTO.load_verify_locations(cafile=str(Path(__file__).parent.parent / "certificados_bcu_uy.pem"))
 
 
 def probar(nombre, url, datos=None, cabeceras=None):

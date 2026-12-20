@@ -2,6 +2,7 @@
 import csv
 import json
 import re
+import ssl
 import time
 import urllib.parse
 import urllib.error
@@ -20,8 +21,15 @@ _SITIOS_CAIDOS = {x.strip() for x in os.environ.get("SITIOS_A_SALTEAR", "").spli
 
 _FALLAS = {}  # cuántos pedidos seguidos fallaron por sitio en esta corrida
 
+# El Banco Central del Uruguay no manda completa su cadena de certificados (Windows la completa solo; Linux, donde corre
+# la tarea, no). Se suman los dos intermedios oficiales de Certum (repository.certum.pl), que llegan a una raíz de
+# confianza: la verificación sigue completa, no se apaga para nadie. Vencen en 2027: si el BCU falla por certificado,
+# bajar de nuevo los de la dirección "CA Issuers" que trae el certificado del sitio.
+CONTEXTO_TLS = ssl.create_default_context()
+CONTEXTO_TLS.load_verify_locations(cafile=str(Path(__file__).with_name("certificados_bcu_uy.pem")))
 
-def pedir_bytes(url, intentos=3, aceptar="*/*"):
+
+def pedir_bytes(url, intentos=3, aceptar="*/*", datos=None, cabeceras=None):
     """Pide una URL con reintentos (también si el sitio responde "estoy ocupado": HTTP 429 o 5xx).
     Un sitio se da por caído recién después de 3 pedidos seguidos que fallan del todo: antes, un solo corte de red
     hacía saltear al sitio el resto de la corrida (y con datos.gob.ar eso eran 27 indicadores)."""
@@ -31,8 +39,8 @@ def pedir_bytes(url, intentos=3, aceptar="*/*"):
     error = None
     for intento in range(intentos):
         try:
-            pedido = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Accept": aceptar})
-            with urllib.request.urlopen(pedido, timeout=40) as r:
+            pedido = urllib.request.Request(url, data=datos, headers={"User-Agent": AGENTE, "Accept": aceptar, **(cabeceras or {})})
+            with urllib.request.urlopen(pedido, timeout=60, context=CONTEXTO_TLS) as r:
                 datos = r.read()
             _FALLAS[sitio] = 0
             return datos

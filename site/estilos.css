@@ -81,6 +81,9 @@ body.es-inicio .b-titulo { padding-left: 36px; position: relative; }
 body.es-inicio .b-titulo::before { content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border-radius: 50%;
   background: radial-gradient(circle, #f6b40e 0 3.2px, transparent 3.6px), linear-gradient(#74acdf 0 33%, #ffffff 33% 67%, #74acdf 67%);
   box-shadow: 0 0 0 2px rgba(255, 255, 255, .55), 0 2px 8px rgba(0, 0, 0, .25); }
+/* Uruguay: el sol en el cantón blanco y las franjas blancas y azules */
+body.es-inicio.pais-URY .b-titulo::before { background: radial-gradient(circle at 26% 28%, #f2b51b 0 3.3px, transparent 3.7px),
+  linear-gradient(#ffffff, #ffffff) 0 0 / 50% 52% no-repeat, repeating-linear-gradient(#ffffff 0 3.1px, #2f5fa8 3.1px 6.2px); }
 body.es-inicio .b-miga { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .62rem; color: var(--tinta-2); }
 .es-inicio #titulo { font-size: 1.6rem; }
 .b-insignia { position: absolute; top: 5px; right: 5px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--malo); color: var(--fondo); font-size: .62rem; font-weight: 700; display: grid; place-items: center; }

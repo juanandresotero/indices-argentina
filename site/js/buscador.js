@@ -1,4 +1,5 @@
 /* Buscador universal: indicadores de la app, series del radar (~390) y catálogo oficial completo (~30.000, en vivo). */
+import { esArgentina } from "./pais.js";
 import { el } from "./util.js";
 import { json } from "./datos.js";
 
@@ -22,6 +23,7 @@ export async function buscarTodo(texto, destino, indicadores = null) {
     destino.append(el("section", { class: "resultados" }, el("h3", { text: `En la app (${propios.length})` }),
       propios.length ? propios.map((i) => fila(`#/indicador/${i.id}`, i.nombre, i.fuente)) : el("p", { class: "nota", text: "Ninguno con ese texto." })));
   }
+  if (!esArgentina) return; // el radar y el buscador de series del Estado son de Argentina
   const radar = ((await json("data/catalogo_radar.json")) || []).filter((s) => coincide(`${s.nombre} ${s.conjunto} ${s.tema}`)).slice(0, 25);
   if (mio !== pedido) return;
   destino.append(el("section", { class: "resultados" }, el("h3", { text: `Vigiladas por el radar (${radar.length})` }),

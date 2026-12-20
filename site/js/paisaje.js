@@ -498,7 +498,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       ? moneda(x, base - 58, "p-moneda-entra") + moneda(x + 14, base - 50, "p-moneda-entra dos")
       : `<path d="M${f1(x + 4)} ${f1(base - 3)} l3 4 l-2 3" stroke="${rosaOsc}" stroke-width="1.2" fill="none"/>` + moneda(x + 6, base + 4, "p-moneda-sale") + moneda(x + 20, base + 2, "p-moneda-sale dos");
     const pintado = `<path id="p-lomo" d="M${f1(x - 18)} ${f1(base - 26)} Q${f1(x + 4)} ${f1(base - 42)} ${f1(x + 26)} ${f1(base - 26)}" fill="none"/>
-      <text class="p-lomo" fill="${mezclar(rosa, "#3a1020", 0.7)}"><textPath href="#p-lomo" startOffset="50%" text-anchor="middle">SUPERÁVIT</textPath></text>
+      <text class="p-lomo" fill="${mezclar(rosa, "#3a1020", 0.7)}"><textPath href="#p-lomo" startOffset="50%" text-anchor="middle">${sup.valorNum < 0 ? "DÉFICIT" : "SUPERÁVIT"}</textPath></text>
       <text x="${f1(x + 5)}" y="${f1(base - 13)}" text-anchor="middle" class="p-panza" fill="${tonoSobreClaro(sup.tono)}">${esc(d.plazo ? `${sup.delta} ${sup.simbolo}` : valorDe(sup))}</text>`;
     tapar(base, chancho + pintado);
     frente += enlace(`#/indicador/${sup.id}`, "Superávit", `${chancho}${pintado}${monedas}`);

@@ -9,6 +9,7 @@ import { perroMirandoArriba } from "../perro.js";
 import { datoVisual, forma, trazo } from "../formas.js";
 import { seisDelInicio } from "./inicio.js";
 import { PERIODOS, periodoActual } from "../periodo.js";
+import { PAIS } from "../pais.js";
 
 const W = 1080, H = 1350;
 const DISPLAY = '"Bricolage Grotesque", "Segoe UI", sans-serif', TEXTO = '"Instrument Sans", "Segoe UI", sans-serif';
@@ -115,7 +116,7 @@ async function dibujar(d) {
   // Título, a la derecha del sol
   ctx.textAlign = "left"; sombra(true);
   ctx.fillStyle = "#ffffff"; ctx.font = `700 24px ${TEXTO}`;
-  ctx.fillText("VELETA · ARGENTINA", 410, 118);
+  ctx.fillText(`VELETA · ${PAIS.nombre.toUpperCase()}`, 410, 118);
   ctx.font = `800 84px ${DISPLAY}`;
   ctx.fillText("Cómo viene", 404, 200); ctx.fillText("el país", 404, 280);
   ctx.font = `500 28px ${TEXTO}`; ctx.fillText(d.fecha, 410, 326);
@@ -210,7 +211,7 @@ export async function pantallaHoy(contenedor, r) {
     const blob = await new Promise((ok) => lienzo.toBlob(ok, "image/png"));
     const archivo = new File([blob], "argentina-hoy.png", { type: "image/png" });
     if (navigator.canShare?.({ files: [archivo] })) {
-      try { await navigator.share({ files: [archivo], title: "Argentina hoy", text: `Cómo viene el país. Para ver la historia de cada dato: ${link}` }); } catch { /* lo cancelaste */ }
+      try { await navigator.share({ files: [archivo], title: `${PAIS.nombre} hoy`, text: `Cómo viene el país. Para ver la historia de cada dato: ${link}` }); } catch { /* lo cancelaste */ }
     } else descargar(blob);
   };
   const descargar = (blob) => {
@@ -236,10 +237,10 @@ export async function pantallaHoy(contenedor, r) {
 
   // El link vivo: abre la app con los datos del día en que lo abran, mirando todo en el plazo que elijas
   let plazo = periodoActual().id;
-  const linkVivo = () => `${location.origin}${location.pathname}?plazo=${plazo}`;
+  const linkVivo = () => `${location.origin}${location.pathname}?plazo=${plazo}${PAIS.codigo === "ARG" ? "" : `&pais=${PAIS.codigo}`}`;
   const nombrePlazo = () => PERIODOS.find((x) => x.id === plazo)?.corto.toLowerCase() || "";
   const mandarVivo = async () => {
-    const texto = plazo === "def" ? "Cómo viene Argentina, con datos oficiales que se actualizan solos:" : `Cómo viene Argentina en ${nombrePlazo()}, con datos oficiales que se actualizan solos:`;
+    const texto = plazo === "def" ? `Cómo viene ${PAIS.nombre}, con datos oficiales que se actualizan solos:` : `Cómo viene ${PAIS.nombre} en ${nombrePlazo()}, con datos oficiales que se actualizan solos:`;
     if (navigator.share) { try { await navigator.share({ title: "Veleta", text: texto, url: linkVivo() }); } catch { /* lo cancelaste */ } return; }
     try { await navigator.clipboard.writeText(`${texto} ${linkVivo()}`); aviso("Link copiado"); } catch { aviso(linkVivo()); }
   };

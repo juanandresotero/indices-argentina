@@ -31,6 +31,10 @@
     {
       "id": "bolsillo",
       "nombre": "Bolsillo"
+    },
+    {
+      "id": "seguridad",
+      "nombre": "Seguridad"
     }
   ],
   "favoritos": [
@@ -91,6 +95,11 @@
       "nombre": "argentinadatos.com",
       "confiabilidad": "media",
       "nota": "Proyecto comunitario de código abierto que junta cotizaciones de medios. No es oficial: útil, pero puede tener huecos o cortarse."
+    },
+    "minseg": {
+      "nombre": "Ministerio de Seguridad (SNIC)",
+      "confiabilidad": "media",
+      "nota": "Sistema Nacional de Información Criminal: junta lo que informan las policías de cada provincia. Sale una vez por año, unos 10 meses después de que termina el año. Los robos dependen de que la gente denuncie."
     }
   },
   "indicadores": [
@@ -2142,6 +2151,76 @@
       "lectura": {
         "sube": "Se aprobaron proyectos nuevos.",
         "baja": "Se dio de baja algún proyecto."
+      }
+    },
+    {
+      "id": "homicidios_tasa",
+      "nombre": "Homicidios (cada 100.000 habitantes)",
+      "area": "seguridad",
+      "frecuencia": "anual",
+      "unidad": "cada 100.000 habitantes",
+      "decimales": 1,
+      "mejor": "baja",
+      "lo_destaca": "M",
+      "fuente": "Ministerio de Seguridad (SNIC)",
+      "fuente_id": "minseg",
+      "descripcion": "Cuántos asesinatos hubo en el año, en proporción a la población.",
+      "que_mide": "Homicidios dolosos (intencionales) registrados por las policías de todo el país, cada 100.000 habitantes, por año.",
+      "que_no_mide": "Viene bajando desde hace años (6,4 en 2015, 5,0 en 2019, 4,3 en 2023): atribuirle el cambio a un solo gobierno es arriesgado. Sale una vez por año, unos 10 meses después. Hasta 2013 cambió la forma de registrar; compará desde 2014.",
+      "enlaces": [
+        {
+          "texto": "Ministerio de Seguridad - Estadísticas criminales (SNIC)",
+          "url": "https://www.argentina.gob.ar/seguridad/estadisticascriminales"
+        }
+      ],
+      "origen": {
+        "tipo": "snic",
+        "delito": "Homicidios dolosos",
+        "medida": "tasa_hechos"
+      },
+      "rango": [
+        0.5,
+        30
+      ],
+      "rezago_dias": 320,
+      "lectura": {
+        "sube": "Hubo más asesinatos.",
+        "baja": "Hubo menos asesinatos."
+      }
+    },
+    {
+      "id": "robos_tasa",
+      "nombre": "Robos denunciados (cada 100.000 habitantes)",
+      "area": "seguridad",
+      "frecuencia": "anual",
+      "unidad": "cada 100.000 habitantes",
+      "decimales": 0,
+      "mejor": "baja",
+      "lo_destaca": "C",
+      "fuente": "Ministerio de Seguridad (SNIC)",
+      "fuente_id": "minseg",
+      "descripcion": "Cuántos robos se denunciaron en el año, en proporción a la población.",
+      "que_mide": "Robos (con violencia o intimidación, sin contar los que terminan en heridas o muertes) registrados por las policías de todo el país, cada 100.000 habitantes, por año.",
+      "que_no_mide": "Cuenta solo lo que se denuncia: si la gente denuncia menos, baja aunque haya los mismos robos. OJO con 2025: cayó 22% casi en todas las provincias a la vez mientras los robos con heridos o muertos subieron 45%; parece más un cambio en cómo se registra que una baja real (a confirmar con el dato de 2026).",
+      "enlaces": [
+        {
+          "texto": "Ministerio de Seguridad - Estadísticas criminales (SNIC)",
+          "url": "https://www.argentina.gob.ar/seguridad/estadisticascriminales"
+        }
+      ],
+      "origen": {
+        "tipo": "snic",
+        "delito": "Robos (excluye los agravados por el resultado de lesiones y/o muertes)",
+        "medida": "tasa_hechos"
+      },
+      "rango": [
+        50,
+        3000
+      ],
+      "rezago_dias": 320,
+      "lectura": {
+        "sube": "Se denunciaron más robos.",
+        "baja": "Se denunciaron menos robos."
       }
     }
   ],

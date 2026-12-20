@@ -8,7 +8,7 @@ import { tarjeta } from "../tarjetas.js";
 import { buscarTodo } from "../buscador.js";
 import { guiaPrimeraVez, actualizarAhora } from "../guia.js";
 import { icono } from "../iconos.js";
-import { pais, COMPLETOS, cambiarPais } from "../pais.js";
+import { pais, COMPLETOS, cambiarPais, esArgentina, PAIS } from "../pais.js";
 
 /* ---------- Tema (claro / oscuro / automático) ---------- */
 export function aplicarTema() {
@@ -170,6 +170,6 @@ export function pantallaBuscar(contenedor, r) {
   const resultados = el("div");
   entrada.addEventListener("input", () => buscarTodo(entrada.value, resultados, r.indicadores));
   poner(contenedor, el("div", { class: "caja-buscar" }, icono("buscar"), entrada),
-    el("p", { class: "sub", text: "Busca en los 47 de la app, en las ~390 que vigila el radar y en las ~30.000 series del Estado." }), resultados);
+    el("p", { class: "sub", text: esArgentina ? `Busca en los ${r.indicadores.length} de la app, en las ~390 que vigila el radar y en las ~30.000 series del Estado.` : `Busca en los ${r.indicadores.length} datos de ${PAIS.nombre} de la app.` }), resultados);
   setTimeout(() => entrada.focus(), 50);
 }

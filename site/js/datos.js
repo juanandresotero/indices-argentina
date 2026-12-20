@@ -1,5 +1,5 @@
 /* Carga de datos (una sola vez por sesión). Cada país con app completa tiene su carpeta (pais.js). */
-import { datosDe } from "./pais.js";
+import { datosDe, esArgentina } from "./pais.js";
 
 const cache = {};
 
@@ -11,9 +11,9 @@ export async function json(ruta) {
 }
 
 export const resumen = () => json(datosDe("resumen.json"));
-export const radar = () => json(datosDe("radar.json"));
+export const radar = async () => (esArgentina ? json(datosDe("radar.json")) : null); // el radar vigila series argentinas
 export const paises = () => json("data/paises.json");
-export const ia = () => json(datosDe("ia.json"));
+export const ia = async () => (esArgentina ? json(datosDe("ia.json")) : null);
 export const serie = async (id) => (await json(datosDe(`series/${id}.json`))) || [];
 
 /** Historia larga (un dato por mes desde 2002) si existe; si no, la serie normal. */

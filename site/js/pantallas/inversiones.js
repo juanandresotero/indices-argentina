@@ -1,6 +1,7 @@
 /* Para pensar inversiones: los instrumentos que hay en Argentina (del Estado primero), qué indicadores mirar
    para cada uno, cuatro escenarios con cuentas a la vista y referentes para escuchar.
    NO son recomendaciones: son datos ordenados para pensar. */
+import { PAIS, esArgentina } from "../pais.js";
 import { el, numero, poner } from "../util.js";
 import { json } from "../datos.js";
 import { tarjeta } from "../tarjetas.js";
@@ -96,6 +97,7 @@ function escenariosDe(inst, s) {
 const GRUPOS = [["estado", "Del Estado (Tesoro y Banco Central)"], ["bancos", "En los bancos"], ["mercado", "En el mercado (empresas)"], ["dolar", "Dólar"]];
 
 export async function pantallaInversiones(contenedor, r) {
+  if (!esArgentina) { poner(contenedor, el("p", { class: "vacio", text: `Por ahora esta sección tiene solo instrumentos argentinos. Para ${PAIS.nombre} todavía no está armada.` })); return; }
   const datos = await cargarInstrumentos();
   poner(contenedor, el("p", { class: "aviso fijo", text: AVISO }));
   if (!datos) { poner(contenedor, el("p", { class: "vacio", text: "No se pudo cargar la lista de instrumentos." })); return; }

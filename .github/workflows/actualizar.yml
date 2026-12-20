@@ -48,6 +48,15 @@ jobs:
           SITIOS_A_SALTEAR: www.mecon.gob.ar   # no responde desde servidores fuera de Argentina
         run: python scripts/actualizar.py
 
+      # Uruguay (en prueba): sus fuentes (INE, BCU, BPS, Ministerio del Interior) van aparte, así una falla allá no
+      # frena a Argentina ni al revés
+      - name: Buscar datos nuevos de Uruguay
+        id: buscar_uy
+        if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python scripts/actualizar.py --pais uy
+
       - name: Lectura con IA (solo si está cargada la clave ANTHROPIC_API_KEY)
         if: github.event_name != 'push'
         env:
@@ -71,7 +80,7 @@ jobs:
         uses: actions/deploy-pages@v4
 
       - name: Avisar si fallaron muchas fuentes
-        if: steps.buscar.outcome == 'failure'
+        if: steps.buscar.outcome == 'failure' || steps.buscar_uy.outcome == 'failure'
         run: |
-          echo "Fallaron más de un tercio de las fuentes de datos: se publicó lo que llegó. Ver el paso 'Buscar datos nuevos'."
+          echo "Fallaron más de un tercio de las fuentes de datos (de Argentina o de Uruguay): se publicó lo que llegó. Ver los pasos 'Buscar datos nuevos'."
           exit 1

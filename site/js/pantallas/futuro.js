@@ -1,5 +1,6 @@
 import { pantallaInversiones } from "./inversiones.js";
 /* Futuro: pronósticos oficiales (FMI, consenso de economistas), lectura de IA y datos para pensar inversiones. */
+import { PAIS, esArgentina } from "../pais.js";
 import { el, numero, periodo, cambio, poner } from "../util.js";
 import { paises as cargarPaises, ia as cargarIa, radar as cargarRadar } from "../datos.js";
 import { subpestanas } from "./alertas.js";
@@ -18,18 +19,18 @@ export async function pantallaFuturo(contenedor, r, sub = "pronosticos") {
 async function pronosticos(contenedor, r) {
   const p = await cargarPaises();
   const rem = r.indicadores.find((i) => i.id === "inflacion_esperada");
-  poner(contenedor, el("p", { class: "nota" }, conGlosario("Lo que pronostican el FMI (World Economic Outlook) y los economistas que encuesta el Banco Central (REM). Son pronósticos: se equivocan seguido, sobre todo en Argentina. Sirven para saber qué espera el consenso, no para saber qué va a pasar.")));
+  poner(contenedor, el("p", { class: "nota" }, conGlosario(`Lo que pronostican el FMI (World Economic Outlook) y los economistas que encuesta el Banco Central (${esArgentina ? "REM" : "encuesta de expectativas"}). Son pronósticos: se equivocan seguido${esArgentina ? ", sobre todo en Argentina" : ""}. Sirven para saber qué espera el consenso, no para saber qué va a pasar.`)));
   if (rem) {
     poner(contenedor, el("section", { class: "bloque destacado-futuro" },
       el("span", { class: "rotulo", text: "Inflación que esperan los economistas, próximos 12 meses" }),
       el("strong", { class: "valor-gigante", text: `${numero(rem.estado.ultimo_valor, 1)}%` }),
-      el("span", { class: "sub" }, conGlosario(`REM del Banco Central · ${periodo(rem.estado.ultima_fecha, "mensual")}`))));
+      el("span", { class: "sub" }, conGlosario(`${PAIS.encuesta} · ${periodo(rem.estado.ultima_fecha, "mensual")}`))));
   }
   if (!p) return;
   const anioActual = new Date().getFullYear();
   const anios = [0, 1, 2, 3, 4, 5].map((k) => anioActual + k);
   const filas = p.indicadores.filter((i) => i.fuente.startsWith("FMI")).map((ind) => {
-    const serie = ind.series.ARG || [];
+    const serie = ind.series[PAIS.codigo] || [];
     const ultimoReal = serie.filter((x) => !x[2]).at(-1);
     return el("tr", {}, el("td", { text: ind.nombre }),
       el("td", { class: "real", text: ultimoReal ? `${numero(ultimoReal[1], Math.abs(ultimoReal[1]) >= 1000 ? 0 : 1)} (${ultimoReal[0]})` : "—" }),
@@ -39,7 +40,7 @@ async function pronosticos(contenedor, r) {
       }));
   });
   poner(contenedor, el("section", { class: "bloque" },
-    el("h2", { text: "Argentina según el FMI, a 1-5 años" }),
+    el("h2", { text: `${PAIS.nombre} según el FMI, a 1-5 años` }),
     el("div", { class: "tabla-scroll" }, el("table", { class: "tabla" },
       el("thead", {}, el("tr", {}, el("th", { text: "Indicador" }), el("th", { text: "Último real" }), ...anios.map((a) => el("th", { text: String(a) })))),
       el("tbody", {}, filas))),
@@ -51,7 +52,7 @@ async function pronosticos(contenedor, r) {
     const ranking = Object.entries(p.paises).map(([c, nombre]) => {
       const proy = (crec.series[c] || []).filter((x) => x[2] && x[0] > anioActual - 1 && x[0] <= anioActual + 4);
       const prom = proy.length ? proy.reduce((a, x) => a + x[1], 0) / proy.length : null;
-      return { nombre, prom, arg: c === "ARG" };
+      return { nombre, prom, arg: c === PAIS.codigo };
     }).filter((x) => x.prom != null).sort((a, b) => b.prom - a.prom);
     poner(contenedor, el("section", { class: "bloque" },
       el("h2", { text: "Quién crecería más en la región (próximos 5 años, según el FMI)" }),

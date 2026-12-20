@@ -13,9 +13,12 @@ import calidad
 import contradicciones
 import destacados
 import fuentes
+import fuentes_uy
 import paises
 import radar
 import transformaciones
+
+fuentes.BUSCADORES.update(fuentes_uy.BUSCADORES)  # Uruguay y la seguridad (SNIC) usan los mismos pasos que el resto
 
 RAIZ = Path(__file__).resolve().parent.parent
 # Cada país con app completa: su catálogo, su copia propia del historial (nunca se borra) y su carpeta en la app

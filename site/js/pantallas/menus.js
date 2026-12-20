@@ -1,4 +1,5 @@
 /* Menús: cada sección muestra sus submenús como lista (ícono, nombre, resumen corto, número, ›). */
+import { PAIS, esArgentina } from "../pais.js";
 import { el, poner, cambio, prefs, guardarPrefs, lectura } from "../util.js";
 import { PERIODOS, periodoActual, baseEnPeriodo } from "../periodo.js";
 import { indicadoresDelClima } from "../clima.js";
@@ -76,7 +77,7 @@ async function listaMenu(contenedor, r, seccion, visibles) {
       filaMenu("#/gobiernos/todos", "gobiernos", "Por gobierno", "Macri · Fernández · Milei"),
       filaMenu("#/nota", "nota", "Nota en datos", "desglose y pesos"),
       filaMenu("#/pulso", "estadisticas", "Pulso del país", "una línea que resume todo"),
-      filaMenu("#/analisis/region", "region", "Argentina y la región", "11 países"),
+      filaMenu("#/analisis/region", "region", `${PAIS.nombre} y la región`, "11 países"),
     ]));
     return;
   }

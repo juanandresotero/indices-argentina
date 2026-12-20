@@ -8,6 +8,7 @@ import { alCambiarPrefs } from "./tarjetas.js";
 import { prepararInstalacion, guiaPrimeraVez } from "./guia.js";
 import { icono } from "./iconos.js";
 import { pais, PAIS, esCompleto } from "./pais.js";
+document.body.classList.add(`pais-${PAIS.codigo}`); // la bandera del encabezado del inicio
 import { colgarListon } from "./liston.js";
 import { panoramaPais } from "./pantallas/resumen.js";
 import { pantallaInicio, pantallaPulso, pantallaBalance } from "./pantallas/inicio.js";
@@ -165,7 +166,8 @@ function entrarAlInicio() {
 /** Un link vivo compartido trae el plazo (?plazo=24): la app se abre mirando todo en ese plazo, y después se puede cambiar. */
 function aplicarPlazoDelLink() {
   const u = new URL(location.href), id = u.searchParams.get("plazo");
-  if (id == null) return;
+  u.searchParams.delete("pais"); // pais.js ya lo adoptó al arrancar
+  if (id == null) { history.replaceState(null, "", u.pathname + u.search + u.hash); return; }
   if (PERIODOS.some((x) => x.id === id)) { const p = prefs(); p.periodo = id; guardarPrefs(p); }
   u.searchParams.delete("plazo");
   history.replaceState(null, "", u.pathname + u.search + u.hash);

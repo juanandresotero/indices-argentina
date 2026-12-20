@@ -12,6 +12,20 @@ import { entendimiento } from "./tarjetas.js";
 import { todasLasSeries } from "./datos.js";
 import { climaDeTodos } from "./clima.js";
 import { hojaDatos } from "./pantallas/inicio.js";
+import { PAIS } from "./pais.js";
+
+/** La bandera del país en el mástil del Estado: Argentina con sus tres franjas y el sol; Uruguay con sus nueve franjas
+    y el sol en el cantón blanco. x, y = esquina de arriba (pegada al mástil); an, al = tamaño. */
+function banderaEstado(x, y, an, al) {
+  const r = (x0, y0, w, h, c) => `<path d="M${f1(x0)} ${f1(y0)} h${f1(w)} v${f1(h)} h${f1(-w)} z" fill="${c}"/>`;
+  if (PAIS.codigo === "URY") {
+    const fr = al / 9;
+    return Array.from({ length: 9 }, (_, i) => r(x, y + i * fr, an, fr + 0.05, i % 2 ? "#2f5fa8" : "#ffffff")).join("")
+      + r(x, y, an * 0.42, fr * 5, "#ffffff") + `<circle cx="${f1(x + an * 0.21)}" cy="${f1(y + fr * 2.5)}" r="${f1(fr * 1.5)}" fill="#f2b51b"/>`;
+  }
+  return ["#74acdf", "#ffffff", "#74acdf"].map((c, i) => r(x, y + (i * al) / 3, an, al / 3, c)).join("")
+    + `<circle cx="${f1(x + an / 2)}" cy="${f1(y + al / 2)}" r="${f1(al * 0.1)}" fill="#f6b40e"/>`;
+}
 
 const f1 = (n) => n.toFixed(1);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -290,7 +304,7 @@ export function valle(d, L, margen = [0, 0, 0]) {
       <path d="M${f1(gbx - gw / 2 - 5)} ${f1(top - fr)} L${f1(gbx)} ${f1(top - fr - ft)} L${f1(gbx + gw / 2 + 5)} ${f1(top - fr)} Z" fill="${rosa}" stroke="${trazo}" stroke-width=".8" stroke-linejoin="round"/>
       <circle cx="${f1(gbx)}" cy="${f1(top - fr - ft * 0.45)}" r="${f1(3.2 * e)}" fill="#f6c945" stroke="${rosaOsc}" stroke-width=".6"/>
       <line x1="${f1(gbx)}" y1="${f1(top - fr - ft)}" x2="${f1(gbx)}" y2="${f1(top - fr - ft - 22 * e)}" stroke="${trazo}" stroke-width="1.2"/>
-      <g class="v-bandera" style="transform-origin:${f1(gbx)}px ${f1(top - fr - ft - 18 * e)}px">${["#74acdf", "#ffffff", "#74acdf"].map((cc, i) => `<path d="M${f1(gbx)} ${f1(top - fr - ft - 22 * e + i * 4 * e)} h${f1(17 * e)} v${f1(4 * e)} h${f1(-17 * e)} z" fill="${cc}"/>`).join("")}</g>
+      <g class="v-bandera" style="transform-origin:${f1(gbx)}px ${f1(top - fr - ft - 18 * e)}px">${banderaEstado(gbx, top - fr - ft - 22 * e, 17 * e, 12 * e)}</g>
       ${[-1, 1].map((sg2) => `<circle cx="${f1(gbx + sg2 * (gw / 2 + 12))}" cy="${f1(gby - 7)}" r="${f1(7 * e)}" fill="${pasto}"/><circle cx="${f1(gbx + sg2 * (gw / 2 + 18))}" cy="${f1(gby - 4)}" r="${f1(5 * e)}" fill="${mezclar(pasto, "#000000", 0.15)}"/>`).join("")}`,
       [gbx - gw / 2 - 20, top - fr - ft - 26 * e, gw + 40, gh + fr + ft + 30 * e]); }
 
@@ -378,6 +392,39 @@ ${[tA, tB].map((tx) => `<rect x="${f1(tx - 3)}" y="${py - 34}" width="6" height=
       <text x="${f1(pkx)}" y="${f1(byy + 12.5)}" text-anchor="middle" class="v-dialogo" fill="#2b2a33">SOCIAL</text>
       <text x="${f1(pkx)}" y="${f1(byy + 24)}" text-anchor="middle" class="v-t">${flechas("social", true)}</text>`,
       [pkx - bw3 / 2, byy - 2, bw3, pky - byy + 12]); }
+
+  // Faroles (seguridad) a la izquierda del camino: uno por dato. Prendido, con su charco de luz, si mejoró;
+  // apagado, torcido y con el vidrio roto si empeoró; a media luz si quedó igual. El primero lleva el cartel.
+  { const ps = piezas("seguridad");
+    if (ps.length) {
+      const pos = [0.46, 0.6, 0.74, 0.88].slice(0, Math.min(4, ps.length)).map((t, i) => { const [x, y] = enCamino(t), k = profundidad(y) * e;
+        return { x: x - anchoCamino(y) / 2 - 12 * k, y, k, t: ps[i] }; });
+      const farol = ({ x, y, k, t }) => {
+        const roto = t === "malo", luz = t === "bueno" ? 1 : t === "malo" ? 0 : 0.45, alto = 40 * k, gira = roto ? 7 : 0;
+        const vidrio = luz ? mezclar("#fff2b0", "#ffcf5a", 1 - luz) : "#3c4350";
+        return `${luz ? `<ellipse cx="${f1(x + 6 * k)}" cy="${f1(y + 1)}" rx="${f1(16 * k)}" ry="${f1(4.5 * k)}" fill="#ffe9a3" opacity="${f1((oscuro ? 0.5 : 0.28) * luz)}"/>` : ""}
+          ${sombraV(x + 2 * k, y + 1, 5 * k)}
+          <g transform="rotate(${gira} ${f1(x)} ${f1(y)})">
+            <rect x="${f1(x - 1.3 * k)}" y="${f1(y - alto)}" width="${f1(2.6 * k)}" height="${f1(alto)}" fill="#2f3540"/><rect x="${f1(x - 1.3 * k)}" y="${f1(y - alto)}" width="${f1(0.9 * k)}" height="${f1(alto)}" fill="#fff" opacity=".18"/>
+            <rect x="${f1(x - 3 * k)}" y="${f1(y - 3 * k)}" width="${f1(6 * k)}" height="${f1(3 * k)}" rx="${f1(k)}" fill="#2f3540"/>
+            <path d="M${f1(x)} ${f1(y - alto + 2 * k)} q${f1(5 * k)} ${f1(-4 * k)} ${f1(10 * k)} 0" stroke="#2f3540" stroke-width="${f1(1.6 * k)}" fill="none"/>
+            ${luz && oscuro ? `<circle cx="${f1(x + 10 * k)}" cy="${f1(y - alto + 7 * k)}" r="${f1(9 * k)}" fill="#ffe08a" opacity="${f1(0.35 * luz)}"/>` : ""}
+            <path d="M${f1(x + 7 * k)} ${f1(y - alto + 2 * k)} h${f1(6 * k)} l${f1(1.5 * k)} ${f1(7 * k)} h${f1(-9 * k)} z" fill="${vidrio}" stroke="#2f3540" stroke-width="${f1(0.9 * k)}"/>
+            ${roto ? `<path d="M${f1(x + 8.5 * k)} ${f1(y - alto + 4 * k)} l${f1(2 * k)} ${f1(2 * k)} l${f1(-1 * k)} ${f1(2 * k)} l${f1(2.5 * k)} ${f1(1.5 * k)}" stroke="#aab2bf" stroke-width="${f1(0.6 * k)}" fill="none"/>` : ""}
+            <path d="M${f1(x + 6.5 * k)} ${f1(y - alto + 2 * k)} h${f1(7 * k)} l${f1(-1 * k)} ${f1(-2 * k)} h${f1(-5 * k)} z" fill="#2f3540"/>
+          </g>${roto ? `<path d="M${f1(x + 9 * k)} ${f1(y - 0.5)} l${f1(1.5 * k)} ${f1(-1.2 * k)} l${f1(1 * k)} ${f1(1 * k)} M${f1(x + 13 * k)} ${f1(y)} l${f1(1.2 * k)} ${f1(-1 * k)}" stroke="#aab2bf" stroke-width="${f1(0.6 * k)}"/>` : ""}`;
+      };
+      // El cartel cuelga arriba del primer farol, siempre adentro de la pantalla
+      const p0 = pos[0], cw = 74, ch = 26, cx0 = Math.max(4, Math.min(W - cw - 4, p0.x + 6 * p0.k - cw / 2)), cy0 = p0.y - 44 * p0.k - ch - 8;
+      const cartel = `<path d="M${f1(p0.x + 6 * p0.k)} ${f1(cy0 + ch)} v${f1(8 + 2 * p0.k)}" stroke="#2f3540" stroke-width="1.2"/>
+        <rect x="${f1(cx0)}" y="${f1(cy0)}" width="${cw}" height="${ch}" rx="4" fill="#2f3540" stroke="#1d222a"/>
+        <text x="${f1(cx0 + cw / 2)}" y="${f1(cy0 + 11)}" text-anchor="middle" class="v-dialogo" fill="#ffe9a3">SEGURIDAD</text>
+        <text x="${f1(cx0 + cw / 2)}" y="${f1(cy0 + 22)}" text-anchor="middle" class="v-t">${flechas("seguridad", false)}</text>`;
+      const xs = pos.map((p) => p.x), ys = pos.map((p) => p.y);
+      s += zona("seguridad", [...pos].sort((a, b) => a.y - b.y).map(farol).join("") + cartel,
+        [Math.min(cx0, ...xs) - 4, cy0 - 4, Math.max(...xs) + 20 - Math.min(cx0, ...xs), Math.max(...ys) - cy0 + 8]);
+    }
+  }
 
   // Puerto (comercio): muelle, grúa, contenedores y el barco con su nombre pintado en el casco
   const [ptx, pty] = L.puerto, [bcx, bcy] = L.barco, esb = 1.7 * e;

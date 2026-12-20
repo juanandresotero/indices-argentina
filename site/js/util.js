@@ -2,7 +2,7 @@
 import { PAIS } from "./pais.js";
 
 /** Versión de la app (va junto con la de sw.js). Se ve en Ajustes → App. */
-export const VERSION = "v86";
+export const VERSION = "v87";
 export const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 /** Los gobiernos del país que se mira (los de Argentina o los de Uruguay: ver pais.js). */
 export const GOBIERNOS = PAIS.gobiernos;

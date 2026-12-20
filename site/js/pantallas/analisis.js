@@ -1,4 +1,5 @@
 /* Análisis cruzado con tamaño de muestra configurable, y comparación con la región. */
+import { PAIS, esArgentina } from "../pais.js";
 import { el, numero, css, restarMeses, valorEn, cambio, poner } from "../util.js";
 import { barras, lineaAnual } from "../graficos.js";
 import { todasLasSeries, paises as cargarPaises } from "../datos.js";
@@ -14,7 +15,7 @@ const MUESTRAS = [
 export async function pantallaAnalisis(contenedor, r, sub = "cruces") {
   poner(contenedor, 
     el("div", { class: "cabecera-pantalla" }, el("h1", { class: "titulo-pantalla" }, "Cruzar ", el("em", { text: "los datos" }))),
-    subpestanas(sub, [["cruces", "Estadísticas cruzadas", "#/analisis/cruces"], ["gobiernos", "Por gobierno", "#/gobiernos/todos"], ["region", "Argentina y la región", "#/analisis/region"]]));
+    subpestanas(sub, [["cruces", "Estadísticas cruzadas", "#/analisis/cruces"], ["gobiernos", "Por gobierno", "#/gobiernos/todos"], ["region", `${PAIS.nombre} y la región`, "#/analisis/region"]]));
   if (sub === "region") await region(contenedor);
   else await cruces(contenedor, r);
 }
@@ -143,7 +144,7 @@ async function cruces(contenedor, r) {
 async function region(contenedor) {
   const p = await cargarPaises();
   if (!p) { poner(contenedor, el("div", { class: "vacio", text: "Todavía no hay datos de la región." })); return; }
-  const estado = { indicador: "crecimiento", elegidos: ["BRA", "CHL", "URY"] };
+  const estado = { indicador: "crecimiento", elegidos: [...PAIS.region] };
   const botonesInd = el("div", { class: "selector" });
   const botonesPais = el("div", { class: "selector suave" });
   const lienzo = el("canvas", { role: "img", "aria-label": "Comparación entre países" });
@@ -155,7 +156,7 @@ async function region(contenedor) {
 
   for (const ind of p.indicadores) botonesInd.append(el("button", { type: "button", "data-id": ind.id, text: ind.nombre, onclick: () => { estado.indicador = ind.id; dibujar(); } }));
   for (const [codigo, nombre] of Object.entries(p.paises)) {
-    if (codigo === "ARG") continue;
+    if (codigo === PAIS.codigo) continue;
     botonesPais.append(el("button", { type: "button", "data-pais": codigo, onclick: () => {
       estado.elegidos = estado.elegidos.includes(codigo) ? estado.elegidos.filter((c) => c !== codigo) : [...estado.elegidos, codigo].slice(-3);
       dibujar();
@@ -163,7 +164,7 @@ async function region(contenedor) {
   }
   function dibujar() {
     const ind = p.indicadores.find((i) => i.id === estado.indicador);
-    const codigos = ["ARG", ...estado.elegidos];
+    const codigos = [PAIS.codigo, ...estado.elegidos];
     botonesInd.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === estado.indicador)));
     botonesPais.querySelectorAll("button").forEach((b) => {
       const pos = codigos.indexOf(b.dataset.pais);
@@ -173,7 +174,7 @@ async function region(contenedor) {
     const conjuntos = codigos.map((c, i) => {
       const todos = ind.series[c] || [];
       const ultimoRealPais = Math.max(...todos.filter((x) => !x[2]).map((x) => x[0]));
-      return { nombre: p.paises[c], color: color(i), grosor: c === "ARG" ? 3 : 2,
+      return { nombre: p.paises[c], color: color(i), grosor: c === PAIS.codigo ? 3 : 2,
         puntos: todos.filter((x) => x[0] >= 2010 && x[0] <= ultimoRealPais + 3) };
     });
     const ultimoReal = Math.max(...conjuntos.flatMap((d) => d.puntos.filter((x) => !x[2]).map((x) => x[0])));
