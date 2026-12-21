@@ -3,7 +3,7 @@
      de nuevo a internet. Cuando se publica una versión nueva cambia VERSION, el teléfono baja todo fresco y se recarga sola.
    - Los datos (carpeta data/): se piden primero a internet, para ver lo último. Si no hay señal, si internet tarda más de
      4 segundos o si GitHub responde con error, se usa la última copia guardada (que no se borra al cambiar de versión). */
-const VERSION = "en-numeros-v101";
+const VERSION = "en-numeros-v102";
 const BASE = ["./", "index.html", "estilos.css", "glosario.json", "glosario_uy.json", "instrumentos.json", "manifest.webmanifest", "iconos/icono-192.png", "iconos/icono-512.png", "iconos/apple-touch-icon.png",
   "js/app.js", "js/avisos.js", "js/buscador.js", "js/clima.js", "js/comparar.js", "js/contadores.js", "js/cruces.js", "js/datos.js", "js/escenas.js", "js/formas.js", "js/glosario.js", "js/graficos.js", "js/guia.js", "js/iconos.js", "js/liston.js", "js/musica.js", "js/navegacion.js", "js/pais.js", "js/paisaje.js", "js/pantallas/ajustes.js", "js/pantallas/alertas.js", "js/pantallas/analisis.js", "js/pantallas/fuentes.js", "js/pantallas/futuro.js", "js/pantallas/gobiernos.js", "js/pantallas/hoy.js", "js/pantallas/indicador.js", "js/pantallas/inicio.js", "js/pantallas/inversiones.js", "js/pantallas/menus.js", "js/pantallas/nota.js", "js/pantallas/resumen.js", "js/pantallas/semana.js", "js/pantallas/serie.js", "js/pantallas/vuelo.js", "js/periodo.js", "js/perro.js", "js/piedra.js", "js/pulso.js", "js/ritmo.js", "js/rueda.js", "js/salud.js", "js/tarjetas.js", "js/util.js", "js/valle.js", "js/vinetas.js"];
 
@@ -74,11 +74,19 @@ async function revisarBuenasNoticias(avisar) {
   const records = (r.destacados || []).filter((d) => d.tono === "bueno" && d.peso >= 16).map((d) => d.texto);
   const estado = await leerEstado();
   if (!estado) { await guardarEstado({ fechas, vistos: records }); return 0; } // la primera vez no avisa lo viejo
+  // Robot caído: más de 2 días sin traer datos (como robotDormido en util.js). Avisa una sola vez por cada caída.
+  const dormido = r.consultado && Date.now() - new Date(r.consultado).getTime() > 48 * 3600e3;
+  if (dormido && avisar && estado.robot !== r.consultado) {
+    const f = new Date(r.consultado);
+    await self.registration.showNotification("El robot de datos no anda", {
+      body: `No trae datos nuevos desde el ${f.getDate()}/${f.getMonth() + 1}. Hay que mirar GitHub → Actions.`, icon: "iconos/icono-192.png", tag: "robot", data: { url: "./#/" },
+    });
+  }
   const nuevosRecords = records.filter((t) => !estado.vistos.includes(t));
   const mejoraron = r.indicadores.filter((i) => !i.solo_comparacion && i.mejor && i.frecuencia !== "diaria" && i.estado.ultima_fecha > (estado.fechas[i.id] || "")
     && i.estado.anterior_valor != null && i.estado.ultimo_valor !== i.estado.anterior_valor && (i.estado.ultimo_valor > i.estado.anterior_valor) === (i.mejor === "sube"));
   const lineas = [...nuevosRecords, ...(mejoraron.length >= 3 ? [`${mejoraron.length} datos nuevos vinieron mejor: ${mejoraron.slice(0, 3).map((i) => i.nombre.replace(/ \(.*?\)/g, "")).join(", ")}`] : [])];
-  await guardarEstado({ fechas, vistos: [...new Set([...estado.vistos, ...records])] });
+  await guardarEstado({ fechas, vistos: [...new Set([...estado.vistos, ...records])], robot: dormido ? r.consultado : null });
   if (lineas.length && avisar) {
     await self.registration.showNotification("Buenas noticias en los datos", {
       body: lineas.slice(0, 3).join("\n"), icon: "iconos/icono-192.png", badge: "iconos/icono-192.png", tag: "buenas-noticias", data: { url: "./#/novedades" },

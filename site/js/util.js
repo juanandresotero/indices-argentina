@@ -2,7 +2,14 @@
 import { PAIS } from "./pais.js";
 
 /** Versión de la app (va junto con la de sw.js). Se ve en Ajustes → App. */
-export const VERSION = "v101";
+/** Si el robot de GitHub lleva más de 2 días sin traer datos (4 corridas seguidas fallidas o sin correr), la fecha
+ *  de la última vez que anduvo; si anda bien, null. Lo mismo mira sw.js para avisar con la app cerrada. */
+export function robotDormido(r, ahora = Date.now()) {
+  const f = r?.consultado ? new Date(r.consultado) : null;
+  return f && !Number.isNaN(f.getTime()) && ahora - f.getTime() > 48 * 3600e3 ? f : null;
+}
+
+export const VERSION = "v102";
 export const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 /** Los gobiernos del país que se mira (los de Argentina o los de Uruguay: ver pais.js). */
 export const GOBIERNOS = PAIS.gobiernos;

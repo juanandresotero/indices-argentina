@@ -1,5 +1,5 @@
 /* Armazón de la app: inicio → secciones → submenús → detalle. Barra con volver y título; menú fijo abajo. */
-import { el, $, prefs, guardarPrefs, VERSION } from "./util.js";
+import { el, $, prefs, guardarPrefs, VERSION, robotDormido, MESES } from "./util.js";
 import { PERIODOS } from "./periodo.js";
 import { resumen as cargarResumen, paises as cargarPaises, revisarPrueba } from "./datos.js";
 import { cargarGlosario, info } from "./glosario.js";
@@ -202,6 +202,15 @@ function aplicarPlazoDelLink() {
   history.replaceState(null, "", u.pathname + u.search + u.hash);
 }
 
+/** Si el robot de GitHub dejó de traer datos hace más de 2 días, un cartel arriba lo dice (tocarlo lo cierra). */
+function avisarRobotDormido(r) {
+  const f = robotDormido(r);
+  if (!f) return;
+  document.body.append(el("button", { type: "button", class: "aviso-robot", onclick: (e) => e.currentTarget.remove() },
+    el("b", { text: "El robot de datos no anda" }),
+    el("span", { text: ` desde el ${f.getDate()} de ${MESES[f.getMonth()]}: lo que ves puede estar viejo. Tocá para cerrar.` })));
+}
+
 async function iniciar() {
   aplicarPlazoDelLink();
   entrarAlInicio();
@@ -224,6 +233,7 @@ async function iniciar() {
   window.addEventListener("scroll", () => $("#barra").classList.toggle("con-sombra", window.scrollY > 4), { passive: true });
   try {
     [datos, paisesDatos] = await Promise.all([cargarResumen(), cargarPaises(), cargarGlosario(), revisarPrueba()]);
+    avisarRobotDormido(datos);
     if (!localStorage.getItem("indices-visto")) marcarVisto(datos); // la primera visita no cuenta como "novedad"
     const { fijos, extra } = seisDelInicio(datos);
     navegacion = crearNavegacion([...fijos, ...extra].slice(0, 6).map((i) => entendimiento(i).tono), senalesRojas(datos).length);

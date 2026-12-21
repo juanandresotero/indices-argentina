@@ -1029,3 +1029,9 @@ body.con-historia { overflow: hidden; }
 .dp-barra i.bueno { background: var(--bueno); } .dp-barra i.malo { background: var(--malo); }
 .dp-texto { grid-area: texto; font-size: .78rem; }
 .dp-antes { grid-area: antes; font-size: .72rem; color: var(--tinta-2); text-align: right; }
+
+/* Robot de datos caído (más de 2 días sin traer datos): cartel arriba, se cierra tocándolo */
+.aviso-robot { position: fixed; z-index: 70; top: calc(env(safe-area-inset-top) + 74px); left: 50%; transform: translateX(-50%); width: min(92vw, 520px);
+  border: 0; border-radius: 14px; padding: 10px 14px; background: #b8473c; color: #fff; font: 600 .82rem/1.35 var(--texto); text-align: left;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35); cursor: pointer; }
+.aviso-robot b { font-weight: 800; }

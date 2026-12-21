@@ -244,8 +244,12 @@ def main(con_red=True, pais="ar"):
                   "con_historia": bool(completas[ind["id"]]) and completas[ind["id"]][0][0] < DESDE_MOSTRAR}
                | ({"extra": leer_json(RAIZ / ind["extra_archivo"], None)} if ind.get("extra_archivo") else {})
                for ind in visibles]
+    errores = [i for i, e in estados.items() if e["error"]]
+    sano = con_red and len(errores) <= len(visibles) // 3
     escribir_json(SALIDA / "resumen.json", {
         "generado": datetime.now(timezone.utc).isoformat(timespec="minutes"),
+        # Última vez que el robot salió a buscar datos y le fue bien: la app avisa si pasan 2 días sin eso (robot caído)
+        "consultado": datetime.now(timezone.utc).isoformat(timespec="minutes") if sano else leer_json(SALIDA / "resumen.json", {}).get("consultado"),
         "areas": catalogo["areas"],
         "favoritos": catalogo["favoritos"],
         "fuentes": catalogo["fuentes"],
@@ -260,7 +264,6 @@ def main(con_red=True, pais="ar"):
         escribir_json(SALIDA / "catalogo_radar.json", leer_json(RAIZ / "radar_series.json", []))
         if con_red:
             actualizar_extras()
-    errores = [i for i, e in estados.items() if e["error"]]
     print(f"\nListo. {len(visibles)} indicadores, {len(errores)} con error: {', '.join(errores) or 'ninguno'}")
     # Si fallan muchas fuentes a la vez, que la tarea falle para que llegue el mail de aviso.
     return 1 if len(errores) > len(visibles) // 3 else 0
