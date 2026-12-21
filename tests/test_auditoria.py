@@ -44,6 +44,7 @@ class CargaAMano(unittest.TestCase):
         parecida = [(f, v + 5 + (0.3 if k % 2 else -0.3)) for k, (f, v) in enumerate(propia)]  # siempre ~5 puntos arriba
         self.assertTrue(auditoria.separacion(propia, parecida)["ok"])
         separada = parecida[:-1] + [(fechas[-1], propia[-1][1] + 12)]  # de golpe 12 puntos arriba
+        self.assertLess(auditoria.separacion(propia, separada)["habitual"][1], 12)  # el rango mostrado es el que decide
         x = auditoria.separacion(propia, separada)
         self.assertFalse(x["ok"])
         self.assertEqual(x["n"], 10)

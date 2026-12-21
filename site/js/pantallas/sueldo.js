@@ -8,7 +8,6 @@ import { campoElegir } from "./jugar.js";
 import * as A from "../analitica.js";
 
 const COMPARAR = [["salario_real", "Salario promedio en blanco"], ["jubilacion_minima_real", "Jubilación mínima"], ["salario_docente_real", "Docentes"]];
-const leerMonto = (t) => Number(String(t).replace(/\./g, "").replace(",", ".").replace(/[^\d.]/g, ""));
 
 export async function pantallaSueldo(contenedor, r) {
   const infl = await serie("inflacion_mensual");
@@ -25,7 +24,7 @@ export async function pantallaSueldo(contenedor, r) {
   }))).filter(Boolean);
 
   const calcular = () => {
-    const a = leerMonto(antes.value), b = leerMonto(ahora.value), inf = A.inflacionDesde(infl, sel.mes);
+    const a = A.leerNumero(antes.value), b = A.leerNumero(ahora.value), inf = A.inflacionDesde(infl, sel.mes);
     salida.replaceChildren();
     if (!inf) return;
     const hasta = periodo(`${inf.hasta}-01`, "mensual"), desde = periodo(`${sel.mes}-01`, "mensual");

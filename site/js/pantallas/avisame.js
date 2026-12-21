@@ -3,7 +3,7 @@
 import { el, numero, poner, aviso } from "../util.js";
 import { PAIS } from "../pais.js";
 import { agregarAviso, leerAvisos, quitarAviso, activarMisAvisos } from "../mis_avisos.js";
-import { cumpleAviso } from "../analitica.js";
+import { cumpleAviso, leerNumero } from "../analitica.js";
 import { campoElegir, botonesElegir } from "./jugar.js";
 
 const sinParentesis = (ind) => ind.nombre.replace(/ \(.*?\)/g, "");
@@ -15,16 +15,16 @@ export async function pantallaAvisame(contenedor, r) {
   const opciones = r.areas.flatMap((a) => usables.filter((i) => i.area === a.id).map((i) => ({ id: i.id, rotulo: sinParentesis(i), grupo: a.nombre })));
   const sel = { ind: usables.some((i) => i.id === "dolar_blue") ? "dolar_blue" : "inflacion_mensual", condicion: "sube", valor: null };
   const ind = () => usables.find((i) => i.id === sel.ind);
-  const entrada = el("input", { type: "number", inputmode: "decimal", step: "any", class: "av-numero", "aria-label": "Número" });
+  const entrada = el("input", { type: "text", inputmode: "decimal", class: "av-numero", "aria-label": "Número" }); // "1.800" es mil ochocientos
   const hoy = el("p", { class: "jg-chico" });
   const lista = el("div");
   const pintarHoy = () => {
     const i = ind(), v = i.estado.ultimo_valor;
     hoy.textContent = `Hoy: ${conUnidad(i, v)}. ${sel.condicion === "sube" ? "Te aviso cuando llegue o pase el número que pongas." : "Te aviso cuando llegue o baje del número que pongas."}`;
   };
-  const elegirDato = (id) => { sel.ind = id; const v = ind().estado.ultimo_valor; entrada.value = String(Math.round(v * 100) / 100); pintarHoy(); };
+  const elegirDato = (id) => { sel.ind = id; const i = ind(); entrada.value = numero(i.estado.ultimo_valor, i.decimales ?? 1); pintarHoy(); };
   const crear = async () => {
-    const i = ind(), valor = Number(String(entrada.value).replace(",", "."));
+    const i = ind(), valor = leerNumero(entrada.value);
     if (!Number.isFinite(valor)) { aviso("Poné un número"); return; }
     if (cumpleAviso(sel.condicion, valor, i.estado.ultimo_valor)) aviso("Ojo: ya se cumple hoy, así que te aviso enseguida");
     await agregarAviso({ tipo: "umbral", pais: PAIS.codigo, ind: i.id, nombre: sinParentesis(i), condicion: sel.condicion, valor, valorTexto: conUnidad(i, valor) });

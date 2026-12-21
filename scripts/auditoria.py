@@ -54,8 +54,8 @@ CONTRASTES = {  # país → indicador → [(nombre de la otra fuente, cómo pedi
     # "riesgo_pais" de Uruguay (UBI) no se puede comparar con el de Argentina (EMBI de Ámbito)
     "ar": {"dolar_blue": [("Bluelytics", _bluelytics_blue), ("Ámbito", _ambito_blue)],
            "riesgo_pais": [("Ámbito", _ambito_riesgo)]},
-    # El BROU cobra un margen sobre el mercado: su punto medio y el promedio del BCU andan a menos de 1%
-    "uy": {"dolar_oficial": [("BROU (pizarra)", _brou_dolar, 0.025)]},
+    # El BROU cobra un margen sobre el mercado, pero su punto medio y el promedio del BCU andan a 0,2%: más de 1% es raro
+    "uy": {"dolar_oficial": [("BROU (pizarra)", _brou_dolar, 0.01)]},
 }
 
 # Segunda serie independiente del mismo dato (en la app, "comparar_con"): no dan igual porque miden distinto, así
@@ -65,7 +65,8 @@ SEGUNDAS_SERIES = {
     "uy": {"egreso_media": "egreso_media_unesco"},
 }
 PARES_MINIMOS = 8
-DESVIOS_SEPARACION = 3
+PARES_RECIENTES = 36       # lo "habitual" se mide con los últimos 36 pares (un salto de hace años no lo agranda para siempre)
+DESVIOS_SEPARACION = 2.5   # el mismo rango que se muestra es el que decide
 
 
 def _valor_en(puntos, fecha, tolerancia_dias=3):
@@ -94,6 +95,12 @@ def contrastar(ind_id, puntos, con_red, pais="ar"):
     return salida
 
 
+def _numero(v):
+    """1.690 / 41,45 (con decimales solo si es chico), como se lee en la app."""
+    t = f"{v:,.2f}" if abs(v) < 100 else f"{v:,.0f}"
+    return t.replace(",", "_").replace(".", ",").replace("_", ".")
+
+
 def _signo(v):
     """+1,2 / −0,8 (con coma, como se lee en la app)."""
     return f"{'+' if v >= 0 else '−'}{abs(v):.1f}".replace(".", ",")
@@ -101,18 +108,23 @@ def _signo(v):
 
 def separacion(propia, otra, minimo=PARES_MINIMOS):
     """La distancia (propia − otra, en las unidades del dato) en cada fecha que tienen las dos, y si la última se sale
-    de lo habitual: más de DESVIOS_SEPARACION desvíos del promedio de las anteriores. None si hay pocas fechas."""
+    de lo habitual: más de DESVIOS_SEPARACION desvíos de las anteriores (las últimas PARES_RECIENTES). None si hay pocas
+    fechas. El rango "habitual" que devuelve es el mismo con el que decide."""
     mia = dict(propia)
     pares = [(f, mia[f], v) for f, v in otra if f in mia]
     if len(pares) < minimo:
         return None
     brechas = [p - o for _, p, o in pares]
-    antes = brechas[:-1]
-    media, desvio = statistics.mean(antes), statistics.pstdev(antes)
+    antes = brechas[-(PARES_RECIENTES + 1):-1]
+    if len(antes) >= 24:  # series largas (mensuales): mediana y desvío mediano, así un par de meses extremos (dic-2023) no agrandan lo "habitual"
+        media = statistics.median(antes)
+        desvio = 1.4826 * statistics.median(abs(x - media) for x in antes)
+    else:  # pocas mediciones (anuales, semestrales): con tan pocas, la mediana da un rango demasiado angosto
+        media, desvio = statistics.mean(antes), statistics.pstdev(antes)
     desvio = max(desvio, 0.05 * max(abs(media), 1))  # si siempre dieron casi igual, un piso para no alarmarse por décimas
     f, p, o = pares[-1]
     return {"tipo": "serie", "fecha": f, "propio": round(p, 2), "otro": round(o, 2), "brecha": round(brechas[-1], 2),
-            "habitual": [round(media - 2 * desvio, 2), round(media + 2 * desvio, 2)], "n": len(pares),
+            "habitual": [round(media - DESVIOS_SEPARACION * desvio, 2), round(media + DESVIOS_SEPARACION * desvio, 2)], "n": len(pares),
             "ok": abs(brechas[-1] - media) <= DESVIOS_SEPARACION * desvio}
 
 
@@ -175,10 +187,9 @@ def auditar(pais, catalogo, visibles, calculadas, estados, revisiones, con_red, 
             contrastes[iid] = c
             malos = [x for x in c if x["ok"] is False and x.get("tipo") != "serie"]
             if malos:
-                motivos.append("No coincide con otra fuente: " + "; ".join(f"{x['fuente']} da {x['otro']:,.0f} (diferencia {x['dif_pct']}%)".replace(",", ".") for x in malos) + ".")
-            for x in c:
-                if x.get("tipo") == "serie" and x["ok"] is False:
-                    motivos.append(f"Se separó de {x['fuente']} más de lo habitual: la distancia es {_signo(x['brecha'])}, cuando suele estar entre {_signo(x['habitual'][0])} y {_signo(x['habitual'][1])}.")
+                motivos.append("No coincide con otra fuente: " + "; ".join(f"{x['fuente']} da {_numero(x['otro'])} (diferencia {_numero(x['dif_pct'])}%)" for x in malos) + ".")
+            # Que se separe de otra fuente que mide distinto (otra canasta, otra encuesta) es información, no un error de
+            # carga: va a la ficha de la fuente y a "Dos fuentes, un dato", pero no le pone "a confirmar" al dato
         raro = salto_raro(puntos)
         if raro:
             motivos.append(f"El último dato se movió {abs(raro[0]):.3g}, más de {SALTO_RARO} veces lo que suele moverse (±{raro[1]:.3g}). Puede ser un hecho real o un error de la fuente.")

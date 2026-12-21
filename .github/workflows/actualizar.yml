@@ -20,12 +20,16 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55   # los dos pasos de búsqueda suman hasta 40: que quede tiempo para guardar y publicar
     environment:
       name: github-pages
       url: ${{ steps.publicar.outputs.page_url }}
     steps:
+      # Siempre desde el último main: una corrida que quedó en fila detrás de otra arrancaba del commit viejo y, al
+      # guardar, chocaba con lo que la otra ya había guardado (se perdía la corrida entera)
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-python@v5
         with:

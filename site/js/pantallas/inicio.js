@@ -308,7 +308,7 @@ function dibujarEscena(caja, d) {
 /** Si el pulso del país mejoró, empeoró o quedó igual en el plazo de la rueda (por defecto, contra un año antes). */
 function tonoDelPulso(pulso, per) {
   if (!pulso?.length) return "quieto";
-  const valor = (mes) => [...pulso].reverse().find(([m]) => m <= mes)?.[1];
+  const valor = (mes) => [...pulso].reverse().find(([m]) => m.slice(0, 7) <= mes.slice(0, 7))?.[1];
   const ultimo = pulso.at(-1)[0];
   const mesAntes = (m, n) => { const t = Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)) - 1 - n; return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`; };
   const desde = per.gobierno ? mesAntes(per.gobierno.desde.slice(0, 7), 1) : mesAntes(ultimo, per.id === "def" || per.id === "ult" ? 12 : per.meses || 12);

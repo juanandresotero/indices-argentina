@@ -21,6 +21,13 @@ from fuentes import pedir_bytes
 MESES = {"marzo": 3, "junio": 6, "septiembre": 9, "diciembre": 12}
 
 
+def _primero(iterable, que):
+    """El primero que cumple, o un error que dice qué no se encontró (un StopIteration suelto no dice nada)."""
+    for x in iterable:
+        return x
+    raise RuntimeError(f"No encontré {que}: ¿cambió el formato del archivo?")
+
+
 def _filtrar(puntos, desde):
     return sorted((f, v) for f, v in puntos if v is not None and f >= desde)
 
@@ -60,9 +67,9 @@ def cgecse_salario(origen, desde):
     if not contenido.startswith(b"PK"):
         raise RuntimeError("El salario docente no vino como Excel")
     filas = list(openpyxl.load_workbook(io.BytesIO(contenido), read_only=True, data_only=True).worksheets[0].iter_rows(values_only=True))
-    k_meses = next(k for k, f in enumerate(filas) if sum(1 for c in f if isinstance(c, str) and c.strip().lower() in MESES) >= 4)
+    k_meses = _primero((k for k, f in enumerate(filas) if sum(1 for c in f if isinstance(c, str) and c.strip().lower() in MESES) >= 4), "la fila de los meses")
     anios, meses = filas[k_meses - 1], filas[k_meses]
-    promedio = next(f for f in filas if any(isinstance(c, str) and c.strip() == "Promedio Ponderado" for c in f))
+    promedio = _primero((f for f in filas if any(isinstance(c, str) and c.strip() == "Promedio Ponderado" for c in f)), "la fila Promedio Ponderado")
     puntos, anio = [], None
     for j, mes in enumerate(meses):
         if isinstance(anios[j], (int, float)):
@@ -77,7 +84,7 @@ def diniee_abandono(origen, desde):
     del nivel. origen: nivel ("Secundaria"). El dato 2024-2025 (los que estaban en 2024 y no siguieron en 2025) se
     fecha en 2024."""
     z = zipfile.ZipFile(io.BytesIO(pedir_bytes("https://www.argentina.gob.ar/sites/default/files/2018/04/tasa_de_abandono_interanual.zip")))
-    nombre = next(n for n in z.namelist() if n.endswith(".xlsx") and "divisi" in n.lower())
+    nombre = _primero((n for n in z.namelist() if n.endswith(".xlsx") and "divisi" in n.lower()), "el Excel por división político-territorial")
     libro = openpyxl.load_workbook(io.BytesIO(z.read(nombre)), read_only=True, data_only=True)
     puntos = []
     for hoja in libro.worksheets:
@@ -85,9 +92,9 @@ def diniee_abandono(origen, desde):
         if not periodo:
             continue
         filas = list(hoja.iter_rows(max_row=40, values_only=True))
-        k = next(k for k, f in enumerate(filas) if any(isinstance(c, str) and c.strip().startswith(origen["nivel"]) for c in f))
-        j = next(j for j, c in enumerate(filas[k]) if isinstance(c, str) and c.strip().startswith(origen["nivel"]))
-        total = next(f for f in filas[k:] if isinstance(f[0], str) and f[0].strip().startswith("Total Pa"))
+        k = _primero((k for k, f in enumerate(filas) if any(isinstance(c, str) and c.strip().startswith(origen["nivel"]) for c in f)), f"la columna {origen['nivel']} en {hoja.title}")
+        j = _primero((j for j, c in enumerate(filas[k]) if isinstance(c, str) and c.strip().startswith(origen["nivel"])), f"la columna {origen['nivel']}")
+        total = _primero((f for f in filas[k:] if isinstance(f[0], str) and f[0].strip().startswith("Total Pa")), f"la fila Total País en {hoja.title}")
         if isinstance(total[j], (int, float)):
             puntos.append((f"{periodo.group(1)}-01-01", round(float(total[j]), 2)))
     return _filtrar(puntos, desde)
@@ -101,7 +108,7 @@ def _zip_eph(anio, trimestre):
     for nombre in (f"EPH_usu_{trimestre}_Trim_{anio}_txt.zip", f"EPH_usu_{orden}_Trim_{anio}_txt.zip", f"EPH_usu_{trimestre}er_Trim_{anio}_txt.zip",
                    f"EPH_usu_{orden}Trim_{anio}_txt.zip", f"EPH_usu_{trimestre}_trim_{anio}_txt.zip", f"EPH_usu_{orden}_trim_{anio}_txt.zip"):
         try:
-            contenido = pedir_bytes(f"https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/{nombre}", intentos=1)
+            contenido = pedir_bytes(f"https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/{nombre}", intentos=2)
         except RuntimeError:
             continue
         if contenido.startswith(b"PK"):

@@ -57,4 +57,7 @@ const infl = [["2026-01-01", 5], ["2026-02-01", 10], ["2026-03-01", 10]];
 cerca(A.inflacionDesde(infl, "2026-01").pct, 21); assert.equal(A.inflacionDesde(infl, "2026-01").hasta, "2026-03");
 assert.equal(A.inflacionDesde(infl, "2025-06"), null); // antes de que haya datos: no se inventa
 cerca(A.real(21, 21), 0);
+// leer números como se escriben acá
+assert.equal(A.leerNumero("1.800"), 1800); assert.equal(A.leerNumero("1,5"), 1.5); assert.equal(A.leerNumero("1.234,56"), 1234.56);
+assert.equal(A.leerNumero("$ 800.000"), 800000); assert.equal(A.leerNumero("2.5"), 2.5); assert.ok(Number.isNaN(A.leerNumero("")));
 console.log("analitica: todo bien");

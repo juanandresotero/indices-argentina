@@ -50,9 +50,9 @@ export async function pantallaVecinos(contenedor) {
     selector, cuerpo);
   pintarSelector();
 
+  let vuelta = 0; // dos toques rápidos: solo dibuja el último (antes se duplicaba la pantalla)
   const dibujar = async () => {
-    const plazo = PLAZOS.find((p) => p.id === plazoElegido);
-    cuerpo.replaceChildren();
+    const mia = ++vuelta, plazo = PLAZOS.find((p) => p.id === plazoElegido);
     const marcador = { [yo.codigo]: 0, [otro.codigo]: 0, "=": 0 };
     const tarjetas = [];
     for (const [id, modo] of [...NIVEL.map((id) => [id, "nivel"]), ...CAMBIO.map((id) => [id, "cambio"])]) {
@@ -88,6 +88,8 @@ export async function pantallaVecinos(contenedor) {
         { nombre: otro.nombre, puntos: linea(so), color: COLOR[otro.codigo] }],
         { unidad: modo === "cambio" ? "(inicio = 100)" : iy.unidad, decimales: modo === "cambio" ? 0 : iy.decimales ?? 1, gobiernos: false, frecuencia: iy.frecuencia }), 0);
     }
+    if (mia !== vuelta) return;
+    cuerpo.replaceChildren();
     poner(cuerpo, el("div", { class: "jg-marcador" },
       el("div", { class: "jg-equipo vc-a" }, el("b", { text: String(marcador[yo.codigo]) }), el("span", { text: `mejor ${yo.nombre}` })),
       el("div", { class: "jg-equipo empate" }, el("b", { text: String(marcador["="]) }), el("span", { text: "parejos" })),

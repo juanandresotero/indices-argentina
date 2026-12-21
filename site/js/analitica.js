@@ -134,3 +134,12 @@ export function inflacionDesde(serieMensual, desde) {
   if (!meses.length || !serieMensual.some(([f]) => f.slice(0, 7) <= desde)) return null;
   return { pct: (meses.reduce((a, [, v]) => a * (1 + v / 100), 1) - 1) * 100, hasta: meses.at(-1)[0].slice(0, 7) };
 }
+
+/** Un número escrito como se escribe acá: "1.800" es mil ochocientos, "1,5" es uno y medio, "1.234,56" y "800000"
+ *  también; "2.5" (un solo punto con uno o dos decimales) se toma como decimal. NaN si no es un número. */
+export function leerNumero(texto) {
+  let t = String(texto ?? "").trim().replace(/\s|\$|%/g, "");
+  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+  return t === "" ? NaN : Number(t);
+}

@@ -20,15 +20,20 @@ export function campoElegir(opciones, elegido, alCambiar, { letra, clase = "", t
     el("span", { class: `jg-letra ${clase}`, text: letra }),
     el("span", { class: "jg-campo-texto" }, el("small", { text: titulo }), rotulo),
     el("span", { class: "jg-campo-flecha", "aria-hidden": "true", text: "▾" }));
-  campo.addEventListener("click", () => abrirHoja(opciones, elegido, titulo, clase, (id) => {
+  campo.addEventListener("click", () => abrirHoja(opciones, elegido, titulo, clase, campo, (id) => {
     elegido = id; rotulo.textContent = opciones.find((o) => o.id === id).rotulo; campo.setAttribute("aria-label", `${titulo}: ${rotulo.textContent}`);
     alCambiar(id);
   }));
   return campo;
 }
 
-function abrirHoja(opciones, elegido, titulo, clase, alElegir) {
-  const cerrar = () => { fondo.classList.add("sale"); document.removeEventListener("keydown", tecla); setTimeout(() => fondo.remove(), 220); };
+function abrirHoja(opciones, elegido, titulo, clase, origen, alElegir) {
+  const cerrar = () => {
+    if (!fondo.isConnected || fondo.classList.contains("sale")) return;
+    fondo.classList.add("sale"); document.removeEventListener("keydown", tecla); window.removeEventListener("hashchange", cerrar);
+    setTimeout(() => fondo.remove(), 220);
+    if (origen.isConnected) origen.focus({ preventScroll: true }); // el foco vuelve al campo
+  };
   const tecla = (e) => { if (e.key === "Escape") cerrar(); };
   const grupos = [...new Set(opciones.map((o) => o.grupo || ""))];
   const hoja = el("div", { class: `jg-hoja ${clase}`, role: "dialog", "aria-modal": "true", "aria-label": titulo },
@@ -37,10 +42,11 @@ function abrirHoja(opciones, elegido, titulo, clase, alElegir) {
       g ? el("h3", { text: g }) : null,
       el("div", { class: "jg-chips" }, opciones.filter((o) => (o.grupo || "") === g).map((o) => el("button", {
         type: "button", class: `jg-chip${o.id === elegido ? " elegido" : ""}`, "aria-pressed": String(o.id === elegido),
-        onclick: () => { alElegir(o.id); cerrar(); } }, o.rotulo)))))));
+        onclick: () => { cerrar(); alElegir(o.id); } }, o.rotulo)))))));
   const fondo = el("div", { class: "jg-hoja-fondo", onclick: (e) => { if (e.target === fondo) cerrar(); } }, hoja);
   document.body.append(fondo);
   document.addEventListener("keydown", tecla);
+  window.addEventListener("hashchange", cerrar); // con "atrás" (o cualquier cambio de pantalla) la hoja se va
   hoja.querySelector(".elegido")?.scrollIntoView({ block: "center" });
   hoja.querySelector(".elegido, .jg-chip")?.focus({ preventScroll: true });
 }
@@ -50,7 +56,11 @@ function elegidoEnLink(validos) {
   const [, , , a, b] = location.hash.split("/").map(decodeURIComponent);
   return validos.includes(a) && validos.includes(b) && a !== b ? { a, b } : null;
 }
-const anotarEnLink = (herramienta, sel) => history.replaceState(null, "", `#/futuro/${herramienta}/${encodeURIComponent(sel.a)}/${encodeURIComponent(sel.b)}`);
+function anotarEnLink(herramienta, sel) {
+  if (!location.hash.startsWith(`#/futuro/${herramienta}`)) return; // ya no estamos en esa pantalla: no se toca la dirección
+  history.replaceState(null, "", `#/futuro/${herramienta}/${encodeURIComponent(sel.a)}/${encodeURIComponent(sel.b)}`);
+  window.dispatchEvent(new Event("ruta-reemplazada")); // la app actualiza su camino para "volver"
+}
 
 /** Compartir lo que estás mirando: el link abre la app en este país con la misma elección (no es una foto: con los
  *  datos del día en que lo abran). */
@@ -306,7 +316,8 @@ export async function pantallaAnios(contenedor, r) {
   poner(contenedor, cabecera("El mejor y el peor ", "año"),
     el("p", { class: "nota", text: "Para cada dato, se ordenan los años desde 2016 del que más mejoró al que más empeoró (como en Comparar, de diciembre a diciembre). La nota de cada año es el promedio del lugar que ocupó en todos los datos: 10 sería ser el mejor año en todo, 0 el peor en todo. Cada dato pesa lo mismo. El año en curso cuenta hasta el último dato y puede cambiar." }));
   if (ranking.length < 3) { poner(contenedor, el("p", { class: "vacio", text: "Todavía no hay suficientes años con datos." })); return; }
-  const [mejor, peor] = [ranking[0], ranking.at(-1)];
+  const completos = ranking.filter((x) => x.anio !== anioActual); // el año en curso está incompleto: no va al podio
+  const [mejor, peor] = [completos[0] || ranking[0], completos.at(-1) || ranking.at(-1)];
   poner(contenedor, el("div", { class: "an-podio" },
     el("div", { class: "an-extremo bueno" }, el("small", { text: "El mejor año" }), el("b", { text: `${mejor.anio}` }), el("span", { text: `${quien(mejor.anio)} · nota ${numero(mejor.nota, 1)}${parcial(mejor.anio)}` })),
     el("div", { class: "an-extremo malo" }, el("small", { text: "El peor año" }), el("b", { text: `${peor.anio}` }), el("span", { text: `${quien(peor.anio)} · nota ${numero(peor.nota, 1)}${parcial(peor.anio)}` }))),

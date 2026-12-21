@@ -92,6 +92,8 @@ function plegarTextos(raiz) {
 
 /** Recorrido dentro de la app (para que "atrás" vuelva adonde estabas). */
 const recorrido = [];
+// Una herramienta que anota lo elegido en la dirección (replaceState) avisa: el último paso del camino es la nueva
+window.addEventListener("ruta-reemplazada", () => { if (recorrido.length) recorrido[recorrido.length - 1] = location.hash; const p = $("#pantalla"); if (p) p.dataset.ruta = location.hash; });
 function anotarRecorrido() {
   const h = location.hash || "#/";
   if (recorrido.length > 1 && recorrido.at(-2) === h) recorrido.pop(); // fue un "atrás"
@@ -164,11 +166,15 @@ async function render() {
   if (mismaRuta) window.scrollTo(0, scrollAntes); else window.scrollTo(0, 0);
 }
 
+// Si la app se abrió desde una notificación (?aviso=1), se anota antes de que se limpie la dirección
+const vinoDeUnAviso = new URLSearchParams(location.search).has("aviso");
+
 /** Al abrir la app (no al recargar) siempre se entra al inicio; solo los links compartidos abren directo (el resumen
  *  de hoy y las comparaciones de Futuro, que traen lo elegido en la dirección). */
 function entrarAlInicio() {
   const recarga = performance.getEntriesByType("navigation")[0]?.type === "reload";
-  const compartido = ["", "#", "#/", "#/hoy"].includes(location.hash) || /^#\/futuro\/(comparar|cruzar)\/[^/]+\/[^/]+$/.test(location.hash);
+  const compartido = ["", "#", "#/", "#/hoy"].includes(location.hash) || /^#\/futuro\/(comparar|cruzar)\/[^/]+\/[^/]+$/.test(location.hash)
+    || vinoDeUnAviso; // tocar una notificación abre el dato que avisó
   if (!recarga && !compartido) history.replaceState(null, "", "#/");
 }
 
@@ -199,6 +205,7 @@ function menuDePaises(boton) {
 function aplicarPlazoDelLink() {
   const u = new URL(location.href), id = u.searchParams.get("plazo");
   u.searchParams.delete("pais"); // pais.js ya lo adoptó al arrancar
+  u.searchParams.delete("aviso"); // vino de una notificación: ya se abrió el dato
   if (id == null) { history.replaceState(null, "", u.pathname + u.search + u.hash); return; }
   if (PERIODOS.some((x) => x.id === id)) { const p = prefs(); p.periodo = id; guardarPrefs(p); }
   u.searchParams.delete("plazo");
@@ -218,7 +225,8 @@ function avisarRobotDormido(r) {
 async function mostrarMisAvisos(r) {
   try {
     const lista = await avisosParaMostrar(r, PAIS.codigo);
-    lista.slice(0, 2).forEach((a, k) => document.body.append(el("a", { class: "aviso-robot aviso-mio", href: a.href, style: `top:calc(env(safe-area-inset-top) + ${74 + k * 64}px)`,
+    const ya = document.querySelectorAll(".aviso-robot").length; // si está el del robot, van debajo
+    lista.slice(0, 2).forEach((a, k) => document.body.append(el("a", { class: "aviso-robot aviso-mio", href: a.href, style: `top:calc(env(safe-area-inset-top) + ${74 + (ya + k) * 64}px)`,
       onclick: (e) => e.currentTarget.remove() }, el("b", { text: "🔔 " }), el("span", { text: a.texto }))));
   } catch { /* sin almacenamiento: no pasa nada */ }
 }

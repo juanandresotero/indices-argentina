@@ -3,7 +3,7 @@
      de nuevo a internet. Cuando se publica una versión nueva cambia VERSION, el teléfono baja todo fresco y se recarga sola.
    - Los datos (carpeta data/): se piden primero a internet, para ver lo último. Si no hay señal, si internet tarda más de
      4 segundos o si GitHub responde con error, se usa la última copia guardada (que no se borra al cambiar de versión). */
-const VERSION = "en-numeros-v109";
+const VERSION = "en-numeros-v110";
 const BASE = ["./", "index.html", "estilos.css", "glosario.json", "glosario_uy.json", "instrumentos.json", "manifest.webmanifest", "iconos/icono-192.png", "iconos/icono-512.png", "iconos/apple-touch-icon.png",
   "js/analitica.js", "js/app.js", "js/avisos.js", "js/mis_avisos.js", "js/buscador.js", "js/clima.js", "js/comparar.js", "js/contadores.js", "js/cruces.js", "js/datos.js", "js/escenas.js", "js/formas.js", "js/glosario.js", "js/graficos.js", "js/guia.js", "js/iconos.js", "js/liston.js", "js/musica.js", "js/navegacion.js", "js/pais.js", "js/paisaje.js", "js/pantallas/agenda.js", "js/pantallas/ajustes.js", "js/pantallas/sueldo.js", "js/pantallas/avisame.js", "js/pantallas/vecinos.js", "js/pantallas/alertas.js", "js/pantallas/analisis.js", "js/pantallas/fuentes.js", "js/pantallas/futuro.js", "js/pantallas/gobiernos.js", "js/pantallas/hoy.js", "js/pantallas/indicador.js", "js/pantallas/inicio.js", "js/pantallas/inversiones.js", "js/pantallas/jugar.js", "js/pantallas/menus.js", "js/pantallas/nota.js", "js/pantallas/resumen.js", "js/pantallas/semana.js", "js/pantallas/serie.js", "js/pantallas/vuelo.js", "js/periodo.js", "js/perro.js", "js/piedra.js", "js/pulso.js", "js/ritmo.js", "js/rueda.js", "js/salud.js", "js/tarjetas.js", "js/util.js", "js/valle.js", "js/vinetas.js"];
 
@@ -129,8 +129,13 @@ async function revisarMisAvisos() {
 }
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const url = e.notification.data?.url || "./";
-  e.waitUntil(self.clients.matchAll({ type: "window" }).then((ws) => (ws.length ? ws[0].focus() : self.clients.openWindow(url))));
+  // "?aviso=1": la app deja abrir directo el dato (al abrirla de cero siempre entra al inicio)
+  const url = new URL(e.notification.data?.url || "./", self.registration.scope);
+  url.searchParams.set("aviso", "1");
+  e.waitUntil(self.clients.matchAll({ type: "window" }).then(async (ws) => {
+    if (!ws.length) return self.clients.openWindow(url.href);
+    try { const c = await ws[0].navigate(url.href); return (c || ws[0]).focus(); } catch { return ws[0].focus(); }
+  }));
 });
 self.addEventListener("message", (e) => {
   if (e.data === "probar-aviso") e.waitUntil(self.registration.showNotification("Así se ven los avisos", { body: "Te voy a avisar cuando haya muy buenas noticias en los datos.", icon: "iconos/icono-192.png", tag: "prueba" }));

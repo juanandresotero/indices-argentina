@@ -5,6 +5,7 @@ Uso:  python scripts/actualizar.py            (todo, Argentina)
       python scripts/actualizar.py --pais uy  (Uruguay: su catálogo, su historial y su carpeta de la app)
 """
 import json
+import os
 import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -43,8 +44,12 @@ def leer_json(ruta, defecto):
 
 
 def escribir_json(ruta, datos):
+    """Se escribe a un archivo aparte y después se reemplaza: si la tarea se corta a mitad, queda el archivo anterior
+    entero (un JSON cortado hacía fallar todas las corridas siguientes)."""
     ruta.parent.mkdir(parents=True, exist_ok=True)
-    ruta.write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    temporal = ruta.with_name(ruta.name + ".tmp")
+    temporal.write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    os.replace(temporal, ruta)
 
 
 def redondear(valor):
@@ -76,7 +81,7 @@ def actualizar_crudo(ind, con_red):
         if not nuevos and guardados:
             raise RuntimeError("la fuente respondió vacía")
     except Exception as e:  # noqa: BLE001 — una fuente caída no frena al resto
-        nuevos, error_principal = [], str(e)
+        nuevos, error_principal = [], str(e) or type(e).__name__  # un StopIteration no trae texto: igual es un error
     # Fuente directa más fresca (INDEC, Trabajo, Hacienda): completa y corrige los últimos meses. Se prueba aunque
     # la principal haya fallado: así un corte de datos.gob.ar no deja sin el último dato a quien lo tiene directo.
     frescos = []
@@ -188,21 +193,29 @@ def actualizar_calendario(hoy):
         publicaciones = calendario.calendario_indec(hoy)
         escribir_json(SALIDA / "calendario.json", {"generado": datetime.now(timezone.utc).isoformat(timespec="minutes"),
                                                    "fuente": "https://www.indec.gob.ar/indec/web/Calendario-Fecha-0", "publicaciones": publicaciones})
-        print(f"calendario del INDEC: {len(publicaciones)} publicaciones de datos de la app en los próximos 3 meses")
+        print(f"calendario del INDEC: {len(publicaciones)} publicaciones con datos de la app (del mes pasado a 4 meses adelante)")
         return publicaciones
     except Exception as e:  # noqa: BLE001
         print(f"calendario del INDEC: ERROR ({e}); queda el anterior")
         return leer_json(SALIDA / "calendario.json", {}).get("publicaciones")
 
 
-def aplicar_calendario(estados, publicaciones, hoy):
-    """Para cada dato con una publicación oficial anunciada: esa es su próxima fecha (con la hora) y no está atrasado."""
-    for pub in sorted(publicaciones or [], key=lambda x: (x["fecha"], x["hora"]), reverse=True):
-        if pub["fecha"] < hoy.isoformat():
-            continue
+def aplicar_calendario(estados, publicaciones, hoy, gracia_dias=3):
+    """Con el calendario oficial del INDEC, cada publicación se compara con el período que la app ya tiene:
+    - la próxima publicación que trae un período NUEVO es la próxima fecha del dato (con la hora);
+    - si el INDEC ya publicó un período nuevo hace más de `gracia_dias` y la app no lo tiene, el dato está demorado
+      (la fuente que usa la app todavía no lo cargó). "atrasado" no se apaga nunca desde acá: lo decide su ritmo."""
+    hoy_iso = hoy.isoformat()
+    for pub in sorted(publicaciones or [], key=lambda x: (x["fecha"], x["hora"])):
+        periodo = pub.get("periodo")
         for iid in pub["ids"]:
-            if iid in estados:  # en orden inverso: queda la más cercana
-                estados[iid].update({"proximo_dato": pub["fecha"], "proximo_hora": pub["hora"], "proximo_oficial": True, "atrasado": False})
+            est = estados.get(iid)
+            if not est or not periodo or (est.get("ultima_fecha") or "") >= periodo:
+                continue  # ya tenemos ese período (o no se sabe cuál trae): no es la próxima
+            if pub["fecha"] >= hoy_iso and not est.get("proximo_oficial"):
+                est.update({"proximo_dato": pub["fecha"], "proximo_hora": pub["hora"], "proximo_oficial": True})
+            elif pub["fecha"] < hoy_iso and (hoy - date.fromisoformat(pub["fecha"])).days > gracia_dias:
+                est.update({"atrasado": True, "atraso_motivo": f"El INDEC lo publicó el {pub['fecha'][8:]}/{pub['fecha'][5:7]}; la fuente que usa la app todavía no lo cargó."})
 
 
 def actualizar_extras():

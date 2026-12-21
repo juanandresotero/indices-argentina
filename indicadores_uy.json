@@ -1116,13 +1116,13 @@
       "nombre": "PISA: alumnos con matemática básica",
       "area": "educacion",
       "frecuencia": "anual",
-      "unidad": "% de los de 15 años",
+      "unidad": "% de los alumnos evaluados",
       "decimales": 1,
       "mejor": "sube",
       "fuente": "OCDE (PISA), vía INEEd",
       "fuente_id": "ineed",
-      "descripcion": "De cada 100 alumnos de 15 años, cuántos alcanzan el nivel mínimo en matemática en la prueba internacional PISA.",
-      "que_mide": "Porcentaje de los estudiantes de 15 años que superan el nivel 2 de matemática de PISA (lo mínimo para desenvolverse), según la OCDE y el INEEd. Es la única medición de aprendizaje comparable con otros países.",
+      "descripcion": "De cada 100 alumnos de 15 años evaluados, cuántos llegan al menos al nivel mínimo en matemática en la prueba internacional PISA.",
+      "que_mide": "Porcentaje de los estudiantes de 15 años evaluados que alcanzan al menos el nivel 2 de matemática de PISA (lo mínimo para desenvolverse), según la OCDE y el INEEd. Es una muestra representativa de los alumnos de 15 años escolarizados, y la única medición de aprendizaje comparable con otros países.",
       "que_no_mide": "Se toma cada 3 o 4 años (2012, 2015, 2018, 2022, 2025): no se mueve entre una prueba y otra. Es una muestra de alumnos de 15 años, no de todos los grados.",
       "enlaces": [
         {
@@ -1142,7 +1142,7 @@
         5,
         100
       ],
-      "rezago_dias": 1000,
+      "rezago_dias": 1450,
       "lectura": {
         "sube": "Más alumnos alcanzan lo mínimo en matemática.",
         "baja": "Menos alumnos alcanzan lo mínimo en matemática."
