@@ -174,7 +174,12 @@ export function valle(d, L, margen = [0, 0, 0]) {
   const colorPieza = (t) => (t === "bueno" ? verde : t === "malo" ? coral : gris);
   const parte = (id) => { const c = cnt(id); return c.b + c.m ? c.b / (c.b + c.m) : 0.5; }; // 1 = todo mejoró · 0 = todo empeoró
   /** Las cuentas ↗ mejoraron · ↘ empeoraron, con colores que se leen sobre fondo claro u oscuro. */
-  const flechas = (id, claro, dx0 = 0) => { const c = cnt(id); return `<tspan dx="${dx0}" fill="${claro ? verdeOsc : "#c8f5d4"}">↗${c.b}</tspan><tspan dx="6" fill="${claro ? coralOsc : "#ffd0c2"}">↘${c.m}</tspan>`; };
+  // Un solo número por área: los que mejoraron menos los que empeoraron ("+1" verde, "−2" coral, "=" gris), grande
+  // al lado del nombre (antes eran dos cuentas, ↗3 ↘2, que había que restar a ojo)
+  const neto = (id) => { const c = cnt(id); return c.b - c.m; };
+  const netoTexto = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "=");
+  const netoColor = (n, claro) => (n > 0 ? (claro ? verdeOsc : "#c8f5d4") : n < 0 ? (claro ? coralOsc : "#ffd0c2") : (claro ? "#5b6270" : "#e6e8ec"));
+  const flechas = (id, claro, dx0 = 0) => { const n = neto(id); return `<tspan dx="${dx0}" class="v-neto" fill="${netoColor(n, claro)}">${netoTexto(n)}</tspan>`; };
   const zona = (id, contenido, caja) => area(id) ? `<a href="#/area/${id}" aria-label="${esc(area(id).nombre)}" class="p-zona">${caja ? `<rect x="${f1(caja[0])}" y="${f1(caja[1])}" width="${f1(caja[2])}" height="${f1(caja[3])}" fill="transparent"/>` : ""}${contenido}</a>` : "";
   const sombraV = (x, y, rx) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(rx * 0.2)}" fill="#000" opacity=".16"/>`;
   const trazo = P.tinta2, e = L.e;
@@ -270,7 +275,7 @@ export function valle(d, L, margen = [0, 0, 0]) {
     <g class="v-barrilete" style="transform-origin:${f1(kx)}px ${f1(cola0)}px"><path d="M${f1(kx)} ${f1(ky - ks)} L${f1(kx + ks * 0.85)} ${f1(ky)} L${f1(kx)} ${f1(cola0)} L${f1(kx - ks * 0.85)} ${f1(ky)} Z" fill="${cp}" stroke="${mezclar(cp, "#000000", 0.3)}"/>
     <path d="M${f1(kx)} ${f1(ky - ks)} L${f1(kx - ks * 0.85)} ${f1(ky)} L${f1(kx)} ${f1(ky)} Z M${f1(kx)} ${f1(ky)} L${f1(kx + ks * 0.85)} ${f1(ky)} L${f1(kx)} ${f1(cola0)} Z" fill="#ffffff" opacity=".25"/>
     <path d="M${f1(kx)} ${f1(ky - ks)} V${f1(cola0)} M${f1(kx - ks * 0.85)} ${f1(ky)} H${f1(kx + ks * 0.85)}" stroke="#ffffff" stroke-opacity=".55" stroke-width="1"/>
-    <text x="${f1(kx)}" y="${f1(ky - ks * 0.22)}" text-anchor="middle" class="v-num-k" fill="#ffffff">↗${c.b}</text><text x="${f1(kx)}" y="${f1(ky + ks * 0.62)}" text-anchor="middle" class="v-num-k" fill="#ffffff">↘${c.m}</text>
+    <text x="${f1(kx)}" y="${f1(ky + ks * 0.22)}" text-anchor="middle" class="v-num-k v-neto-k" fill="#ffffff">${netoTexto(c.b - c.m)}</text>
     <path d="${colaD}" fill="none" stroke="${trazo}" stroke-width=".9"/>${letras.join("")}</g>
     ${persona(chx, chy, "#4a6fa5", 1.6 * profundidad(chy) * e)}<path d="M${f1(chx - 2.5)} ${f1(chy - 7 * profundidad(chy) * e)} L${f1(chx - 4)} ${f1(chy + 1)} M${f1(chx + 2.5)} ${f1(chy - 7 * profundidad(chy) * e)} L${f1(chx + 4)} ${f1(chy + 1)}" stroke="#4a6fa5" stroke-width="${f1(2.4 * profundidad(chy) * e)}" stroke-linecap="round"/><line x1="${f1(chx - 2)}" y1="${f1(chy - 16 * e)}" x2="${f1(chx - 9)}" y2="${f1(chy - 26 * e)}" stroke="${trazo}" stroke-width="1.4"/>`,
     [kx - ks - 8, ky - ks - 6, ks * 2 + 16, ks * 2.3 + 120]);
@@ -328,7 +333,7 @@ ${[tA, tB].map((tx) => `<rect x="${f1(tx - 3)}" y="${py - 34}" width="6" height=
     <line x1="${f1(tA)}" y1="${py - 34}" x2="${f1(tA)}" y2="${py - 40}" stroke="#6f665c" stroke-width="2"/><line x1="${f1(tB)}" y1="${py - 34}" x2="${f1(tB)}" y2="${py - 40}" stroke="#6f665c" stroke-width="2"/>
     <rect x="${f1(pCentro - panelW / 2)}" y="${py - 66}" width="${f1(panelW)}" height="26" rx="3" fill="#2c6a47"/><rect x="${f1(pCentro - panelW / 2 + 2)}" y="${py - 64}" width="${f1(panelW - 4)}" height="22" rx="2" fill="none" stroke="#ffffff" stroke-width="1"/>
     <text x="${f1(pCentro)}" y="${py - 54}" text-anchor="middle" class="v-ruta" fill="#ffffff">DEUDA</text>
-    <text x="${f1(pCentro)}" y="${py - 45}" text-anchor="middle" class="v-ruta-c" fill="#ffffff"><tspan fill="#9fe3b4">↗</tspan>${cd.b}<tspan dx="8" fill="#ffb4a0">↘</tspan>${cd.m}</text>`,
+    <text x="${f1(pCentro)}" y="${py - 45}" text-anchor="middle" class="v-ruta-c" fill="#ffffff"><tspan class="v-neto" fill="${netoColor(cd.b - cd.m, false)}">${netoTexto(cd.b - cd.m)}</tspan></text>`,
     [px0, py - 70, px1 - px0, 78]);
 
   // Carrera por el camino (actividad): una persona por dato. Las que mejoraron corren adelante, cerca de la llegada;
@@ -388,7 +393,7 @@ ${[tA, tB].map((tx) => `<rect x="${f1(tx - 3)}" y="${py - 34}" width="6" height=
       <rect x="${f1(cx0)}" y="${f1(cy0)}" width="${cw}" height="${ch}" rx="2" fill="#a9773f" stroke="#6b4b2a"/>
       <line x1="${f1(cx0)}" y1="${f1(cy0 + ch / 2)}" x2="${f1(cx0 + cw)}" y2="${f1(cy0 + ch / 2)}" stroke="#6b4b2a" stroke-width=".6" opacity=".6"/>
       <text x="${f1(ax)}" y="${f1(cy0 + 10)}" text-anchor="middle" class="v-sello" fill="#fff1d6">BOLSILLO</text>
-      <text x="${f1(ax)}" y="${f1(cy0 + 21)}" text-anchor="middle" class="v-t"><tspan fill="#c8f5d4">↗${cnt("bolsillo").b}</tspan><tspan dx="6" fill="#ffd0c2">↘${cnt("bolsillo").m}</tspan></text>`,
+      <text x="${f1(ax)}" y="${f1(cy0 + 21)}" text-anchor="middle" class="v-t">${flechas("bolsillo", false)}</text>`,
       [ax - copa - 6, ay - 58 * e - copa, 2 * copa + 12, copa * 2 + 34]); }
 
   // Picnic (social): una persona por dato, sentadas alrededor del mantel. Verde si le fue mejor, coral si le fue peor, gris si quedó igual.

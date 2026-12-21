@@ -1017,3 +1017,6 @@ body.con-historia { overflow: hidden; }
 .activa .vn-titila { animation: vn-titila .5s steps(2) infinite; }
 @keyframes vn-titila { 50% { opacity: 0; } }
 .activa .vn-luz { animation: v-aparece 1s .4s backwards; }
+/* Valle: un solo número por área (mejoraron − empeoraron), más grande que el nombre */
+.v-neto { font: 900 13px var(--display); letter-spacing: 0; }
+.v-neto-k { font: 900 20px var(--display); }

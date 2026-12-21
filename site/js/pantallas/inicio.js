@@ -322,6 +322,26 @@ export async function pantallaInicio(contenedor, r) {
   const inflS = per.gobierno ? (series.inflacion_mensual || []).filter(([f]) => f >= per.gobierno.desde.slice(0, 7) && (!per.gobierno.hasta || f < per.gobierno.hasta.slice(0, 7)))
     : (series.inflacion_mensual || []).slice(-(per.meses || 1));
   const inflAcum = per.meses > 1 && inflS.length ? (inflS.reduce((a, p) => a * (1 + p[1] / 100), 1) - 1) * 100 : null;
+  // La pizarra del almacén según el plazo: con 1 año o más (o un gobierno) ya no tiene sentido la inflación de UN mes:
+  // muestra la acumulada en el plazo, el promedio por año si es más de un año, y la flecha contra el período anterior
+  // del mismo largo (¿hubo más o menos inflación que en los N meses de antes?)
+  const pizarra = (() => {
+    if (inflAcum == null || inflS.length < 2) return null;
+    const todas = series.inflacion_mensual || [], i0 = todas.findIndex((p) => p[0] === inflS[0][0]), largo = inflS.length;
+    const antes = i0 >= largo ? todas.slice(i0 - largo, i0) : [];
+    const acum = (lista) => (lista.reduce((a, p) => a * (1 + p[1] / 100), 1) - 1) * 100;
+    const porAnio = (a, n) => ((1 + a / 100) ** (12 / n) - 1) * 100;
+    const previo = antes.length === largo ? acum(antes) : null;
+    const tasa = porAnio(inflAcum, largo), tasaPrevia = previo == null ? null : porAnio(previo, largo);
+    const tono = tasaPrevia == null || Math.abs(tasa / tasaPrevia - 1) < 0.03 ? "quieto" : tasa < tasaPrevia ? "bueno" : "malo";
+    const fmt = (v) => `${numero(v, v >= 100 ? 0 : 1)}%`;
+    const titulo = per.gobierno ? `con ${per.gobierno.corto || per.gobierno.nombre}` : largo >= 24 ? `en ${Math.round(largo / 12)} años` : "en 1 año";
+    const tarde = per.gobierno && inflS[0][0].slice(0, 7) > per.gobierno.desde.slice(0, 7);
+    return { titulo: tarde ? `${per.gobierno.corto || per.gobierno.nombre}, desde ${inflS[0][0].slice(0, 4)}` : titulo,
+      // sin período anterior con qué comparar (antes de 2016 no hay datos confiables), no hay flecha
+      grande: fmt(inflAcum), simbolo: tasaPrevia == null ? "" : tono === "quieto" ? "≈" : tasa < tasaPrevia ? "↘" : "↗", tono,
+      chico: largo > 13 ? `por año: ${fmt(tasa)}` : previo != null ? `año antes: ${fmt(previo)}` : `mes: ${numero(inflS.at(-1)[1], 1)}%` };
+  })();
   const d = {
     nota: n == null ? "—" : numero(n, 1), tonoNota: tonoNota(n), gobierno: actual.nombre,
     pulso: recortar(calculo.pulso.map(([m, v]) => [m, v]), 36), textoPulso: textoPulso(calculo.pulso.at(-1)?.[1]),
@@ -331,7 +351,7 @@ export async function pantallaInicio(contenedor, r) {
     buenos: tonos.filter((t) => t === "bueno").length, malos: tonos.filter((t) => t === "malo").length, rojas: senalesRojas(r).length,
     inflAcum: inflAcum == null ? null : `${numero(inflAcum, inflAcum >= 100 ? 0 : 1)}%`, inflDesde: inflS[0] && (per.gobierno ? inflS[0][0].slice(0, 7) > per.gobierno.desde.slice(0, 7) : inflS.length < per.meses) ? inflS[0][0].slice(0, 4) : null,
     seis: [...fijos, ...extra].slice(0, 6).map((ind) => datoVisual(ind, series[ind.id] || [])),
-    saludNota,
+    saludNota, pizarra,
     // Con un gobierno en la rueda: su nombre y sus años en la leyenda del sol, y "al final" si ya terminó
     // Con un presidente elegido y muchos datos sin con qué comparar, se explica por qué (en vez de "s/d" mudos)
     avisoPlazo: (() => {

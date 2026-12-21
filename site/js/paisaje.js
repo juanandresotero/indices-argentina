@@ -353,7 +353,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     const [x, gy, escala = 1] = L.almacen, col = colorTono(inf.tono), w = 58, h = 38, pared = oscuro ? "#cdbf9f" : "#efe2c2";
     const rayas = Array.from({ length: 7 }, (_, i) => `<path d="M${f1(x + i * (w + 8) / 7 - 4)} ${f1(gy - h)} h${f1((w + 8) / 7)} v9 q${f1(-(w + 8) / 14)} 5 ${f1(-(w + 8) / 7)} 0 z" fill="${i % 2 ? "#ffffff" : col}" stroke="${mezclar(col, "#000000", 0.3)}" stroke-width=".6"/>`).join("");
     const ult = inf.puntos.slice(-6).map((p) => p[1]), mx = Math.max(...ult, 0.1);
-    const px = x + w + 10, py = gy - (d.inflAcum ? 44 : 34);
+    const px = x + w + 10, py = gy - (d.pizarra ? 44 : 34);
     const barras = ult.map((v, i) => { const bh = Math.max(1.5, (v / mx) * 10); return `<rect x="${f1(px + 4 + i * 4.6)}" y="${f1(py + 27 - bh)}" width="3" height="${f1(bh)}" fill="${i === ult.length - 1 ? col : "#e8eee9"}" opacity="${i === ult.length - 1 ? 1 : 0.7}"/>`; }).join("");
     const tienda = `<g transform="translate(${x} ${gy}) scale(${escala}) translate(${-x} ${-gy})">${sombra(x + w / 2 + 8, gy + 1, w * 0.75)}
       <path d="M${x + w} ${f1(gy - h - 13)} l7 -4 V${f1(gy - 4)} L${x + w} ${gy} Z" fill="${mezclar(pared, "#3a2a18", 0.42)}" stroke="${C.tinta2}" stroke-width=".9" stroke-linejoin="round"/>
@@ -367,10 +367,10 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       <path d="M${x + 9} ${f1(gy - h + 21)} h14 M${x + 9} ${f1(gy - h + 25)} h14" stroke="${mezclar(col, "#000000", 0.2)}" stroke-width="2"/>
       <rect x="${x + 33}" y="${f1(gy - 20)}" width="13" height="20" fill="${mezclar(pared, "#5a3d22", 0.6)}"/>
       <g class="p-pizarra"><path d="M${f1(px + 2)} ${f1(gy)} L${f1(px + 9)} ${f1(py)} M${f1(px + 30)} ${f1(gy)} L${f1(px + 23)} ${f1(py)}" stroke="#7a5a3a" stroke-width="2"/>
-      <rect x="${f1(px - 2)}" y="${f1(py - 6)}" width="${d.inflAcum ? 46 : 40}" height="${d.inflAcum ? 47 : 36}" rx="2" fill="#26302b" stroke="#7a5a3a" stroke-width="2"/>
-      ${d.inflAcum ? `<text x="${f1(px + 21)}" y="${f1(py + 37)}" text-anchor="middle" class="p-tiza-chica">mes: ${esc(inf.valor)}%<tspan dx="2" fill="${inf.tono === "bueno" ? "#9be3b4" : inf.tono === "malo" ? "#ffb4a2" : "#e8e4d8"}">${inf.simbolo}</tspan></text>` : ""}
-      <text x="${f1(px + (d.inflAcum ? 21 : 18))}" y="${f1(py + 1.5)}" text-anchor="middle" class="p-tiza-chica">${d.inflAcum ? (d.inflDesde ? esc(`desde ${d.inflDesde}`) : "acumulada") : "inflación"}</text>
-      <text x="${f1(px + (d.inflAcum ? 21 : 18))}" y="${f1(py + 13)}" text-anchor="middle" class="p-tiza">${d.inflAcum ? esc(d.inflAcum) : `${esc(inf.valor)}%${inf.simbolo}`}</text>${barras}</g></g>`;
+      <rect x="${f1(px - 2)}" y="${f1(py - 6)}" width="${d.pizarra ? 52 : 40}" height="${d.pizarra ? 47 : 36}" rx="2" fill="#26302b" stroke="#7a5a3a" stroke-width="2"/>
+      ${d.pizarra ? `<text x="${f1(px + 24)}" y="${f1(py + 37)}" text-anchor="middle" class="p-tiza-chica">${esc(d.pizarra.chico)}</text>` : ""}
+      <text x="${f1(px + (d.pizarra ? 24 : 18))}" y="${f1(py + 1.5)}" text-anchor="middle" class="p-tiza-chica">${d.pizarra ? esc(d.pizarra.titulo) : "inflación"}</text>
+      <text x="${f1(px + (d.pizarra ? 24 : 18))}" y="${f1(py + 13)}" text-anchor="middle" class="p-tiza">${d.pizarra ? `${esc(d.pizarra.grande)}<tspan dx="1" fill="${d.pizarra.tono === "bueno" ? "#9be3b4" : d.pizarra.tono === "malo" ? "#ffb4a2" : "#e8e4d8"}">${d.pizarra.simbolo}</tspan>` : `${esc(inf.valor)}%${inf.simbolo}`}</text>${barras}</g></g>`;
     tapar(gy, tienda);
     medio += enlace(`#/indicador/${inf.id}`, "Inflación del mes", tienda);
   }
