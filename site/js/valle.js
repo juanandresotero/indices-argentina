@@ -43,7 +43,7 @@ function disposicion(anchoDisp, altoDisp) {
       arbol: [x(0.42), 380], puente: [x(0.48), x(0.76), 432],
       caminoA: [[-0.08, 730], [0.06, 650], [0.2, 566], [0.34, 494], [0.48, 434]], caminoB: [[0.76, 432], [0.86, 392], [0.9, 322]], anchoCamino: [4, 34],
       meta: 0.62, corredores: [0.12, 0.26, 0.4, 0.82], picnic: [x(0.37), 650], puerto: [x(0.86), 566], barco: [x(0.7), 640],
-      molino: [x(0.29), 332], vacas: [[x(0.69), 342], [x(0.74), 352], [x(0.79), 340]], arbolitos: [[x(0.05), 456], [x(0.95), 428]] };
+      molino: [x(0.29), 332], vacas: [[x(0.68), 344], [x(0.73), 352]], arbolitos: [[x(0.05), 456], [x(0.95), 428]] };
   }
   const H = 540, W = Math.round(H * Math.min(aspecto, 3)), x = (f) => W * f;
   return { W, H, modo: "ancho", e: 1.3, horizonte: 228, montes: [196, 222], cieloAlto: 170, pajaros: [x(0.4), 120],
@@ -231,7 +231,8 @@ export function valle(d, L, margen = [0, 0, 0]) {
         const [fx, ey] = L.caminoB.at(-1), ex = W * fx + 6, k = profundidad(ey) * e, an = 50 * k, al = 24 * k;
         const pared = oscuro ? "#d9cfbd" : "#f3ead8", techo = "#c97b5a", borde = "#8a6a4a", paso = an / (ps.length + 1);
         const ventanas = ps.map((t, i) => `<rect x="${f1(ex - an / 2 + paso * (i + 1) - 3 * k)}" y="${f1(ey - al + 5 * k)}" width="${f1(6 * k)}" height="${f1(6.5 * k)}" fill="${colorPieza(t)}" stroke="${borde}" stroke-width=".5"/>`).join("");
-        const cw = 80, ch = 26, cx0 = Math.max(4, ex - an / 2 - 10 - cw), cy0 = ey - al - 6 - ch / 2;
+        // El cartel va abajo de la escuela, en una línea: arriba lo tapaba la cola del barrilete de precios
+        const cw = 88, ch = 20, cx0 = Math.max(4, Math.min(W - cw - 4, ex - cw / 2)), cy0 = ey + 5;
         s += zona("educacion", `${sombraV(ex, ey + 1, an * 0.6)}
           <path d="M${f1(ex - an / 2 - 4 * k)} ${f1(ey - al)} L${f1(ex)} ${f1(ey - al - 13 * k)} L${f1(ex + an / 2 + 4 * k)} ${f1(ey - al)} Z" fill="${techo}" stroke="${borde}" stroke-width=".6" stroke-linejoin="round"/>
           <rect x="${f1(ex - 5 * k)}" y="${f1(ey - al - 21 * k)}" width="${f1(10 * k)}" height="${f1(12 * k)}" fill="${pared}" stroke="${borde}" stroke-width=".5"/>
@@ -242,11 +243,9 @@ export function valle(d, L, margen = [0, 0, 0]) {
           <rect x="${f1(ex - 3.5 * k)}" y="${f1(ey - 9 * k)}" width="${f1(7 * k)}" height="${f1(9 * k)}" fill="#7a5a3a"/>
           <path d="M${f1(ex + an / 2 + 7 * k)} ${f1(ey)} V${f1(ey - al - 26 * k)}" stroke="#6b5136" stroke-width="${f1(1.2 * k)}"/>
           <g class="v-bandera" style="transform-origin:${f1(ex + an / 2 + 7 * k)}px ${f1(ey - al - 26 * k)}px">${banderaEstado(ex + an / 2 + 7 * k, ey - al - 26 * k, 12 * k, 8 * k)}</g>
-          <path d="M${f1(cx0 + cw)} ${f1(cy0 + ch / 2)} H${f1(ex - an / 2)}" stroke="${borde}" stroke-width="1"/>
           <rect x="${f1(cx0)}" y="${f1(cy0)}" width="${cw}" height="${ch}" rx="4" fill="#fbf6e9" stroke="${borde}"/>
-          <text x="${f1(cx0 + cw / 2)}" y="${f1(cy0 + 11)}" text-anchor="middle" class="v-dialogo" fill="#5a3a22">EDUCACIÓN</text>
-          <text x="${f1(cx0 + cw / 2)}" y="${f1(cy0 + 22)}" text-anchor="middle" class="v-t">${flechas("educacion", true)}</text>`,
-          [cx0 - 2, ey - al - 30 * k, ex + an / 2 + 20 * k - cx0, al + 32 * k]);
+          <text x="${f1(cx0 + cw / 2)}" y="${f1(cy0 + 14)}" text-anchor="middle" class="v-dialogo v-dialogo-chico" fill="#5a3a22">EDUCACIÓN${flechas("educacion", true, 5)}</text>`,
+          [Math.min(cx0, ex - an / 2) - 2, ey - al - 30 * k, Math.max(cx0 + cw, ex + an / 2 + 20 * k) - Math.min(cx0, ex - an / 2) + 4, al + 30 * k + ch + 8]);
       }
     }
     // Patos que bajan con el río y un velerito
@@ -357,8 +356,7 @@ ${[tA, tB].map((tx) => `<rect x="${f1(tx - 3)}" y="${py - 34}" width="6" height=
     <g class="v-auto dos" style="--recorrido:${f1(px1 - px0 - 16)}px"><rect x="${f1(px0 + 2)}" y="${py - 7}" width="11" height="5" rx="2" fill="#5f9fd9"/></g>
     <line x1="${f1(tA)}" y1="${py - 34}" x2="${f1(tA)}" y2="${py - 40}" stroke="#6f665c" stroke-width="2"/><line x1="${f1(tB)}" y1="${py - 34}" x2="${f1(tB)}" y2="${py - 40}" stroke="#6f665c" stroke-width="2"/>
     <rect x="${f1(pCentro - panelW / 2)}" y="${py - 66}" width="${f1(panelW)}" height="26" rx="3" fill="#2c6a47"/><rect x="${f1(pCentro - panelW / 2 + 2)}" y="${py - 64}" width="${f1(panelW - 4)}" height="22" rx="2" fill="none" stroke="#ffffff" stroke-width="1"/>
-    <text x="${f1(pCentro)}" y="${py - 54}" text-anchor="middle" class="v-ruta" fill="#ffffff">DEUDA</text>
-    <text x="${f1(pCentro)}" y="${py - 45}" text-anchor="middle" class="v-ruta-c" fill="#ffffff"><tspan class="v-neto" fill="${netoColor(cd.b - cd.m, false)}">${netoTexto(cd.b - cd.m)}</tspan></text>`,
+    <text x="${f1(pCentro)}" y="${py - 48.5}" text-anchor="middle" class="v-ruta" fill="#ffffff">DEUDA<tspan dx="7" class="v-neto" fill="${netoColor(cd.b - cd.m, false)}">${netoTexto(cd.b - cd.m)}</tspan></text>`,
     [px0, py - 70, px1 - px0, 78]);
 
   // Carrera por el camino (actividad): una persona por dato. Las que mejoraron corren adelante, cerca de la llegada;
@@ -422,15 +420,14 @@ ${[tA, tB].map((tx) => `<rect x="${f1(tx - 3)}" y="${py - 34}" width="6" height=
       [ax - copa - 6, ay - 58 * e - copa, 2 * copa + 12, copa * 2 + 34]); }
 
   // Picnic (social): una persona por dato, sentadas alrededor del mantel. Verde si le fue mejor, coral si le fue peor, gris si quedó igual.
-  { const [pkx, pky] = L.picnic, cs = col("social"), k = profundidad(pky) * e, bw3 = 86, bh3 = 30, ps = piezas("social"), gente = ps.length ? ps : ["neutro"];
+  { const [pkx, pky] = L.picnic, cs = col("social"), k = profundidad(pky) * e, bw3 = 92, bh3 = 24, ps = piezas("social"), gente = ps.length ? ps : ["neutro"];
     const sentadas = gente.map((t, i) => { const a = Math.PI * (1 - (i + 0.5) / gente.length); return { t, x: pkx + Math.cos(a) * 38 * k, y: pky - Math.sin(a) * 10 * k + 3, k: k * (1.35 - 0.3 * Math.sin(a)) }; }).sort((a, b) => a.y - b.y);
     const byy = pky - 50 * k - bh3;
     s += zona("social", `<ellipse cx="${f1(pkx)}" cy="${f1(pky)}" rx="${f1(30 * k)}" ry="${f1(9 * k)}" fill="url(#v-mantel)" stroke="#c0433b" stroke-width=".6"/>
       <rect x="${f1(pkx - 5 * k)}" y="${f1(pky - 6 * k)}" width="${f1(10 * k)}" height="${f1(7 * k)}" rx="1.5" fill="#a77b4b"/><path d="M${f1(pkx - 4 * k)} ${f1(pky - 6 * k)} q${f1(4 * k)} ${f1(-6 * k)} ${f1(8 * k)} 0" stroke="#6b4b2a" fill="none"/>
       ${sentadas.map((g) => persona(g.x, g.y, colorPieza(g.t), g.k)).join("")}
       <path d="M${f1(pkx - bw3 / 2 + 10)} ${f1(byy)} h${bw3 - 20} q10 0 10 10 v${bh3 - 20} q0 10 -10 10 h${f1(-(bw3 / 2 - 10) + 4)} l-10 9 l2 -9 h${f1(-(bw3 / 2 - 10) + 4 - 2)} q-10 0 -10 -10 v${-(bh3 - 20)} q0 -10 10 -10 z" fill="#ffffff" stroke="${mezclar(cs, "#000000", 0.2)}" stroke-width="1"/>
-      <text x="${f1(pkx)}" y="${f1(byy + 12.5)}" text-anchor="middle" class="v-dialogo" fill="#2b2a33">SOCIAL</text>
-      <text x="${f1(pkx)}" y="${f1(byy + 24)}" text-anchor="middle" class="v-t">${flechas("social", true)}</text>`,
+      <text x="${f1(pkx)}" y="${f1(byy + 16.5)}" text-anchor="middle" class="v-dialogo" fill="#2b2a33">SOCIAL${flechas("social", true, 6)}</text>`,
       [pkx - bw3 / 2, byy - 2, bw3, pky - byy + 12]); }
 
   // Faroles (seguridad) a la izquierda del camino: uno por dato. Prendido, con su charco de luz, si mejoró;

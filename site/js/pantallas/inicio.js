@@ -112,11 +112,23 @@ export function hojaDatos(r, visibles, series, conValle = false, noche = false) 
   let ultimoPolvo = 0;
   // El polvo se arma un instante después: primero arranca la hoja, que es lo que tiene que responder al dedo
   const levantarPolvo = (fuerza) => { if (!conValle || Date.now() - ultimoPolvo < 700) return; ultimoPolvo = Date.now(); setTimeout(() => polvo(fuerza), 70); };
-  const alternar = (abrir = !hoja.classList.contains("abierta")) => {
+  let finDuracion = null;
+  /** Duración del viaje que falta: con la velocidad del dedo al soltar, la curva arranca a esa misma velocidad (así no
+   *  frena de golpe ni se arrastra al final); un toque usa la de siempre. */
+  const ajustarDuracion = (falta, velocidadDedo) => {
+    clearTimeout(finDuracion);
+    if (!velocidadDedo || Math.abs(velocidadDedo) < 0.25) { hoja.style.removeProperty("--dur-hoja"); hoja.style.removeProperty("--curva-hoja"); return; }
+    // cubic-bezier(.25, 1, .5, 1) arranca con pendiente 4: velocidad inicial = 4 × distancia / duración
+    const ms = Math.round(Math.max(200, Math.min(520, (4 * falta) / Math.abs(velocidadDedo))));
+    hoja.style.setProperty("--dur-hoja", `${ms}ms`); hoja.style.setProperty("--curva-hoja", "cubic-bezier(.25, 1, .5, 1)");
+    finDuracion = setTimeout(() => { hoja.style.removeProperty("--dur-hoja"); hoja.style.removeProperty("--curva-hoja"); }, ms + 80);
+  };
+  const alternar = (abrir = !hoja.classList.contains("abierta"), velocidadDedo = 0) => {
     const estabaAbierta = hoja.classList.contains("abierta"), deUna = hoja.classList.contains("sin-transicion");
     aquietar();
     if (conValle) medirFluidez(abrir);
-    hoja.classList.remove("arrastrando"); hoja.style.transform = "";
+    ajustarDuracion(abrir ? pos : tope - pos, velocidadDedo);
+    hoja.classList.remove("arrastrando"); hoja.style.transform = ""; velo.style.opacity = "";
     hoja.classList.toggle("abierta", abrir); boton.setAttribute("aria-expanded", String(abrir));
     if (abrir) dibujarValle();
     reanudar();
@@ -135,12 +147,14 @@ export function hojaDatos(r, visibles, series, conValle = false, noche = false) 
   boton.addEventListener("click", () => { if (resueltoPorPuntero) { resueltoPorPuntero = false; return; } alternar(); });
   // Tocar afuera (el paisaje en penumbra) cierra la hoja
   const velo = el("div", { class: "velo-hoja", "aria-hidden": "true" });
+  // (declarados acá porque alternar los usa al soltar: dónde quedó la hoja y hasta dónde baja)
+  let pos = 0, tope = 0;
   velo.addEventListener("click", () => alternar(false));
   hoja.prepend(velo);
   // Con el valle, cerrada solo asoma la roca (abajo a la derecha): está incrustada en el borde de la ventana,
   // así que al levantarla (un toque, un gesto o arrastrando) la ventana sube pegada a ella.
   // Arrastrar: la hoja sigue al dedo y, al soltar, sigue de largo para el lado al que iba (o al más cercano)
-  let y0 = null, desde = 0, tope = 0, pos = 0, movio = false, ultimo = null, velocidad = 0;
+  let y0 = null, desde = 0, movio = false, ultimo = null, velocidad = 0;
   boton.addEventListener("pointerdown", (e) => {
     y0 = e.clientY; movio = false; velocidad = 0; ultimo = [e.clientY, e.timeStamp];
     aquietar(); // apenas se apoya el dedo, los dibujos quedan quietos: el teléfono queda libre para seguirlo
@@ -155,6 +169,7 @@ export function hojaDatos(r, visibles, series, conValle = false, noche = false) 
     movio = true;
     pos = Math.max(0, Math.min(tope, desde + d));
     hoja.style.transform = `translate3d(0, ${pos.toFixed(1)}px, 0)`;
+    if (tope) velo.style.opacity = (0.5 * (1 - pos / tope)).toFixed(3); // la penumbra acompaña al dedo
     const dt = e.timeStamp - ultimo[1];
     if (dt > 0) velocidad = 0.7 * ((e.clientY - ultimo[0]) / dt) + 0.3 * velocidad;
     ultimo = [e.clientY, e.timeStamp];
@@ -166,7 +181,7 @@ export function hojaDatos(r, visibles, series, conValle = false, noche = false) 
     sinClicsHasta = Date.now() + 450; // el toque no "atraviesa" la hoja hacia lo que queda detrás
     if (!movio && e.type === "pointercancel") return reanudar(); // el teléfono canceló el toque: no pasa nada
     if (!movio) return alternar(); // un toque
-    alternar(Math.abs(velocidad) > 0.3 ? velocidad < 0 : pos < tope * (hoja.classList.contains("abierta") ? 0.4 : 0.8));
+    alternar(Math.abs(velocidad) > 0.3 ? velocidad < 0 : pos < tope * (hoja.classList.contains("abierta") ? 0.4 : 0.8), velocidad);
   };
   boton.addEventListener("pointerup", soltar);
   boton.addEventListener("pointercancel", soltar);

@@ -296,7 +296,8 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
   background: var(--color-suelo, var(--superficie)); border-radius: 50% 50% 0 0 / 34px 34px 0 0; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .08);
   transform: translate3d(0, calc(100% - 92px - env(safe-area-inset-bottom)), 0); transition: transform .4s cubic-bezier(.2, .8, .2, 1); display: flex; flex-direction: column; }
 .hoja-datos.abierta { transform: translate3d(0, 0, 0); }
-.hoja-datos { will-change: transform; transition: transform .46s cubic-bezier(.4, 0, .2, 1) !important; }
+/* La duración y la curva las fija el gesto (inicio.js): un tirón rápido termina rápido y sin frenar de golpe */
+.hoja-datos { will-change: transform; transition: transform var(--dur-hoja, .46s) var(--curva-hoja, cubic-bezier(.4, 0, .2, 1)) !important; }
 .hoja-datos.arrastrando, .hoja-datos.sin-transicion { transition: none !important; }
 .h-tirador { border: 0; background: none; cursor: pointer; padding: 10px 20px 8px; touch-action: none; }
 .h-tirador .asa { margin: 0 auto 10px; }
@@ -410,7 +411,8 @@ body.es-inicio .barra .b-boton { color: var(--tinta); }
 body.escena-noche .polvo i { background: radial-gradient(circle, rgba(150, 146, 140, .9) 0, rgba(130, 126, 120, .5) 45%, rgba(130, 126, 120, 0) 70%); }
 /* Con la hoja abierta, lo de atrás queda en penumbra: un velo que va pegado a la hoja (tocarlo la cierra).
    Todo depende de la clase de la hoja y no del body: cambiar una clase del body obliga a revisar la página entera. */
-.velo-hoja { position: fixed; left: 0; right: 0; top: -100vh; height: 100vh; background: #0a0e1a; opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+.velo-hoja { position: fixed; left: 0; right: 0; top: -100vh; height: 100vh; background: #0a0e1a; opacity: 0; pointer-events: none; transition: opacity var(--dur-hoja, .35s) ease; will-change: opacity; }
+.hoja-datos.arrastrando .velo-hoja { transition: none; } /* mientras se arrastra, la penumbra sigue al dedo */
 /* Con la roca, el velo termina escondido DETRÁS de la piedra (que arranca más abajo a la izquierda): antes cortaba en
    recto unos píxeles arriba y dejaba una franja sin oscurecer. Más suave arriba y más hondo junto a la roca: su sombra. */
 .hoja-datos.con-valle .velo-hoja { height: calc(100vh + 160px); background: linear-gradient(to bottom, rgba(10, 14, 26, .5), #0a0e1a 85%); }
@@ -458,6 +460,7 @@ body.escena-dia .h-accesos a { background: rgba(255, 255, 255, .55); border-colo
 .v-ruta-c { font: 800 8px var(--texto); }
 .v-sello { font: 900 8px var(--display); letter-spacing: .16em; }
 .v-dialogo { font: 900 9px var(--display); letter-spacing: .1em; }
+.v-dialogo-chico { font-size: 8px; letter-spacing: .06em; }
 .v-casco { font: 900 8.5px var(--display); letter-spacing: .08em; }
 .p-svg text:is(.v-t, .v-letra, .v-pendon, .v-friso, .v-ruta, .v-ruta-c, .v-sello, .v-dialogo, .v-casco) { stroke: none; }
 .v-molino { animation: giro-molino 5s linear infinite; } @keyframes giro-molino { to { rotate: 360deg; } }
