@@ -15,6 +15,20 @@ def _mes_anterior(mes):
     return f"{anio:04d}-{m:02d}"
 
 
+# Inflación de la Ciudad de Buenos Aires (IPCBA, Dirección General de Estadística y Censos de la Ciudad; serie
+# 193.1_NIVEL_GENERAL_JULI_0_13 de datos.gob.ar), en % mensual. De enero a octubre de 2015 el índice que da el Banco
+# Central es el del INDEC intervenido (18,5% en el año contra 26,9% de la Ciudad): para pasar a pesos de hoy los datos
+# de 2015 (los primeros 12 meses del gobierno de Macri se comparan contra ellos) se usa el de la Ciudad. Desde
+# noviembre de 2015 las dos series dan lo mismo.
+IPC_CIUDAD_2015 = {"2015-01": 1.96, "2015-02": 1.45, "2015-03": 1.66, "2015-04": 2.37, "2015-05": 2.21,
+                   "2015-06": 1.35, "2015-07": 2.04, "2015-08": 1.83, "2015-09": 1.66, "2015-10": 1.70}
+
+
+def sin_intervencion(puntos):
+    """Variaciones % mensuales: las de 2015 del INDEC intervenido se reemplazan por las de la Ciudad."""
+    return [(f, IPC_CIUDAD_2015.get(f[:7], v)) for f, v in puntos]
+
+
 def encadenar_variaciones(puntos):
     """Convierte variaciones % mensuales en un índice (primer mes = 100)."""
     indice, salida = 100.0, []
@@ -133,6 +147,8 @@ def combinar(a, b, operacion, tolerancia_dias=5):
             continue
         if operacion == "resta":
             salida.append((fecha, va - vb))
+        elif operacion == "suma":
+            salida.append((fecha, va + vb))
         elif operacion == "brecha":
             if vb:
                 salida.append((fecha, (va / vb - 1) * 100))
@@ -146,6 +162,8 @@ def aplicar(puntos, transformaciones, ipc=None):
     for nombre in transformaciones or []:
         if nombre == "a_inicio_de_mes":
             puntos = a_inicio_de_mes(puntos)
+        elif nombre == "sin_intervencion":
+            puntos = sin_intervencion(puntos)
         elif nombre == "encadenar_variaciones":
             puntos = encadenar_variaciones(puntos)
         elif nombre == "variacion_pct":

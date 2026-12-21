@@ -135,6 +135,7 @@
       },
       "transformaciones": [
         "a_inicio_de_mes",
+        "sin_intervencion",
         "encadenar_variaciones"
       ],
       "rango": [
@@ -552,6 +553,7 @@
       "area": "estado",
       "frecuencia": "mensual",
       "unidad": "billones de $ de hoy",
+      "confiable_desde": "2015-12-01",
       "decimales": 1,
       "mejor": "sube",
       "lo_destaca": "M",
@@ -571,20 +573,13 @@
         }
       ],
       "origen": {
-        "tipo": "datos_gob",
-        "serie": "452.3_RESULTADO_RIO_0_M_18_54",
-        "frescos": [
-          {
-            "tipo": "mecon_fiscal",
-            "fila": "RESULTADO PRIMARIO"
-          }
-        ]
+        "tipo": "derivado",
+        "de": [
+          "resultado_financiero",
+          "intereses_deuda"
+        ],
+        "operacion": "suma"
       },
-      "transformaciones": [
-        "deflactar",
-        "suma_12m",
-        "escalar:0.000001"
-      ],
       "rango": [
         -1000,
         1000
@@ -602,6 +597,7 @@
       "area": "estado",
       "frecuencia": "mensual",
       "unidad": "billones de $ de hoy",
+      "confiable_desde": "2015-12-01",
       "decimales": 1,
       "mejor": "sube",
       "lo_destaca": "M",
@@ -623,7 +619,7 @@
       "otras_formas": "Se suele expresar como % del PBI (así lo comunica el gobierno). Acá se muestra en pesos de hoy porque el PBI nominal mensual no está disponible en forma automática.",
       "origen": {
         "tipo": "datos_gob",
-        "serie": "452.3_RESULTADO_ERO_0_M_20_25",
+        "serie": "379.9_RESULTADO_017__18_38",
         "frescos": [
           {
             "tipo": "mecon_fiscal",
@@ -843,6 +839,7 @@
       "area": "deuda",
       "frecuencia": "mensual",
       "unidad": "billones de $ de hoy",
+      "confiable_desde": "2015-12-01",
       "decimales": 1,
       "mejor": "baja",
       "lo_destaca": "M",
@@ -863,7 +860,7 @@
       ],
       "origen": {
         "tipo": "datos_gob",
-        "serie": "452.3_INTERESES_TOS_0_M_15_62",
+        "serie": "379.9_GTOS_CORR_017__40_84",
         "frescos": [
           {
             "tipo": "mecon_fiscal",
@@ -1945,6 +1942,7 @@
       "area": "estado",
       "frecuencia": "mensual",
       "unidad": "billones de $ de hoy",
+      "confiable_desde": "2015-12-01",
       "decimales": 1,
       "mejor": "sube",
       "lo_destaca": "C",

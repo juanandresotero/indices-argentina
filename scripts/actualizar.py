@@ -292,7 +292,9 @@ def main(con_red=True, pais="ar"):
     publico = [{k: v for k, v in ind.items() if k not in ("origen", "transformaciones", "rango", "extra_archivo")}
                | {"estado": estados[ind["id"]], "datos_crudos": enlace_crudo(ind["origen"]),
                   # antes de esta fecha la historia depende del INDEC intervenido (2007-2015): la app no compara contra eso
-                  "confiable_desde": None if historia_confiable(ind) else DESDE_MOSTRAR,
+                  # (salvo que el indicador diga desde cuándo es confiable: las cuentas fiscales, que no son del INDEC y se
+                  # pasan a pesos de hoy con la inflación de la Ciudad en 2015, valen desde diciembre de 2015)
+                  "confiable_desde": None if historia_confiable(ind) else ind.get("confiable_desde", DESDE_MOSTRAR),
                   "con_historia": bool(completas[ind["id"]]) and completas[ind["id"]][0][0] < DESDE_MOSTRAR}
                | ({"extra": leer_json(RAIZ / ind["extra_archivo"], None)} if ind.get("extra_archivo") else {})
                for ind in visibles]
