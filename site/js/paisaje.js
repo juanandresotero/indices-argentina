@@ -12,7 +12,6 @@
    Se diseña en 390 × 700 y se escala. Verde = mejoró, coral = empeoró. */
 import { css, valorEn, GOBIERNOS, numero } from "./util.js";
 import { trazo, forma, colorTono } from "./formas.js";
-import { PAIS } from "./pais.js";
 
 export const ANCHO = 390, ALTO = 700;
 
@@ -79,24 +78,20 @@ function contornoNube(bolas, cx, cy, base) {
   return dd + "Z";
 }
 
-/** Siluetas simplificadas de cada país (caja de 10 de ancho), para el emblema del pulso. */
-const SILUETA = {
-  ARG: { alto: 24, d: "M3 0 L5.5 .2 L6.2 1.2 L7.8 1.6 L9.6 1.4 L10 2.4 L8.8 3.6 L7.6 4 L7.4 5.4 L8.2 6.6 L7.6 7.2 L8.6 8.2 L8.4 9.4 L6.8 10 L6.2 10.8 L5.8 12 L6.2 13 L5.4 14 L5.2 15.6 L4.6 17 L4.8 18.6 L4 20 L4.2 21 L3.6 21.6 L2.8 21.4 L2.6 19.6 L2.2 17.4 L2.4 15 L2 12.6 L2.2 10 L1.8 7.6 L2.2 5 L2 2.6 L2.6 1 Z M3.4 22.2 L5.2 22.4 L4 23.8 Z" },
-  URY: { alto: 9, d: "M1.4 .6 L3.6 0 L5.6 .8 L7.4 1.8 L9.4 3.2 L10 5 L9.6 6.4 L8 7.4 L6 8.4 L3.8 9 L2 8.6 L.6 7.6 L0 6 L.4 3.8 L.2 2 Z" },
-};
-
-/** El pulso del país sin texto: la silueta del país con un latido que la cruza, verde si mejoró en el plazo de la
-    rueda, coral si empeoró y gris si quedó igual; "pulso" chico abajo (todo el emblema lleva al índice).
-    x = borde derecho, y = línea de base. */
-function emblemaPulso(x, y, tono, oscuro) {
+/** El pulso del país sin texto: una tierra cualquiera (un país sin nombre, para no dibujar mal ningún mapa) con un latido
+    que la cruza; verde si el pulso mejoró en el plazo de la rueda, coral si empeoró, gris si quedó igual. "pulso" chico
+    al costado. (cx, cy) = centro; va pegado debajo de la línea del pulso. */
+function emblemaPulso(cx, cy, tono, oscuro) {
   const col = tono === "bueno" ? colorTono("bueno") : tono === "malo" ? colorTono("malo") : (oscuro ? "#aab2bf" : "#7d8794");
-  const sil = SILUETA[PAIS.codigo] || SILUETA.ARG, alto = sil.alto > 12 ? 40 : 26, esc2 = alto / sil.alto, ancho = 10 * esc2;
-  const sx = x - ancho - 6, sy = y - alto + 10, my = sy + alto * (sil.alto > 12 ? 0.32 : 0.5), lx = sx - 26;
-  return `<g class="p-emblema-pulso">
-    <g transform="translate(${f1(sx)} ${f1(sy)}) scale(${f1(esc2)})"><path d="${sil.d}" fill="${col}" opacity=".9" stroke="#ffffff" stroke-width="${f1(1.2 / esc2)}" stroke-linejoin="round"/></g>
-    <path d="M${f1(lx)} ${f1(my)} h18 l4 -9 l5 16 l5 -20 l4 13 h${f1(ancho + 2)}" fill="none" stroke="#ffffff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
-    <path d="M${f1(lx)} ${f1(my)} h18 l4 -9 l5 16 l5 -20 l4 13 h${f1(ancho + 2)}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="${f1(lx + 8)}" y="${f1(my + 16)}" text-anchor="middle" class="p-chico" fill="${col}">pulso</text></g>`;
+  const x0 = cx - 17, y0 = cy - 12; // la tierra mide 34 × 25
+  const tierra = `M${f1(x0 + 4)} ${f1(y0 + 9)} C${f1(x0 + 2)} ${f1(y0 + 3)} ${f1(x0 + 9)} ${f1(y0)} ${f1(x0 + 15)} ${f1(y0 + 2)} C${f1(x0 + 20)} ${f1(y0 - 1)} ${f1(x0 + 28)} ${f1(y0 + 2)} ${f1(x0 + 29)} ${f1(y0 + 8)}
+    C${f1(x0 + 35)} ${f1(y0 + 11)} ${f1(x0 + 33)} ${f1(y0 + 19)} ${f1(x0 + 27)} ${f1(y0 + 20)} C${f1(x0 + 24)} ${f1(y0 + 26)} ${f1(x0 + 14)} ${f1(y0 + 26)} ${f1(x0 + 11)} ${f1(y0 + 22)}
+    C${f1(x0 + 3)} ${f1(y0 + 24)} ${f1(x0 - 1)} ${f1(y0 + 16)} ${f1(x0 + 4)} ${f1(y0 + 9)} Z`;
+  const latido = `M${f1(cx - 26)} ${f1(cy)} h12 l3 -7 l4 13 l4 -16 l3 10 h${f1(26)}`;
+  return `<g class="p-emblema-pulso"><path d="${tierra}" fill="${col}" opacity=".88" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="${latido}" fill="none" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+    <path d="${latido}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="${f1(cx + 26)}" y="${f1(cy + 4)}" class="p-chico" fill="${col}">pulso</text></g>`;
 }
 
 /** Mezcla dos colores hex (t = 0 → a, 1 → b). */
@@ -325,7 +320,9 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     <path d="M${hx} ${hy} L${W + 330} ${hy - 130}" stroke="${C.lila}" stroke-width="1" stroke-dasharray="2 6" fill="none" opacity=".6"/>
     ${hx + 14 > W - 80 ? texto(W + Math.min(mx, 14) - 4, hy - 20, "futuro ✦", "p-futuro grande", "end") : texto(hx + 56, hy - 20, "futuro ✦", "p-futuro grande", "start")}`);
   medio += enlace("#/pulso", "Pulso del país", `<path d="M${t.xy.map((p) => p.map(f1).join(" ")).join(" L")}" stroke="${R && !oscuro ? "#ffffff" : C.fondo}" stroke-width="9" fill="none" stroke-linejoin="round" opacity="${R ? 0.65 : 0.5}"/>${t.svg}
-    ${emblemaPulso(Math.min(hx - (d.hoyFecha ? 43 : 20), W - (d.hoyFecha ? 90 : 44)) - 8, hy + 46, d.tonoPulso, oscuro)}`);
+    ${(() => { // pegado debajo de la línea, a unos dos tercios de su largo (antes de la etiqueta de HOY)
+      const p = t.xy[Math.max(0, Math.round(t.xy.length * 0.62))] || [hx - 120, hy];
+      return emblemaPulso(Math.min(p[0], hx - 140), p[1] + 30, d.tonoPulso, oscuro); })()}`);
   medio += `<circle cx="${hx}" cy="${hy}" r="9" fill="${C.lila}" opacity=".25"/><circle cx="${hx}" cy="${hy}" r="5" fill="${C.fondo}" stroke="${C.tinta}" stroke-width="2"/>${(() => { // etiqueta "HOY · fecha" con un piquito que señala el punto de la línea
     const w = d.hoyFecha ? 86 : 40, x0 = Math.min(hx - w / 2, W - w - 4), y0 = hy + 13;
     return `<path d="M${f1(hx - 5)} ${y0} L${hx} ${f1(hy + 6)} L${f1(hx + 5)} ${y0} Z" fill="#20262c"/><rect x="${f1(x0)}" y="${y0}" width="${w}" height="19" rx="9.5" fill="#20262c" stroke="${C.lila}" stroke-width="1.2"/>

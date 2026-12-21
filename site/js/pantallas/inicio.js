@@ -417,8 +417,29 @@ export async function pantallaPulso(contenedor, r) {
     el("div", { class: "cabeza-dato" }, el("span", { class: "cd-valor", text: textoPulso(ultimo?.[1]) }),
       info("Para cada indicador guía (inflación, salario real, actividad, desempleo, pobreza, superávit, reservas, riesgo país, empleo privado, deuda, consumo e informalidad) se mide qué tan bueno es cada mes comparado con su propia historia desde 2016. La línea es el promedio. Puede esconder que unos mejoran mientras otros empeoran.")),
     el("p", { class: "sub", text: `${periodo(ultimo[0], "mensual")} · ${ultimo[2]} indicadores` }),
-    el("section", { class: "grupo" }, botones, el("div", { class: "lienzo alto" }, lienzo)));
+    el("section", { class: "grupo" }, botones, el("div", { class: "lienzo alto" }, lienzo)),
+    desglosePulso(calculo, visibles, ultimo?.[0]));
   dibujar();
+}
+
+/** En qué se basa el pulso: cada indicador guía con su puntaje del último mes (0 = su promedio desde 2016; + mejor,
+    − peor), una barra de −2 a +2 y si mejoró o empeoró contra un año antes. El pulso es el promedio de estas barras. */
+function desglosePulso(calculo, visibles, mes) {
+  if (!mes) return null;
+  const hace = (m, n) => { const t = Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)) - 1 - n; return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}-01`; };
+  const filas = Object.entries(calculo.puntajes).map(([id, mapa]) => {
+    const ind = visibles.find((i) => i.id === id), z = mapa.get(mes), antes = mapa.get(hace(mes, 12));
+    return ind && z != null ? { ind, z, antes } : null;
+  }).filter(Boolean).sort((a, b) => b.z - a.z);
+  const ancho = (z) => `${Math.min(50, Math.abs(z) * 25).toFixed(1)}%`;
+  return el("section", { class: "bloque desglose-pulso" },
+    el("h2", { text: "En qué se basa" }),
+    el("p", { class: "sub", text: `El pulso es el promedio de estos ${filas.length} datos. Cada barra dice qué tan bien está el dato este mes comparado con su propio promedio desde 2016 (a la derecha, mejor de lo habitual; a la izquierda, peor).` }),
+    ...filas.map(({ ind, z, antes }) => el("a", { class: "dp-fila", href: `#/indicador/${ind.id}` },
+      el("span", { class: "dp-nombre", text: ind.nombre.replace(/ \(.*?\)/g, "") }),
+      el("span", { class: "dp-barra" }, el("i", { class: z >= 0 ? "bueno" : "malo", style: `width:${ancho(z)};${z >= 0 ? "left:50%" : `right:50%`}` })),
+      el("span", { class: `dp-texto t-${z >= 0.2 ? "bueno" : z <= -0.2 ? "malo" : "quieto"}`, text: textoPulso(z) }),
+      antes != null ? el("span", { class: "dp-antes", text: z - antes > 0.1 ? "↗ mejor que hace un año" : z - antes < -0.1 ? "↘ peor que hace un año" : "≈ como hace un año" }) : null)));
 }
 
 export async function pantallaBalance(contenedor, r) {
