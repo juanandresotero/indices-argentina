@@ -9,6 +9,7 @@ import { icono } from "../iconos.js";
 import { ruedaPeriodo } from "../rueda.js";
 import { soltarPerro } from "../perro.js";
 import { avionEnElCielo } from "./vuelo.js";
+import { enCartel } from "./noticiero.js";
 import { saludDelPais } from "../salud.js";
 import { ritmar, mover } from "../ritmo.js";
 import { piedraImg, lajaSVG, rocaComoFoto, ASOMA } from "../piedra.js";
@@ -16,7 +17,7 @@ import { senalesRojas } from "./alertas.js";
 import { lineaTiempo, mini } from "../graficos.js";
 import { calcularPulso, calcularNotas, notaDelPeriodo, notaDelSol, textoPulso } from "../pulso.js";
 import { periodoActual, baseEnPeriodo } from "../periodo.js";
-import { todasLasSeries } from "../datos.js";
+import { todasLasSeries, noticiero } from "../datos.js";
 import { contadores } from "../contadores.js";
 import { info } from "../glosario.js";
 
@@ -294,8 +295,8 @@ function dibujarEscena(caja, d) {
     marco.style.setProperty("--luz", `radial-gradient(circle at ${(d.luz.x * 100).toFixed(1)}% ${(d.luz.y * 100).toFixed(1)}%, rgba(${rgb},${d.luz.fuerza}) 0, rgba(${rgb},${(d.luz.fuerza * 0.28).toFixed(3)}) 40%, rgba(${rgb},0) 85%)`);
   }
   soltarPerro(caja, L, margen, d); // el perrito que recorre todo el paisaje
-  // el avión del "vuelo de la semana", con la nota de salud del país en el cartel
-  if (d.saludNota != null) avionEnElCielo(caja, L, margen, `SALUD DEL PAÍS ${numero(d.saludNota, 1)}/10 · TOCÁ`);
+  // el avión del Noticiero Veleta: el cartel anuncia la edición nueva, el último momento o la salud del país
+  if (d.cartel) avionEnElCielo(caja, L, margen, d.cartel);
   cuandoLibre(() => ritmar(caja), 2500); // las animaciones del paisaje, al ritmo de 24 cuadros por segundo (ver ritmo.js)
   caja.style.zoom = String(escala);
   document.body.classList.toggle("escena-noche", d.real && d.noche === true);
@@ -322,7 +323,7 @@ export async function pantallaInicio(contenedor, r) {
   const visibles = r.indicadores.filter((i) => !i.solo_comparacion);
   registrarFavoritosBase(r.favoritos);
   const { fijos, extra } = seisDelInicio(r);
-  const series = await todasLasSeries(visibles);
+  const [series, programas] = await Promise.all([todasLasSeries(visibles), noticiero()]);
   const calculo = calcularPulso(visibles, series);
   const saludNota = (() => { try { return saludDelPais(r, series).nota; } catch { return null; } })();
   // La rueda del plazo manda. "Por defecto" es la nota de gestión. El balance cuenta con la misma regla que el valle,
@@ -366,7 +367,7 @@ export async function pantallaInicio(contenedor, r) {
     buenos: tonos.filter((t) => t === "bueno").length, malos: tonos.filter((t) => t === "malo").length, rojas: senalesRojas(r).length,
     inflAcum: inflAcum == null ? null : `${numero(inflAcum, inflAcum >= 100 ? 0 : 1)}%`, inflDesde: inflS[0] && (per.gobierno ? inflS[0][0].slice(0, 7) > per.gobierno.desde.slice(0, 7) : inflS.length < per.meses) ? inflS[0][0].slice(0, 4) : null,
     seis: [...fijos, ...extra].slice(0, 6).map((ind) => datoVisual(ind, series[ind.id] || [])),
-    saludNota, pizarra,
+    saludNota, pizarra, cartel: enCartel(programas, saludNota),
     // Con un gobierno en la rueda: su nombre y sus años en la leyenda del sol, y "al final" si ya terminó
     // Con un presidente elegido y muchos datos sin con qué comparar, se explica por qué (en vez de "s/d" mudos)
     avisoPlazo: (() => {

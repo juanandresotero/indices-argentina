@@ -15,6 +15,7 @@ import calendario
 import calidad
 import contradicciones
 import destacados
+import noticiero
 import fuentes
 import fuentes_educacion
 import fuentes_uy
@@ -269,8 +270,10 @@ def main(con_red=True, pais="ar"):
         estado["publicado"] = calidad.fecha_publicacion(estado["ultima_fecha"], de_ayer.get(clave), hoy)
 
     # Fechas oficiales del calendario del INDEC: mandan sobre las estimadas (y un dato con fecha anunciada no está atrasado)
+    publicaciones = None
     if pais == "ar":
-        aplicar_calendario(estados, actualizar_calendario(hoy) if con_red else leer_json(SALIDA / "calendario.json", {}).get("publicaciones"), hoy)
+        publicaciones = actualizar_calendario(hoy) if con_red else leer_json(SALIDA / "calendario.json", {}).get("publicaciones")
+        aplicar_calendario(estados, publicaciones, hoy)
 
     visibles = [i for i in catalogo["indicadores"] if not i.get("oculto")]
     # El auditor de fuentes: contrasta lo no oficial, marca datos raros, cuenta correcciones y arma el semáforo
@@ -293,6 +296,8 @@ def main(con_red=True, pais="ar"):
                   "con_historia": bool(completas[ind["id"]]) and completas[ind["id"]][0][0] < DESDE_MOSTRAR}
                | ({"extra": leer_json(RAIZ / ind["extra_archivo"], None)} if ind.get("extra_archivo") else {})
                for ind in visibles]
+    # Donde la historia vieja es confiable se mira entera (para los récords); si no, desde 2016
+    series_largas = {i["id"]: (completas[i["id"]] if historia_confiable(i) else calculadas[i["id"]]) for i in visibles}
     errores = [i for i, e in estados.items() if e["error"]]
     sano = con_red and len(errores) <= len(visibles) // 3
     escribir_json(SALIDA / "resumen.json", {
@@ -305,9 +310,16 @@ def main(con_red=True, pais="ar"):
         "indicadores": publico,
         "reglas_cruce": catalogo.get("contradicciones", []),
         "contradicciones": contradicciones.evaluar(catalogo.get("contradicciones", []), visibles, calculadas),
-        "destacados": destacados.generar(visibles, {i["id"]: (completas[i["id"]] if historia_confiable(i) else calculadas[i["id"]]) for i in visibles},
-                                         {"pobreza": 3, "inflacion_mensual": 1}),
+        "destacados": destacados.generar(visibles, series_largas, {"pobreza": 3, "inflacion_mensual": 1}),
     })
+    # El Noticiero Veleta: arma las ediciones que falten (la semana, el mes, el año) y el último momento
+    try:
+        programas = noticiero.armar(pais, publico, series_largas, catalogo["fuentes"], hoy, leer_json(SALIDA / "noticiero.json", {}), publicaciones)
+        escribir_json(SALIDA / "noticiero.json", programas)
+        print("noticiero: " + ", ".join(f"{p} {programas[p]['actual']['id'] if programas[p]['actual'] else 'sin edición'}" for p in ("semana", "mes", "anio"))
+              + f"; último momento: {len(programas['ultimo'])}")
+    except Exception as e:  # noqa: BLE001 — si el noticiero falla, los datos se publican igual y queda la edición anterior
+        print(f"noticiero: ERROR ({e}); queda el anterior")
     if pais == "ar":  # el radar y la comparación entre países salen de Argentina
         # Lista de series vigiladas por el radar, para el buscador de la app
         escribir_json(SALIDA / "catalogo_radar.json", leer_json(RAIZ / "radar_series.json", []))

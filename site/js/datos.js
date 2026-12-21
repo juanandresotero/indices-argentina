@@ -20,6 +20,8 @@ export async function revisarPrueba() {
 }
 
 export const resumen = () => json(datosDe("resumen.json"));
+/** El Noticiero Veleta: las ediciones al aire de cada programa (las arma scripts/noticiero.py). */
+export const noticiero = () => json(datosDe("noticiero.json"));
 export const radar = async () => (esArgentina ? json(datosDe("radar.json")) : null); // el radar vigila series argentinas
 export const paises = () => json("data/paises.json");
 export const serie = async (id) => (await json(datosDe(`series/${id}.json`))) || [];

@@ -15,7 +15,7 @@ import { pantallaInicio, pantallaPulso, pantallaBalance } from "./pantallas/inic
 import { pantallaMenu, pantallaArea, nombreArea } from "./pantallas/menus.js";
 import { pantallaAjustes, pantallaPais, pantallaBuscar, aplicarTema, novedades, marcarVisto } from "./pantallas/ajustes.js";
 import { pantallaSemana } from "./pantallas/semana.js";
-import { pantallaVuelo } from "./pantallas/vuelo.js";
+import { pantallaNoticiero } from "./pantallas/noticiero.js";
 import { pantallaFuentes } from "./pantallas/fuentes.js";
 import { pantallaIndicador } from "./pantallas/indicador.js";
 import { pantallaAlertas, senalesRojas } from "./pantallas/alertas.js";
@@ -69,7 +69,7 @@ function ubicacion(ruta, sub) {
     serie: ["Serie oficial", "Buscar", "#/buscar"],
     buscar: ["Buscar", "Inicio", "#/"],
     novedades: ["La semana", "Inicio", "#/"],
-    vuelo: ["El vuelo de la semana", "Inicio", "#/"],
+    noticiero: [location.hash.endsWith("/detras") ? "Detrás del noticiero" : "Noticiero Veleta", sub ? "Noticiero Veleta" : "Inicio", sub ? "#/noticiero" : "#/"],
     fuentes: ["Confiabilidad de las fuentes", "Ajustes", "#/ajustes"],
     ajustes: ["Ajustes", "Inicio", "#/"],
     hoy: [`${PAIS.nombre} hoy`, "Inicio", "#/"],
@@ -154,7 +154,8 @@ async function render() {
   else if (ruta === "balance") await pantallaBalance(contenedor, datos);
   else if (ruta === "buscar") pantallaBuscar(contenedor, datos);
   else if (ruta === "novedades") await pantallaSemana(contenedor, datos);
-  else if (ruta === "vuelo") await pantallaVuelo(contenedor, datos);
+  else if (ruta === "noticiero") await pantallaNoticiero(contenedor, datos);
+  else if (ruta === "vuelo") location.replace("#/noticiero/semana"); // el vuelo de la semana ahora es el noticiero
   else if (ruta === "fuentes") await pantallaFuentes(contenedor, datos);
   else if (ruta === "hoy") await pantallaHoy(contenedor, datos);
   else if (ruta === "inversion") await pantallaInstrumento(contenedor, datos, sub);
@@ -174,6 +175,7 @@ const vinoDeUnAviso = new URLSearchParams(location.search).has("aviso");
 function entrarAlInicio() {
   const recarga = performance.getEntriesByType("navigation")[0]?.type === "reload";
   const compartido = ["", "#", "#/", "#/hoy"].includes(location.hash) || /^#\/futuro\/(comparar|cruzar)\/[^/]+\/[^/]+$/.test(location.hash)
+    || /^#\/noticiero(\/(semana|mes|anio|ultimo))?$/.test(location.hash) // un programa del noticiero compartido
     || vinoDeUnAviso; // tocar una notificación abre el dato que avisó
   if (!recarga && !compartido) history.replaceState(null, "", "#/");
 }

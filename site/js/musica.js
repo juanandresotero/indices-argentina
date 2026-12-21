@@ -1,4 +1,4 @@
-/* La música del vuelo de la semana, hecha en el momento con el sintetizador del navegador (Web Audio): sin archivos,
+/* La música del Noticiero Veleta, hecha en el momento con el sintetizador del navegador (Web Audio): sin archivos,
    no pesa nada. Una base corta que se repite: acordes suaves, un arpegio y un pulso de bombo. El ánimo cambia con la
    semana: mayor y luminosa si vino bien, menor si vino mal, neutra si vino pareja. Arranca con el toque que abre la
    historia (los navegadores no dejan sonar nada sin un toque) y se apaga al salir. */
@@ -32,8 +32,8 @@ function bombo(cuando) {
   o.connect(g); g.connect(salida); o.start(cuando); o.stop(cuando + 0.3);
 }
 
-/** Empieza (o retoma) la música con el ánimo de la semana: "bueno", "malo" o "neutro". */
-export function sonar(animo = "neutro") {
+/** Empieza (o retoma) la música con el ánimo de las noticias: "bueno", "malo" o "neutro". Con locutor va más bajita. */
+export function sonar(animo = "neutro", volumen = 0.55) {
   const A = window.AudioContext || window.webkitAudioContext;
   if (!A) return;
   ctx ??= new A();
@@ -41,7 +41,7 @@ export function sonar(animo = "neutro") {
   callar(true);
   salida = ctx.createGain();
   salida.gain.setValueAtTime(0, ctx.currentTime);
-  salida.gain.linearRampToValueAtTime(0.55, ctx.currentTime + 1.5);
+  salida.gain.linearRampToValueAtTime(volumen, ctx.currentTime + 1.5);
   salida.connect(ctx.destination);
   const { bpm, acordes } = ANIMOS[animo] || ANIMOS.neutro, pulso = 60 / bpm;
   proximo = ctx.currentTime + 0.1; paso = 0;

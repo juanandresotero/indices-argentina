@@ -54,10 +54,12 @@ def _meses(a, b):
     return (int(b[:4]) - int(a[:4])) * 12 + int(b[5:7]) - int(a[5:7])
 
 
-def extremo(ind, puntos, minimo_meses=24):
-    """'Está en su nivel más bajo desde marzo 2018'. Cuenta meses de verdad (antes restaba años: 2026 − 2024 = 2 años
-    aunque fueran 18 meses). En las series que cambian con la época del año (desempleo, pobreza) solo compara contra el
-    mismo trimestre o semestre de otros años: si no, un 1er trimestre siempre parecería un récord."""
+def nivel_extremo(ind, puntos, minimo_meses=24):
+    """¿El último dato es el más bajo (o el más alto) en mucho tiempo? Devuelve {direccion, desde, total, meses} o None.
+    `desde` es la última fecha en que estuvo igual o más extremo (o el inicio de la serie, con total=True).
+    Cuenta meses de verdad (antes restaba años: 2026 − 2024 = 2 años aunque fueran 18 meses). En las series que cambian
+    con la época del año (desempleo, pobreza) solo compara contra el mismo trimestre o semestre de otros años: si no, un
+    1er trimestre siempre parecería un récord."""
     if len(puntos) < 3:
         return None
     fecha_ult, ultimo = puntos[-1]
@@ -67,22 +69,27 @@ def extremo(ind, puntos, minimo_meses=24):
         if len(anteriores) < 2:
             return None
     for direccion in ("baja", "sube"):
-        palabra = "más bajo" if direccion == "baja" else "más alto"
         # Fechas anteriores en que el valor fue igual o más extremo que el actual.
         igual_o_mas = [f for f, v in anteriores if (v <= ultimo if direccion == "baja" else v >= ultimo)]
-        if igual_o_mas:
-            desde = igual_o_mas[-1]
-            texto = f"{ind['nombre']}: en su nivel {palabra} desde {nombre_mes(desde, ind['frecuencia'])}."
-            peso_extra = 5
-        else:
-            desde = anteriores[0][0]
-            texto = f"{ind['nombre']}: en su nivel {palabra} de toda la serie (desde {desde[:4]})."
-            peso_extra = 10
+        desde = igual_o_mas[-1] if igual_o_mas else anteriores[0][0]
         meses = _meses(desde, fecha_ult)
         if meses >= minimo_meses:
-            return {"indicador": ind["id"], "tipo": "extremo", "tono": tono(direccion, ind.get("mejor")),
-                    "peso": peso_extra + meses // 12, "texto": texto}
+            return {"direccion": direccion, "desde": desde, "total": not igual_o_mas, "meses": meses}
     return None
+
+
+def extremo(ind, puntos, minimo_meses=24):
+    """'Está en su nivel más bajo desde marzo 2018'."""
+    e = nivel_extremo(ind, puntos, minimo_meses)
+    if not e:
+        return None
+    palabra = "más bajo" if e["direccion"] == "baja" else "más alto"
+    if e["total"]:
+        texto = f"{ind['nombre']}: en su nivel {palabra} de toda la serie (desde {e['desde'][:4]})."
+    else:
+        texto = f"{ind['nombre']}: en su nivel {palabra} desde {nombre_mes(e['desde'], ind['frecuencia'])}."
+    return {"indicador": ind["id"], "tipo": "extremo", "tono": tono(e["direccion"], ind.get("mejor")),
+            "peso": (10 if e["total"] else 5) + e["meses"] // 12, "texto": texto}
 
 
 def divergencia(ind_a, puntos_a, ind_b, puntos_b, umbral):
