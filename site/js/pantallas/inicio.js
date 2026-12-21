@@ -1,4 +1,5 @@
 /* Inicio: todo lo importante en una pantalla, sin bajar. De acá se desprende el resto de la app. */
+import { PAIS } from "../pais.js";
 import { el, numero, prefs, RANGOS, css, periodo, recortar, poner, MESES } from "../util.js";
 import { registrarFavoritosBase, entendimiento, abrirMenu } from "../tarjetas.js";
 import { datoVisual, forma, trazo, colorTono } from "../formas.js";
@@ -289,6 +290,19 @@ function dibujarEscena(caja, d) {
   escenaActual = { caja, d };
 }
 
+/** Si el pulso del país mejoró, empeoró o quedó igual en el plazo de la rueda (por defecto, contra un año antes). */
+function tonoDelPulso(pulso, per) {
+  if (!pulso?.length) return "quieto";
+  const valor = (mes) => [...pulso].reverse().find(([m]) => m <= mes)?.[1];
+  const ultimo = pulso.at(-1)[0];
+  const mesAntes = (m, n) => { const t = Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)) - 1 - n; return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`; };
+  const desde = per.gobierno ? mesAntes(per.gobierno.desde.slice(0, 7), 1) : mesAntes(ultimo, per.id === "def" || per.id === "ult" ? 12 : per.meses || 12);
+  const hasta = per.gobierno?.hasta ? mesAntes(per.gobierno.hasta.slice(0, 7), 1) : ultimo;
+  const a = valor(desde) ?? pulso[0][1], b = valor(hasta);
+  if (a == null || b == null) return "quieto";
+  return b - a > 0.1 ? "bueno" : b - a < -0.1 ? "malo" : "quieto";
+}
+
 export async function pantallaInicio(contenedor, r) {
   const visibles = r.indicadores.filter((i) => !i.solo_comparacion);
   registrarFavoritosBase(r.favoritos);
@@ -311,6 +325,7 @@ export async function pantallaInicio(contenedor, r) {
   const d = {
     nota: n == null ? "—" : numero(n, 1), tonoNota: tonoNota(n), gobierno: actual.nombre,
     pulso: recortar(calculo.pulso.map(([m, v]) => [m, v]), 36), textoPulso: textoPulso(calculo.pulso.at(-1)?.[1]),
+    tonoPulso: tonoDelPulso(calculo.pulso, per),
     plazo: deFabrica ? "" : per.corto, dias, total: lecturas.length,
     hoyFecha: (() => { const f = new Date(r.generado); return Number.isNaN(f.getTime()) ? "" : `${f.getDate()} ${MESES[f.getMonth()]}`; })(),
     buenos: tonos.filter((t) => t === "bueno").length, malos: tonos.filter((t) => t === "malo").length, rojas: senalesRojas(r).length,
@@ -318,6 +333,13 @@ export async function pantallaInicio(contenedor, r) {
     seis: [...fijos, ...extra].slice(0, 6).map((ind) => datoVisual(ind, series[ind.id] || [])),
     saludNota,
     // Con un gobierno en la rueda: su nombre y sus años en la leyenda del sol, y "al final" si ya terminó
+    // Con un presidente elegido y muchos datos sin con qué comparar, se explica por qué (en vez de "s/d" mudos)
+    avisoPlazo: (() => {
+      const conMejor = visibles.filter((i) => i.mejor), sinDatos = conMejor.filter((i) => entendimiento(i).sinDatos).length;
+      if (!per.gobierno || sinDatos < conMejor.length * 0.35) return null;
+      return PAIS.codigo === "ARG" && per.gobierno.desde < "2016" ? [`${sinDatos} datos sin comparar: el INDEC`, "estuvo intervenido (2007-2015)"]
+        : [`${sinDatos} datos sin comparar: empiezan`, `después de ${per.gobierno.desde.slice(0, 4)}`];
+    })(),
     etiquetaPlazo: per.gobierno ? per.etiqueta : null, hoyTexto: per.gobierno?.hasta ? "al final" : "hoy", gobierno: per.gobierno || null,
   };
   // Los datos que el paisaje dibuja, cada uno en su lugar

@@ -429,7 +429,7 @@ body.escena-dia .h-accesos a { background: rgba(255, 255, 255, .55); border-colo
 /* el riesgo país pintado en la nube */
 .p-arco-nube { font: 800 7.5px var(--texto); letter-spacing: .26em; }
 .p-nube-v { font: 900 19px var(--display); letter-spacing: -.02em; } .p-nube-u { font: 800 7px var(--texto); letter-spacing: .06em; }
-.p-nube-c { font: 800 7.5px var(--texto); }
+.p-nube-c { font: 800 9px var(--texto); }
 .p-svg text:is(.p-nube-v, .p-nube-c, .p-arco-nube) { stroke: rgba(20, 26, 34, .35); stroke-width: 1.2px; } /* sombra fina, no el halo grueso de los otros textos */
 .p-visor-n { fill: #9aa3ad; font: 800 6.5px var(--texto); letter-spacing: .18em; }
 .p-visor { font: 900 12px var(--display); fill: #ffffff; } .p-visor.bueno { fill: #9fe3b4; } .p-visor.malo { fill: #ffb4a0; }

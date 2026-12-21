@@ -12,6 +12,7 @@
    Se diseña en 390 × 700 y se escala. Verde = mejoró, coral = empeoró. */
 import { css, valorEn, GOBIERNOS, numero } from "./util.js";
 import { trazo, forma, colorTono } from "./formas.js";
+import { PAIS } from "./pais.js";
 
 export const ANCHO = 390, ALTO = 700;
 
@@ -76,6 +77,26 @@ function contornoNube(bolas, cx, cy, base) {
     dd += ` C${f1(p1[0] + (p2[0] - p0[0]) / 6)} ${f1(p1[1] + (p2[1] - p0[1]) / 6)} ${f1(p2[0] - (p3[0] - p1[0]) / 6)} ${f1(p2[1] - (p3[1] - p1[1]) / 6)} ${f1(p2[0])} ${f1(p2[1])}`;
   }
   return dd + "Z";
+}
+
+/** Siluetas simplificadas de cada país (caja de 10 de ancho), para el emblema del pulso. */
+const SILUETA = {
+  ARG: { alto: 24, d: "M3 0 L5.5 .2 L6.2 1.2 L7.8 1.6 L9.6 1.4 L10 2.4 L8.8 3.6 L7.6 4 L7.4 5.4 L8.2 6.6 L7.6 7.2 L8.6 8.2 L8.4 9.4 L6.8 10 L6.2 10.8 L5.8 12 L6.2 13 L5.4 14 L5.2 15.6 L4.6 17 L4.8 18.6 L4 20 L4.2 21 L3.6 21.6 L2.8 21.4 L2.6 19.6 L2.2 17.4 L2.4 15 L2 12.6 L2.2 10 L1.8 7.6 L2.2 5 L2 2.6 L2.6 1 Z M3.4 22.2 L5.2 22.4 L4 23.8 Z" },
+  URY: { alto: 9, d: "M1.4 .6 L3.6 0 L5.6 .8 L7.4 1.8 L9.4 3.2 L10 5 L9.6 6.4 L8 7.4 L6 8.4 L3.8 9 L2 8.6 L.6 7.6 L0 6 L.4 3.8 L.2 2 Z" },
+};
+
+/** El pulso del país sin texto: la silueta del país con un latido que la cruza, verde si mejoró en el plazo de la
+    rueda, coral si empeoró y gris si quedó igual; "pulso" chico abajo (todo el emblema lleva al índice).
+    x = borde derecho, y = línea de base. */
+function emblemaPulso(x, y, tono, oscuro) {
+  const col = tono === "bueno" ? colorTono("bueno") : tono === "malo" ? colorTono("malo") : (oscuro ? "#aab2bf" : "#7d8794");
+  const sil = SILUETA[PAIS.codigo] || SILUETA.ARG, alto = sil.alto > 12 ? 40 : 26, esc2 = alto / sil.alto, ancho = 10 * esc2;
+  const sx = x - ancho - 6, sy = y - alto + 10, my = sy + alto * (sil.alto > 12 ? 0.32 : 0.5), lx = sx - 26;
+  return `<g class="p-emblema-pulso">
+    <g transform="translate(${f1(sx)} ${f1(sy)}) scale(${f1(esc2)})"><path d="${sil.d}" fill="${col}" opacity=".9" stroke="#ffffff" stroke-width="${f1(1.2 / esc2)}" stroke-linejoin="round"/></g>
+    <path d="M${f1(lx)} ${f1(my)} h18 l4 -9 l5 16 l5 -20 l4 13 h${f1(ancho + 2)}" fill="none" stroke="#ffffff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+    <path d="M${f1(lx)} ${f1(my)} h18 l4 -9 l5 16 l5 -20 l4 13 h${f1(ancho + 2)}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="${f1(lx + 8)}" y="${f1(my + 16)}" text-anchor="middle" class="p-chico" fill="${col}">pulso</text></g>`;
 }
 
 /** Mezcla dos colores hex (t = 0 → a, 1 → b). */
@@ -167,7 +188,17 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
         return mov ? `${texto(sx, sy + 3, d.nota, "p-nota sol", "middle")}<text x="${sx}" y="${f1(sy + 17)}" text-anchor="middle" class="p-sol-mov" fill="${tonoSobreClaro(d.tonoNota)}">${mov}</text>`
           : texto(sx, sy + 8, d.nota, "p-nota sol", "middle"); })()}
       <path id="p-arco-sol" d="M${f1(sx - r - 26)} ${f1(sy)} A${r + 26} ${r + 26} 0 0 0 ${f1(sx + r + 26)} ${f1(sy)}" fill="none"/>
-      <text class="p-arco"><textPath href="#p-arco-sol" startOffset="50%" text-anchor="middle">${d.etiquetaPlazo || (d.plazo ? "NOTA DEL PERÍODO" : "NOTA DE GESTIÓN")}</textPath></text>`);
+      <text class="p-arco"><textPath href="#p-arco-sol" startOffset="50%" text-anchor="middle">${d.etiquetaPlazo || (d.plazo ? "NOTA DEL PERÍODO" : "NOTA DE GESTIÓN")}</textPath></text>
+      ${d.avisoPlazo ? d.avisoPlazo.map((l, k) => texto(8, sy + r + 44 + k * 11, l, "p-chico", "start")).join("") : ""}`);
+  }
+  // Sin nota (un gobierno sin datos comparables, como Cristina Kirchner con el INDEC intervenido): un sol apagado que
+  // dice el nombre del gobierno y por qué no hay nota, en vez de no dibujar nada
+  else if (d.etiquetaPlazo) {
+    const sx = L.sol[0], sy = L.sol[1] + 5 * L.sol[2], r = 28;
+    atras += enlace("#/nota", "Nota: sin datos comparables", `<circle cx="${sx}" cy="${sy}" r="${r}" fill="${oscuro ? "#5b6170" : "#e9e4d4"}" opacity=".85" stroke="${C.tinta2}" stroke-dasharray="3 4"/>
+      <text x="${sx}" y="${f1(sy + 5)}" text-anchor="middle" class="p-chico">sin nota</text>
+      ${texto(8, sy + r + 16, d.etiquetaPlazo, "p-chico", "start")}
+      ${(d.avisoPlazo || []).map((l, n) => texto(8, sy + r + 30 + n * 11, l, "p-chico", "start")).join("")}`);
   }
 
   // ---------- Balance del período, arriba ----------
@@ -177,33 +208,40 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     const s = (0.82 + 0.5 * Math.min(1, rp.valorNum / 2500)) * L.nube[2], cx = L.nube[0], cy = L.nube[1];
     const bolas = [[-44, 14, 22], [-20, -6, 30], [12, -16, 32], [40, -2, 26], [56, 16, 18], [-4, 18, 28], [28, 20, 24]];
     // Si el riesgo país empeoró, la nube se oscurece y tira rayos; si mejoró, queda más clara
-    const oscura = rp.tono === "malo" ? 0.55 : rp.tono === "bueno" ? 0.04 : 0.25;
     // Un solo contorno que envuelve todas las bolas (antes eran círculos sueltos, cada uno con su degradé y su brillo,
     // y se notaban): se recorre la nube en 96 direcciones desde el centro, se toma el borde más lejano y se suaviza
     const nube = `<path d="${contornoNube(bolas.map(([dx, dy, rr]) => [cx + dx * s, cy + dy * s, rr * s]), cx + 6 * s, cy + 6 * s, cy + 40 * s)}"/>`;
     const rayos = rp.tono === "malo" ? [[-46, 0], [50, 0.9]].map(([dx, demora]) => { const bx = cx + dx * s, by = cy + 22 * s;
       return `<path d="M${f1(bx)} ${f1(by)} l-9 22 h9 l-11 28 l26 -36 h-11 l9 -16 z" fill="#ffe27a" stroke="#fff3b0" stroke-width="1" class="p-rayo-nube" style="animation-delay:${demora}s"/>`; }).join("") : "";
-    atras += enlace(`#/indicador/${rp.id}`, "Riesgo país", `${rayos}<g transform="translate(0 6)" fill="#000" opacity=".12">${nube}</g>
-      <g fill="url(#p-nube)">${nube}</g><g fill="${C.tinta2}" opacity="${f1(oscura)}">${nube}</g>
+    // Color propio según cómo viene el riesgo (no según el cielo): clara si mejoró, gris si quedó igual, pizarra si
+    // empeoró; con un borde que la recorta sobre cualquier cielo (de día, de noche o con tormenta)
+    const claro = rp.tono !== "malo", relleno = rp.tono === "bueno" ? "#fbf8ef" : rp.tono === "malo" ? "#76808e" : "#dde1e6";
+    const tinta = claro ? "#25303c" : "#ffffff", borde = claro ? "rgba(37,48,60,.22)" : "rgba(255,255,255,.6)";
+    // El medidor es parte de la nube: un arco de verde a rojo con una aguja que marca dónde está hoy el riesgo dentro de
+    // toda su historia (abajo = el más bajo que tuvo; arriba a la derecha = el más alto)
+    const hist = rp.todos.map((p) => p[1]).concat(rp.valorNum), lo = Math.min(...hist), hi = Math.max(...hist);
+    const t = hi > lo ? (rp.valorNum - lo) / (hi - lo) : 0.5, mx = cx + 8 * s, gy = cy + 6 * s, gr = 27 * s;
+    const punto = (ang, r) => [mx + r * Math.cos((ang * Math.PI) / 180), gy + r * Math.sin((ang * Math.PI) / 180)];
+    const tramos = ["#2f8f5b", "#8cbf4f", "#e0c33a", "#e3893a", "#d1603d"].map((col, k) => {
+      const a0 = 180 + k * 36 + 2, a1 = a0 + 32, [x0, y0] = punto(a0, gr), [x1, y1] = punto(a1, gr);
+      return `<path d="M${f1(x0)} ${f1(y0)} A${f1(gr)} ${f1(gr)} 0 0 1 ${f1(x1)} ${f1(y1)}" stroke="${col}" stroke-width="${f1(4.2 * s)}" fill="none" stroke-linecap="round"/>`; }).join("");
+    const [ax, ay] = punto(180 + 180 * t, gr * 0.86);
+    // Debajo, solo el número y cuánto se movió (en puntos) con su flecha
+    const dif = rp.base == null ? null : rp.valorNum - rp.base;
+    const mov = dif == null ? "sin datos" : `${rp.simbolo} ${dif >= 0 ? "+" : "−"}${numero(Math.abs(dif), 0)}`;
+    const colMov = claro ? tonoSobreClaro(rp.tono) : rp.tono === "malo" ? "#ffd2c4" : "#d4f6dd";
+    atras += enlace(`#/indicador/${rp.id}`, `Riesgo país: ${rp.valor} puntos`, `${rayos}<g transform="translate(0 6)" fill="#000" opacity=".14">${nube}</g>
+      <g fill="${relleno}">${nube}</g>
       <clipPath id="p-nube-forma">${nube}</clipPath><g clip-path="url(#p-nube-forma)">
-        <ellipse cx="${f1(cx + 6 * s)}" cy="${f1(cy + 40 * s)}" rx="${f1(80 * s)}" ry="${f1(30 * s)}" fill="url(#p-panza-nube)" opacity="${f1(0.25 + oscura)}"/>
-        <ellipse cx="${f1(cx - 4 * s)}" cy="${f1(cy - 16 * s)}" rx="${f1(56 * s)}" ry="${f1(26 * s)}" fill="url(#p-lomo-nube)" opacity="${oscuro ? 0.25 : 0.85}"/>
+        <ellipse cx="${f1(cx + 6 * s)}" cy="${f1(cy + 40 * s)}" rx="${f1(80 * s)}" ry="${f1(30 * s)}" fill="url(#p-panza-nube)" opacity="${claro ? 0.35 : 0.6}"/>
+        <ellipse cx="${f1(cx - 4 * s)}" cy="${f1(cy - 16 * s)}" rx="${f1(56 * s)}" ry="${f1(26 * s)}" fill="url(#p-lomo-nube)" opacity="${claro ? 0.8 : 0.35}"/>
       </g>
-      ${(() => { // el dato va pintado EN la nube: el nombre curvado por el borde de arriba (como "NOTA DE GESTIÓN" en el sol)
-        // y UN número en la panza, como los demás carteles: sin plazo, los puntos de hoy; con plazo de la rueda,
-        // cuánto se movió en ese plazo (y abajo, chico, los puntos de hoy)
-        const tormenta = oscura > 0.4, tinta = tormenta ? "#ffffff" : "#25303c", suave = tormenta ? "rgba(255,255,255,.78)" : "rgba(37,48,60,.7)";
-        const flecha = tormenta ? (rp.tono === "malo" ? "#ffd2c4" : "#d4f6dd") : tonoSobreClaro(rp.tono);
-        const mx = cx + 8 * s; // la nube pesa más a la derecha: ahí está su centro a la vista
-        const R = 40 * s, arco = `M${f1(mx - R)} ${f1(cy + 8 * s)} A${f1(R)} ${f1(R * 0.8)} 0 0 1 ${f1(mx + R)} ${f1(cy + 8 * s)}`;
-        // el riesgo país se dice en puntos ("bajó 120"), no en porcentaje
-        const dif = rp.base == null ? null : rp.valorNum - rp.base;
-        const cifra = !d.plazo ? rp.valor : dif == null ? "s/d" : `${dif >= 0 ? "+" : "−"}${numero(Math.abs(dif), 0)}`;
-        return `<path id="p-arco-nube" d="${arco}" fill="none"/>
-          <text class="p-arco-nube" fill="${suave}"><textPath href="#p-arco-nube" startOffset="50%" text-anchor="middle">RIESGO PAÍS</textPath></text>
-          <text x="${f1(mx)}" y="${f1(cy + 13 * s)}" text-anchor="middle" class="p-nube-v" fill="${tinta}">${esc(cifra)}<tspan class="p-nube-u" dx="3">pts</tspan><tspan dx="3" fill="${flecha}">${rp.simbolo}</tspan></text>
-          ${d.plazo ? `<text x="${f1(mx)}" y="${f1(cy + 24 * s)}" text-anchor="middle" class="p-nube-c" fill="${suave}">${d.hoyTexto || "hoy"} ${esc(rp.valor)}</text>` : ""}`;
-      })()}`);
+      <g fill="none" stroke="${borde}" stroke-width="1.4">${nube}</g>
+      <g class="p-medidor-nube">${tramos}
+        <path d="M${f1(mx)} ${f1(gy)} L${f1(ax)} ${f1(ay)}" stroke="${claro ? "#25303c" : "#ffffff"}" stroke-width="${f1(2.2 * s)}" stroke-linecap="round"/>
+        <circle cx="${f1(mx)}" cy="${f1(gy)}" r="${f1(3.2 * s)}" fill="${claro ? "#25303c" : "#ffffff"}"/></g>
+      <text x="${f1(mx)}" y="${f1(gy + 17 * s)}" text-anchor="middle" class="p-nube-v" fill="${tinta}">${esc(rp.valor)}</text>
+      <text x="${f1(mx)}" y="${f1(gy + 28 * s)}" text-anchor="middle" class="p-nube-c" fill="${colMov}">${esc(mov)}</text>`);
   }
 
   // ---------- Montañas al fondo (decorado, sin datos) ----------
@@ -287,7 +325,7 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     <path d="M${hx} ${hy} L${W + 330} ${hy - 130}" stroke="${C.lila}" stroke-width="1" stroke-dasharray="2 6" fill="none" opacity=".6"/>
     ${hx + 14 > W - 80 ? texto(W + Math.min(mx, 14) - 4, hy - 20, "futuro ✦", "p-futuro grande", "end") : texto(hx + 56, hy - 20, "futuro ✦", "p-futuro grande", "start")}`);
   medio += enlace("#/pulso", "Pulso del país", `<path d="M${t.xy.map((p) => p.map(f1).join(" ")).join(" L")}" stroke="${R && !oscuro ? "#ffffff" : C.fondo}" stroke-width="9" fill="none" stroke-linejoin="round" opacity="${R ? 0.65 : 0.5}"/>${t.svg}
-    ${texto(Math.min(hx - (d.hoyFecha ? 43 : 20), W - (d.hoyFecha ? 90 : 44)) - 8, hy + 26, `pulso del país · ${d.textoPulso}`, "p-chico", "end")}`);
+    ${emblemaPulso(Math.min(hx - (d.hoyFecha ? 43 : 20), W - (d.hoyFecha ? 90 : 44)) - 8, hy + 46, d.tonoPulso, oscuro)}`);
   medio += `<circle cx="${hx}" cy="${hy}" r="9" fill="${C.lila}" opacity=".25"/><circle cx="${hx}" cy="${hy}" r="5" fill="${C.fondo}" stroke="${C.tinta}" stroke-width="2"/>${(() => { // etiqueta "HOY · fecha" con un piquito que señala el punto de la línea
     const w = d.hoyFecha ? 86 : 40, x0 = Math.min(hx - w / 2, W - w - 4), y0 = hy + 13;
     return `<path d="M${f1(hx - 5)} ${y0} L${hx} ${f1(hy + 6)} L${f1(hx + 5)} ${y0} Z" fill="#20262c"/><rect x="${f1(x0)}" y="${y0}" width="${w}" height="19" rx="9.5" fill="#20262c" stroke="${C.lila}" stroke-width="1.2"/>
@@ -564,13 +602,27 @@ export function cieloYClima({ W, H, mx, nivel, oscuro, R, cieloAlto, montes, bas
   }
 
   // ---------- Clima: despejado con pájaros · sol con nubes · gris · lluvia · tormenta · tornado ----------
-  const nube = (nx, ny, sz, color, op) => `<g fill="${color}" opacity="${f1(op)}"><ellipse cx="${f1(nx)}" cy="${f1(ny)}" rx="${f1(46 * sz)}" ry="${f1(13 * sz)}"/><ellipse cx="${f1(nx - 16 * sz)}" cy="${f1(ny - 8 * sz)}" rx="${f1(22 * sz)}" ry="${f1(14 * sz)}"/><ellipse cx="${f1(nx + 14 * sz)}" cy="${f1(ny - 10 * sz)}" rx="${f1(26 * sz)}" ry="${f1(16 * sz)}"/></g>`;
+  let semillaNubes = 31; const azar = () => ((semillaNubes = (semillaNubes * 9301 + 49297) % 233280) / 233280);
+  // Cada nube distinta: entre 4 y 7 bultos de tamaño y altura al azar, en un solo contorno suave con la panza chata
+  // (antes todas salían del mismo molde de tres óvalos y en cielos cargados se veía un patrón repetido)
+  const nube = (nx, ny, sz, color, op) => {
+    const n = 4 + Math.floor(azar() * 4), largo = (70 + azar() * 50) * sz, bolas = [];
+    for (let k = 0; k < n; k++) { const f = n === 1 ? 0.5 : k / (n - 1), r = (9 + azar() * 12) * sz * (0.75 + 0.5 * Math.sin(Math.PI * f));
+      bolas.push([nx - largo / 2 + largo * f, ny - r * (0.35 + azar() * 0.4), r]); }
+    const base = ny + 6 * sz;
+    return `<g opacity="${f1(op)}"><path d="${contornoNube(bolas, nx, ny - 4 * sz, base)}" fill="${color}"/>
+      <path d="M${f1(nx - largo / 2)} ${f1(base - 1)} Q${f1(nx)} ${f1(base - 7 * sz)} ${f1(nx + largo / 2)} ${f1(base - 1)} L${f1(nx + largo / 2)} ${f1(base)} L${f1(nx - largo / 2)} ${f1(base)} Z" fill="#000" opacity=".08"/></g>`;
+  };
   const ancho = W + 2 * mx, x0 = -mx;
   if (nivel === 1) [0.3, 0.58, 0.95].forEach((f, i) => { atras += nube(x0 + f * ancho, 52 + i * 34, 0.9 + (i % 2) * 0.3, "#ffffff", oscuro ? 0.25 : 0.85); });
   if (nivel >= 2) {
     const gris = oscuro ? ["#4e555f", "#3b4149", "#2a2e34"][Math.min(2, nivel - 2) | 0] : ["#a7b0ba", "#8b949e", "#6d757e"][Math.min(2, nivel - 2) | 0];
     const cantidad = Math.round((4 + nivel * 2) * Math.max(1, ancho / ANCHO));
-    for (let i = 0; i < cantidad; i++) atras += nube(x0 + ((i * 0.37 + 0.11) % 1) * ancho, 20 + ((i * 53) % (90 + nivel * 20)), 0.8 + ((i * 29) % 10) / 12, gris, 0.55 + nivel * 0.07);
+    // Repartidas al azar (pero siempre igual para el mismo dibujo), las más altas más chicas y claras
+    const lista = Array.from({ length: cantidad }, (_, i) => ({ x: x0 + ((i + azar() * 0.9) / cantidad) * ancho, y: 18 + azar() * (90 + nivel * 20) }))
+      .sort((a, b) => a.y - b.y);
+    for (const c of lista) { const prof = (c.y - 18) / (90 + nivel * 20);
+      atras += nube(c.x, c.y, 0.7 + prof * 0.6 + azar() * 0.25, mezclar(gris, oscuro ? "#000000" : "#ffffff", 0.18 * (1 - prof)), 0.5 + nivel * 0.07 + prof * 0.1); }
   }
   if (nivel >= 3) { // lluvia (más fuerte en tormenta y tornado): gotas de distinto largo y brillo, en capas con distinta velocidad
     const gota = oscuro ? "#b7c7d8" : "#6d8aa3", fuerte = nivel >= 4;
