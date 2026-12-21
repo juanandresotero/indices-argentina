@@ -78,20 +78,15 @@ function contornoNube(bolas, cx, cy, base) {
   return dd + "Z";
 }
 
-/** El pulso del país sin texto: una tierra cualquiera (un país sin nombre, para no dibujar mal ningún mapa) con un latido
-    que la cruza; verde si el pulso mejoró en el plazo de la rueda, coral si empeoró, gris si quedó igual. "pulso" chico
-    al costado. (cx, cy) = centro; va pegado debajo de la línea del pulso. */
+/** El pulso del país sin texto: solo un latido (sin dibujo detrás), verde si el pulso mejoró en el plazo de la rueda,
+    coral si empeoró, gris si quedó igual, con "pulso" chico al costado. (cx, cy) = centro; va pegado debajo de la línea. */
 function emblemaPulso(cx, cy, tono, oscuro) {
   const col = tono === "bueno" ? colorTono("bueno") : tono === "malo" ? colorTono("malo") : (oscuro ? "#aab2bf" : "#7d8794");
-  const x0 = cx - 17, y0 = cy - 12; // la tierra mide 34 × 25
-  const tierra = `M${f1(x0 + 4)} ${f1(y0 + 9)} C${f1(x0 + 2)} ${f1(y0 + 3)} ${f1(x0 + 9)} ${f1(y0)} ${f1(x0 + 15)} ${f1(y0 + 2)} C${f1(x0 + 20)} ${f1(y0 - 1)} ${f1(x0 + 28)} ${f1(y0 + 2)} ${f1(x0 + 29)} ${f1(y0 + 8)}
-    C${f1(x0 + 35)} ${f1(y0 + 11)} ${f1(x0 + 33)} ${f1(y0 + 19)} ${f1(x0 + 27)} ${f1(y0 + 20)} C${f1(x0 + 24)} ${f1(y0 + 26)} ${f1(x0 + 14)} ${f1(y0 + 26)} ${f1(x0 + 11)} ${f1(y0 + 22)}
-    C${f1(x0 + 3)} ${f1(y0 + 24)} ${f1(x0 - 1)} ${f1(y0 + 16)} ${f1(x0 + 4)} ${f1(y0 + 9)} Z`;
-  const latido = `M${f1(cx - 26)} ${f1(cy)} h12 l3 -7 l4 13 l4 -16 l3 10 h${f1(26)}`;
-  return `<g class="p-emblema-pulso"><path d="${tierra}" fill="${col}" opacity=".88" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="${latido}" fill="none" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
-    <path d="${latido}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="${f1(cx + 26)}" y="${f1(cy + 4)}" class="p-chico" fill="${col}">pulso</text></g>`;
+  const latido = `M${f1(cx - 30)} ${f1(cy)} h14 l4 -9 l5 17 l5 -21 l4 13 h${f1(28)}`;
+  return `<g class="p-emblema-pulso">
+    <path d="${latido}" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="${oscuro ? 0.25 : 0.7}"/>
+    <path d="${latido}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="${f1(cx + 34)}" y="${f1(cy + 4)}" class="p-chico" fill="${col}">pulso</text></g>`;
 }
 
 /** Mezcla dos colores hex (t = 0 → a, 1 → b). */
