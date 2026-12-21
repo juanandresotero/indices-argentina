@@ -25,7 +25,7 @@ const peso = (id) => PESOS[id] ?? 1;
 export const PETALOS = [
   ["precios", "Precios", ["precios"]], ["bolsillo", "Bolsillo", ["bolsillo"]], ["trabajo", "Trabajo", ["social"]],
   ["produccion", "Producción", ["actividad", "comercio"]], ["estado", "Cuentas públicas", ["estado", "deuda"]],
-  ["confianza", "Confianza", ["dinero"]], ["seguridad", "Seguridad", ["seguridad"]],
+  ["confianza", "Confianza", ["dinero"]], ["seguridad", "Seguridad", ["seguridad"]], ["educacion", "Educación", ["educacion"]],
 ];
 
 // ---------- herramientas ----------

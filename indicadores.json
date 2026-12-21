@@ -35,6 +35,10 @@
     {
       "id": "seguridad",
       "nombre": "Seguridad"
+    },
+    {
+      "id": "educacion",
+      "nombre": "Educación"
     }
   ],
   "favoritos": [
@@ -100,6 +104,21 @@
       "nombre": "Ministerio de Seguridad (SNIC)",
       "confiabilidad": "media",
       "nota": "Sistema Nacional de Información Criminal: junta lo que informan las policías de cada provincia. Sale una vez por año, unos 10 meses después de que termina el año. Los robos dependen de que la gente denuncie."
+    },
+    "cgecse": {
+      "nombre": "Secretaría de Educación (Costos Educativos, CGECSE)",
+      "confiabilidad": "alta",
+      "nota": "Oficina oficial que sigue el salario docente de cada provincia trimestre a trimestre desde 2003; es la referencia de las paritarias docentes. Los datos son provisorios y se corrigen."
+    },
+    "diniee": {
+      "nombre": "Secretaría de Educación (Relevamiento Anual, DiNIEE)",
+      "confiabilidad": "alta",
+      "nota": "Censo anual de todas las escuelas del país. Sale una vez por año, con más de un año de atraso."
+    },
+    "unesco": {
+      "nombre": "UNESCO (Instituto de Estadística, UIS)",
+      "confiabilidad": "alta",
+      "nota": "Organismo internacional: arma el gasto en educación de cada país con el mismo criterio, así se pueden comparar. Sale una vez por año, con uno o dos años de atraso."
     }
   },
   "indicadores": [
@@ -2221,6 +2240,113 @@
       "lectura": {
         "sube": "Se denunciaron más robos.",
         "baja": "Se denunciaron menos robos."
+      }
+    },
+    {
+      "id": "salario_docente_real",
+      "nombre": "Salario docente (descontada la inflación)",
+      "area": "educacion",
+      "frecuencia": "trimestral",
+      "unidad": "$ de hoy",
+      "decimales": 0,
+      "mejor": "sube",
+      "fuente": "Secretaría de Educación (CGECSE); ajustado por inflación",
+      "fuente_id": "cgecse",
+      "descripcion": "Cuánto cobra un maestro, en pesos de hoy.",
+      "que_mide": "Salario bruto de un maestro de grado de primaria, jornada simple, con 10 años de antigüedad: el promedio de todas las provincias ponderado por cantidad de cargos (fila \"Promedio Ponderado\" de la CGECSE). Pasado a pesos de hoy con el índice de precios. Un dato por trimestre (marzo, junio, septiembre y diciembre).",
+      "que_no_mide": "Es el bruto de un cargo típico: no dice cuánto cobra cada docente ni cuántos cargos tiene, y cada provincia paga distinto. Incluye sumas extraordinarias, que pueden hacer saltar un trimestre. Los datos son provisorios y se corrigen.",
+      "enlaces": [
+        {
+          "texto": "Secretaría de Educación - Series de salario docente",
+          "url": "https://www.argentina.gob.ar/educacion/evaluacion-e-informacion-educativa/series-salario-docente"
+        }
+      ],
+      "origen": {
+        "tipo": "cgecse_salario",
+        "archivo": "salario_bruto"
+      },
+      "transformaciones": [
+        "deflactar"
+      ],
+      "rango": [
+        100000,
+        20000000
+      ],
+      "rezago_dias": 10,
+      "lectura": {
+        "sube": "Los maestros cobran más, descontada la inflación.",
+        "baja": "Los maestros cobran menos, descontada la inflación."
+      }
+    },
+    {
+      "id": "abandono_secundaria",
+      "nombre": "Abandono en la secundaria",
+      "area": "educacion",
+      "frecuencia": "anual",
+      "unidad": "% de los alumnos",
+      "decimales": 1,
+      "mejor": "baja",
+      "fuente": "Secretaría de Educación (Relevamiento Anual, DiNIEE)",
+      "fuente_id": "diniee",
+      "descripcion": "Cuántos chicos dejan la secundaria de un año para el otro.",
+      "que_mide": "Porcentaje de los alumnos de secundaria de un año que al año siguiente ya no están inscriptos en ninguna escuela (abandono interanual), en todo el país. El dato de 2024 es el paso de 2024 a 2025.",
+      "que_no_mide": "2020 y 2021 están distorsionados por la pandemia: no se podía repetir y los chicos siguieron inscriptos aunque no fueran. No dice si aprenden ni cuántos terminan. Sale una vez por año, con más de un año de atraso.",
+      "enlaces": [
+        {
+          "texto": "Secretaría de Educación - Indicadores educativos",
+          "url": "https://www.argentina.gob.ar/educacion/evaluacion-e-informacion-educativa/indicadores"
+        }
+      ],
+      "origen": {
+        "tipo": "diniee_abandono",
+        "nivel": "Secundaria"
+      },
+      "rango": [
+        0,
+        40
+      ],
+      "rezago_dias": 520,
+      "lectura": {
+        "sube": "Más chicos dejan la secundaria.",
+        "baja": "Menos chicos dejan la secundaria."
+      }
+    },
+    {
+      "id": "gasto_educacion_pbi",
+      "nombre": "Gasto público en educación (% del PBI)",
+      "area": "educacion",
+      "frecuencia": "anual",
+      "unidad": "% del PBI",
+      "decimales": 1,
+      "mejor": "sube",
+      "fuente": "UNESCO (UIS), con datos oficiales del país",
+      "fuente_id": "unesco",
+      "descripcion": "Cuánto pone el Estado en educación, en proporción al tamaño de la economía.",
+      "que_mide": "Todo lo que gastan en educación el Estado nacional y las provincias en un año, como porcentaje del PBI, con el criterio internacional de la UNESCO (el mismo para Argentina y Uruguay).",
+      "que_no_mide": "Más gasto no quiere decir que los chicos aprendan más. Si la economía cae, el porcentaje sube aunque se gaste lo mismo. La ley de financiamiento educativo pide 6% del PBI, pero lo cuenta distinto (suma ciencia y técnica): no son comparables directo. Sale una vez por año, con uno o dos años de atraso.",
+      "enlaces": [
+        {
+          "texto": "UNESCO UIS - gasto en educación",
+          "url": "https://databrowser.uis.unesco.org/"
+        },
+        {
+          "texto": "Secretaría de Educación - Gasto en educación (CGECSE)",
+          "url": "https://www.argentina.gob.ar/educacion/planeamiento/gasto-ley-26075-26206"
+        }
+      ],
+      "origen": {
+        "tipo": "unesco",
+        "indicador": "XGDP.FSGOV",
+        "pais": "ARG"
+      },
+      "rango": [
+        1,
+        12
+      ],
+      "rezago_dias": 620,
+      "lectura": {
+        "sube": "Se destina más a educación, en proporción a la economía.",
+        "baja": "Se destina menos a educación, en proporción a la economía."
       }
     }
   ],

@@ -8,6 +8,7 @@ const COLOR = { bueno: "#2f8f5b", malo: "#d1603d", neutro: "#8d939c", quieto: "#
 /** Qué dibujo le toca a cada dato (por su id o, si no, por su área). */
 export function tipoDe(ind) {
   const id = ind.id;
+  if (ind.area === "educacion") return "escuela";
   if (/dolar|brecha/.test(id)) return "dolar";
   if (/inflacion|ipc/.test(id)) return "precios";
   if (/riesgo/.test(id)) return "riesgo";
@@ -57,6 +58,11 @@ export function vineta(ind, sube, tono) {
       <g class="vn-aguja vn-${dir}" style="transform-origin:78px 76px"><path d="M78 76 L78 56" stroke="#25303c" stroke-width="3" stroke-linecap="round"/></g><circle cx="78" cy="76" r="4" fill="#25303c"/>`,
     barco: `<g class="vn-navega"><path d="M30 76 h96 l-12 18 h-72 z" fill="${c}"/><rect x="44" y="58" width="20" height="18" fill="#d9a94a"/><rect x="66" y="58" width="20" height="18" fill="#6f9fd8"/><rect x="88" y="62" width="16" height="14" fill="#cfd5dd"/></g>
       <path class="vn-ola" d="M10 98 q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#7fb3d9" stroke-width="3"/>`,
+    escuela: `<path d="M38 62 L80 40 L122 62 Z" fill="#c97b5a" stroke="#8a4f3a" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="72" y="22" width="16" height="20" fill="#f3ead8" stroke="#b9a684" stroke-width="2"/><path d="M69 23 L80 12 L91 23 Z" fill="#c97b5a"/>
+      <g class="vn-mece" style="transform-origin:80px 26px"><path d="M75 36 q0 -9 5 -9 q5 0 5 9 z" fill="#e2b34a"/></g>
+      <rect x="44" y="62" width="72" height="36" fill="#f3ead8" stroke="#b9a684" stroke-width="2"/>
+      <rect x="52" y="70" width="13" height="11" fill="${c}"/><rect x="95" y="70" width="13" height="11" fill="${c}"/><rect x="73" y="76" width="14" height="22" fill="#7a5a3a"/>${flecha}`,
     seguridad: `<rect x="76" y="34" width="6" height="66" fill="#2f3540"/><path d="M79 36 q14 -10 26 0" stroke="#2f3540" stroke-width="4" fill="none"/>
       <path d="M98 38 h14 l3 14 h-20 z" fill="${tono === "malo" ? "#3c4350" : "#ffe9a3"}" stroke="#2f3540" stroke-width="2"/>
       ${tono === "malo" ? `<path class="vn-titila" d="M101 42 l4 4 l-2 4" stroke="#cfd5dd" stroke-width="1.5" fill="none"/>` : `<ellipse class="vn-luz" cx="106" cy="98" rx="26" ry="6" fill="#ffe9a3" opacity=".7"/>`}`,

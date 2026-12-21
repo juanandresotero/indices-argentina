@@ -3,7 +3,7 @@
    Verde = mejoró · coral = empeoró · gris = quedó igual o no tiene un "mejor". */
 /* Lugar 2: "el valle de las áreas". La pantalla de Datos es un valle con un río y cada área del país es un lugar:
    comercio = barco en el río (que baja hacia el mundo) · deuda = ancla en el muelle · dinero = banco · Estado = balanza ·
-   precios = almacén · actividad = fábrica · social = gente en la plaza · bolsillo = casas. Mismo cielo y clima que el inicio. */
+   precios = almacén · actividad = fábrica · social = gente en la plaza · bolsillo = casas · educación = escuela. Mismo cielo y clima que el inicio. */
 import { el, css, prefs, poner } from "./util.js";
 import { cieloYClima, coloresReales, mezclar, esOscuro, cordillera } from "./paisaje.js";
 import { OBJ } from "./escenas.js";
@@ -43,7 +43,7 @@ function disposicion(anchoDisp, altoDisp) {
       arbol: [x(0.42), 380], puente: [x(0.48), x(0.76), 432],
       caminoA: [[-0.08, 730], [0.06, 650], [0.2, 566], [0.34, 494], [0.48, 434]], caminoB: [[0.76, 432], [0.86, 392], [0.9, 322]], anchoCamino: [4, 34],
       meta: 0.62, corredores: [0.12, 0.26, 0.4, 0.82], picnic: [x(0.37), 650], puerto: [x(0.86), 566], barco: [x(0.7), 640],
-      molino: [x(0.29), 332], vacas: [[x(0.71), 342], [x(0.77), 352], [x(0.82), 340]], arbolitos: [[x(0.05), 456], [x(0.95), 428]] };
+      molino: [x(0.29), 332], vacas: [[x(0.69), 342], [x(0.74), 352], [x(0.79), 340]], arbolitos: [[x(0.05), 456], [x(0.95), 428]] };
   }
   const H = 540, W = Math.round(H * Math.min(aspecto, 3)), x = (f) => W * f;
   return { W, H, modo: "ancho", e: 1.3, horizonte: 228, montes: [196, 222], cieloAlto: 170, pajaros: [x(0.4), 120],
@@ -52,7 +52,7 @@ function disposicion(anchoDisp, altoDisp) {
     arbol: [x(0.33), 270], puente: [x(0.47), x(0.64), 288],
     caminoA: [[-0.04, 580], [0.08, 480], [0.22, 392], [0.36, 326], [0.47, 290]], caminoB: [[0.64, 288], [0.72, 262], [0.76, 232]], anchoCamino: [4, 40],
     meta: 0.6, corredores: [0.12, 0.26, 0.4, 0.8], picnic: [x(0.24), 470], puerto: [x(0.86), 420], barco: [x(0.73), 440],
-    molino: [x(0.04), 262], vacas: [[x(0.68), 252], [x(0.82), 262], [x(0.88), 250]], arbolitos: [[x(0.03), 338], [x(0.97), 304], [x(0.5), 506]] };
+    molino: [x(0.04), 262], vacas: [[x(0.66), 252], [x(0.84), 262], [x(0.9), 250]], arbolitos: [[x(0.03), 338], [x(0.97), 304], [x(0.5), 506]] };
 }
 
 /** Puntos de una curva suave que pasa por los puntos dados (Catmull-Rom). */
@@ -224,6 +224,31 @@ export function valle(d, L, margen = [0, 0, 0]) {
         ${i % 2 ? `<circle cx="${f1(vx - 2 * kv)}" cy="${f1(vy - 7 * kv)}" r="${f1(2 * kv)}" fill="#3a2a20"/>` : `<circle cx="${f1(vx + 2 * kv)}" cy="${f1(vy - 6 * kv)}" r="${f1(2 * kv)}" fill="#f2ece0"/>`}
         <path d="M${f1(vx - 6 * kv)} ${f1(vy - 3 * kv)} v${f1(4 * kv)} M${f1(vx - 3 * kv)} ${f1(vy - 3 * kv)} v${f1(4 * kv)} M${f1(vx + 3 * kv)} ${f1(vy - 3 * kv)} v${f1(4 * kv)} M${f1(vx + 6 * kv)} ${f1(vy - 3 * kv)} v${f1(4 * kv)}" stroke="${cuerpo === "#f2ece0" ? "#8c7f70" : "#4a3020"}" stroke-width="${f1(1.4 * kv)}"/>
         <ellipse cx="${f1(vx + 9 * kv)}" cy="${f1(vy - 3 * kv)}" rx="${f1(3 * kv)}" ry="${f1(2.4 * kv)}" fill="${cuerpo}"/></g>`; }).join("");
+    // Escuela (educación) al final del camino que sale del puente: una ventana por dato (verde si mejoró, coral si
+    // empeoró, gris si quedó igual), campana en la torre y la bandera; el cartel con el número del área al costado.
+    { const ps = piezas("educacion");
+      if (ps.length) {
+        const [fx, ey] = L.caminoB.at(-1), ex = W * fx + 6, k = profundidad(ey) * e, an = 50 * k, al = 24 * k;
+        const pared = oscuro ? "#d9cfbd" : "#f3ead8", techo = "#c97b5a", borde = "#8a6a4a", paso = an / (ps.length + 1);
+        const ventanas = ps.map((t, i) => `<rect x="${f1(ex - an / 2 + paso * (i + 1) - 3 * k)}" y="${f1(ey - al + 5 * k)}" width="${f1(6 * k)}" height="${f1(6.5 * k)}" fill="${colorPieza(t)}" stroke="${borde}" stroke-width=".5"/>`).join("");
+        const cw = 80, ch = 26, cx0 = Math.max(4, ex - an / 2 - 10 - cw), cy0 = ey - al - 6 - ch / 2;
+        s += zona("educacion", `${sombraV(ex, ey + 1, an * 0.6)}
+          <path d="M${f1(ex - an / 2 - 4 * k)} ${f1(ey - al)} L${f1(ex)} ${f1(ey - al - 13 * k)} L${f1(ex + an / 2 + 4 * k)} ${f1(ey - al)} Z" fill="${techo}" stroke="${borde}" stroke-width=".6" stroke-linejoin="round"/>
+          <rect x="${f1(ex - 5 * k)}" y="${f1(ey - al - 21 * k)}" width="${f1(10 * k)}" height="${f1(12 * k)}" fill="${pared}" stroke="${borde}" stroke-width=".5"/>
+          <path d="M${f1(ex - 7 * k)} ${f1(ey - al - 21 * k)} L${f1(ex)} ${f1(ey - al - 28 * k)} L${f1(ex + 7 * k)} ${f1(ey - al - 21 * k)} Z" fill="${techo}" stroke="${borde}" stroke-width=".5"/>
+          <g class="v-campana" style="transform-origin:${f1(ex)}px ${f1(ey - al - 19 * k)}px"><path d="M${f1(ex - 2.6 * k)} ${f1(ey - al - 12 * k)} q0 -6 ${f1(2.6 * k)} -6.5 q${f1(2.6 * k)} .5 ${f1(2.6 * k)} 6.5 z" fill="#e2b34a" stroke="${borde}" stroke-width=".4"/></g>
+          <rect x="${f1(ex - an / 2)}" y="${f1(ey - al)}" width="${f1(an)}" height="${f1(al)}" fill="${pared}" stroke="${borde}" stroke-width=".6"/>
+          <rect x="${f1(ex - an / 2)}" y="${f1(ey - al)}" width="${f1(an)}" height="${f1(2 * k)}" fill="#000" opacity=".12"/>${ventanas}
+          <rect x="${f1(ex - 3.5 * k)}" y="${f1(ey - 9 * k)}" width="${f1(7 * k)}" height="${f1(9 * k)}" fill="#7a5a3a"/>
+          <path d="M${f1(ex + an / 2 + 7 * k)} ${f1(ey)} V${f1(ey - al - 26 * k)}" stroke="#6b5136" stroke-width="${f1(1.2 * k)}"/>
+          <g class="v-bandera" style="transform-origin:${f1(ex + an / 2 + 7 * k)}px ${f1(ey - al - 26 * k)}px">${banderaEstado(ex + an / 2 + 7 * k, ey - al - 26 * k, 12 * k, 8 * k)}</g>
+          <path d="M${f1(cx0 + cw)} ${f1(cy0 + ch / 2)} H${f1(ex - an / 2)}" stroke="${borde}" stroke-width="1"/>
+          <rect x="${f1(cx0)}" y="${f1(cy0)}" width="${cw}" height="${ch}" rx="4" fill="#fbf6e9" stroke="${borde}"/>
+          <text x="${f1(cx0 + cw / 2)}" y="${f1(cy0 + 11)}" text-anchor="middle" class="v-dialogo" fill="#5a3a22">EDUCACIÓN</text>
+          <text x="${f1(cx0 + cw / 2)}" y="${f1(cy0 + 22)}" text-anchor="middle" class="v-t">${flechas("educacion", true)}</text>`,
+          [cx0 - 2, ey - al - 30 * k, ex + an / 2 + 20 * k - cx0, al + 32 * k]);
+      }
+    }
     // Patos que bajan con el río y un velerito
     s += [0.42, 0.46, 0.5].map((f, j) => { const i = Math.round(f * (n - 1)), [x, y] = centro[i], w = ancho(i);
       return `<g class="v-pato" style="animation-delay:-${j * 2}s"><ellipse cx="${f1(x - w * 0.15 + j * 7)}" cy="${f1(y + j * 4)}" rx="4" ry="2.4" fill="#f4f1e6"/><circle cx="${f1(x - w * 0.15 + j * 7 + 3.5)}" cy="${f1(y + j * 4 - 2.5)}" r="1.8" fill="#3f7a4a"/><path d="M${f1(x - w * 0.15 + j * 7 + 5)} ${f1(y + j * 4 - 2.5)} l2.4 .6 l-2.4 .6 z" fill="#f2a93b"/></g>`; }).join("");

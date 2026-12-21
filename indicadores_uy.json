@@ -35,6 +35,10 @@
     {
       "id": "seguridad",
       "nombre": "Seguridad"
+    },
+    {
+      "id": "educacion",
+      "nombre": "Educación"
     }
   ],
   "favoritos": [
@@ -70,6 +74,16 @@
       "nombre": "República AFAP (UBI)",
       "confiabilidad": "media",
       "nota": "Índice de riesgo país de Uruguay que calcula la AFAP del Banco República con los precios de los bonos uruguayos en dólares. Es el que cita la prensa uruguaya; no es una estadística oficial."
+    },
+    "ineed": {
+      "nombre": "INEEd (Instituto Nacional de Evaluación Educativa)",
+      "confiabilidad": "alta",
+      "nota": "Organismo público creado por ley. Su Mirador Educativo junta datos del INE, la ANEP, el MEF y PISA con definiciones oficiales y margen de error. Sale una vez por año. La app lo lee de la API del gráfico del sitio, que no está documentada: si cambia, se caen varios datos juntos."
+    },
+    "unesco": {
+      "nombre": "UNESCO (Instituto de Estadística, UIS)",
+      "confiabilidad": "alta",
+      "nota": "Organismo internacional: arma el gasto en educación de cada país con el mismo criterio, así se pueden comparar. Sale una vez por año, con uno o dos años de atraso."
     }
   },
   "indicadores": [
@@ -952,6 +966,185 @@
       "lectura": {
         "sube": "Hubo más homicidios.",
         "baja": "Hubo menos homicidios."
+      }
+    },
+    {
+      "id": "egreso_media",
+      "nombre": "Jóvenes que terminaron el liceo (21 a 23 años)",
+      "area": "educacion",
+      "frecuencia": "anual",
+      "unidad": "% de 21 a 23 años",
+      "decimales": 1,
+      "mejor": "sube",
+      "fuente": "INEEd (con datos del INE)",
+      "fuente_id": "ineed",
+      "descripcion": "De cada 100 jóvenes de 21 a 23 años, cuántos terminaron la educación media superior.",
+      "que_mide": "Porcentaje de los jóvenes de 21 a 23 años que completaron la educación media superior (liceo o UTU completos), según el INEEd. Es el indicador más usado en el debate educativo uruguayo.",
+      "que_no_mide": "No dice cuánto aprendieron ni a qué edad terminaron. Sale de la Encuesta Continua de Hogares del INE, con un margen de error de unos ±2 puntos: un cambio chico de un año a otro puede ser ruido. No hay datos de 2020 ni 2021 (en pandemia la encuesta se hizo por teléfono y sin preguntas de educación) y la encuesta cambió en 2021, así que parte del salto entre 2019 y 2022 puede deberse al cambio.",
+      "enlaces": [
+        {
+          "texto": "INEEd - Mirador Educativo",
+          "url": "https://mirador.ineed.edu.uy/indicadores/tasa-de-egreso-de-educacion-media-superior-entre-jovenes-de-21-a-23-anos-8-2.html"
+        }
+      ],
+      "origen": {
+        "tipo": "ineed",
+        "codigo": "8-2"
+      },
+      "rango": [
+        5,
+        100
+      ],
+      "rezago_dias": 330,
+      "lectura": {
+        "sube": "Más jóvenes terminan la media superior.",
+        "baja": "Menos jóvenes terminan la media superior."
+      }
+    },
+    {
+      "id": "asistencia_15_17",
+      "nombre": "Adolescentes que estudian (15 a 17 años)",
+      "area": "educacion",
+      "frecuencia": "anual",
+      "unidad": "% de 15 a 17 años",
+      "decimales": 1,
+      "mejor": "sube",
+      "fuente": "INEEd (con datos del INE)",
+      "fuente_id": "ineed",
+      "descripcion": "De cada 100 adolescentes de 15 a 17 años, cuántos van a algún centro educativo.",
+      "que_mide": "Porcentaje de los adolescentes de 15 a 17 años que asisten a la educación (cobertura), según el INEEd.",
+      "que_no_mide": "Asistir no es estar en el año que corresponde a la edad ni aprender: ya está cerca del 95%, así que se mueve poco. Sale de la Encuesta Continua de Hogares del INE, con un margen de error de unos ±2 puntos: un cambio chico de un año a otro puede ser ruido. No hay datos de 2020 ni 2021 (en pandemia la encuesta se hizo por teléfono y sin preguntas de educación) y la encuesta cambió en 2021, así que parte del salto entre 2019 y 2022 puede deberse al cambio.",
+      "enlaces": [
+        {
+          "texto": "INEEd - Mirador Educativo",
+          "url": "https://mirador.ineed.edu.uy/indicadores/cobertura-entre-los-15-y-17-anos-de-edad-1-5.html"
+        }
+      ],
+      "origen": {
+        "tipo": "ineed",
+        "codigo": "1-5"
+      },
+      "rango": [
+        30,
+        100
+      ],
+      "rezago_dias": 330,
+      "lectura": {
+        "sube": "Más adolescentes estudian.",
+        "baja": "Menos adolescentes estudian."
+      }
+    },
+    {
+      "id": "salario_docente_real",
+      "nombre": "Salario docente público (descontada la inflación)",
+      "area": "educacion",
+      "frecuencia": "anual",
+      "unidad": "índice, 2016 = 100",
+      "decimales": 1,
+      "mejor": "sube",
+      "fuente": "INEEd (con datos del INE)",
+      "fuente_id": "ineed",
+      "descripcion": "Si el sueldo de los docentes de la educación pública le gana o le pierde a la inflación.",
+      "que_mide": "Índice de salario real de los docentes de la ANEP (educación pública), promedio del año, que elabora el INEEd con datos del INE. 100 = poder de compra de 2016.",
+      "que_no_mide": "Es un índice, no un sueldo en pesos, y es un promedio: no dice cuánto cobra cada docente ni cuántas horas tiene. No incluye la enseñanza privada.",
+      "enlaces": [
+        {
+          "texto": "INEEd - Mirador Educativo",
+          "url": "https://mirador.ineed.edu.uy/indicadores/indice-medio-de-salario-real-de-la-ensenanza-anep-y-privados-45-1.html"
+        }
+      ],
+      "origen": {
+        "tipo": "ineed",
+        "codigo": "45-1",
+        "desagregacion": 1,
+        "categoria": 1
+      },
+      "transformaciones": [
+        "base_100:2016-01"
+      ],
+      "rango": [
+        30,
+        300
+      ],
+      "rezago_dias": 330,
+      "lectura": {
+        "sube": "Los docentes cobran más, descontada la inflación.",
+        "baja": "Los docentes cobran menos, descontada la inflación."
+      }
+    },
+    {
+      "id": "gasto_educacion_pbi",
+      "nombre": "Gasto público en educación (% del PBI)",
+      "area": "educacion",
+      "frecuencia": "anual",
+      "unidad": "% del PBI",
+      "decimales": 1,
+      "mejor": "sube",
+      "fuente": "UNESCO (UIS), con datos oficiales del país",
+      "fuente_id": "unesco",
+      "descripcion": "Cuánto pone el Estado en educación, en proporción al tamaño de la economía.",
+      "que_mide": "Todo lo que gastan en educación el Estado nacional y los organismos públicos en un año, como porcentaje del PBI, con el criterio internacional de la UNESCO (el mismo para Argentina y Uruguay).",
+      "que_no_mide": "Más gasto no quiere decir que los chicos aprendan más. Si la economía cae, el porcentaje sube aunque se gaste lo mismo. El INEEd publica otra cifra (4,8% en 2024) porque suma Ceibal, INAU y otros organismos: la app usa una sola fuente. Sale una vez por año, con uno o dos años de atraso.",
+      "enlaces": [
+        {
+          "texto": "UNESCO UIS - gasto en educación",
+          "url": "https://databrowser.uis.unesco.org/"
+        },
+        {
+          "texto": "INEEd - Mirador Educativo",
+          "url": "https://mirador.ineed.edu.uy/indicadores/gasto-publico-en-educacion-como-porcentaje-del-producto-interno-bruto-51-1.html"
+        }
+      ],
+      "origen": {
+        "tipo": "unesco",
+        "indicador": "XGDP.FSGOV",
+        "pais": "URY"
+      },
+      "rango": [
+        1,
+        12
+      ],
+      "rezago_dias": 620,
+      "lectura": {
+        "sube": "Se destina más a educación, en proporción a la economía.",
+        "baja": "Se destina menos a educación, en proporción a la economía."
+      }
+    },
+    {
+      "id": "pisa_matematica",
+      "nombre": "PISA: alumnos con matemática básica",
+      "area": "educacion",
+      "frecuencia": "anual",
+      "unidad": "% de los de 15 años",
+      "decimales": 1,
+      "mejor": "sube",
+      "fuente": "OCDE (PISA), vía INEEd",
+      "fuente_id": "ineed",
+      "descripcion": "De cada 100 alumnos de 15 años, cuántos alcanzan el nivel mínimo en matemática en la prueba internacional PISA.",
+      "que_mide": "Porcentaje de los estudiantes de 15 años que superan el nivel 2 de matemática de PISA (lo mínimo para desenvolverse), según la OCDE y el INEEd. Es la única medición de aprendizaje comparable con otros países.",
+      "que_no_mide": "Se toma cada 3 o 4 años (2012, 2015, 2018, 2022, 2025): no se mueve entre una prueba y otra. Es una muestra de alumnos de 15 años, no de todos los grados.",
+      "enlaces": [
+        {
+          "texto": "INEEd - Mirador Educativo",
+          "url": "https://mirador.ineed.edu.uy/indicadores/porcentaje-de-estudiantes-de-15-anos-por-encima-del-umbral-de-pisa-en-matematica-202-2.html"
+        },
+        {
+          "texto": "ANEP - Uruguay en PISA",
+          "url": "https://pisa.anep.edu.uy/"
+        }
+      ],
+      "origen": {
+        "tipo": "ineed",
+        "codigo": "202-2"
+      },
+      "rango": [
+        5,
+        100
+      ],
+      "rezago_dias": 1000,
+      "lectura": {
+        "sube": "Más alumnos alcanzan lo mínimo en matemática.",
+        "baja": "Menos alumnos alcanzan lo mínimo en matemática."
       }
     }
   ],

@@ -18,7 +18,7 @@ const URUGUAY_LISTO = true;
 const TODOS = {
   ARG: { codigo: "ARG", nombre: "Argentina", carpeta: "data/", prefs: "AR", gentilicio: "argentino",
     encuesta: "REM del Banco Central", region: ["BRA", "CHL", "URY"],
-    fuentes: "INDEC, Banco Central, Economía, Trabajo, ANSES, FMI, Banco Mundial y UCA",
+    fuentes: "INDEC, Banco Central, Economía, Trabajo, ANSES, Educación, UNESCO, FMI, Banco Mundial y UCA",
     fuentesImagen: "Fuentes: INDEC, BCRA, Ministerio de Economía, Secretaría de Trabajo, UCA y FMI.",
     // Quién gobernó cada año (para "mismo mes, distintos años"): el año en que empieza a contar cada uno
     presidencias: [[2002, "Duhalde"], [2003, "Kirchner"], [2008, "Fernández de Kirchner"], [2016, "Macri"], [2020, "Fernández"], [2024, "Milei"]],
@@ -31,7 +31,7 @@ const TODOS = {
     anteriores: [{ id: "cfk", nombre: "Cristina Kirchner", corto: "Cristina", desde: "2011-12-10", hasta: "2015-12-10" }] },
   URY: { codigo: "URY", nombre: "Uruguay", carpeta: "data/uy/", prefs: "UY", gentilicio: "uruguayo", enPrueba: true,
     encuesta: "encuesta de expectativas del Banco Central del Uruguay", region: ["ARG", "BRA", "CHL"],
-    fuentes: "INE, Banco Central del Uruguay, BPS, Ministerio del Interior, FMI y Banco Mundial",
+    fuentes: "INE, Banco Central del Uruguay, BPS, Ministerio del Interior, INEEd, UNESCO, FMI y Banco Mundial",
     fuentesImagen: "Fuentes: INE, Banco Central del Uruguay, BPS y Ministerio del Interior.",
     presidencias: [[2000, "Batlle"], [2005, "Vázquez"], [2010, "Mujica"], [2015, "Vázquez"], [2020, "Lacalle Pou"], [2025, "Orsi"]],
     gobiernos: [

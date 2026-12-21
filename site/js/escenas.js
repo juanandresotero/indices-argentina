@@ -83,6 +83,10 @@ export const OBJ = {
     const cx = x + d, alto = 34 * h;
     return `${sombra(cx, y, 6)}<g fill="${col}"><circle cx="${cx}" cy="${f1(y - alto)}" r="${f1(alto * 0.15)}"/><path d="M${f1(cx - alto * 0.17)} ${y} v${f1(-alto * 0.62)} a${f1(alto * 0.17)} ${f1(alto * 0.17)} 0 0 1 ${f1(alto * 0.34)} 0 v${f1(alto * 0.62)} z"/></g>`;
   }).join(""),
+  educacion: (x, y, c, P) => `${sombra(x, y, 26)}<path d="M${x - 27} ${y - 26} L${x} ${y - 42} L${x + 27} ${y - 26} Z" fill="#c97b5a" stroke="${P.tinta2}" stroke-linejoin="round"/>
+    <rect x="${x - 5}" y="${y - 52}" width="10" height="12" fill="${P.sup}" stroke="${P.tinta2}"/><path d="M${x - 7} ${y - 52} L${x} ${y - 59} L${x + 7} ${y - 52} Z" fill="#c97b5a" stroke="${P.tinta2}"/>
+    <circle cx="${x}" cy="${y - 45}" r="2.4" fill="#e2b34a"/><rect x="${x - 22}" y="${y - 26}" width="44" height="26" fill="${P.sup}" stroke="${P.tinta2}"/>
+    ${[-17, -7, 9].map((d) => `<rect x="${x + d}" y="${y - 21}" width="7" height="7" fill="${c}" opacity=".9"/>`).join("")}<rect x="${x - 3}" y="${y - 11}" width="7" height="11" fill="${P.tinta2}"/>`,
   bolsillo: (x, y, c, P) => `${sombra(x, y, 22)}<rect x="${x - 18}" y="${y - 28}" width="36" height="28" fill="${P.sup}" stroke="${P.tinta2}"/>
     <path d="M${x - 22} ${y - 28} L${x} ${y - 46} L${x + 22} ${y - 28} Z" fill="#c97b5a" stroke="${P.tinta2}" stroke-linejoin="round"/>
     <rect x="${x - 12}" y="${y - 22}" width="9" height="9" fill="${c}" opacity=".9"/><rect x="${x + 3}" y="${y - 22}" width="9" height="9" fill="${c}" opacity=".9"/><rect x="${x - 3}" y="${y - 11}" width="7" height="11" fill="${P.tinta2}"/>`,
