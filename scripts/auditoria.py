@@ -21,6 +21,7 @@ import fuentes
 TOLERANCIA_CONTRASTE = 0.02   # 2%
 SALTO_RARO = 4                # desvíos
 DIAS_HISTORIAL = 90
+CORRIDAS_PARA_JUZGAR = 6      # con menos controles no se juzga a una fuente por sus caídas (unos 3 días)
 PRIVADAS_SERIAS = {"uca"}  # no son del Estado, pero tienen método público y trayectoria (sirven de contraste)
 
 
@@ -90,6 +91,12 @@ def salto_raro(puntos):
 
 
 # ---------------- 4. Cargas a mano contra lo automático ----------------
+def en_prueba(corridas, fichas):
+    """Un país nuevo (Uruguay) sale de prueba solo cuando el auditor ya pudo juzgar a sus fuentes (suficientes
+    controles) y ninguna quedó en rojo. Si después una se pone en rojo, vuelve a prueba."""
+    return corridas < CORRIDAS_PARA_JUZGAR or any(f["color"] == "rojo" for f in fichas)
+
+
 def control_deuda_acreedores(calculadas):
     """La deuda por acreedor (cargada a mano) sumada contra la deuda total (automática), trimestre por trimestre.
     No dan igual por definición (ver la ficha), pero la proporción entre las dos tiene que ser estable."""
@@ -165,7 +172,7 @@ def auditar(pais, catalogo, visibles, calculadas, estados, revisiones, con_red, 
         manual_ = any(i["origen"]["tipo"] == "csv" for i in inds)
         motivos = []
         # Con pocos controles todavía no se juzga a una fuente por sus caídas (una caída puede ser de la red)
-        tasa_fallas = fallas / (n * len(ids)) if n >= 6 else 0
+        tasa_fallas = fallas / (n * len(ids)) if n >= CORRIDAS_PARA_JUZGAR else 0
         if tasa_fallas > 0.3:
             motivos.append(f"Falló en {tasa_fallas:.0%} de los pedidos de los últimos {DIAS_HISTORIAL} días.")
         elif fallas:
@@ -192,9 +199,10 @@ def auditar(pais, catalogo, visibles, calculadas, estados, revisiones, con_red, 
                        "contrastes": {i: contrastes[i] for i in ids if i in contrastes},
                        "motivos": motivos or ["Sin problemas en los controles."]})
     orden = {"rojo": 0, "amarillo": 1, "verde": 2}
+    n_corridas = len(historial["corridas"])
     fichas.sort(key=lambda f: (orden[f["color"]], f["nombre"]))
     escribir_json(salida / "auditoria.json", {
-        "generado": _ahora().isoformat(timespec="minutes"), "dias": DIAS_HISTORIAL, "corridas": len(historial["corridas"]),
-        "fuentes": fichas, "manual": manual,
+        "generado": _ahora().isoformat(timespec="minutes"), "dias": DIAS_HISTORIAL, "corridas": n_corridas,
+        "en_prueba": en_prueba(n_corridas, fichas), "fuentes": fichas, "manual": manual,
         "a_confirmar": {i: e["a_confirmar"] for i, e in estados.items() if e.get("a_confirmar")}})
     return fichas

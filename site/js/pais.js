@@ -49,7 +49,7 @@ export const pais = () => CODIGO;
 /** Los datos del país con app completa (Argentina si el elegido solo tiene panorama anual). */
 export const PAIS = COMPLETOS[CODIGO] || COMPLETOS.ARG;
 export const esCompleto = (codigo = CODIGO) => Boolean(COMPLETOS[codigo]);
-/** Lo que solo existe para Argentina por ahora: radar de ~390 series, lectura con IA, buscador del Estado, inversiones. */
+/** Lo que solo existe para Argentina por ahora: radar de ~390 series, buscador del Estado, inversiones. */
 export const esArgentina = PAIS.codigo === "ARG";
 /** Ruta de un archivo de datos del país: "resumen.json" → "data/uy/resumen.json". */
 export const datosDe = (ruta) => `${PAIS.carpeta}${ruta}`;

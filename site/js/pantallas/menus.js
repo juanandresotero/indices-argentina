@@ -84,7 +84,6 @@ async function listaMenu(contenedor, r, seccion, visibles) {
   if (seccion === "futuro") {
     poner(contenedor, grupo(null, [
       filaMenu("#/futuro/pronosticos", "pronosticos", "Pronósticos", "FMI y economistas, 1 a 5 años"),
-      esArgentina && filaMenu("#/futuro/ia", "ia", "Lectura con IA", "análisis cruzando todos los datos"),
       esArgentina && filaMenu("#/futuro/inversiones", "inversiones", "Para pensar inversiones", "datos, no recomendaciones"),
     ]));
   }

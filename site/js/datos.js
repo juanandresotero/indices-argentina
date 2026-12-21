@@ -1,5 +1,5 @@
 /* Carga de datos (una sola vez por sesión). Cada país con app completa tiene su carpeta (pais.js). */
-import { datosDe, esArgentina } from "./pais.js";
+import { datosDe, esArgentina, COMPLETOS } from "./pais.js";
 
 const cache = {};
 
@@ -10,10 +10,18 @@ export async function json(ruta) {
   return cache[ruta];
 }
 
+/** Un país nuevo arranca "en prueba" (pais.js) y sale solo cuando su auditor lo dice (scripts/auditoria.py:
+ *  suficientes controles y ninguna fuente en rojo). Sin señal, queda como estaba. */
+export async function revisarPrueba() {
+  await Promise.all(Object.values(COMPLETOS).filter((p) => p.enPrueba).map(async (p) => {
+    const a = await json(`${p.carpeta}auditoria.json`);
+    if (a?.en_prueba === false) p.enPrueba = false;
+  }));
+}
+
 export const resumen = () => json(datosDe("resumen.json"));
 export const radar = async () => (esArgentina ? json(datosDe("radar.json")) : null); // el radar vigila series argentinas
 export const paises = () => json("data/paises.json");
-export const ia = async () => (esArgentina ? json(datosDe("ia.json")) : null);
 export const serie = async (id) => (await json(datosDe(`series/${id}.json`))) || [];
 
 /** Historia larga (un dato por mes desde 2002) si existe; si no, la serie normal. */

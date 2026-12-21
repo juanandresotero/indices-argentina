@@ -2,7 +2,7 @@
    fuente es oficial, cuál se controla contra otra, cuál falló, corrigió datos viejos o dio un salto raro. */
 import { el, poner, numero } from "../util.js";
 import { json } from "../datos.js";
-import { datosDe } from "../pais.js";
+import { datosDe, PAIS } from "../pais.js";
 
 const COLOR = { verde: "Sin problemas", amarillo: "Con advertencias", rojo: "No confiar por ahora" };
 
@@ -13,6 +13,10 @@ export async function pantallaFuentes(contenedor, r) {
     el("div", { class: "cabecera-pantalla" }, el("h1", { class: "titulo-pantalla" }, "¿Se puede ", el("em", { text: "creer?" }))),
     el("p", { class: "nota", text: "En cada actualización la app controla sus fuentes: compara lo que no es oficial contra otra fuente independiente, marca los datos que saltaron mucho más de lo habitual, cuenta cuántos datos viejos corrigió cada fuente y revisa lo que se carga a mano. Un dato dudoso no se borra: aparece como \"a confirmar\"." }));
   if (!a) { poner(contenedor, el("p", { class: "vacio", text: "Todavía no corrió el control de fuentes." })); return; }
+
+  if (a.en_prueba && PAIS.enPrueba) poner(contenedor, el("p", { class: "aviso fijo", text: a.corridas < 6
+    ? `${PAIS.nombre} está en prueba: sale sola cuando el control de fuentes junte 6 controles (lleva ${a.corridas}; se suman dos por día) sin ninguna fuente en rojo.`
+    : `${PAIS.nombre} está en prueba: hay una fuente en rojo. Sale sola cuando se arregle.` }));
 
   const dudosos = Object.entries(a.a_confirmar || {});
   poner(contenedor, el("section", { class: "bloque" },

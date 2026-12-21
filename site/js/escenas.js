@@ -3,7 +3,7 @@
    - Datos:     las 8 áreas del país, cada una con su objeto (termómetro, banco, balanza, ancla, fábrica, barco, gente, casa)
    - Alertas:   una tormenta (rayo = zona roja, veleta con vientos cruzados = contradicciones, antena = radar)
    - Análisis:  un observatorio (telescopio, tres edificios de gobierno, sol con la nota, línea del pulso, globo de la región)
-   - Futuro:    el amanecer (caminos al horizonte = pronósticos, faro = lectura con IA, planta que crece = inversiones) */
+   - Futuro:    el amanecer (caminos al horizonte = pronósticos, planta que crece = inversiones) */
 import { PAIS, esArgentina } from "./pais.js";
 import { el, css, prefs, numero } from "./util.js";
 import { mezclar, esOscuro, coloresReales } from "./paisaje.js";
@@ -166,12 +166,6 @@ export function escenaFuturo(puntaje) {
     <path d="M95 ${ALTO + 10} L210 152" stroke="${P.fondo}" stroke-width="2" stroke-dasharray="8 8" opacity=".7"/>
     <path d="M160 ${ALTO + 10} L218 152 L232 152 L280 ${ALTO + 10} Z" fill="${mezclar(P.arenaSuave, P.sup2, 0.5)}" opacity=".6"/>
     ${texto(118, 196, "pronósticos", "p-nombre")}${texto(118, 210, "FMI y economistas", "p-chico")}`);
-  // Faro = lectura con IA
-  if (esArgentina) s += enlace("#/futuro/ia", "Lectura con IA", `<path d="M330 152 L360 52 L520 34 L520 92 Z" fill="${P.arenaSuave}" opacity=".35"/>
-    ${sombra(336, 172, 16)}<path d="M326 172 l4 -70 h12 l4 70 z" fill="${P.sup}" stroke="${P.tinta2}"/>
-    <rect x="328" y="122" width="16" height="7" fill="${P.malo}" opacity=".8"/><rect x="329" y="146" width="14" height="7" fill="${P.malo}" opacity=".8"/>
-    <rect x="328" y="90" width="16" height="12" fill="${P.arenaSuave}" stroke="${P.tinta2}"/><path d="M326 90 l10 -10 l10 10 z" fill="${P.tinta2}"/>
-    ${texto(336, 196, "lectura con IA", "p-nombre")}`);
   // Planta que crece con monedas = inversiones
   if (esArgentina) s += enlace("#/futuro/inversiones", "Para pensar inversiones", `${sombra(258, 214, 16)}
     ${[0, 1, 2].map((k) => `<ellipse cx="258" cy="${212 - k * 4}" rx="11" ry="3.6" fill="${mezclar(P.arena, "#ffffff", 0.2)}" stroke="${mezclar(P.arena, P.tinta2, 0.3)}" stroke-width=".8"/>`).join("")}

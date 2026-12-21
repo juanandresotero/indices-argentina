@@ -32,12 +32,12 @@ jobs:
           python-version: "3.12"
 
       - name: Instalar dependencias (para leer los Excel oficiales)
-        run: pip install openpyxl==3.1.5 xlrd==2.0.1 anthropic
+        run: pip install openpyxl==3.1.5 xlrd==2.0.1
 
       - name: Pruebas
         run: python -m unittest discover -s tests -v
 
-      # Un push (cambios de diseño) solo publica el sitio: no vuelve a pedir ~440 series ni gasta la lectura con IA.
+      # Un push (cambios de diseño) solo publica el sitio: no vuelve a pedir ~440 series.
       # Si fallan muchas fuentes, igual se guarda y publica lo que sí llegó; el aviso de error va al final.
       - name: Buscar datos nuevos
         id: buscar
@@ -56,12 +56,6 @@ jobs:
         continue-on-error: true
         timeout-minutes: 15
         run: python -u scripts/actualizar.py --pais uy
-
-      - name: Lectura con IA (solo si está cargada la clave ANTHROPIC_API_KEY)
-        if: github.event_name != 'push'
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python scripts/ia.py
 
       - name: Guardar historial en el repositorio
         if: github.event_name != 'push'

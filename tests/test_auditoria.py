@@ -32,6 +32,12 @@ class Correcciones(unittest.TestCase):
 
 
 class CargaAMano(unittest.TestCase):
+    def test_un_pais_sale_de_prueba_con_controles_suficientes_y_sin_rojos(self):
+        verdes = [{"color": "verde"}, {"color": "amarillo"}]
+        self.assertTrue(auditoria.en_prueba(auditoria.CORRIDAS_PARA_JUZGAR - 1, verdes))
+        self.assertFalse(auditoria.en_prueba(auditoria.CORRIDAS_PARA_JUZGAR, verdes))
+        self.assertTrue(auditoria.en_prueba(40, verdes + [{"color": "rojo"}]))
+
     def test_deuda_por_acreedor_fuera_de_proporcion(self):
         fechas = ["2025-01-01", "2025-04-01", "2025-07-01", "2025-10-01", "2026-01-01"]
         total = [(f, 100.0) for f in fechas]

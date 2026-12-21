@@ -142,7 +142,6 @@ body.es-inicio .orbita { display: none; }
 .cargando, .p-cargando { color: var(--tinta-2); font-style: italic; }
 .rotulo { display: block; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-2); }
 .aviso { color: var(--aviso); background: var(--aviso-fondo); padding: 10px 14px; border-radius: 12px; font-size: .84rem; }
-.aviso.ia { color: var(--tinta); }
 .aviso-mini { font-size: .64rem; color: var(--aviso); background: var(--aviso-fondo); padding: 1px 6px; border-radius: 99px; margin-left: 6px; }
 .marca { display: inline-block; font: 700 .56rem/1 var(--texto); color: var(--fondo); padding: 3px 4px; border-radius: 4px; margin-left: 5px; vertical-align: 2px; }
 .marca.m { background: var(--m); } .marca.c { background: var(--c); }
@@ -637,7 +636,6 @@ ul.enlaces, .reglas { padding-left: 18px; font-size: .86rem; }
 .ranking li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--linea); font-size: .88rem; }
 .ranking li.arg { font-weight: 700; color: var(--pastel); }
 .destacado-futuro .valor-gigante { display: block; margin: 6px 0; }
-.lectura p { font-size: .95rem; line-height: 1.6; }
 .muestra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .pares { list-style: none; padding: 0; margin: 0; }
 .pares li { padding: 9px 0; border-bottom: 1px solid var(--linea); font-size: .86rem; }

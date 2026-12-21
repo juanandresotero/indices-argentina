@@ -1,18 +1,17 @@
 import { pantallaInversiones } from "./inversiones.js";
-/* Futuro: pronósticos oficiales (FMI, consenso de economistas), lectura de IA y datos para pensar inversiones. */
+/* Futuro: pronósticos oficiales (FMI, consenso de economistas), y datos para pensar inversiones. */
 import { PAIS, esArgentina } from "../pais.js";
 import { el, numero, periodo, cambio, poner } from "../util.js";
-import { paises as cargarPaises, ia as cargarIa, radar as cargarRadar } from "../datos.js";
+import { paises as cargarPaises, radar as cargarRadar } from "../datos.js";
 import { subpestanas } from "./alertas.js";
 import { conGlosario } from "../glosario.js";
 
 export async function pantallaFuturo(contenedor, r, sub = "pronosticos") {
   poner(contenedor, 
     el("div", { class: "cabecera-pantalla" }, el("h1", { class: "titulo-pantalla" }, "Hacia ", el("em", { text: "adelante" }))),
-    // La lectura con IA y las inversiones son solo de Argentina por ahora: en los demás países no aparecen
-    subpestanas(sub, [["pronosticos", "Pronósticos", "#/futuro/pronosticos"], ...(esArgentina ? [["ia", "Lectura con IA", "#/futuro/ia"], ["inversiones", "Para pensar inversiones", "#/futuro/inversiones"]] : [])]));
-  if (sub === "ia" && esArgentina) await lecturaIa(contenedor);
-  else if (sub === "inversiones" && esArgentina) await inversiones(contenedor, r);
+    // Las inversiones son solo de Argentina por ahora: en los demás países no aparecen
+    subpestanas(sub, [["pronosticos", "Pronósticos", "#/futuro/pronosticos"], ...(esArgentina ? [["inversiones", "Para pensar inversiones", "#/futuro/inversiones"]] : [])]));
+  if (sub === "inversiones" && esArgentina) await inversiones(contenedor, r);
   else await pronosticos(contenedor, r);
 }
 
@@ -59,21 +58,6 @@ async function pronosticos(contenedor, r) {
       el("h2", { text: "Quién crecería más en la región (próximos 5 años, según el FMI)" }),
       el("ol", { class: "ranking" }, ranking.map((x) => el("li", { class: x.arg ? "arg" : "" }, el("span", { text: x.nombre }), el("strong", { text: `${numero(x.prom, 1)}% por año` }))))));
   }
-}
-
-/* ---------- Lectura con IA ---------- */
-async function lecturaIa(contenedor) {
-  const ia = await cargarIa();
-  if (!ia) {
-    poner(contenedor, el("div", { class: "vacio" },
-      el("strong", { text: "La lectura con IA está lista pero apagada." }),
-      el("p", { text: "Para prenderla hace falta una clave de la API de Claude (se crea en console.anthropic.com y cuesta unos pocos dólares por mes). Una vez cargada como secreto ANTHROPIC_API_KEY en el repositorio de GitHub, la app genera sola una lectura nueva cada día, cruzando todos los datos." }),
-      el("p", { text: "Va a estar siempre marcada como “opinión de IA”: puede equivocarse con mucha seguridad. Los datos de las otras pantallas no dependen de ella." })));
-    return;
-  }
-  poner(contenedor, 
-    el("p", { class: "aviso ia", text: `Opinión de IA (${ia.modelo}), generada el ${ia.generado.slice(0, 10)} con los datos de la app. Puede equivocarse: chequeá siempre contra los datos y sus fuentes.` }),
-    ...ia.secciones.map((s) => el("section", { class: "bloque lectura" }, el("h2", { text: s.titulo }), ...s.parrafos.map((t) => el("p", {}, conGlosario(t))))));
 }
 
 /* ---------- Para pensar inversiones (datos, no recomendaciones) ---------- */

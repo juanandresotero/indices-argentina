@@ -1,7 +1,7 @@
 /* Armazón de la app: inicio → secciones → submenús → detalle. Barra con volver y título; menú fijo abajo. */
 import { el, $, prefs, guardarPrefs, VERSION } from "./util.js";
 import { PERIODOS } from "./periodo.js";
-import { resumen as cargarResumen, paises as cargarPaises } from "./datos.js";
+import { resumen as cargarResumen, paises as cargarPaises, revisarPrueba } from "./datos.js";
 import { cargarGlosario, info } from "./glosario.js";
 import { destruirTodos } from "./graficos.js";
 import { alCambiarPrefs } from "./tarjetas.js";
@@ -38,7 +38,7 @@ const SECCIONES = { indicadores: "Indicadores", alertas: "Alertas", analisis: "A
 const SUB = {
   alertas: { roja: "Zona roja", cruces: "Contradicciones", radar: "Radar" },
   analisis: { cruces: "Estadísticas", region: "Región" },
-  futuro: esArgentina ? { pronosticos: "Pronósticos", ia: "Lectura con IA", inversiones: "Inversiones" } : { pronosticos: "Pronósticos" },
+  futuro: esArgentina ? { pronosticos: "Pronósticos", inversiones: "Inversiones" } : { pronosticos: "Pronósticos" },
 };
 
 /** Qué pestaña del menú de abajo queda marcada en cada pantalla. */
@@ -81,7 +81,7 @@ function ubicacion(ruta, sub) {
 /** Menos texto: los párrafos explicativos largos se pliegan en un botón ⓘ (salvo que en Ajustes pidas verlos). */
 function plegarTextos(raiz) {
   if (prefs().textosCompletos) return;
-  raiz.querySelectorAll("p.nota, p.bajada, p.desc, p.pista-larga, p.aviso:not(.ia):not(.fijo)").forEach((p) => {
+  raiz.querySelectorAll("p.nota, p.bajada, p.desc, p.pista-larga, p.aviso:not(.fijo)").forEach((p) => {
     if (p.dataset.plegado || p.closest(".burbuja, .hoja, details") || p.textContent.length < 90) return;
     p.dataset.plegado = "1";
     const aviso = p.classList.contains("aviso");
@@ -223,7 +223,7 @@ async function iniciar() {
   // La barra de arriba gana una sombra suave cuando hay contenido debajo
   window.addEventListener("scroll", () => $("#barra").classList.toggle("con-sombra", window.scrollY > 4), { passive: true });
   try {
-    [datos, paisesDatos] = await Promise.all([cargarResumen(), cargarPaises(), cargarGlosario()]);
+    [datos, paisesDatos] = await Promise.all([cargarResumen(), cargarPaises(), cargarGlosario(), revisarPrueba()]);
     if (!localStorage.getItem("indices-visto")) marcarVisto(datos); // la primera visita no cuenta como "novedad"
     const { fijos, extra } = seisDelInicio(datos);
     navegacion = crearNavegacion([...fijos, ...extra].slice(0, 6).map((i) => entendimiento(i).tono), senalesRojas(datos).length);
