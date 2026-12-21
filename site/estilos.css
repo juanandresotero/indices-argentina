@@ -976,3 +976,44 @@ body.con-historia { overflow: hidden; }
 .nota-del-sol { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 6px 0 16px; padding: 14px; border-radius: 16px; background: var(--superficie-2); text-align: center; }
 .nota-del-sol strong { font: 900 2.6rem var(--display); }
 .nota-gobierno.es-la-del-sol { outline: 2px solid var(--acento, #7c66dc); outline-offset: 2px; border-radius: 12px; }
+/* Tráiler: botón de música, título corto y viñetas animadas (vinetas.js) */
+.v-musica { position: absolute; top: max(2px, calc(env(safe-area-inset-top) - 8px)); right: 46px; z-index: 4; width: 44px; height: 44px; border: 0; background: none; color: var(--v-tinta); font-size: 22px; cursor: pointer; }
+.v-kicker { margin: 0; font: 800 .68rem var(--texto); letter-spacing: .22em; text-transform: uppercase; color: #fff; background: var(--v-tinta); padding: 4px 10px; border-radius: 4px; }
+.activa .v-kicker { animation: v-sube .5s .2s backwards; }
+.v-vineta { width: min(70vw, 260px); margin: 6px 0 4px; }
+.vineta { width: 100%; height: auto; overflow: visible; }
+.activa .v-vineta { animation: v-pop .6s .15s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+@keyframes v-pop { from { opacity: 0; transform: scale(.7); } }
+.activa .vn-flecha { animation: vn-flecha 1.2s .7s cubic-bezier(.3, 1.3, .5, 1) backwards; }
+@keyframes vn-flecha { from { opacity: 0; transform: translateY(var(--d, 0)); } }
+.vn-flecha.vn-sube { --d: 16px; } .vn-flecha.vn-baja { --d: -16px; }
+.activa .vn-mece { animation: vn-mece 1.8s ease-in-out infinite; }
+@keyframes vn-mece { 50% { transform: rotate(-8deg); } }
+.activa .vn-gira { animation: vn-gira 2.4s ease-in-out infinite; }
+@keyframes vn-gira { 50% { transform: scaleX(.15); } }
+.activa .vn-gira-lento { animation: vn-rota 3s linear infinite; }
+@keyframes vn-rota { to { transform: rotate(360deg); } }
+.activa .vn-billete.vn-entra { animation: vn-entra 1.4s ease-in backwards; }
+.activa .vn-billete.vn-sale { animation: vn-sale 1.6s ease-out forwards; }
+@keyframes vn-entra { from { transform: translateY(-40px); opacity: 0; } }
+@keyframes vn-sale { to { transform: translate(40px, -46px) rotate(18deg); opacity: 0; } }
+.activa .vn-persona { animation: vn-camina .7s ease-out backwards; }
+@keyframes vn-camina { from { transform: translateY(14px); opacity: 0; } }
+.activa .vn-humo { animation: vn-humo 2.2s ease-out infinite; }
+@keyframes vn-humo { from { transform: translate(0, 10px) scale(.4); opacity: 0; } 30% { opacity: .9; } to { transform: translate(14px, -26px) scale(1.4); opacity: 0; } }
+.activa .vn-moneda.vn-entra { animation: vn-moneda-entra 1.3s ease-in infinite; }
+.activa .vn-moneda.vn-sale { animation: vn-moneda-sale 1.3s ease-out infinite; }
+@keyframes vn-moneda-entra { from { transform: translateY(-20px); opacity: 0; } 70% { opacity: 1; } to { transform: translateY(16px); opacity: 0; } }
+@keyframes vn-moneda-sale { from { transform: translateY(60px); opacity: 0; } 30% { opacity: 1; } to { transform: translate(40px, 80px); opacity: 0; } }
+.activa .vn-pila.vn-crece { animation: vn-camina .5s ease-out backwards; }
+.activa .vn-pila.vn-achica:last-of-type { animation: vn-sale 1.4s .8s ease-in forwards; }
+.vn-aguja { transform: rotate(-60deg); }
+.activa .vn-aguja.vn-sube { animation: vn-aguja-sube 1.4s .4s cubic-bezier(.3, 1.4, .5, 1) forwards; }
+.activa .vn-aguja.vn-baja { transform: rotate(40deg); animation: vn-aguja-baja 1.4s .4s cubic-bezier(.3, 1.4, .5, 1) forwards; }
+@keyframes vn-aguja-sube { to { transform: rotate(45deg); } }
+@keyframes vn-aguja-baja { to { transform: rotate(-50deg); } }
+.activa .vn-navega { animation: vn-navega 3s ease-in-out infinite; }
+@keyframes vn-navega { 50% { transform: translate(8px, -3px) rotate(-1.5deg); } }
+.activa .vn-titila { animation: vn-titila .5s steps(2) infinite; }
+@keyframes vn-titila { 50% { opacity: 0; } }
+.activa .vn-luz { animation: v-aparece 1s .4s backwards; }

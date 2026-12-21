@@ -5,6 +5,9 @@ import { el, numero, MESES } from "../util.js";
 import { todasLasSeries } from "../datos.js";
 import { saludDelPais, PESOS } from "../salud.js";
 import { PAIS } from "../pais.js";
+import { noticiasDeLaSemana } from "./semana.js";
+import { vineta, tipoDe } from "../vinetas.js";
+import { sonar, callar, musicaPrendida, guardarMusica } from "../musica.js";
 
 const NS = 'xmlns="http://www.w3.org/2000/svg"';
 const f1 = (n) => n.toFixed(1);
@@ -102,17 +105,27 @@ function escena(clase, contenido, como) {
 
 export async function pantallaVuelo(contenedor, r) {
   const visibles = r.indicadores.filter((i) => !i.solo_comparacion);
-  const s = saludDelPais(r, await todasLasSeries(visibles));
+  const series = await todasLasSeries(visibles);
+  const s = saludDelPais(r, series);
+  // El montaje: las 4 noticias más importantes de la semana (las mismas de "La semana"), cada una con su dibujo
+  const generado = new Date(r.generado), hoyIso = Number.isNaN(generado.getTime()) ? new Date().toISOString().slice(0, 10) : generado.toISOString().slice(0, 10);
+  // (sin repetir tema: si salieron la inflación del mes y la de 12 meses, va la más importante)
+  const vistos = new Set(), noticias = noticiasDeLaSemana(r, series, hoyIso).noticias
+    .filter((n) => n.tono !== "quieto" && !vistos.has(tipoDe(n.ind)) && vistos.add(tipoDe(n.ind))).slice(0, 4);
   const sem = `semana ${s.semana.numero}`;
   const pesos = Object.entries(PESOS).filter(([id]) => visibles.some((i) => i.id === id && i.mejor))
     .map(([id, w]) => `${nombre(visibles.find((i) => i.id === id))} ×${String(w).replace(".", ",")}`).join(" · ");
 
   const escenas = [
     escena("v-portada", `<div class="v-avion">${avionSVG(`${PAIS.nombre.toUpperCase()} · ${sem.toUpperCase()}`, 330)}</div>
+      <p class="v-kicker">La semana en 40 segundos</p>
       <p class="v-antetitulo">La salud del país esta semana</p>
       <p class="v-nota" data-hasta="${f1(s.nota)}">0</p><p class="v-sobre">de 10</p>
       <p class="v-palabra" style="color:${color(tonoDe(s.nota / 10))}">${s.palabra.texto}</p>`,
     `Una nota de 0 a 10 con ${s.lecturas.length} datos. De cada uno se mira dónde está hoy contra toda su historia desde 2016 (la mitad de la nota) y cuánto se movió en 3 meses y en 3 años comparado con lo que suele moverse (un cuarto cada uno). Pesan más los que tocan la vida diaria: ${pesos}; el resto ×1.`),
+    ...noticias.map((n, i) => escena("v-noticia", `<p class="v-chip" style="background:${color(n.tono)}">${n.tipo === "diario" ? "En 7 días" : "Salió esta semana"} · ${i + 1}/${noticias.length}</p>
+      <div class="v-vineta">${vineta(n.ind, n.simbolo === "↗", n.tono)}</div>
+      <h2 class="v-titular">${n.titular}</h2><p class="v-frase">${n.bajada}</p><p class="v-pie">${n.cuando}</p>`)),
     escena("v-plazos", `<p class="v-antetitulo">Corto y largo plazo</p>
       <div class="v-medidores"><div>${medidor(s.corto, "Corto plazo", "últimos 3 meses")}</div><div>${medidor(s.largo, "Largo plazo", "últimos 3 años")}</div></div>
       ${flor(s.petalos)}<p class="v-pie">Cada pétalo es una parte del país: más largo y verde, mejor está.</p>`,
@@ -120,12 +133,6 @@ export async function pantallaVuelo(contenedor, r) {
     s.tema && escena("v-tema", `<p class="v-chip" style="background:${color(s.tema.tono)}">${s.tema.nombreLente}</p>
       <h2 class="v-titular">${s.tema.titulo}</h2>${grafico(s.tema)}<p class="v-frase">${s.tema.frase}</p>`,
     "Cada semana la historia mira el país con una lente distinta, en rueda: el pasado (5 años atrás), el futuro (lo que esperan los economistas), lo que no se mueve hace 3 años, las tendencias (meses seguidos en una dirección) y los récords. Dentro de la lente gana el dato más importante que más se movió."),
-    s.aportes.length && escena("v-pesos", `<p class="v-antetitulo">Lo que más movió la nota</p>
-      ${s.aportes.map((a, i) => { const bueno = a.aporte > 0, ancho = Math.min(100, Math.abs(a.aporte) * 70);
-        return `<div class="v-fila" style="--i:${i}"><span class="v-flecha" style="color:${color(bueno ? "bueno" : "malo")}">${a.corto.cambio > 0 ? "↗" : "↘"}</span>
-          <span class="v-fila-txt"><b>${nombre(a.ind)}</b><small>${bueno ? "mejoró" : "empeoró"} más de lo habitual · pesa ×${String(a.w).replace(".", ",")}</small>
-          <i class="v-barra"><i style="--ancho:${f1(ancho)}%;background:${color(bueno ? "bueno" : "malo")}"></i></i></span></div>`; }).join("")}`,
-    "Los datos cuyo cambio de los últimos 3 meses más empujó la nota, multiplicado por su peso."),
     s.hoyManana.length && escena("v-manana", `<p class="v-antetitulo">Lo que pasa hoy y lo que cuesta mañana</p>
       ${s.hoyManana.map((h, i) => `<div class="v-tarjeta" style="--i:${i}"><h3>${h.titulo}</h3>
         <div class="v-dos"><p><span style="background:${color(h.tono[0])}">HOY</span>${h.hoy}</p><p><span style="background:${color(h.tono[1])}">MAÑANA</span>${h.manana}</p></div></div>`).join("")}`,
@@ -137,17 +144,22 @@ export async function pantallaVuelo(contenedor, r) {
     "Las fechas son estimadas con el ritmo de publicación de cada fuente."),
   ].filter(Boolean);
 
-  const DURACION = { "v-portada": 5500, "v-plazos": 7000, "v-tema": 8000, "v-pesos": 6500, "v-manana": 8000, "v-cierre": 7000 };
+  const DURACION = { "v-portada": 5500, "v-noticia": 4200, "v-plazos": 6500, "v-tema": 7500, "v-pesos": 6000, "v-manana": 7500, "v-cierre": 6500 };
   const barras = el("div", { class: "v-barras" }, escenas.map(() => el("i", {}, el("b"))));
   const cerrar = el("button", { type: "button", class: "v-cerrar", "aria-label": "Cerrar" }, "×");
-  const raiz = el("div", { class: "vuelo-historia", role: "dialog", "aria-label": "El vuelo de la semana" }, barras, cerrar, ...escenas);
+  // Música: el ánimo sale de cómo vino el corto plazo; arranca con el toque que abrió la historia
+  const animo = s.corto >= 5.8 ? "bueno" : s.corto <= 4.2 ? "malo" : "neutro";
+  const boton = el("button", { type: "button", class: "v-musica", "aria-label": "Música" }, musicaPrendida() ? "♪" : "♪̸");
+  boton.addEventListener("click", () => { const si = !musicaPrendida(); guardarMusica(si); boton.textContent = si ? "♪" : "♪̸"; if (si) sonar(animo); else callar(); });
+  if (musicaPrendida()) sonar(animo);
+  const raiz = el("div", { class: "vuelo-historia", role: "dialog", "aria-label": "El vuelo de la semana" }, barras, boton, cerrar, ...escenas);
   contenedor.append(raiz);
   document.body.classList.add("con-historia");
 
   let actual = -1, reloj = null, inicio = 0, restante = 0, pausada = false;
-  const salir = () => { clearTimeout(reloj); document.body.classList.remove("con-historia"); if (history.length > 1) history.back(); else location.hash = "#/"; };
+  const salir = () => { clearTimeout(reloj); callar(); document.body.classList.remove("con-historia"); if (history.length > 1) history.back(); else location.hash = "#/"; };
   const ir = (i) => {
-    if (!raiz.isConnected) { clearTimeout(reloj); document.body.classList.remove("con-historia"); return; }
+    if (!raiz.isConnected) { clearTimeout(reloj); callar(); document.body.classList.remove("con-historia"); return; }
     if (i >= escenas.length) { salir(); return; }
     actual = Math.max(0, i);
     escenas.forEach((e, k) => { e.classList.toggle("activa", k === actual); e.querySelector("details")?.removeAttribute("open"); });
@@ -174,6 +186,7 @@ export async function pantallaVuelo(contenedor, r) {
   });
   raiz.addEventListener("toggle", (e) => { if (e.target.open) pausar(); else seguir(); }, true);
   cerrar.addEventListener("click", salir);
+  addEventListener("hashchange", function alSalir() { if (!location.hash.startsWith("#/vuelo")) { callar(); removeEventListener("hashchange", alSalir); } });
   addEventListener("keydown", function teclas(e) {
     if (!raiz.isConnected) { removeEventListener("keydown", teclas); return; }
     if (e.key === "Escape") salir(); else if (e.key === "ArrowRight") ir(actual + 1); else if (e.key === "ArrowLeft") ir(actual - 1);
