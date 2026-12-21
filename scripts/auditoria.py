@@ -43,12 +43,29 @@ def _ambito_riesgo():
     return f"{anio}-{mes}-{dia}", float(d["ultimo"].replace(".", "").replace(",", "."))
 
 
-CONTRASTES = {  # país → indicador → [(nombre de la otra fuente, cómo pedirla)]. Por país: el "riesgo_pais" de
-    # Uruguay (UBI) no se puede comparar con el de Argentina (EMBI de Ámbito)
+def _brou_dolar():
+    """Pizarra del BROU (Banco República), punto medio entre compra y venta, vía uy.dolarapi.com (no es del banco:
+    copia su pizarra). Es el banco que más dólares vende al público; el BCU publica el promedio del mercado."""
+    d = fuentes.pedir_json("https://uy.dolarapi.com/v1/cotizaciones/usd")
+    return d["fechaActualizacion"][:10], (float(d["compra"]) + float(d["venta"])) / 2
+
+
+CONTRASTES = {  # país → indicador → [(nombre de la otra fuente, cómo pedirla[, tolerancia])]. Por país: el
+    # "riesgo_pais" de Uruguay (UBI) no se puede comparar con el de Argentina (EMBI de Ámbito)
     "ar": {"dolar_blue": [("Bluelytics", _bluelytics_blue), ("Ámbito", _ambito_blue)],
            "riesgo_pais": [("Ámbito", _ambito_riesgo)]},
-    "uy": {},
+    # El BROU cobra un margen sobre el mercado: su punto medio y el promedio del BCU andan a menos de 1%
+    "uy": {"dolar_oficial": [("BROU (pizarra)", _brou_dolar, 0.025)]},
 }
+
+# Segunda serie independiente del mismo dato (en la app, "comparar_con"): no dan igual porque miden distinto, así
+# que se controla que la distancia entre las dos no se salga de lo que fue habitual en su historia
+SEGUNDAS_SERIES = {
+    "ar": {"inflacion_mensual": "inflacion_mensual_caba", "pobreza": "pobreza_uca"},
+    "uy": {"egreso_media": "egreso_media_unesco"},
+}
+PARES_MINIMOS = 8
+DESVIOS_SEPARACION = 3
 
 
 def _valor_en(puntos, fecha, tolerancia_dias=3):
@@ -64,17 +81,39 @@ def contrastar(ind_id, puntos, con_red, pais="ar"):
     if not con_red or not lista or not puntos:
         return []
     salida = []
-    for nombre, pedir in lista:
+    for nombre, pedir, *tolerancia in lista:
         try:
             fecha, otro = pedir()
             propio = _valor_en(puntos, fecha) or puntos[-1]
             dif = abs(propio[1] - otro) / otro if otro else None
             salida.append({"fuente": nombre, "fecha": fecha, "propio": propio[1], "otro": otro,
                            "dif_pct": round(dif * 100, 2) if dif is not None else None,
-                           "ok": dif is not None and dif <= TOLERANCIA_CONTRASTE})
+                           "ok": dif is not None and dif <= (tolerancia[0] if tolerancia else TOLERANCIA_CONTRASTE)})
         except Exception as e:  # noqa: BLE001 — si la segunda fuente no responde, se anota y sigue
             salida.append({"fuente": nombre, "error": str(e)[:120], "ok": None})
     return salida
+
+
+def _signo(v):
+    """+1,2 / −0,8 (con coma, como se lee en la app)."""
+    return f"{'+' if v >= 0 else '−'}{abs(v):.1f}".replace(".", ",")
+
+
+def separacion(propia, otra, minimo=PARES_MINIMOS):
+    """La distancia (propia − otra, en las unidades del dato) en cada fecha que tienen las dos, y si la última se sale
+    de lo habitual: más de DESVIOS_SEPARACION desvíos del promedio de las anteriores. None si hay pocas fechas."""
+    mia = dict(propia)
+    pares = [(f, mia[f], v) for f, v in otra if f in mia]
+    if len(pares) < minimo:
+        return None
+    brechas = [p - o for _, p, o in pares]
+    antes = brechas[:-1]
+    media, desvio = statistics.mean(antes), statistics.pstdev(antes)
+    desvio = max(desvio, 0.05 * max(abs(media), 1))  # si siempre dieron casi igual, un piso para no alarmarse por décimas
+    f, p, o = pares[-1]
+    return {"tipo": "serie", "fecha": f, "propio": round(p, 2), "otro": round(o, 2), "brecha": round(brechas[-1], 2),
+            "habitual": [round(media - 2 * desvio, 2), round(media + 2 * desvio, 2)], "n": len(pares),
+            "ok": abs(brechas[-1] - media) <= DESVIOS_SEPARACION * desvio}
 
 
 # ---------------- 2. Dato nuevo raro ----------------
@@ -128,11 +167,18 @@ def auditar(pais, catalogo, visibles, calculadas, estados, revisiones, con_red, 
         iid, puntos, est = ind["id"], calculadas.get(ind["id"], []), estados[ind["id"]]
         motivos = []
         c = contrastar(iid, puntos, con_red, pais)
+        otra = SEGUNDAS_SERIES.get(pais, {}).get(iid)
+        sep = separacion(puntos, calculadas.get(otra, [])) if otra else None
+        if sep:
+            c = c + [{"fuente": next((i["fuente"] for i in catalogo["indicadores"] if i["id"] == otra), otra), "otra": otra, **sep}]
         if c:
             contrastes[iid] = c
-            malos = [x for x in c if x["ok"] is False]
+            malos = [x for x in c if x["ok"] is False and x.get("tipo") != "serie"]
             if malos:
                 motivos.append("No coincide con otra fuente: " + "; ".join(f"{x['fuente']} da {x['otro']:,.0f} (diferencia {x['dif_pct']}%)".replace(",", ".") for x in malos) + ".")
+            for x in c:
+                if x.get("tipo") == "serie" and x["ok"] is False:
+                    motivos.append(f"Se separó de {x['fuente']} más de lo habitual: la distancia es {_signo(x['brecha'])}, cuando suele estar entre {_signo(x['habitual'][0])} y {_signo(x['habitual'][1])}.")
         raro = salto_raro(puntos)
         if raro:
             motivos.append(f"El último dato se movió {abs(raro[0]):.3g}, más de {SALTO_RARO} veces lo que suele moverse (±{raro[1]:.3g}). Puede ser un hecho real o un error de la fuente.")
@@ -167,7 +213,8 @@ def auditar(pais, catalogo, visibles, calculadas, estados, revisiones, con_red, 
         n = len(corridas)
         cuenta = lambda clave: sum(1 for c in corridas for i in ids if c["indicadores"].get(i, {}).get(clave))  # noqa: E731
         fallas, atrasos, revisados, raros = cuenta("error"), cuenta("atrasado"), sum(c["indicadores"].get(i, {}).get("revisados", 0) for c in corridas for i in ids), cuenta("raro")
-        contraste_mal = [i for i in ids if contrastes.get(i) and any(x["ok"] is False for x in contrastes[i])]
+        contraste_mal = [i for i in ids if contrastes.get(i) and any(x["ok"] is False and x.get("tipo") != "serie" for x in contrastes[i])]
+        separados = [i for i in ids if contrastes.get(i) and any(x["ok"] is False and x.get("tipo") == "serie" for x in contrastes[i])]
         no_oficial = any(i.get("fuente_no_oficial") for i in inds)
         manual_ = any(i["origen"]["tipo"] == "csv" for i in inds)
         motivos = []
@@ -185,6 +232,8 @@ def auditar(pais, catalogo, visibles, calculadas, estados, revisiones, con_red, 
             motivos.append(f"Hubo {raros} saltos raros para confirmar.")
         if contraste_mal:
             motivos.append("Hoy no coincide con otra fuente independiente.")
+        if separados:
+            motivos.append("Se separó de otra fuente que mide lo mismo más de lo que suele separarse.")
         controlada = any(contrastes.get(i) and all(x["ok"] for x in contrastes[i]) for i in ids)
         if no_oficial:
             motivos.append("No es oficial: hoy coincide con otra fuente independiente." if controlada else "No es oficial y hoy no se pudo controlar contra otra fuente.")

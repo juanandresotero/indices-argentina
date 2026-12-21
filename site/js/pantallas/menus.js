@@ -88,6 +88,7 @@ async function listaMenu(contenedor, r, seccion, visibles) {
     ]), grupo("Para jugar con los datos", [
       filaMenu("#/futuro/comparar", "gobiernos", "Comparar presidentes o años", "A contra B, dato por dato"),
       filaMenu("#/futuro/cruzar", "estadisticas", "Dos datos en un gráfico", "¿se mueven juntos?"),
+      filaMenu("#/futuro/contraste", "cruces", "Dos fuentes, un dato", "¿coinciden las fuentes?"),
       filaMenu("#/futuro/cuentas", "pronosticos", "¿Qué pasaría si…?", "inflación, sueldo y plazo fijo"),
       filaMenu("#/futuro/adivina", "radar", "Adiviná el dato", "¿mejor o peor que hoy?"),
     ]));

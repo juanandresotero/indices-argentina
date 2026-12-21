@@ -999,7 +999,8 @@
       "lectura": {
         "sube": "Más jóvenes terminan la media superior.",
         "baja": "Menos jóvenes terminan la media superior."
-      }
+      },
+      "comparar_con": "egreso_media_unesco"
     },
     {
       "id": "asistencia_15_17",
@@ -1145,6 +1146,41 @@
       "lectura": {
         "sube": "Más alumnos alcanzan lo mínimo en matemática.",
         "baja": "Menos alumnos alcanzan lo mínimo en matemática."
+      }
+    },
+    {
+      "id": "egreso_media_unesco",
+      "nombre": "Jóvenes que terminaron el liceo, según UNESCO",
+      "area": "educacion",
+      "frecuencia": "anual",
+      "unidad": "% de los jóvenes",
+      "decimales": 1,
+      "mejor": "sube",
+      "solo_comparacion": true,
+      "fuente": "UNESCO (UIS), con la encuesta de hogares del INE",
+      "fuente_id": "unesco",
+      "descripcion": "La tasa de finalización de la media superior que calcula UNESCO: sirve para controlar la del INEEd.",
+      "que_mide": "Porcentaje de los jóvenes de 3 a 5 años más que la edad de egreso que completaron la educación media superior, con el criterio internacional de UNESCO (indicador CR.3).",
+      "que_no_mide": "Usa una franja de edad parecida pero no igual a la del INEEd (21 a 23 años), así que no tienen que dar idéntico: lo que importa es que se muevan juntas.",
+      "enlaces": [
+        {
+          "texto": "UNESCO UIS - datos",
+          "url": "https://databrowser.uis.unesco.org/"
+        }
+      ],
+      "origen": {
+        "tipo": "unesco",
+        "indicador": "CR.3",
+        "pais": "URY"
+      },
+      "rango": [
+        5,
+        100
+      ],
+      "rezago_dias": 330,
+      "lectura": {
+        "sube": "Más jóvenes terminan la media superior.",
+        "baja": "Menos jóvenes terminan la media superior."
       }
     }
   ],

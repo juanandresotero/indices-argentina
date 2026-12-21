@@ -153,6 +153,12 @@ def enlace_crudo(origen):
         return origen["archivo"]  # el sitio lo resuelve contra el repositorio
     if tipo == "rigi":
         return fuentes.ARCHIVO_RIGI
+    if tipo == "unesco":
+        return f"https://api.uis.unesco.org/api/public/data/indicators?indicator={origen['indicador']}&geoUnit={origen['pais']}&start=2001"
+    if tipo == "ineed":
+        return f"https://mirador.ineed.edu.uy/indicadores/valoresgrafica/{origen['codigo']}-{origen.get('desagregacion', 99)}.html"
+    if tipo == "eph_secundaria":
+        return "https://www.indec.gob.ar/indec/web/Institucional-Indec-BasesDeDatos"
     return None
 
 

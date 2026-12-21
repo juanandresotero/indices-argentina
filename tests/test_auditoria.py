@@ -38,6 +38,17 @@ class CargaAMano(unittest.TestCase):
         self.assertFalse(auditoria.en_prueba(auditoria.CORRIDAS_PARA_JUZGAR, verdes))
         self.assertTrue(auditoria.en_prueba(40, verdes + [{"color": "rojo"}]))
 
+    def test_dos_fuentes_que_se_separan_mas_de_lo_habitual(self):
+        fechas = [f"20{10 + k}-07-01" for k in range(10)]
+        propia = [(f, 30 + k % 3) for k, f in enumerate(fechas)]
+        parecida = [(f, v + 5 + (0.3 if k % 2 else -0.3)) for k, (f, v) in enumerate(propia)]  # siempre ~5 puntos arriba
+        self.assertTrue(auditoria.separacion(propia, parecida)["ok"])
+        separada = parecida[:-1] + [(fechas[-1], propia[-1][1] + 12)]  # de golpe 12 puntos arriba
+        x = auditoria.separacion(propia, separada)
+        self.assertFalse(x["ok"])
+        self.assertEqual(x["n"], 10)
+        self.assertIsNone(auditoria.separacion(propia[:5], parecida[:5]))  # pocas fechas en común: no se juzga
+
     def test_deuda_por_acreedor_fuera_de_proporcion(self):
         fechas = ["2025-01-01", "2025-04-01", "2025-07-01", "2025-10-01", "2026-01-01"]
         total = [(f, 100.0) for f in fechas]

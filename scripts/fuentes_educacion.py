@@ -5,11 +5,14 @@
   (no documentada): si cambia, se caen juntos; el auditor lo va a marcar.
 - CGECSE (Argentina): salario docente, maestro de grado con 10 años de antigüedad, fila "Promedio Ponderado".
 - DiNIEE (Argentina): abandono interanual en la secundaria, del Relevamiento Anual de escuelas.
-Todo es anual salvo el salario docente argentino (trimestral)."""
+- INDEC (Argentina), microdatos de la EPH: jóvenes de 20 a 24 años con la secundaria completa.
+Todo es anual salvo el salario docente y la EPH argentinos (trimestrales)."""
 import io
 import json
 import re
+import csv
 import zipfile
+from datetime import date
 
 import openpyxl
 
@@ -90,4 +93,59 @@ def diniee_abandono(origen, desde):
     return _filtrar(puntos, desde)
 
 
-BUSCADORES = {"unesco": unesco, "ineed": ineed, "cgecse_salario": cgecse_salario, "diniee_abandono": diniee_abandono}
+def _zip_eph(anio, trimestre):
+    """El zip de microdatos de un trimestre. El INDEC cambió los nombres con los años (EPH_usu_2_Trim_2026_txt.zip,
+    EPH_usu_1er_Trim_2017_txt.zip...) y si el archivo no existe contesta una página web con código 200: se prueban
+    los nombres conocidos y se acepta solo lo que empieza como zip ("PK")."""
+    orden = {1: "1er", 2: "2do", 3: "3er", 4: "4to"}[trimestre]
+    for nombre in (f"EPH_usu_{trimestre}_Trim_{anio}_txt.zip", f"EPH_usu_{orden}_Trim_{anio}_txt.zip", f"EPH_usu_{trimestre}er_Trim_{anio}_txt.zip",
+                   f"EPH_usu_{orden}Trim_{anio}_txt.zip", f"EPH_usu_{trimestre}_trim_{anio}_txt.zip", f"EPH_usu_{orden}_trim_{anio}_txt.zip"):
+        try:
+            contenido = pedir_bytes(f"https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/{nombre}", intentos=1)
+        except RuntimeError:
+            continue
+        if contenido.startswith(b"PK"):
+            return zipfile.ZipFile(io.BytesIO(contenido))
+    return None
+
+
+def secundaria_completa(filas, edad_desde=20, edad_hasta=24):
+    """% (ponderado) de las personas de esa edad con secundaria completa o más (NIVEL_ED 4, 5 o 6; 9 = no sabe)."""
+    total = completa = 0.0
+    for f in filas:
+        try:
+            edad, nivel, peso = int(f["CH06"]), f["NIVEL_ED"].strip(), float(f["PONDERA"])
+        except (KeyError, ValueError):
+            continue
+        if edad_desde <= edad <= edad_hasta and nivel not in ("", "9"):
+            total += peso
+            completa += peso if nivel in ("4", "5", "6") else 0
+    return round(100 * completa / total, 2) if total else None
+
+
+def eph_secundaria(origen, desde, hoy=None):
+    """Jóvenes de 20 a 24 con secundaria completa, por trimestre, de los microdatos de la EPH (solo aglomerados urbanos).
+    Cada corrida baja los últimos `trimestres` (4 por defecto, unos 3 MB cada uno): la historia ya queda guardada."""
+    hoy = hoy or date.today()
+    anio, trim = hoy.year, (hoy.month - 1) // 3 + 1
+    puntos = []
+    for _ in range(origen.get("trimestres", 4)):
+        trim -= 1
+        if trim == 0:
+            anio, trim = anio - 1, 4
+        fecha = f"{anio}-{3 * (trim - 1) + 1:02d}-01"
+        if fecha < max(desde, "2016-04-01"):  # la EPH se retomó en el 2do trimestre de 2016
+            break
+        z = _zip_eph(anio, trim)
+        if not z:
+            continue  # todavía no salió (o ese trimestre no se relevó)
+        # La base de personas se llama "usu_individual" (salvo en 2020-T4: "usu_personas")
+        nombre = next((n for n in z.namelist() if ("individual" in n.lower() or "personas" in n.lower()) and n.lower().endswith(".txt")), None)
+        if nombre:
+            valor = secundaria_completa(csv.DictReader(io.StringIO(z.read(nombre).decode("latin-1")), delimiter=";"))
+            if valor is not None:
+                puntos.append((fecha, valor))
+    return _filtrar(puntos, desde)
+
+
+BUSCADORES = {"eph_secundaria": eph_secundaria, "unesco": unesco, "ineed": ineed, "cgecse_salario": cgecse_salario, "diniee_abandono": diniee_abandono}

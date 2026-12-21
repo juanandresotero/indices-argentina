@@ -1106,3 +1106,6 @@ body.con-historia { overflow: hidden; }
 .jg-boton.suave { background: var(--superficie); color: var(--tinta); }
 .jg-respuesta { width: 100%; margin: 0; font: 800 1.2rem var(--display); } .jg-respuesta.bueno { color: var(--bueno); } .jg-respuesta.malo { color: var(--malo); }
 .jg-final { text-align: center; } .jg-puntaje { display: block; font: 800 2.6rem var(--display); margin-bottom: 4px; }
+.jg-compartir { margin: 2px 0 6px; border: 0; background: none; color: var(--pastel); font: 700 .86rem var(--texto); cursor: pointer; padding: 6px 2px; }
+.jg-veredicto-corto { font-size: .9rem; line-height: 1.5; margin: 8px 0 4px; }
+.jg-veredicto-corto.bueno b { color: var(--bueno); } .jg-veredicto-corto.malo b { color: var(--malo); }

@@ -1,8 +1,8 @@
 /* Futuro → para jugar con los datos: comparar dos presidentes o dos años, dos datos en un gráfico, la calculadora
    "¿qué pasaría si?" y "Adiviná el dato". Las cuentas viven en analitica.js (probadas aparte). */
-import { el, numero, periodo, lectura, esPorcentaje, poner, css } from "../util.js";
-import { PAIS } from "../pais.js";
-import { todasLasSeries } from "../datos.js";
+import { el, numero, periodo, lectura, esPorcentaje, poner, css, aviso } from "../util.js";
+import { PAIS, datosDe } from "../pais.js";
+import { todasLasSeries, json, serie } from "../datos.js";
 import { tramo } from "./gobiernos.js";
 import { lineaTiempo } from "../graficos.js";
 import { marcaMC } from "../tarjetas.js";
@@ -45,6 +45,24 @@ function abrirHoja(opciones, elegido, titulo, clase, alElegir) {
   hoja.querySelector(".elegido, .jg-chip")?.focus({ preventScroll: true });
 }
 
+/** Lo elegido viaja en la dirección (#/futuro/comparar/gob-macri/gob-milei): así un link compartido abre lo mismo. */
+function elegidoEnLink(validos) {
+  const [, , , a, b] = location.hash.split("/").map(decodeURIComponent);
+  return validos.includes(a) && validos.includes(b) && a !== b ? { a, b } : null;
+}
+const anotarEnLink = (herramienta, sel) => history.replaceState(null, "", `#/futuro/${herramienta}/${encodeURIComponent(sel.a)}/${encodeURIComponent(sel.b)}`);
+
+/** Compartir lo que estás mirando: el link abre la app en este país con la misma elección (no es una foto: con los
+ *  datos del día en que lo abran). */
+function botonCompartir(herramienta, sel, titulo) {
+  return el("button", { type: "button", class: "jg-compartir", onclick: async () => {
+    const url = `${location.origin}${location.pathname}?pais=${PAIS.codigo}#/futuro/${herramienta}/${encodeURIComponent(sel.a)}/${encodeURIComponent(sel.b)}`;
+    const texto = `${titulo()} — en Veleta, con datos oficiales:`;
+    if (navigator.share) { try { await navigator.share({ title: "Veleta", text: texto, url }); } catch { /* lo cancelaste */ } return; }
+    try { await navigator.clipboard.writeText(`${texto} ${url}`); aviso("Link copiado"); } catch { aviso(url); }
+  } }, "↗ Compartir esta comparación");
+}
+
 /** Pocas opciones a la vista (el plazo): botones en fila. */
 function botonesElegir(opciones, elegido, alCambiar, etiqueta) {
   const fila = el("div", { class: "selector jg-plazos", role: "group", "aria-label": etiqueta });
@@ -77,13 +95,16 @@ export async function pantallaComparar(contenedor, r) {
   const opciones = periodosParaComparar(PAIS, new Date(r.generado).getFullYear());
   const pres = opciones.filter((o) => o.grupo === "Presidentes");
   const sel = (elegidos[PAIS.codigo] ??= { a: pres.at(-2).id, b: pres.at(-1).id });
+  Object.assign(sel, elegidoEnLink(opciones.map((o) => o.id)) || {});
+  const nombre = (id) => opciones.find((o) => o.id === id)?.nombre;
   const resultado = el("div", { class: "jg-resultado" });
-  const dibujar = () => { resultado.replaceChildren(); compararPeriodos(resultado, r, visibles, series, opciones.find((o) => o.id === sel.a), opciones.find((o) => o.id === sel.b)); };
+  const dibujar = () => { anotarEnLink("comparar", sel); resultado.replaceChildren(); compararPeriodos(resultado, r, visibles, series, opciones.find((o) => o.id === sel.a), opciones.find((o) => o.id === sel.b)); };
   poner(contenedor, cabecera("Comparar ", "A contra B"),
     el("p", { class: "nota", text: "Elegí dos presidentes o dos años. Cada dato se mide entre el último valor antes de empezar el período y el último antes de terminar (o el de hoy). Gana el que más mejoró por año, así se puede comparar un gobierno de 4 años con un año suelto. Muestra qué pasó en cada período, no cuánto se debe a quién gobernaba." }),
     el("div", { class: "jg-elegir-dos" },
       campoElegir(opciones, sel.a, (v) => { sel.a = v; dibujar(); }, { letra: "A", clase: "a", titulo: "Período A" }),
       campoElegir(opciones, sel.b, (v) => { sel.b = v; dibujar(); }, { letra: "B", clase: "b", titulo: "Período B" })),
+    botonCompartir("comparar", sel, () => `${PAIS.nombre}: ${nombre(sel.a)} contra ${nombre(sel.b)}, dato por dato`),
     resultado);
   dibujar();
 }
@@ -146,14 +167,17 @@ export async function pantallaCruzar(contenedor, r) {
   const opciones = r.areas.flatMap((a) => usables.filter((i) => i.area === a.id).map((i) => ({ id: i.id, rotulo: sinParentesis(i), grupo: a.nombre })));
   const porDefecto = (id, otro) => (usables.some((i) => i.id === id) ? id : usables.find((i) => i.id !== otro)?.id);
   const sel = (cruce[PAIS.codigo] ??= { a: porDefecto("inflacion_mensual"), b: porDefecto("salario_real", "inflacion_mensual"), plazo: "todo" });
+  Object.assign(sel, elegidoEnLink(usables.map((i) => i.id)) || {});
+  const nombre = (id) => sinParentesis(usables.find((i) => i.id === id));
   const resultado = el("div", { class: "jg-resultado" });
-  const dibujar = () => { resultado.replaceChildren(); cruzar(resultado, usables.find((i) => i.id === sel.a), usables.find((i) => i.id === sel.b), series, PLAZOS_CRUCE.find((p) => p.id === sel.plazo)); };
+  const dibujar = () => { anotarEnLink("cruzar", sel); resultado.replaceChildren(); cruzar(resultado, usables.find((i) => i.id === sel.a), usables.find((i) => i.id === sel.b), series, PLAZOS_CRUCE.find((p) => p.id === sel.plazo)); };
   poner(contenedor, cabecera("Dos datos, ", "un gráfico"),
     el("p", { class: "nota", text: "Elegí dos datos y míralos en la misma línea de tiempo. Como tienen unidades distintas, cada uno se dibuja entre su punto más bajo (0) y su punto más alto (100) del plazo elegido. Para decir si se mueven juntos se comparan sus cambios contra un año antes, no sus niveles: dos cosas que suben con la inflación parecerían ir juntas sin tener nada que ver." }),
     el("div", { class: "jg-elegir-dos" },
       campoElegir(opciones, sel.a, (v) => { sel.a = v; dibujar(); }, { letra: "1", clase: "a", titulo: "Primer dato" }),
       campoElegir(opciones, sel.b, (v) => { sel.b = v; dibujar(); }, { letra: "2", clase: "b", titulo: "Segundo dato" })),
     botonesElegir(PLAZOS_CRUCE, sel.plazo, (v) => { sel.plazo = v; dibujar(); }, "Plazo"),
+    botonCompartir("cruzar", sel, () => `${PAIS.nombre}: ${nombre(sel.a)} y ${nombre(sel.b)}, ¿se mueven juntos?`),
     resultado);
   dibujar();
 }
@@ -204,6 +228,50 @@ export function veredicto(sj, nombreA, nombreB) {
   }
   partes.push(el("p", { class: "jg-chico", text: "Que dos datos se muevan juntos no quiere decir que uno cause al otro: puede haber un tercero que mueve a los dos." }));
   return partes;
+}
+
+/* ---------- Dos fuentes, un dato (la otra cara del control de fuentes) ---------- */
+
+const signo = (v, d = 1) => `${v >= 0 ? "+" : "−"}${numero(Math.abs(v), d)}`;
+
+/** Cada dato que la app mide con dos fuentes independientes, en el mismo gráfico y en sus unidades, con la distancia
+ *  entre las dos y si se salió de lo habitual (lo calcula el auditor: scripts/auditoria.py, separacion). */
+export async function pantallaContraste(contenedor, r) {
+  const auditoria = await json(datosDe("auditoria.json"));
+  const contrastes = Object.assign({}, ...(auditoria?.fuentes || []).map((f) => f.contrastes || {}));
+  const pares = r.indicadores.filter((i) => i.comparar_con && r.indicadores.some((o) => o.id === i.comparar_con));
+  poner(contenedor, cabecera("Dos fuentes, ", "un dato"),
+    el("p", { class: "nota", text: "Una forma de saber si un dato es creíble: medirlo con otra fuente que no dependa de la primera. Nunca dan exactamente igual (cada una mide un poco distinto), así que lo que importa es que se muevan juntas y que la distancia entre las dos no se salga de lo que fue siempre. La app lo controla en cada actualización." }));
+  for (const ind of pares) {
+    const otro = r.indicadores.find((o) => o.id === ind.comparar_con);
+    const [pa, pb] = await Promise.all([serie(ind.id), serie(otro.id)]);
+    const x = (contrastes[ind.id] || []).find((c) => c.tipo === "serie");
+    const lienzo = el("canvas", { "aria-label": `${sinParentesis(ind)} según dos fuentes` });
+    const centro = x ? (x.habitual[0] + x.habitual[1]) / 2 : null;
+    const unidad = esPorcentaje(ind) ? " pts" : "";
+    poner(contenedor, el("section", { class: "bloque jg-contraste" },
+      el("h2", { text: sinParentesis(ind) }),
+      el("div", { class: "jg-leyenda" }, el("span", {}, el("i", { class: "a" }), ind.fuente), el("span", {}, el("i", { class: "b" }), otro.fuente)),
+      el("div", { class: "grafico jg-grafico" }, lienzo),
+      x ? el("p", { class: `jg-veredicto-corto ${x.ok ? "bueno" : "malo"}` }, el("b", { text: x.ok ? "✓ Van parejas." : "⚠ Se separaron más de lo habitual." }),
+        ` En ${periodo(x.fecha, ind.frecuencia)}: ${numero(x.propio, 1)} contra ${numero(x.otro, 1)} (distancia ${signo(x.brecha)}${unidad}). Lo habitual, en ${x.n} mediciones en común, es entre ${signo(x.habitual[0])} y ${signo(x.habitual[1])}${unidad}`
+        + (Math.abs(centro) >= 0.5 ? `: en general, ${ind.fuente.split(" (")[0]} da ${numero(Math.abs(centro), 1)}${unidad} ${centro > 0 ? "más" : "menos"}.` : "."))
+        : el("p", { class: "jg-chico", text: "Todavía no hay suficientes mediciones en común para juzgar la distancia." }),
+      otro.que_no_mide ? el("p", { class: "jg-chico", text: otro.que_no_mide }) : null));
+    setTimeout(() => lineaTiempo(lienzo, [
+      { nombre: ind.fuente, puntos: pa, color: css("--pastel") },
+      { nombre: otro.fuente, puntos: pb, color: css("--serie-2") }], { unidad: ind.unidad, decimales: ind.decimales ?? 1, frecuencia: ind.frecuencia }), 0);
+  }
+  // Controles del día: el último valor contra otra fuente, en cada actualización
+  const hoy = Object.entries(contrastes).flatMap(([id, lista]) => lista.filter((c) => c.tipo !== "serie" && !c.error).map((c) => ({ ind: r.indicadores.find((i) => i.id === id), ...c })))
+    .filter((c) => c.ind);
+  if (hoy.length) {
+    poner(contenedor, el("section", { class: "bloque" }, el("h2", { text: "Controles del día" }),
+      el("p", { class: "jg-chico", text: "El último valor contra otra fuente que lo publica el mismo día (tiene que dar casi igual)." }),
+      ...hoy.map((c) => el("p", { class: "jg-texto" }, el("b", { text: `${c.ok ? "✓" : "✗"} ${sinParentesis(c.ind)}: ` }),
+        `${c.fuente} da ${numero(c.otro, c.otro < 100 ? 2 : 0)} y la app ${numero(c.propio, c.propio < 100 ? 2 : 0)} (diferencia ${numero(c.dif_pct, 1)}%).`))));
+  }
+  poner(contenedor, el("p", { class: "jg-chico" }, "El detalle de cada fuente, en ", el("a", { href: "#/fuentes", text: "¿Se puede creer?" }), "."));
 }
 
 /* ---------- 3. Calculadora "¿qué pasaría si?" ---------- */

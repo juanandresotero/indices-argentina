@@ -38,7 +38,7 @@ const SECCIONES = { indicadores: "Indicadores", alertas: "Alertas", analisis: "A
 const SUB = {
   alertas: { roja: "Zona roja", cruces: "Contradicciones", radar: "Radar" },
   analisis: { cruces: "Estadísticas", region: "Región" },
-  futuro: { pronosticos: "Pronósticos", comparar: "Comparar", cruzar: "Dos datos", cuentas: "¿Qué pasaría si?", adivina: "Adiviná el dato", ...(esArgentina ? { inversiones: "Inversiones" } : {}) },
+  futuro: { pronosticos: "Pronósticos", comparar: "Comparar", cruzar: "Dos datos", contraste: "Dos fuentes", cuentas: "¿Qué pasaría si?", adivina: "Adiviná el dato", ...(esArgentina ? { inversiones: "Inversiones" } : {}) },
 };
 
 /** Qué pestaña del menú de abajo queda marcada en cada pantalla. */
@@ -163,10 +163,12 @@ async function render() {
   if (mismaRuta) window.scrollTo(0, scrollAntes); else window.scrollTo(0, 0);
 }
 
-/** Al abrir la app (no al recargar) siempre se entra al inicio; solo el link del resumen compartido abre directo. */
+/** Al abrir la app (no al recargar) siempre se entra al inicio; solo los links compartidos abren directo (el resumen
+ *  de hoy y las comparaciones de Futuro, que traen lo elegido en la dirección). */
 function entrarAlInicio() {
   const recarga = performance.getEntriesByType("navigation")[0]?.type === "reload";
-  if (!recarga && !["", "#", "#/", "#/hoy"].includes(location.hash)) history.replaceState(null, "", "#/");
+  const compartido = ["", "#", "#/", "#/hoy"].includes(location.hash) || /^#\/futuro\/(comparar|cruzar)\/[^/]+\/[^/]+$/.test(location.hash);
+  if (!recarga && !compartido) history.replaceState(null, "", "#/");
 }
 
 /** Un link vivo compartido trae el plazo (?plazo=24): la app se abre mirando todo en ese plazo, y después se puede cambiar. */

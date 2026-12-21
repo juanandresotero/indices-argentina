@@ -37,7 +37,9 @@ export async function pantallaFuentes(contenedor, r) {
       el("ul", {}, f.motivos.map((m) => el("li", { text: m }))),
       ...Object.entries(f.contrastes || {}).map(([id, lista]) => el("p", { class: "fuente-contraste" },
         el("b", { text: `${nombre(id)} contra otras fuentes: ` }),
-        lista.map((x) => x.error ? `${x.fuente}: no respondió` : `${x.fuente} ${numero(x.otro, 0)} (nuestro ${numero(x.propio, 0)}, diferencia ${numero(x.dif_pct, 1)}%) ${x.ok ? "✓" : "✗"}`).join(" · "))),
+        lista.map((x) => x.error ? `${x.fuente}: no respondió`
+          : x.tipo === "serie" ? `${x.fuente} ${numero(x.otro, 1)} (nuestro ${numero(x.propio, 1)}): distancia ${x.brecha >= 0 ? "+" : "−"}${numero(Math.abs(x.brecha), 1)}, lo habitual entre ${numero(x.habitual[0], 1)} y ${numero(x.habitual[1], 1)} ${x.ok ? "✓" : "⚠"}`
+          : `${x.fuente} ${numero(x.otro, x.otro < 100 ? 2 : 0)} (nuestro ${numero(x.propio, x.propio < 100 ? 2 : 0)}, diferencia ${numero(x.dif_pct, 1)}%) ${x.ok ? "✓" : "✗"}`).join(" · "))),
       f.nota ? el("p", { class: "fuente-nota", text: f.nota }) : null))),
     a.manual ? el("p", { class: "nota", text: `Carga a mano controlada: ${a.manual.texto}` }) : null);
 }

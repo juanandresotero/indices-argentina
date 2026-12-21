@@ -2348,6 +2348,43 @@
         "sube": "Se destina más a educación, en proporción a la economía.",
         "baja": "Se destina menos a educación, en proporción a la economía."
       }
+    },
+    {
+      "id": "secundaria_completa_20_24",
+      "nombre": "Jóvenes con la secundaria terminada (20 a 24 años)",
+      "area": "educacion",
+      "frecuencia": "trimestral",
+      "unidad": "% de 20 a 24 años",
+      "decimales": 1,
+      "mejor": "sube",
+      "fuente": "INDEC (EPH, microdatos); cuenta de la app",
+      "fuente_id": "indec",
+      "descripcion": "De cada 100 jóvenes de 20 a 24 años, cuántos terminaron la secundaria.",
+      "que_mide": "Porcentaje de los jóvenes de 20 a 24 años que tienen la secundaria completa o más (secundario completo, universitario incompleto o completo), con los microdatos de la Encuesta Permanente de Hogares del INDEC y su ponderador. Lo calcula la app con la base pública del INDEC; se muestra el promedio de los últimos 4 trimestres porque un trimestre solo tiene ruido de muestra (unas 2.000 personas de esa edad).",
+      "que_no_mide": "Cubre solo los 31 aglomerados urbanos (alrededor de 2 de cada 3 personas): no incluye el campo ni los pueblos. No dice cuánto aprendieron ni si terminaron a tiempo. El INDEC no publica este número: es una cuenta propia con su base, que cualquiera puede repetir.",
+      "enlaces": [
+        {
+          "texto": "INDEC - Bases de microdatos de la EPH",
+          "url": "https://www.indec.gob.ar/indec/web/Institucional-Indec-BasesDeDatos"
+        }
+      ],
+      "origen": {
+        "tipo": "eph_secundaria",
+        "trimestres": 4
+      },
+      "transformaciones": [
+        "suma_4_trimestres",
+        "escalar:0.25"
+      ],
+      "rango": [
+        30,
+        100
+      ],
+      "rezago_dias": 130,
+      "lectura": {
+        "sube": "Más jóvenes terminaron la secundaria.",
+        "baja": "Menos jóvenes terminaron la secundaria."
+      }
     }
   ],
   "contradicciones": [
