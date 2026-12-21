@@ -38,7 +38,7 @@ const SECCIONES = { indicadores: "Indicadores", alertas: "Alertas", analisis: "A
 const SUB = {
   alertas: { roja: "Zona roja", cruces: "Contradicciones", radar: "Radar" },
   analisis: { cruces: "Estadísticas", region: "Región" },
-  futuro: esArgentina ? { pronosticos: "Pronósticos", inversiones: "Inversiones" } : { pronosticos: "Pronósticos" },
+  futuro: { pronosticos: "Pronósticos", comparar: "Comparar", cruzar: "Dos datos", cuentas: "¿Qué pasaría si?", adivina: "Adiviná el dato", ...(esArgentina ? { inversiones: "Inversiones" } : {}) },
 };
 
 /** Qué pestaña del menú de abajo queda marcada en cada pantalla. */

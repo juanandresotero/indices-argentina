@@ -85,6 +85,11 @@ async function listaMenu(contenedor, r, seccion, visibles) {
     poner(contenedor, grupo(null, [
       filaMenu("#/futuro/pronosticos", "pronosticos", "Pronósticos", "FMI y economistas, 1 a 5 años"),
       esArgentina && filaMenu("#/futuro/inversiones", "inversiones", "Para pensar inversiones", "datos, no recomendaciones"),
+    ]), grupo("Para jugar con los datos", [
+      filaMenu("#/futuro/comparar", "gobiernos", "Comparar presidentes o años", "A contra B, dato por dato"),
+      filaMenu("#/futuro/cruzar", "estadisticas", "Dos datos en un gráfico", "¿se mueven juntos?"),
+      filaMenu("#/futuro/cuentas", "pronosticos", "¿Qué pasaría si…?", "inflación, sueldo y plazo fijo"),
+      filaMenu("#/futuro/adivina", "radar", "Adiviná el dato", "¿mejor o peor que hoy?"),
     ]));
   }
 }

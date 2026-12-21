@@ -1,0 +1,281 @@
+/* Futuro → para jugar con los datos: comparar dos presidentes o dos años, dos datos en un gráfico, la calculadora
+   "¿qué pasaría si?" y "Adiviná el dato". Las cuentas viven en analitica.js (probadas aparte). */
+import { el, numero, periodo, lectura, esPorcentaje, poner, css } from "../util.js";
+import { PAIS } from "../pais.js";
+import { todasLasSeries } from "../datos.js";
+import { tramo } from "./gobiernos.js";
+import { lineaTiempo } from "../graficos.js";
+import { marcaMC } from "../tarjetas.js";
+import * as A from "../analitica.js";
+
+const cabecera = (antes, enfasis) => el("div", { class: "cabecera-pantalla" }, el("h1", { class: "titulo-pantalla" }, antes, el("em", { text: enfasis })));
+const sinParentesis = (ind) => ind.nombre.replace(/ \(.*?\)/g, "");
+const ANIO_MS = 365.25 * 864e5;
+
+/** Lista desplegable. opciones: [{ id, rotulo, grupo? }]. */
+function desplegable(opciones, elegido, alCambiar, etiqueta) {
+  const grupos = [...new Set(opciones.map((o) => o.grupo || ""))];
+  const opcion = (o) => el("option", { value: o.id, selected: o.id === elegido ? "" : null, text: o.rotulo });
+  return el("select", { class: "jg-select", "aria-label": etiqueta, onchange: (e) => alCambiar(e.target.value) },
+    grupos.flatMap((g) => (g ? [el("optgroup", { label: g }, opciones.filter((o) => o.grupo === g).map(opcion))] : opciones.filter((o) => !o.grupo).map(opcion))));
+}
+
+/* ---------- 1. Comparar dos presidentes o dos años ---------- */
+
+/** Los presidentes del país (los de la rueda) y los años desde 2016; el año en curso llega hasta el último dato. */
+export function periodosParaComparar(pais, anioActual) {
+  const pres = [...(pais.anteriores || []), ...pais.gobiernos].map((g) => ({
+    id: `gob-${g.id}`, nombre: g.corto || g.nombre, grupo: "Presidentes", desde: g.desde, hasta: g.hasta,
+    rotulo: `${g.nombre} (${g.desde.slice(0, 4)}–${g.hasta ? g.hasta.slice(0, 4) : "hoy"})` }));
+  const anios = [];
+  for (let y = anioActual; y >= 2016; y--) {
+    anios.push({ id: `anio-${y}`, nombre: String(y), grupo: "Años", desde: `${y}-01-01`, hasta: y === anioActual ? null : `${y + 1}-01-01`,
+      rotulo: y === anioActual ? `${y} (hasta hoy)` : String(y) });
+  }
+  return [...pres, ...anios];
+}
+
+const elegidos = {}; // lo que eligió, por país (se recuerda mientras la app está abierta)
+
+export async function pantallaComparar(contenedor, r) {
+  const visibles = r.indicadores.filter((i) => !i.solo_comparacion);
+  const series = await todasLasSeries(visibles);
+  const opciones = periodosParaComparar(PAIS, new Date(r.generado).getFullYear());
+  const pres = opciones.filter((o) => o.grupo === "Presidentes");
+  const sel = (elegidos[PAIS.codigo] ??= { a: pres.at(-2).id, b: pres.at(-1).id });
+  const resultado = el("div", { class: "jg-resultado" });
+  const dibujar = () => { resultado.replaceChildren(); compararPeriodos(resultado, r, visibles, series, opciones.find((o) => o.id === sel.a), opciones.find((o) => o.id === sel.b)); };
+  poner(contenedor, cabecera("Comparar ", "A contra B"),
+    el("p", { class: "nota", text: "Elegí dos presidentes o dos años. Cada dato se mide entre el último valor antes de empezar el período y el último antes de terminar (o el de hoy). Gana el que más mejoró por año, así se puede comparar un gobierno de 4 años con un año suelto. Muestra qué pasó en cada período, no cuánto se debe a quién gobernaba." }),
+    el("div", { class: "jg-elegir-dos" },
+      el("label", { class: "jg-elegir" }, el("span", { class: "jg-letra a", text: "A" }), desplegable(opciones, sel.a, (v) => { sel.a = v; dibujar(); }, "Período A")),
+      el("label", { class: "jg-elegir" }, el("span", { class: "jg-letra b", text: "B" }), desplegable(opciones, sel.b, (v) => { sel.b = v; dibujar(); }, "Período B"))),
+    resultado);
+  dibujar();
+}
+
+function medir(ind, puntos, p) {
+  const t = tramo(puntos, p, ind.frecuencia);
+  if (!t) return null;
+  const anios = (new Date(t.fin[0]) - new Date(t.ini[0])) / ANIO_MS;
+  return { ...t, l: lectura(ind, t.ini[1], t.fin[1]),
+    m: A.mejoraPorAnio({ ini: t.ini[1], fin: t.fin[1], anios, mejor: ind.mejor, enPuntos: esPorcentaje(ind) }) };
+}
+
+function compararPeriodos(caja, r, visibles, series, pA, pB) {
+  if (pA.id === pB.id) { poner(caja, el("p", { class: "vacio", text: "Elegí dos períodos distintos." })); return; }
+  const filas = visibles.map((ind) => {
+    const a = medir(ind, series[ind.id], pA), b = medir(ind, series[ind.id], pB);
+    // Sin "mejor" (el dólar, las importaciones) no hay ganador; si en los dos casi no cambió, empate
+    const gana = !ind.mejor ? null : a?.l.tono === "quieto" && b?.l.tono === "quieto" ? "=" : A.ganador(a?.m, b?.m);
+    return { ind, a, b, gana };
+  });
+  const cuenta = (g) => filas.filter((f) => f.gana === g).length;
+  const sinComparar = filas.filter((f) => f.gana == null).length;
+  poner(caja, el("div", { class: "jg-marcador" },
+    el("div", { class: "jg-equipo a" }, el("b", { text: String(cuenta("A")) }), el("span", { text: `ganó ${pA.nombre}` })),
+    el("div", { class: "jg-equipo empate" }, el("b", { text: String(cuenta("=")) }), el("span", { text: "empates" })),
+    el("div", { class: "jg-equipo b" }, el("b", { text: String(cuenta("B")) }), el("span", { text: `ganó ${pB.nombre}` }))),
+    sinComparar ? el("p", { class: "jg-chico", text: `${sinComparar} ${sinComparar === 1 ? "dato no se pudo" : "datos no se pudieron"} comparar (sin datos en uno de los dos períodos, o es un dato que no es mejor ni peor por sí solo).` }) : null);
+
+  const celda = (x, ind) => x
+    ? el("span", { class: `celda ${x.l.tono}`, title: `${periodo(x.ini[0], ind.frecuencia)} → ${periodo(x.fin[0], ind.frecuencia)}` }, el("span", { class: "simbolo", text: x.l.simbolo }), " ", cambioCorto(ind, x))
+    : el("span", { class: "celda vacia", text: "sin datos" });
+  for (const area of r.areas) {
+    const deArea = filas.filter((f) => f.ind.area === area.id);
+    if (!deArea.length) continue;
+    poner(caja, el("section", { class: "bloque" }, el("h2", { text: area.nombre }),
+      el("div", { class: "matriz jg-matriz" },
+        el("div", { class: "fila cabecera" }, el("span"), el("span", { class: "col", text: pA.nombre }), el("span", { class: "col", text: pB.nombre })),
+        deArea.map(({ ind, a, b, gana }) => el("div", { class: `fila gana-${gana === "A" ? "a" : gana === "B" ? "b" : "no"}` },
+          el("a", { class: "nombre-fila", href: `#/indicador/${ind.id}` }, sinParentesis(ind), marcaMC(ind)),
+          celda(a, ind), celda(b, ind))))));
+  }
+}
+
+function cambioCorto(ind, x) {
+  const desde = x.ini[1], hasta = x.fin[1], diff = hasta - desde, s = diff >= 0 ? "+" : "−";
+  if (esPorcentaje(ind)) return `${s}${numero(Math.abs(diff), 1)} pts`;
+  if (desde > 0 && hasta > 0 && !ind.cambio_absoluto) return `${s}${numero(Math.abs(diff / desde) * 100, 0)}%`;
+  return `${s}${numero(Math.abs(diff), 1)}`;
+}
+
+/* ---------- 2. Dos datos en un gráfico ---------- */
+
+const PLAZOS_CRUCE = [{ id: "todo", rotulo: "Desde 2016", meses: null }, { id: "60", rotulo: "Últimos 5 años", meses: 60 }, { id: "36", rotulo: "Últimos 3 años", meses: 36 }];
+const cruce = {};
+
+export async function pantallaCruzar(contenedor, r) {
+  const visibles = r.indicadores.filter((i) => !i.solo_comparacion);
+  const series = await todasLasSeries(visibles);
+  const usables = visibles.filter((i) => (series[i.id] || []).length >= 8);
+  const opciones = r.areas.flatMap((a) => usables.filter((i) => i.area === a.id).map((i) => ({ id: i.id, rotulo: sinParentesis(i), grupo: a.nombre })));
+  const porDefecto = (id, otro) => (usables.some((i) => i.id === id) ? id : usables.find((i) => i.id !== otro)?.id);
+  const sel = (cruce[PAIS.codigo] ??= { a: porDefecto("inflacion_mensual"), b: porDefecto("salario_real", "inflacion_mensual"), plazo: "todo" });
+  const resultado = el("div", { class: "jg-resultado" });
+  const dibujar = () => { resultado.replaceChildren(); cruzar(resultado, usables.find((i) => i.id === sel.a), usables.find((i) => i.id === sel.b), series, PLAZOS_CRUCE.find((p) => p.id === sel.plazo)); };
+  poner(contenedor, cabecera("Dos datos, ", "un gráfico"),
+    el("p", { class: "nota", text: "Elegí dos datos y míralos en la misma línea de tiempo. Como tienen unidades distintas, cada uno se dibuja entre su punto más bajo (0) y su punto más alto (100) del plazo elegido. Para decir si se mueven juntos se comparan sus cambios contra un año antes, no sus niveles: dos cosas que suben con la inflación parecerían ir juntas sin tener nada que ver." }),
+    el("div", { class: "jg-elegir-dos" },
+      el("label", { class: "jg-elegir" }, el("span", { class: "jg-letra a", text: "1" }), desplegable(opciones, sel.a, (v) => { sel.a = v; dibujar(); }, "Primer dato")),
+      el("label", { class: "jg-elegir" }, el("span", { class: "jg-letra b", text: "2" }), desplegable(opciones, sel.b, (v) => { sel.b = v; dibujar(); }, "Segundo dato")),
+      el("label", { class: "jg-elegir" }, el("span", { class: "jg-letra", text: "⏱" }), desplegable(PLAZOS_CRUCE, sel.plazo, (v) => { sel.plazo = v; dibujar(); }, "Plazo"))),
+    resultado);
+  dibujar();
+}
+
+function recortarMeses(puntos, meses) {
+  if (!meses || !puntos.length) return puntos;
+  const d = new Date(`${puntos.at(-1)[0]}T12:00:00`); d.setMonth(d.getMonth() - meses);
+  const corte = d.toISOString().slice(0, 10);
+  return puntos.filter((p) => p[0] >= corte);
+}
+
+function cruzar(caja, ia, ib, series, plazo) {
+  if (!ia || !ib) return;
+  if (ia.id === ib.id) { poner(caja, el("p", { class: "vacio", text: "Elegí dos datos distintos." })); return; }
+  // Un punto por mes y el mismo tramo para los dos (desde que los dos tienen datos)
+  const ma = A.mensualizar(series[ia.id]), mb = A.mensualizar(series[ib.id]);
+  const desde = [ma[0]?.[0], mb[0]?.[0]].sort().at(-1);
+  const recorte = (m) => recortarMeses(m.filter(([f]) => f >= desde).map(([f, v]) => [`${f}-01`, v]), plazo.meses);
+  const pa = recorte(ma), pb = recorte(mb);
+  const lienzo = el("canvas", { "aria-label": `${sinParentesis(ia)} y ${sinParentesis(ib)} en la misma escala` });
+  poner(caja, el("div", { class: "jg-leyenda" },
+    el("span", {}, el("i", { class: "a" }), sinParentesis(ia)), el("span", {}, el("i", { class: "b" }), sinParentesis(ib))),
+    el("div", { class: "grafico jg-grafico" }, lienzo),
+    el("p", { class: "jg-chico", text: "0 = lo más bajo de cada dato en el plazo, 100 = lo más alto. Las franjas de fondo son los gobiernos." }));
+  setTimeout(() => lineaTiempo(lienzo, [
+    { nombre: sinParentesis(ia), puntos: A.aEscala100(pa), color: css("--pastel") },
+    { nombre: sinParentesis(ib), puntos: A.aEscala100(pb), color: css("--serie-2") }], { decimales: 0, cero: false }), 0);
+
+  const sj = A.seMuevenJuntos(pa, pb, { maximo: 6 });
+  poner(caja, el("section", { class: "bloque jg-veredicto" }, el("h2", { text: "¿Se mueven juntos?" }), ...veredicto(sj, sinParentesis(ia), sinParentesis(ib))));
+}
+
+/** El resultado de la correlación en palabras (con su advertencia). */
+export function veredicto(sj, nombreA, nombreB) {
+  if (!sj) return [el("p", { class: "jg-texto", text: "Hay muy pocos datos en común (hacen falta 2 años de cambios mes a mes) para decir si se mueven juntos." })];
+  const fuerza = (r) => (Math.abs(r) < 0.3 ? "casi no se mueven juntos" : Math.abs(r) < 0.6 ? "se mueven algo juntos" : "se mueven bastante juntos");
+  const sentido = (r) => (Math.abs(r) < 0.3 ? "" : r > 0 ? ", para el mismo lado" : ", para lados opuestos (cuando uno sube, el otro baja)");
+  const partes = [el("p", { class: "jg-texto" }, el("b", { text: `${nombreA} y ${nombreB} ${fuerza(sj.r)}${sentido(sj.r)}.` }),
+    ` (correlación ${numero(sj.r, 2)} sobre ${sj.n} meses: 1 sería ir siempre juntos, −1 siempre opuestos, 0 nada que ver.)`)];
+  const { desfase, r } = sj.mejor;
+  // Un corrimiento solo se cuenta si va para el mismo lado que el mes a mes y mejora bastante (si no, suele ser casualidad)
+  if (desfase !== 0 && Math.abs(r) >= 0.3 && Math.abs(r) - Math.abs(sj.r) >= 0.1 && (Math.abs(sj.r) < 0.3 || Math.sign(r) === Math.sign(sj.r))) {
+    const [primero, segundo] = desfase > 0 ? [nombreA, nombreB] : [nombreB, nombreA], n = Math.abs(desfase);
+    partes.push(el("p", { class: "jg-texto", text: `Se nota más con un corrimiento: ${primero} se adelanta unos ${n} ${n === 1 ? "mes" : "meses"} a ${segundo} (correlación ${numero(r, 2)}).` }));
+  }
+  partes.push(el("p", { class: "jg-chico", text: "Que dos datos se muevan juntos no quiere decir que uno cause al otro: puede haber un tercero que mueve a los dos." }));
+  return partes;
+}
+
+/* ---------- 3. Calculadora "¿qué pasaría si?" ---------- */
+
+export async function pantallaCuentas(contenedor, r) {
+  const dato = (id) => r.indicadores.find((i) => i.id === id)?.estado?.ultimo_valor;
+  const inflReal = dato("inflacion_mensual"), tasaReal = dato("tasa_plazo_fijo");
+  const v = { infl: Math.round((inflReal ?? 2) * 10) / 10, meses: 12, suba: 0, tna: Math.round(tasaReal ?? 10) };
+  v.suba = Math.round(A.acumulada(v.infl, v.meses));
+  const salida = el("div", { class: "jg-cuentas-salida" });
+  const perilla = (clave, rotulo, min, max, paso, sufijo) => {
+    const valor = el("output", { class: "jg-valor", text: `${numero(v[clave], paso < 1 ? 1 : 0)}${sufijo}` });
+    return el("label", { class: "jg-perilla" },
+      el("span", { class: "jg-perilla-rotulo" }, rotulo, valor),
+      el("input", { type: "range", min, max, step: paso, value: v[clave], oninput: (e) => {
+        v[clave] = Number(e.target.value); valor.textContent = `${numero(v[clave], paso < 1 ? 1 : 0)}${sufijo}`; calcular(); } }));
+  };
+  const calcular = () => {
+    const acum = A.acumulada(v.infl, v.meses), anual = A.acumulada(v.infl, 12), sueldo = A.real(v.suba, acum);
+    const pf = A.plazoFijo(v.tna, v.meses), pfReal = A.real(pf, acum), plazo = `${v.meses} ${v.meses === 1 ? "mes" : "meses"}`;
+    const linea = (tono, titulo, texto) => el("div", { class: `jg-cuenta ${tono}` }, el("b", { text: titulo }), el("span", { text: texto }));
+    const tono = (x) => (Math.abs(x) < 0.05 ? "quieto" : x > 0 ? "bueno" : "malo");
+    salida.replaceChildren(
+      linea("", `Precios: +${numero(acum, 1)}% en ${plazo}`, `Lo que hoy cuesta $1.000 va a costar $${numero(1000 * (1 + acum / 100), 0)}. A ese ritmo, en un año serían ${numero(anual, 1)}%.`),
+      linea(tono(sueldo), `Sueldo: ${sueldo >= 0 ? "gana" : "pierde"} ${numero(Math.abs(sueldo), 1)}% de poder de compra`, `Con un aumento de ${numero(v.suba, 0)}% en ${plazo}. Para quedar igual haría falta ${numero(acum, 1)}%.`),
+      linea(tono(pfReal), `Plazo fijo: ${pfReal >= 0 ? "le gana" : "pierde"} ${numero(Math.abs(pfReal), 1)}% contra la inflación`, `Renovándolo cada mes a ${numero(v.tna, 0)}% anual (TNA) rinde ${numero(pf, 1)}% en ${plazo}.`));
+  };
+  poner(contenedor, cabecera("¿Qué pasaría ", "si…?"),
+    el("p", { class: "nota", text: `Mové las perillas y mirá la cuenta. Arrancan con los últimos datos reales${inflReal != null ? ` (inflación de ${numero(inflReal, 1)}% en el último mes${tasaReal != null ? `, plazo fijo a ${numero(tasaReal, 0)}% anual` : ""})` : ""}. Es solo aritmética con una inflación pareja todos los meses: no dice qué va a pasar.` }),
+    el("div", { class: "jg-perillas" },
+      perilla("infl", "Inflación por mes", 0, 25, 0.1, "%"),
+      perilla("meses", "Durante", 1, 36, 1, " meses"),
+      perilla("suba", "Aumento de sueldo en todo ese tiempo", 0, 400, 1, "%"),
+      perilla("tna", "Tasa anual del plazo fijo (TNA)", 0, 150, 1, "%")),
+    salida);
+  calcular();
+}
+
+/* ---------- 4. Adiviná el dato ---------- */
+
+const PREGUNTAS = 6;
+
+/** Preguntas al azar: un dato en el mismo mes de un año pasado (2 años atrás o más) contra hoy, que haya cambiado claramente. */
+export function armarPreguntas(indicadores, series, gobiernos, cantidad = PREGUNTAS, azar = Math.random) {
+  const candidatas = [];
+  for (const ind of indicadores) {
+    const pts = series[ind.id] || [];
+    if (!ind.mejor || pts.length < 8) continue;
+    const hoy = pts.at(-1), limite = `${Number(hoy[0].slice(0, 4)) - 2}${hoy[0].slice(4)}`;
+    // El mismo mes del año que el último dato: las exportaciones o la recaudación cambian con la temporada
+    const mismoMes = ind.frecuencia === "diaria" ? null : hoy[0].slice(5, 7);
+    const viejos = pts.filter((p) => p[0] <= limite && (!mismoMes || p[0].slice(5, 7) === mismoMes));
+    if (!viejos.length) continue;
+    const antes = viejos[Math.floor(azar() * viejos.length)];
+    const l = lectura(ind, antes[1], hoy[1]);
+    if (l.tono !== "bueno" && l.tono !== "malo") continue; // casi igual: no es una buena pregunta
+    const g = gobiernos.find((x) => antes[0] >= x.desde && (!x.hasta || antes[0] < x.hasta));
+    candidatas.push({ ind, antes, hoy, estabaMejor: l.tono === "malo", gobierno: g?.corto || g?.nombre });
+  }
+  for (let k = candidatas.length - 1; k > 0; k--) { const j = Math.floor(azar() * (k + 1)); [candidatas[k], candidatas[j]] = [candidatas[j], candidatas[k]]; }
+  return candidatas.slice(0, cantidad);
+}
+
+export async function pantallaAdivina(contenedor, r) {
+  const visibles = r.indicadores.filter((i) => !i.solo_comparacion);
+  const series = await todasLasSeries(visibles);
+  const juego = el("div", { class: "jg-juego" });
+  poner(contenedor, cabecera("Adiviná ", "el dato"),
+    el("p", { class: "nota", text: `${PREGUNTAS} preguntas al azar: un dato en un momento del pasado, ¿estaba mejor o peor que hoy? Sirve para descubrir qué recordamos mal.` }),
+    juego);
+  const ronda = () => {
+    const preguntas = armarPreguntas(visibles, series, [...(PAIS.anteriores || []), ...PAIS.gobiernos]);
+    let k = 0, aciertos = 0;
+    const siguiente = () => {
+      if (k >= preguntas.length) { final(); return; }
+      const q = preguntas[k], dec = q.ind.decimales ?? 1;
+      const cuando = `${periodo(q.antes[0], q.ind.frecuencia)}${q.gobierno ? `, con ${q.gobierno}` : ""}`;
+      const botones = el("div", { class: "jg-botones" },
+        el("button", { type: "button", class: "jg-boton", onclick: () => responder(true) }, "Mejor que hoy"),
+        el("button", { type: "button", class: "jg-boton", onclick: () => responder(false) }, "Peor que hoy"));
+      const tarjeta = el("div", { class: "jg-pregunta" },
+        el("span", { class: "jg-paso", text: `Pregunta ${k + 1} de ${preguntas.length}` }),
+        el("p", { class: "jg-cuando", text: cuando }),
+        el("p", { class: "jg-dato" }, el("b", { text: sinParentesis(q.ind) }), " ¿estaba mejor o peor que hoy?"),
+        botones);
+      juego.replaceChildren(tarjeta);
+      const responder = (dijoMejor) => {
+        const bien = dijoMejor === q.estabaMejor;
+        if (bien) aciertos += 1;
+        botones.replaceChildren(
+          el("p", { class: `jg-respuesta ${bien ? "bueno" : "malo"}`, text: bien ? "¡Bien!" : "No." }),
+          el("p", { class: "jg-texto" }, `Entonces: ${numero(q.antes[1], dec)} ${q.ind.unidad} · Hoy (${periodo(q.hoy[0], q.ind.frecuencia)}): ${numero(q.hoy[1], dec)} ${q.ind.unidad}. `,
+            el("b", { text: `Estaba ${q.estabaMejor ? "mejor" : "peor"} que hoy.` })),
+          el("div", { class: "jg-botones" },
+            el("a", { class: "jg-boton suave", href: `#/indicador/${q.ind.id}` }, "Ver el dato"),
+            el("button", { type: "button", class: "jg-boton", onclick: () => { k += 1; siguiente(); } }, k + 1 < preguntas.length ? "Siguiente" : "Ver resultado")));
+      };
+    };
+    const final = () => {
+      const frase = aciertos === preguntas.length ? "Perfecto: tenés los datos al día." : aciertos >= preguntas.length * 0.66 ? "Muy bien: la memoria te falla poco."
+        : aciertos >= preguntas.length * 0.34 ? "Más o menos: hay cosas que recordamos distinto de como fueron." : "Los datos te sorprendieron: pasa mucho, la memoria engaña.";
+      juego.replaceChildren(el("div", { class: "jg-pregunta jg-final" },
+        el("b", { class: "jg-puntaje", text: `${aciertos} de ${preguntas.length}` }),
+        el("p", { class: "jg-texto", text: frase }),
+        el("button", { type: "button", class: "boton-principal", onclick: ronda }, "Jugar otra vez")));
+    };
+    if (!preguntas.length) { juego.replaceChildren(el("p", { class: "vacio", text: "Todavía no hay datos suficientes para armar preguntas." })); return; }
+    siguiente();
+  };
+  ronda();
+}
+

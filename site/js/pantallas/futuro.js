@@ -1,12 +1,17 @@
 import { pantallaInversiones } from "./inversiones.js";
-/* Futuro: pronósticos oficiales (FMI, consenso de economistas), y datos para pensar inversiones. */
+/* Futuro: pronósticos oficiales (FMI, consenso de economistas), herramientas para jugar con los datos y datos para pensar inversiones. */
 import { PAIS, esArgentina } from "../pais.js";
 import { el, numero, periodo, cambio, poner } from "../util.js";
 import { paises as cargarPaises, radar as cargarRadar } from "../datos.js";
 import { subpestanas } from "./alertas.js";
 import { conGlosario } from "../glosario.js";
+import { pantallaComparar, pantallaCruzar, pantallaCuentas, pantallaAdivina } from "./jugar.js";
+
+// Herramientas para jugar con los datos (jugar.js): cada una arma su propia pantalla
+const JUGAR = { comparar: pantallaComparar, cruzar: pantallaCruzar, cuentas: pantallaCuentas, adivina: pantallaAdivina };
 
 export async function pantallaFuturo(contenedor, r, sub = "pronosticos") {
+  if (JUGAR[sub]) { await JUGAR[sub](contenedor, r); return; }
   poner(contenedor, 
     el("div", { class: "cabecera-pantalla" }, el("h1", { class: "titulo-pantalla" }, "Hacia ", el("em", { text: "adelante" }))),
     // Las inversiones son solo de Argentina por ahora: en los demás países no aparecen
