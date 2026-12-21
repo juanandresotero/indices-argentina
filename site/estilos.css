@@ -1038,11 +1038,39 @@ body.con-historia { overflow: hidden; }
 .aviso-robot b { font-weight: 800; }
 
 /* ---------- Futuro → para jugar con los datos (jugar.js) ---------- */
-.jg-elegir-dos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 14px 0 6px; }
-.jg-elegir { display: flex; align-items: center; gap: 8px; flex: 1 1 220px; min-width: 0; }
+.jg-elegir-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 14px 0 6px; }
+/* Campo para elegir: lo elegido en grande; al tocarlo abre la hoja con las opciones (jugar.js, campoElegir) */
+.jg-campo { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; padding: 10px 14px 10px 10px; border: 1px solid var(--linea);
+  border-radius: 18px; background: var(--superficie-2); color: var(--tinta); text-align: left; cursor: pointer; transition: border-color .2s, transform .1s; }
+.jg-campo:active { transform: scale(.985); }
+.jg-campo.a { border-left: 4px solid var(--pastel); } .jg-campo.b { border-left: 4px solid var(--serie-2); }
+.jg-campo-texto { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.jg-campo-texto small { font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-2); }
+.jg-campo-texto b { font: 700 1rem/1.25 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jg-campo-flecha { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--superficie); color: var(--tinta-2); font-size: .8rem; }
+.jg-plazos { margin: 2px 0 4px; }
+/* Hoja de opciones: sube desde abajo, agrupada por área (o presidentes / años), cada opción es un botón */
+.jg-hoja-fondo { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; background: rgba(8, 12, 18, .5);
+  animation: jg-aparece .2s ease-out; }
+.jg-hoja-fondo.sale { animation: jg-desaparece .2s ease-in forwards; }
+.jg-hoja { width: min(640px, 100%); max-height: min(78dvh, 640px); display: flex; flex-direction: column; background: var(--superficie);
+  border-radius: 24px 24px 0 0; box-shadow: 0 -10px 30px rgba(0, 0, 0, .3); padding-bottom: env(safe-area-inset-bottom); animation: jg-sube .26s cubic-bezier(.2, .8, .2, 1); }
+.jg-hoja-fondo.sale .jg-hoja { animation: jg-baja .2s ease-in forwards; }
+.jg-hoja-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px 8px; }
+.jg-hoja-cabeza b { font: 800 1.1rem var(--display); }
+.jg-hoja-cerrar { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--superficie-2); color: var(--tinta); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.jg-hoja-lista { overflow-y: auto; overscroll-behavior: contain; padding: 0 18px 18px; }
+.jg-hoja-lista h3 { margin: 14px 0 8px; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-2); }
+.jg-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.jg-chip { border: 1px solid var(--linea); background: var(--superficie-2); color: var(--tinta); padding: 9px 13px; border-radius: 999px; font: 600 .86rem var(--texto); cursor: pointer; text-align: left; }
+.jg-hoja.a .jg-chip.elegido { background: var(--pastel); border-color: var(--pastel); color: var(--sobre-pastel); }
+.jg-hoja.b .jg-chip.elegido { background: var(--serie-2); border-color: var(--serie-2); color: #fff; }
+.jg-chip:focus-visible, .jg-campo:focus-visible { outline: 2px solid var(--pastel); outline-offset: 2px; }
+@keyframes jg-aparece { from { opacity: 0; } } @keyframes jg-desaparece { to { opacity: 0; } }
+@keyframes jg-sube { from { transform: translateY(100%); } } @keyframes jg-baja { to { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .jg-hoja, .jg-hoja-fondo { animation: none !important; } }
 .jg-letra { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--superficie-2); color: var(--tinta); font: 800 .9rem var(--display); }
 .jg-letra.a { background: var(--pastel); color: var(--sobre-pastel); } .jg-letra.b { background: var(--serie-2); color: #fff; }
-.jg-select { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--linea); background: var(--superficie-2); color: var(--tinta); font: 600 .9rem var(--texto); }
 .jg-resultado { margin-top: 8px; }
 .jg-marcador { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; margin: 12px 0 4px; }
 .jg-equipo { display: flex; flex-direction: column; align-items: center; padding: 10px 6px; border-radius: 16px; background: var(--superficie-2); text-align: center; }

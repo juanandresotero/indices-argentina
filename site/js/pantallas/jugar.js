@@ -12,12 +12,46 @@ const cabecera = (antes, enfasis) => el("div", { class: "cabecera-pantalla" }, e
 const sinParentesis = (ind) => ind.nombre.replace(/ \(.*?\)/g, "");
 const ANIO_MS = 365.25 * 864e5;
 
-/** Lista desplegable. opciones: [{ id, rotulo, grupo? }]. */
-function desplegable(opciones, elegido, alCambiar, etiqueta) {
+/** Campo para elegir (en vez de la lista nativa del teléfono, que se ve pobre y larga): muestra lo elegido y, al
+ *  tocarlo, abre una hoja desde abajo con las opciones agrupadas en botones. opciones: [{ id, rotulo, grupo? }]. */
+function campoElegir(opciones, elegido, alCambiar, { letra, clase = "", titulo }) {
+  const rotulo = el("b", { text: opciones.find((o) => o.id === elegido)?.rotulo || "Elegí" });
+  const campo = el("button", { type: "button", class: `jg-campo ${clase}`, "aria-haspopup": "dialog", "aria-label": `${titulo}: ${rotulo.textContent}` },
+    el("span", { class: `jg-letra ${clase}`, text: letra }),
+    el("span", { class: "jg-campo-texto" }, el("small", { text: titulo }), rotulo),
+    el("span", { class: "jg-campo-flecha", "aria-hidden": "true", text: "▾" }));
+  campo.addEventListener("click", () => abrirHoja(opciones, elegido, titulo, clase, (id) => {
+    elegido = id; rotulo.textContent = opciones.find((o) => o.id === id).rotulo; campo.setAttribute("aria-label", `${titulo}: ${rotulo.textContent}`);
+    alCambiar(id);
+  }));
+  return campo;
+}
+
+function abrirHoja(opciones, elegido, titulo, clase, alElegir) {
+  const cerrar = () => { fondo.classList.add("sale"); document.removeEventListener("keydown", tecla); setTimeout(() => fondo.remove(), 220); };
+  const tecla = (e) => { if (e.key === "Escape") cerrar(); };
   const grupos = [...new Set(opciones.map((o) => o.grupo || ""))];
-  const opcion = (o) => el("option", { value: o.id, selected: o.id === elegido ? "" : null, text: o.rotulo });
-  return el("select", { class: "jg-select", "aria-label": etiqueta, onchange: (e) => alCambiar(e.target.value) },
-    grupos.flatMap((g) => (g ? [el("optgroup", { label: g }, opciones.filter((o) => o.grupo === g).map(opcion))] : opciones.filter((o) => !o.grupo).map(opcion))));
+  const hoja = el("div", { class: `jg-hoja ${clase}`, role: "dialog", "aria-modal": "true", "aria-label": titulo },
+    el("div", { class: "jg-hoja-cabeza" }, el("b", { text: titulo }), el("button", { type: "button", class: "jg-hoja-cerrar", "aria-label": "Cerrar", onclick: cerrar }, "×")),
+    el("div", { class: "jg-hoja-lista" }, grupos.map((g) => el("section", {},
+      g ? el("h3", { text: g }) : null,
+      el("div", { class: "jg-chips" }, opciones.filter((o) => (o.grupo || "") === g).map((o) => el("button", {
+        type: "button", class: `jg-chip${o.id === elegido ? " elegido" : ""}`, "aria-pressed": String(o.id === elegido),
+        onclick: () => { alElegir(o.id); cerrar(); } }, o.rotulo)))))));
+  const fondo = el("div", { class: "jg-hoja-fondo", onclick: (e) => { if (e.target === fondo) cerrar(); } }, hoja);
+  document.body.append(fondo);
+  document.addEventListener("keydown", tecla);
+  hoja.querySelector(".elegido")?.scrollIntoView({ block: "center" });
+  hoja.querySelector(".elegido, .jg-chip")?.focus({ preventScroll: true });
+}
+
+/** Pocas opciones a la vista (el plazo): botones en fila. */
+function botonesElegir(opciones, elegido, alCambiar, etiqueta) {
+  const fila = el("div", { class: "selector jg-plazos", role: "group", "aria-label": etiqueta });
+  const pintar = () => fila.replaceChildren(...opciones.map((o) => el("button", { type: "button", "aria-pressed": String(o.id === elegido),
+    onclick: () => { elegido = o.id; pintar(); alCambiar(o.id); } }, o.rotulo)));
+  pintar();
+  return fila;
 }
 
 /* ---------- 1. Comparar dos presidentes o dos años ---------- */
@@ -48,8 +82,8 @@ export async function pantallaComparar(contenedor, r) {
   poner(contenedor, cabecera("Comparar ", "A contra B"),
     el("p", { class: "nota", text: "Elegí dos presidentes o dos años. Cada dato se mide entre el último valor antes de empezar el período y el último antes de terminar (o el de hoy). Gana el que más mejoró por año, así se puede comparar un gobierno de 4 años con un año suelto. Muestra qué pasó en cada período, no cuánto se debe a quién gobernaba." }),
     el("div", { class: "jg-elegir-dos" },
-      el("label", { class: "jg-elegir" }, el("span", { class: "jg-letra a", text: "A" }), desplegable(opciones, sel.a, (v) => { sel.a = v; dibujar(); }, "Período A")),
-      el("label", { class: "jg-elegir" }, el("span", { class: "jg-letra b", text: "B" }), desplegable(opciones, sel.b, (v) => { sel.b = v; dibujar(); }, "Período B"))),
+      campoElegir(opciones, sel.a, (v) => { sel.a = v; dibujar(); }, { letra: "A", clase: "a", titulo: "Período A" }),
+      campoElegir(opciones, sel.b, (v) => { sel.b = v; dibujar(); }, { letra: "B", clase: "b", titulo: "Período B" })),
     resultado);
   dibujar();
 }
@@ -117,9 +151,9 @@ export async function pantallaCruzar(contenedor, r) {
   poner(contenedor, cabecera("Dos datos, ", "un gráfico"),
     el("p", { class: "nota", text: "Elegí dos datos y míralos en la misma línea de tiempo. Como tienen unidades distintas, cada uno se dibuja entre su punto más bajo (0) y su punto más alto (100) del plazo elegido. Para decir si se mueven juntos se comparan sus cambios contra un año antes, no sus niveles: dos cosas que suben con la inflación parecerían ir juntas sin tener nada que ver." }),
     el("div", { class: "jg-elegir-dos" },
-      el("label", { class: "jg-elegir" }, el("span", { class: "jg-letra a", text: "1" }), desplegable(opciones, sel.a, (v) => { sel.a = v; dibujar(); }, "Primer dato")),
-      el("label", { class: "jg-elegir" }, el("span", { class: "jg-letra b", text: "2" }), desplegable(opciones, sel.b, (v) => { sel.b = v; dibujar(); }, "Segundo dato")),
-      el("label", { class: "jg-elegir" }, el("span", { class: "jg-letra", text: "⏱" }), desplegable(PLAZOS_CRUCE, sel.plazo, (v) => { sel.plazo = v; dibujar(); }, "Plazo"))),
+      campoElegir(opciones, sel.a, (v) => { sel.a = v; dibujar(); }, { letra: "1", clase: "a", titulo: "Primer dato" }),
+      campoElegir(opciones, sel.b, (v) => { sel.b = v; dibujar(); }, { letra: "2", clase: "b", titulo: "Segundo dato" })),
+    botonesElegir(PLAZOS_CRUCE, sel.plazo, (v) => { sel.plazo = v; dibujar(); }, "Plazo"),
     resultado);
   dibujar();
 }
@@ -148,17 +182,20 @@ function cruzar(caja, ia, ib, series, plazo) {
     { nombre: sinParentesis(ia), puntos: A.aEscala100(pa), color: css("--pastel") },
     { nombre: sinParentesis(ib), puntos: A.aEscala100(pb), color: css("--serie-2") }], { decimales: 0, cero: false }), 0);
 
-  const sj = A.seMuevenJuntos(pa, pb, { maximo: 6 });
+  // Para la cuenta van los datos tal como los publica la fuente (no los rellenados mes a mes del gráfico): así un dato
+  // anual cuenta una vez por año
+  const enTramo = (puntos, ref) => (puntos || []).filter(([f]) => f.slice(0, 7) >= ref[0][0].slice(0, 7) && f.slice(0, 7) <= ref.at(-1)[0].slice(0, 7));
+  const sj = pa.length && pb.length ? A.seMuevenJuntos(enTramo(series[ia.id], pa), enTramo(series[ib.id], pb), { maximo: 6 }) : null;
   poner(caja, el("section", { class: "bloque jg-veredicto" }, el("h2", { text: "¿Se mueven juntos?" }), ...veredicto(sj, sinParentesis(ia), sinParentesis(ib))));
 }
 
 /** El resultado de la correlación en palabras (con su advertencia). */
 export function veredicto(sj, nombreA, nombreB) {
-  if (!sj) return [el("p", { class: "jg-texto", text: "Hay muy pocos datos en común (hacen falta 2 años de cambios mes a mes) para decir si se mueven juntos." })];
+  if (!sj) return [el("p", { class: "jg-texto", text: "No hay suficientes datos en común para decir si se mueven juntos: hacen falta al menos 24 mediciones de los dos en las mismas fechas. Con un dato anual (o un plazo corto) no alcanza: miralos en el gráfico, sin sacar conclusiones." })];
   const fuerza = (r) => (Math.abs(r) < 0.3 ? "casi no se mueven juntos" : Math.abs(r) < 0.6 ? "se mueven algo juntos" : "se mueven bastante juntos");
   const sentido = (r) => (Math.abs(r) < 0.3 ? "" : r > 0 ? ", para el mismo lado" : ", para lados opuestos (cuando uno sube, el otro baja)");
   const partes = [el("p", { class: "jg-texto" }, el("b", { text: `${nombreA} y ${nombreB} ${fuerza(sj.r)}${sentido(sj.r)}.` }),
-    ` (correlación ${numero(sj.r, 2)} sobre ${sj.n} meses: 1 sería ir siempre juntos, −1 siempre opuestos, 0 nada que ver.)`)];
+    ` (correlación ${numero(sj.r, 2)} sobre ${sj.n} mediciones en común: 1 sería ir siempre juntos, −1 siempre opuestos, 0 nada que ver.)`)];
   const { desfase, r } = sj.mejor;
   // Un corrimiento solo se cuenta si va para el mismo lado que el mes a mes y mejora bastante (si no, suele ser casualidad)
   if (desfase !== 0 && Math.abs(r) >= 0.3 && Math.abs(r) - Math.abs(sj.r) >= 0.1 && (Math.abs(sj.r) < 0.3 || Math.sign(r) === Math.sign(sj.r))) {

@@ -21,6 +21,13 @@ const sj = A.seMuevenJuntos(a, b);
 assert.equal(sj.mejor.desfase, 3);
 cerca(sj.mejor.r, 1, 1e-9);
 assert.equal(A.seMuevenJuntos(a.slice(0, 20), b.slice(0, 20)), null); // pocos datos: no se opina
+// Un dato anual al lado de uno mensual: 6 años son 6 mediciones, no 72 meses → no alcanza para opinar
+const anual = Array.from({ length: 6 }, (_, k) => [`${2018 + k}-01-01`, 100 + k * k]);
+assert.equal(A.seMuevenJuntos(a, anual), null);
+// Uno trimestral: cuenta solo los meses del trimestre (con 12 años de datos, 44 mediciones en común)
+const trimestral = Array.from({ length: 48 }, (_, k) => [`${2014 + Math.floor(k / 4)}-${String((k % 4) * 3 + 1).padStart(2, "0")}-01`, onda(k * 3 - 48)]);
+const largo = Array.from({ length: 144 }, (_, k) => [`${2014 + Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, "0")}-01`, onda(k - 48)]);
+assert.equal(A.seMuevenJuntos(largo, trimestral).n, 44);
 
 // aEscala100
 assert.deepEqual(A.aEscala100([["a", -5], ["b", 5], ["c", 0]]).map((p) => p[1]), [0, 100, 50]);

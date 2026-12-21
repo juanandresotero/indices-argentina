@@ -42,15 +42,19 @@ export function pearson(xs, ys) {
   return sxx && syy ? sxy / Math.sqrt(sxx * syy) : null;
 }
 
-/** ¿Se mueven juntos? Compara los cambios anuales de A y B mes a mes, y también corridos hasta `maximo` meses
- *  (desfase > 0: A se adelanta a B). Devuelve { n, r (mismo mes), mejor: { desfase, r } } o null con pocos datos. */
+/** ¿Se mueven juntos? Compara los cambios anuales de A y B, y también corridos hasta `maximo` meses (desfase > 0:
+ *  A se adelanta a B). Solo cuenta los meses en que los dos se midieron de verdad: un dato anual puesto al lado de uno
+ *  mensual no se repite 12 veces (eso inflaba la cantidad de datos y la confianza). Devuelve { n, r (mismo mes),
+ *  mejor: { desfase, r } } o null si hay menos de `minimo` mediciones en común. */
 export function seMuevenJuntos(a, b, { minimo = 24, maximo = 12 } = {}) {
+  const medidos = (puntos) => new Set((puntos || []).filter(([, v]) => v != null).map(([f]) => f.slice(0, 7)));
+  const ra = medidos(a), rb = medidos(b);
   const ca = new Map(cambiosAnuales(mensualizar(a))), cb = cambiosAnuales(mensualizar(b));
   const con = (desfase) => {
     const xs = [], ys = [];
     for (const [f, y] of cb) {
-      const x = ca.get(restarMesesClave(f, desfase));
-      if (x != null && y != null) { xs.push(x); ys.push(y); }
+      const fa = restarMesesClave(f, desfase), x = ca.get(fa);
+      if (x != null && y != null && rb.has(f) && ra.has(fa)) { xs.push(x); ys.push(y); }
     }
     return { n: xs.length, r: xs.length >= minimo ? pearson(xs, ys) : null };
   };

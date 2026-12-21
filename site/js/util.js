@@ -9,7 +9,7 @@ export function robotDormido(r, ahora = Date.now()) {
   return f && !Number.isNaN(f.getTime()) && ahora - f.getTime() > 48 * 3600e3 ? f : null;
 }
 
-export const VERSION = "v104";
+export const VERSION = "v105";
 export const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 /** Los gobiernos del país que se mira (los de Argentina o los de Uruguay: ver pais.js). */
 export const GOBIERNOS = PAIS.gobiernos;
