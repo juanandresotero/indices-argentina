@@ -1,6 +1,7 @@
 /* Todo sobre un indicador: gráfico con filtros de fecha, estadísticas del período,
    comparación de fuentes, gobiernos, ficha, números y contador al próximo dato. */
-import { el, numero, periodo, cambio, css, valorEn, restarMeses, corteGobierno, RANGOS, GOBIERNOS, diasHasta, prefs, poner } from "../util.js";
+import { el, numero, periodo, cambio, css, valorEn, restarMeses, corteGobierno, RANGOS, GOBIERNOS, diasHasta, prefs, poner, aviso } from "../util.js";
+import { PAIS } from "../pais.js";
 import { lineaTiempo } from "../graficos.js";
 import { serie, historia } from "../datos.js";
 import { vistaMismoMes } from "../comparar.js";
@@ -23,6 +24,17 @@ function variacionAnual(puntos, esPct) {
   return salida;
 }
 
+/** La serie en una planilla (CSV con punto y coma y coma decimal: así la abre bien el Excel en castellano). */
+async function bajarPlanilla(ind) {
+  // Con historia que depende del INDEC intervenido (2007-2015), solo desde que es confiable (como en el resto de la app)
+  const puntos = ind.confiable_desde ? await serie(ind.id) : await historia(ind.id);
+  const filas = [`fecha;${ind.nombre.replace(/;/g, ",")} (${ind.unidad})`, ...puntos.map(([f, v]) => `${f};${String(v).replace(".", ",")}`),
+    "", `Fuente;${ind.fuente.replace(/;/g, ",")}`, ...(ind.confiable_desde ? [`Nota;Desde ${ind.confiable_desde.slice(0, 4)}: antes dependía de datos del INDEC intervenido (2007-2015)`] : []), `Bajado de Veleta;${new Date().toISOString().slice(0, 10)}`];
+  const a = el("a", { href: URL.createObjectURL(new Blob(["\ufeff" + filas.join("\r\n")], { type: "text/csv;charset=utf-8" })), download: `${ind.id}_${PAIS.codigo.toLowerCase()}.csv` });
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  aviso("Bajó la planilla: abrila con Excel o Google Sheets");
+}
+
 function bloqueFuente(ind, fuentes) {
   const f = fuentes[ind.fuente_id] || {};
   const crudo = ind.datos_crudos ? (ind.datos_crudos.startsWith("http") ? ind.datos_crudos : REPO + ind.datos_crudos) : null;
@@ -33,7 +45,8 @@ function bloqueFuente(ind, fuentes) {
     f.nombre ? el("p", {}, el("strong", { text: `Confiabilidad: ${f.confiabilidad}. ` }), conGlosario(f.nota)) : null,
     el("ul", { class: "enlaces" },
       (ind.enlaces || []).map((e) => el("li", {}, el("a", { href: e.url, target: "_blank", rel: "noopener", text: e.texto }))),
-      crudo ? el("li", {}, el("a", { href: crudo, target: "_blank", rel: "noopener", text: "Datos crudos, tal como los entrega la fuente" })) : null));
+      crudo ? el("li", {}, el("a", { href: crudo, target: "_blank", rel: "noopener", text: "Datos crudos, tal como los entrega la fuente" })) : null,
+      el("li", {}, el("button", { type: "button", class: "boton-enlace", onclick: () => bajarPlanilla(ind) }, "Bajar la serie en planilla (para Excel)"))));
 }
 
 export async function pantallaIndicador(contenedor, r, id) {

@@ -8,10 +8,11 @@ import { conGlosario } from "../glosario.js";
 import { pantallaAgenda } from "./agenda.js";
 import { pantallaVecinos } from "./vecinos.js";
 import { pantallaAvisame } from "./avisame.js";
+import { pantallaSueldo } from "./sueldo.js";
 import { pantallaComparar, pantallaCruzar, pantallaCuentas, pantallaAdivina, pantallaContraste, pantallaAnios } from "./jugar.js";
 
 // Herramientas para jugar con los datos (jugar.js): cada una arma su propia pantalla
-const JUGAR = { agenda: pantallaAgenda, avisame: pantallaAvisame, vecinos: pantallaVecinos, comparar: pantallaComparar, anios: pantallaAnios, cruzar: pantallaCruzar, contraste: pantallaContraste, cuentas: pantallaCuentas, adivina: pantallaAdivina };
+const JUGAR = { agenda: pantallaAgenda, avisame: pantallaAvisame, sueldo: pantallaSueldo, vecinos: pantallaVecinos, comparar: pantallaComparar, anios: pantallaAnios, cruzar: pantallaCruzar, contraste: pantallaContraste, cuentas: pantallaCuentas, adivina: pantallaAdivina };
 
 export async function pantallaFuturo(contenedor, r, sub = "pronosticos") {
   if (JUGAR[sub]) { await JUGAR[sub](contenedor, r); return; }

@@ -96,6 +96,7 @@ async function listaMenu(contenedor, r, seccion, visibles) {
       filaMenu("#/futuro/anios", "nota", "El mejor y el peor año", "desde 2016, dato por dato"),
       filaMenu("#/futuro/cruzar", "estadisticas", "Dos datos en un gráfico", "¿se mueven juntos?"),
       filaMenu("#/futuro/contraste", "cruces", "Dos fuentes, un dato", "¿coinciden las fuentes?"),
+      filaMenu("#/futuro/sueldo", "inversiones", "¿Mi sueldo le ganó a la inflación?", "lo que cobrabas contra lo que cobrás"),
       filaMenu("#/futuro/cuentas", "pronosticos", "¿Qué pasaría si…?", "inflación, sueldo y plazo fijo"),
       filaMenu("#/futuro/adivina", "radar", "Adiviná el dato", "¿mejor o peor que hoy?"),
     ]));

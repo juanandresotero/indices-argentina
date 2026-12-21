@@ -1188,3 +1188,18 @@ body.con-historia { overflow: hidden; }
 .av-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; margin-bottom: 6px; border-radius: 14px; background: var(--superficie-2); font-size: .86rem; }
 .av-item small { color: var(--tinta-2); }
 .av-quitar { flex: none; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--superficie); color: var(--tinta); font-size: 1.1rem; cursor: pointer; }
+
+/* ---------- ¿Mi sueldo le ganó a la inflación? (pantallas/sueldo.js) ---------- */
+.su-veredicto { display: grid; gap: 2px; padding: 16px; border-radius: 22px; margin: 12px 0 8px; }
+.su-veredicto.bueno { background: var(--bueno-suave); } .su-veredicto.malo { background: var(--rojo-suave); }
+.su-veredicto small { font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-2); }
+.su-veredicto b { font: 800 2.6rem/1 var(--display); } .su-veredicto.bueno b { color: var(--bueno); } .su-veredicto.malo b { color: var(--malo); }
+.su-veredicto span { font-size: .84rem; color: var(--tinta-2); }
+.su-barras { display: grid; gap: 8px; }
+.su-fila { display: grid; grid-template-columns: 1fr 1.2fr 56px; align-items: center; gap: 8px; color: var(--tinta); text-decoration: none; font-size: .84rem; }
+.su-fila.vos { font-weight: 800; } .su-nombre small { color: var(--tinta-2); font-weight: 400; font-size: .7rem; }
+.su-eje { position: relative; height: 12px; border-radius: 99px; background: var(--superficie-2); }
+.su-eje::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--tinta-2); opacity: .5; }
+.su-eje i { position: absolute; top: 0; bottom: 0; border-radius: 99px; } .su-eje i.bueno { background: var(--bueno); } .su-eje i.malo { background: var(--malo); }
+.su-pct { text-align: right; font: 800 .86rem var(--display); font-variant-numeric: tabular-nums; }
+.boton-enlace { border: 0; background: none; padding: 0; color: var(--pastel); font: inherit; text-decoration: underline; cursor: pointer; }

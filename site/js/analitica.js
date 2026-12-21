@@ -124,3 +124,13 @@ export function rangoEsperable(valores, n = 24) {
   const ultimo = vs.at(-1);
   return { bajo: ultimo - desvio, alto: ultimo + desvio, desvio };
 }
+
+/* ---------- ¿Mi sueldo le ganó a la inflación? ---------- */
+
+/** Inflación acumulada (en %) desde el mes `desde` ("AAAA-MM", el del sueldo viejo) hasta el último mes con dato:
+ *  se encadenan las inflaciones de los meses siguientes. Devuelve { pct, hasta } o null si no hay datos. */
+export function inflacionDesde(serieMensual, desde) {
+  const meses = serieMensual.filter(([f, v]) => f.slice(0, 7) > desde && v != null);
+  if (!meses.length || !serieMensual.some(([f]) => f.slice(0, 7) <= desde)) return null;
+  return { pct: (meses.reduce((a, [, v]) => a * (1 + v / 100), 1) - 1) * 100, hasta: meses.at(-1)[0].slice(0, 7) };
+}
