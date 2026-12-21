@@ -41,6 +41,7 @@ FAMILIAS = [("inflacion_mensual", "inflacion"), ("inflacion_interanual", "inflac
             ("saldo_comercial", "comercio"), ("empleo_registrado", "empleo"), ("asalariados_privados", "empleo")]
 
 TOPE = {"semana": 3, "mes": 4, "anio": 5}  # cuántas noticias entran: el programa tiene que durar menos de un minuto
+SALTO_FUERTE = 3   # veces lo habitual que tiene que moverse un dato de segunda o del mercado para ser "último momento"
 MESES_RECORD = 36  # "el más bajo desde…" es noticia si hace al menos 3 años que no pasaba
 PESO = {1: 3.0, 2: 1.5}
 NOMBRE = {"semana": "La semana", "mes": "El mes", "anio": "El año", "ultimo": "Último momento"}
@@ -279,7 +280,7 @@ def _contra_txt(ind, contra, programa):
     if programa == "anio":
         return "en un año"
     if contra == "ventana":
-        return "en la semana" if programa == "semana" else "en el mes" if programa == "mes" else "en estos días"
+        return "en la semana" if programa == "semana" else "en el mes" if programa == "mes" else "en un día"
     if contra == "anio":
         return "frente a un año antes"
     return {"mensual": "frente al mes anterior", "trimestral": "frente al trimestre anterior",
@@ -593,20 +594,31 @@ def edicion(pais, programa, eid, desde, hasta, indicadores, series, fuentes, hoy
 
 
 def ultimo_momento(pais, indicadores, series, hoy, calendario=None):
-    """Los datos de primera que salieron hoy o ayer (los que no son diarios): quedan 48 horas en el cartel del avión."""
+    """Las placas de último momento: quedan 48 horas en el cartel del avión. Sale una cuando, hoy o ayer:
+    - salió un dato de primera (de los que no son diarios): siempre;
+    - salió un dato de segunda con una cifra muy fuera de lo común (se movió 3 veces lo habitual o cruzó un número redondo);
+    - un dato del mercado (los diarios de primera) pegó un salto así de un día para el otro."""
     placas = []
     ayer = _iso(hoy - timedelta(days=1))
     for ind in indicadores:
-        estado = ind.get("estado") or {}
-        if categoria(pais, ind["id"]) != 1 or ind["frecuencia"] == "diaria" or (estado.get("publicado") or "") < ayer:
+        estado, cat = ind.get("estado") or {}, categoria(pais, ind["id"])
+        if not cat or (estado.get("publicado") or "") < ayer:
             continue
-        puntos = series.get(ind["id"], [])
-        mov = movimiento(ind, puntos, "ultimo", estado["publicado"], _iso(hoy), hoy, calendario)
-        n = noticia(ind, puntos, mov, "ultimo") if mov else None
+        puntos, diaria = series.get(ind["id"], []), ind["frecuencia"] == "diaria"
+        if diaria:
+            if cat != 1 or len(puntos) < 2 or (hoy - _fecha(puntos[-1][0])).days > 4:
+                continue
+            mov = {"actual": puntos[-1], "base": puntos[-2], "contra": "ventana", "salio": estado["publicado"], "real": True}
+        else:
+            mov = movimiento(ind, puntos, "ultimo", estado["publicado"], _iso(hoy), hoy, calendario)
+        n = noticia(ind, puntos, mov, "ultimo", 1) if mov else None
         if not n:
             continue
-        n["categoria"] = 1
-        n["_puntaje"] = puntaje(1, n["_razon"], n["_hechos"])
+        fuerte = (n["_razon"] or 0) >= SALTO_FUERTE or any(h["tipo"] == "cruce" for h in n["_hechos"])
+        if (diaria or cat == 2) and not fuerte:
+            continue
+        n["categoria"] = cat
+        n["_puntaje"] = puntaje(cat, n["_razon"], n["_hechos"])
         placas.append(n)
     placas.sort(key=lambda n: -n["_puntaje"])
     for n in placas:

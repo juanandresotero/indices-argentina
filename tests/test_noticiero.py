@@ -238,6 +238,29 @@ class Programacion(unittest.TestCase):
         self.assertEqual([(p["id"], p["vence"], p["cartel"]) for p in placas], [("inflacion_mensual", "2026-12-22", "INFLACIÓN MENSUAL: 1,2%")])
         self.assertEqual(n.armar("ar", indicadores, series, {}, date(2026, 12, 23))["ultimo"], [])
 
+    def test_ultimo_momento_por_un_salto_del_mercado(self):
+        indicadores, series = self._pais()
+        riesgo = RIESGO | {"estado": {"ultima_fecha": "2026-12-20", "publicado": "2026-12-21"}}
+        indicadores[0] = riesgo
+        # Un día normal (se mueve como siempre): no hay placa
+        series["riesgo_pais"] = diaria([900 + 3 * (i % 2) for i in range(1201)], "2026-12-20")
+        self.assertEqual(n.armar("ar", indicadores, series, {}, date(2026, 12, 21))["ultimo"], [])
+        # Un salto de un día para el otro, muy fuera de lo común: sale
+        series["riesgo_pais"] = diaria([900 + 3 * (i % 2) for i in range(1200)] + [1010], "2026-12-20")
+        placas = n.armar("ar", indicadores, series, {}, date(2026, 12, 21))["ultimo"]
+        self.assertEqual([p["id"] for p in placas], ["riesgo_pais"])
+        self.assertIn("en un día", placas[0]["bajada"])
+
+    def test_ultimo_momento_de_un_dato_de_segunda_solo_si_es_muy_fuerte(self):
+        industria = {"id": "industria", "nombre": "Producción industrial", "frecuencia": "mensual", "unidad": "índice 2004 = 100", "mejor": "sube",
+                     "rezago_dias": 15, "estado": {"ultima_fecha": "2026-11-01", "publicado": "2026-12-21"}}
+        indicadores, series = self._pais()
+        series["industria"] = mensual([100.0 + (i % 2) for i in range(83)] + [101.5], (2019, 12))  # un movimiento común
+        self.assertEqual(n.armar("ar", [*indicadores, industria], series, {}, date(2026, 12, 21))["ultimo"], [])
+        series["industria"] = mensual([100.0 + (i % 2) for i in range(83)] + [92.0], (2019, 12))   # una caída 8 veces mayor a lo habitual
+        placas = n.armar("ar", [*indicadores, industria], series, {}, date(2026, 12, 21))["ultimo"]
+        self.assertEqual([p["id"] for p in placas], ["industria"])
+
 
 if __name__ == "__main__":
     unittest.main()

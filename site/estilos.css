@@ -1205,51 +1205,105 @@ body.con-historia { overflow: hidden; }
 .boton-enlace { border: 0; background: none; padding: 0; color: var(--pastel); font: inherit; text-decoration: underline; cursor: pointer; }
 
 /* ---------- Noticiero Veleta (pantallas/noticiero.js): el programa, la programación y "detrás del noticiero" ---------- */
-/* El programa: usa la historia animada (.vuelo-historia, .v-*) y le suma lo de la tele: marca, rótulos, zócalo y locutor */
-.noticiero .v-escena { padding-top: calc(max(10px, env(safe-area-inset-top)) + 46px); padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
-.noticiero.nt-urgente { background: linear-gradient(#f0a58f 0%, #f6dccb 46%, #f6efdc 100%); }
+/* El programa: usa la historia animada (.vuelo-historia, .v-*) y le suma lo de la tele: cortes con barrido, cámara que
+   se acerca, nubes que pasan, el dibujo a pantalla llena con el zócalo del titular, marca, mercado y locutor */
+.noticiero::after { z-index: 6; }
+.noticiero .v-escena { --cielo: linear-gradient(#8fc4ea 0%, #cfe6f4 46%, #f6efdc 100%); background: var(--cielo); overflow: hidden;
+  padding-top: calc(max(10px, env(safe-area-inset-top)) + 46px); padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
+.noticiero .nt-de-records { --cielo: linear-gradient(#f3bf5e 0%, #fae0a6 48%, #f6efdc 100%); }
+.noticiero .nt-de-mercado { --cielo: linear-gradient(#7ea5cf 0%, #c4d7ea 50%, #eef0e6 100%); }
+.noticiero .nt-de-urgente { --cielo: linear-gradient(#ee9d86 0%, #f6d9c8 48%, #f6efdc 100%); }
+.noticiero .nt-salud { --cielo: linear-gradient(#93cdbf 0%, #d6ede4 48%, #f6efdc 100%); }
+.noticiero .nt-pronostico { --cielo: linear-gradient(#b3a1ec 0%, #dfd6f6 48%, #f6efdc 100%); }
+.noticiero .nt-cierre { --cielo: linear-gradient(#f2b27f 0%, #f9dcbb 48%, #f6efdc 100%); }
+.noticiero .v-cuerpo { position: relative; z-index: 1; }
+/* El corte entre escenas: la nueva tapa a la anterior de izquierda a derecha y una banda de color pasa por el borde */
+.noticiero .v-escena.activa { z-index: 2; animation: nt-corte .62s cubic-bezier(.65, 0, .25, 1) both; }
+.noticiero .v-escena.activa.saliendo { z-index: 1; }
+.noticiero .v-escena::before { content: ""; position: absolute; z-index: 5; top: -6%; bottom: -6%; left: 0; width: 34vw; background: var(--banda, #1f2a33); transform: translateX(-59vw) skewX(-9deg); pointer-events: none; }
+.noticiero .v-escena.activa::before { animation: nt-filo .62s cubic-bezier(.65, 0, .25, 1) both; }
+/* (la banda sale del todo de la pantalla: inclinada, su punta de abajo quedaba asomando; el borde del corte va siempre por su centro) */
+@keyframes nt-corte { from { clip-path: inset(0 142% 0 0); } to { clip-path: inset(0 -42% 0 0); } }
+@keyframes nt-filo { from { transform: translateX(-59vw) skewX(-9deg); } to { transform: translateX(125vw) skewX(-9deg); } }
+/* El fondo vivo: nubes que cruzan despacio y rayos que giran (apertura, salud y cierre) */
+.nt-nubes { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.nt-nube-f { position: absolute; left: 0; top: calc(9% + var(--i) * 12%); width: calc(92px + var(--i) * 36px); opacity: calc(.8 - var(--i) * .17);
+  animation: nt-deriva calc(44s + var(--i) * 15s) linear infinite; animation-delay: calc(-1s * (6 + var(--i) * 19 + var(--k) * 7)); }
+@keyframes nt-deriva { from { transform: translateX(104vw); } to { transform: translateX(-50vw); } }
+.nt-rayos { position: absolute; left: 50%; top: 40%; width: 190vmax; height: 190vmax; margin: -95vmax 0 0 -95vmax; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(rgba(255, 255, 255, .3) 0 8deg, rgba(255, 255, 255, 0) 8deg 16deg);
+  -webkit-mask: radial-gradient(closest-side, #000 8%, transparent 62%); mask: radial-gradient(closest-side, #000 8%, transparent 62%); animation: nt-rayos 70s linear infinite; }
+@keyframes nt-rayos { to { rotate: 360deg; } }
+/* La cámara: lo que está en foco se acerca despacio mientras habla el locutor */
+.nt-camara { display: grid; place-items: center; }
+.activa .nt-camara { animation: nt-camara 9s cubic-bezier(.2, .6, .3, 1) both; }
+@keyframes nt-camara { from { transform: scale(.84); } to { transform: scale(1.1); } }
+/* La marca y los botones */
 .nt-marca { position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + 13px); left: 12px; z-index: 3; margin: 0; display: flex; align-items: center; gap: 7px;
   font: 800 .64rem var(--texto); letter-spacing: .2em; text-transform: uppercase; color: var(--v-tinta); }
 .nt-marca img { border-radius: 6px; box-shadow: 0 2px 5px rgba(0, 0, 0, .25); }
 .noticiero .v-musica, .noticiero .v-cerrar { top: calc(max(10px, env(safe-area-inset-top)) + 2px); }
 .nt-voz { right: 88px; font-size: 19px; } .nt-voz[aria-pressed="false"] { opacity: .32; }
-/* Apertura */
-.nt-veleta { overflow: visible; margin-top: 4px; }
+/* Apertura: el avión cruza, la veleta brota y gira, se estampa el nombre y entra el programa */
+.nt-apertura .v-cuerpo { gap: 2px; }
+.nt-veleta { overflow: visible; }
 .nt-veleta-flecha { transform-box: view-box; transform-origin: 60px 34px; }
-.activa .nt-veleta-flecha, .nt-tele .nt-veleta-flecha { animation: nt-gira 3.2s ease-in-out infinite; }
+.nt-tele .nt-veleta-flecha { animation: nt-gira 3.2s ease-in-out infinite; }
+.activa .nt-veleta-flecha { animation: nt-gira-rapido 1.3s .45s ease-out backwards, nt-gira 3.2s 1.9s ease-in-out infinite; }
 @keyframes nt-gira { 0%, 100% { transform: scaleX(1); } 45%, 55% { transform: scaleX(-1); } }
-.nt-programa { margin: 6px 0 0; font: 900 3.5rem/1 var(--display); letter-spacing: -.035em; }
-.activa .nt-programa { animation: v-sube .6s .5s backwards; }
-.nt-periodo { margin: 4px 0 0; font-weight: 700; color: var(--v-tinta-2); }
-.activa .nt-periodo { animation: v-sube .6s .8s backwards; }
-.nt-balance { margin: 16px 0 0; padding: 9px 15px; border-radius: 6px; background: var(--v-tinta); color: #fff; font: 800 1.08rem/1.25 var(--display); transform: rotate(-1.5deg); max-width: 92%; }
-.activa .nt-balance { animation: v-pop .5s 1.5s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+@keyframes nt-gira-rapido { 0%, 50%, 100% { transform: scaleX(1); } 25%, 75% { transform: scaleX(-1); } }
+.nt-veleta-sube { transform-origin: 50% 100%; }
+.activa .nt-veleta-sube { animation: nt-brota .7s .35s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+@keyframes nt-brota { from { transform: scaleY(0); opacity: 0; } }
+.nt-sello { margin: 0; line-height: 1; }
+.nt-sello span { display: block; padding-left: .42em; font: 800 .95rem var(--texto); letter-spacing: .42em; text-transform: uppercase; }
+.nt-sello b { display: block; font: 900 4.6rem/.95 var(--display); letter-spacing: -.045em; color: #9a6a14; }
+.activa .nt-sello { animation: nt-sello .55s .95s cubic-bezier(.2, 1.2, .4, 1) backwards; }
+@keyframes nt-sello { from { opacity: 0; transform: scale(1.9); } }
+.nt-programa { margin: 14px 0 0; }
+.nt-programa span { display: inline-block; padding: 7px 18px; background: var(--v-tinta); color: #fff; font: 900 1.5rem var(--display); letter-spacing: .06em; text-transform: uppercase; transform: skewX(-10deg); }
+.activa .nt-programa span { animation: nt-banda .5s 1.6s cubic-bezier(.2, .8, .3, 1) backwards; }
+.nt-periodo { margin: 8px 0 0; font-weight: 700; color: var(--v-tinta-2); }
+.activa .nt-periodo { animation: v-sube .5s 2s backwards; }
+.nt-balance { margin: 14px 0 0; padding: 9px 15px; border-radius: 6px; background: #fbf6e9; color: var(--v-tinta); font: 800 1.08rem/1.25 var(--display); transform: rotate(-1.5deg); max-width: 92%; box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .45); }
+.activa .nt-balance { animation: v-pop .5s 2.5s cubic-bezier(.3, 1.4, .5, 1) backwards; }
 /* El rótulo del apartado: una banda inclinada que entra de costado */
 .nt-seccion { margin: 0 0 2px; display: inline-flex; align-items: center; gap: 10px; padding: 6px 16px; transform: skewX(-12deg); background: var(--v-tinta); color: #fff;
   font: 900 .78rem var(--display); letter-spacing: .2em; text-transform: uppercase; }
 .nt-seccion > * { transform: skewX(12deg); } .nt-seccion i { font: 700 .66rem var(--texto); letter-spacing: .06em; opacity: .75; font-style: normal; }
-.nt-seccion.nt-records { background: #f2c94c; color: #3a2a08; } .nt-seccion.nt-mercado { background: #2c5f7c; } .nt-seccion.nt-pron { background: #6f55d6; }
-.nt-seccion.nt-urgente { background: #c8372d; }
-.activa .nt-seccion { animation: nt-banda .55s cubic-bezier(.2, .8, .3, 1) backwards; }
-.activa .nt-seccion.nt-urgente { animation: nt-banda .55s cubic-bezier(.2, .8, .3, 1) backwards, nt-late 1s 1s ease-in-out infinite; }
+.nt-seccion.nt-records { background: #1f2a33; color: #f2c94c; } .nt-seccion.nt-mercado { background: #2c5f7c; } .nt-seccion.nt-pron { background: #6f55d6; }
+.nt-seccion.nt-urgente { background: #c8372d; } .nt-salud .nt-seccion { background: #1f6f5c; }
+.activa .nt-seccion { animation: nt-banda .55s .3s cubic-bezier(.2, .8, .3, 1) backwards; }
+.activa .nt-seccion.nt-urgente { animation: nt-banda .55s .3s cubic-bezier(.2, .8, .3, 1) backwards, nt-late 1s 1.2s ease-in-out infinite; }
 @keyframes nt-banda { from { clip-path: inset(0 100% 0 0); translate: -24px 0; } to { clip-path: inset(0); } }
 @keyframes nt-late { 50% { opacity: .55; } }
-/* La noticia */
-.noticiero .v-vineta { width: min(44vw, 168px); margin: 0; }
-.noticiero .v-titular { margin: 2px 0 0; font-size: 1.3rem; }
-.nt-cifra { margin: 0; line-height: 1; } .nt-cifra b { font: 900 3.5rem/1 var(--display); letter-spacing: -.035em; }
-.nt-cifra small { display: block; margin-top: 2px; font: 700 .8rem var(--texto); color: var(--v-tinta-2); }
-.activa .nt-cifra { animation: v-pop .55s .55s cubic-bezier(.3, 1.4, .5, 1) backwards; }
-.nt-bajada { margin: 2px 0 0; font-weight: 700; font-size: .95rem; }
-.activa .nt-bajada { animation: v-sube .5s .9s backwards; }
-.nt-chips { margin: 5px 0 0; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+/* La noticia: arriba el dibujo, grande, sobre el suelo del valle; abajo sube el zócalo con el titular y la cifra */
+.noticiero .nt-noticia { padding-left: 0; padding-right: 0; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+.nt-noticia .v-cuerpo { justify-content: flex-end; align-items: stretch; gap: 0; max-width: 560px; text-align: left; }
+.nt-escenario { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+.nt-escenario .nt-seccion { position: relative; z-index: 2; align-self: flex-start; margin: 6px 0 0 18px; }
+.nt-escenario .nt-camara { position: relative; z-index: 1; flex: 1; min-height: 0; width: 100%; place-items: end center; padding-bottom: 30px; transform-origin: 50% 100%; } /* el dibujo, parado en el suelo */
+.noticiero .nt-noticia .v-vineta { width: auto; margin: 0; }
+.nt-noticia .vineta { width: auto; height: min(31vh, 250px); max-width: 94vw; }
+.nt-suelo { position: absolute; left: 0; right: 0; bottom: -2px; width: 100%; height: 78px; }
+.nt-tercio { position: relative; z-index: 3; flex: none; padding: 11px 20px 12px; background: #fbf6e9; border-top: 6px solid var(--tono); box-shadow: 0 -14px 30px -18px rgba(0, 0, 0, .5); }
+.activa .nt-tercio { animation: nt-sube-tercio .55s .4s cubic-bezier(.2, .8, .3, 1) backwards; }
+@keyframes nt-sube-tercio { from { transform: translateY(105%); } }
+.nt-titular { margin: 0; font: 800 1.12rem/1.15 var(--display); }
+.nt-tercio-fila { display: flex; align-items: center; gap: 12px; margin-top: 3px; }
+.nt-cifra { margin: 0; line-height: 1; flex: none; max-width: 64%; } .nt-cifra b { font: 900 3.1rem/1 var(--display); letter-spacing: -.035em; }
+.nt-cifra small { display: block; margin-top: 2px; font: 700 .78rem var(--texto); color: var(--v-tinta-2); }
+.activa .nt-cifra { animation: v-pop .55s .85s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+.nt-tercio .nt-linea { flex: 1; min-width: 0; max-width: none; margin: 0; }
+.nt-bajada { margin: 3px 0 0; font-weight: 700; font-size: .95rem; }
+.nt-chips { margin: 6px 0 0; display: flex; gap: 6px; flex-wrap: wrap; }
 .nt-chips span { padding: 4px 9px; border-radius: 4px; background: var(--v-tinta); color: #f2c94c; font: 800 .64rem var(--texto); letter-spacing: .12em; }
-.activa .nt-chips span { animation: v-pop .45s calc(1.2s + var(--i) * .25s) cubic-bezier(.3, 1.4, .5, 1) backwards; }
-.nt-linea { max-width: 300px; margin-top: 2px; }
-.noticiero .v-frase { margin-top: 0; font-size: .9rem; color: var(--v-tinta-2); }
-.noticiero .activa .v-frase { animation-delay: 2s; }
-/* El pronóstico */
-.nt-cielo { overflow: visible; }
+.activa .nt-chips span { animation: v-pop .45s calc(1.3s + var(--i) * .25s) cubic-bezier(.3, 1.4, .5, 1) backwards; }
+.nt-significado { margin: 7px 0 0; font-size: .86rem; line-height: 1.35; color: var(--v-tinta-2); }
+.activa .nt-significado { animation: v-sube .5s 1.9s backwards; }
+/* La salud y el pronóstico */
+.nt-salud .v-nota { margin: 10px 0 0; }
+.nt-cielo { overflow: visible; width: 180px; height: auto; }
 .activa .nt-sol { animation: nt-sol 9s linear infinite; transform-box: view-box; transform-origin: 60px 52px; } @keyframes nt-sol { to { rotate: 360deg; } }
 .activa .nt-nube { animation: nt-nube 3.4s ease-in-out infinite alternate; } @keyframes nt-nube { to { translate: 7px 0; } }
 .activa .nt-gotas path { animation: nt-gota .9s calc(var(--i) * .22s) linear infinite; } @keyframes nt-gota { from { translate: 0 -6px; opacity: 0; } 30% { opacity: 1; } to { translate: -3px 10px; opacity: 0; } }
@@ -1257,20 +1311,19 @@ body.con-historia { overflow: hidden; }
 .nt-espera p { margin: 0; display: flex; flex-direction: column; align-items: center; }
 .nt-espera small { font: 800 .62rem var(--texto); letter-spacing: .12em; text-transform: uppercase; color: var(--v-tinta-2); }
 .nt-espera b { font: 900 2.5rem/1.05 var(--display); letter-spacing: -.03em; } .nt-espera > span { font: 900 1.8rem var(--display); color: var(--v-tinta-2); }
-.activa .nt-espera { animation: v-sube .6s .5s backwards; }
+.activa .nt-espera { animation: v-sube .6s .7s backwards; }
 .nt-viene { margin: 12px 0 0; }
-.nt-manana .v-tarjeta { margin-top: 12px; }
 /* El cierre */
 .nt-logo { border-radius: 22%; box-shadow: 0 12px 26px -10px rgba(0, 0, 0, .5); margin-top: 6px; }
-.activa .nt-logo { animation: v-pop .6s .3s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+.activa .nt-logo { animation: nt-sello .6s .45s cubic-bezier(.2, 1.2, .4, 1) backwards; }
 .nt-enteraste { margin: 10px 0 8px; font: 800 1.35rem/1.05 var(--display); }
 .nt-enteraste b { display: block; font: 900 3.9rem/1 var(--display); letter-spacing: -.04em; color: #9a6a14; }
-.activa .nt-enteraste { animation: v-sube .6s .7s backwards; }
+.activa .nt-enteraste { animation: v-sube .6s .9s backwards; }
 .nt-cierre .v-botones button { border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: .9rem; }
-.activa.nt-cierre .v-botones { animation: v-sube .6s 1.3s backwards; }
+.activa.nt-cierre .v-botones { animation: v-sube .6s 1.5s backwards; }
 .nt-creditos { margin: 12px 0 0; font-size: .66rem; letter-spacing: .02em; color: var(--v-tinta-2); }
-/* El zócalo: el mercado corre abajo todo el programa y se va en el cierre */
-.nt-zocalo { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; align-items: stretch; height: calc(40px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+/* El zócalo del mercado: corre abajo todo el programa y se va en el cierre */
+.nt-zocalo { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; align-items: stretch; height: calc(40px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
   background: #1f2a33; color: #fff; font: 600 .82rem var(--texto); transition: translate .5s ease; }
 .en-cierre .nt-zocalo { translate: 0 100%; }
 .nt-zocalo-rotulo { flex: none; display: grid; place-items: center; padding: 0 12px; background: #f2c94c; color: #3a2a08; font: 900 .66rem var(--display); letter-spacing: .16em; text-transform: uppercase; }
@@ -1278,10 +1331,10 @@ body.con-historia { overflow: hidden; }
 .nt-corre { display: inline-flex; flex: none; white-space: nowrap; animation: nt-corre var(--seg, 20s) linear infinite; }
 .nt-corre span { padding: 0 16px; border-right: 1px solid rgba(255, 255, 255, .18); } .nt-corre em { font-style: normal; font-weight: 800; }
 @keyframes nt-corre { to { translate: -50% 0; } }
-.noticiero.pausada .nt-corre { animation-play-state: paused; }
+.noticiero.pausada .nt-corre, .noticiero.pausada .nt-nube-f, .noticiero.pausada .nt-rayos { animation-play-state: paused; }
 .nt-vacio { max-width: 460px; margin: 40px auto; padding: 0 20px; text-align: center; }
-@media (max-height: 640px) { .noticiero .v-vineta { width: min(34vw, 120px); } .nt-cifra b { font-size: 2.8rem; } .nt-linea { max-height: 70px; } }
-@media (prefers-reduced-motion: reduce) { .nt-corre { animation: none; } }
+@media (max-height: 640px) { .nt-noticia .vineta { height: 24vh; } .nt-cifra b { font-size: 2.5rem; } .nt-significado { display: none; } .nt-sello b { font-size: 3.6rem; } }
+@media (prefers-reduced-motion: reduce) { .nt-corre, .nt-nube-f, .nt-rayos { animation: none; } .noticiero .v-escena::before { display: none; } }
 
 /* La programación (#/noticiero): un televisor con la veleta de antena y la grilla, como la guía de la tele */
 .nt-canal, .nt-detras { max-width: 580px; margin: 6px auto 28px; padding: 6px 18px 26px; }

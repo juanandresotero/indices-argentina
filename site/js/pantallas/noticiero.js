@@ -11,7 +11,7 @@ import { saludDelPais } from "../salud.js";
 import { PAIS } from "../pais.js";
 import { vineta } from "../vinetas.js";
 import { avionSVG } from "./vuelo.js";
-import { sonar, callar, musicaPrendida, guardarMusica } from "../musica.js";
+import { sonar, callar, efecto, musicaPrendida, guardarMusica } from "../musica.js";
 import { decir, callarVoz, pausarVoz, seguirVoz, estaHablando, hayVoz, vozPrendida, guardarVoz } from "../voz.js";
 
 const NS = 'xmlns="http://www.w3.org/2000/svg"';
@@ -99,30 +99,42 @@ function cifra(texto, tono) {
   return `<p class="nt-cifra" style="color:${color(tono)}"><b>${num}</b>${resto ? `<small>${resto}</small>` : ""}</p>`;
 }
 
+/* Lo que da sensación de video: nubes que pasan por detrás, el suelo del valle, rayos que giran y una cámara que se acerca. */
+const nubes = (k = 0) => `<div class="nt-nubes" aria-hidden="true">${[0, 1, 2].map((i) => `<svg ${NS} viewBox="0 0 80 40" class="nt-nube-f" style="--i:${i};--k:${k}"><path d="M14 36 q-13 0 -13 -11 q0 -11 13 -11 q4 -13 20 -13 q16 0 19 13 q15 -1 15 11 q0 11 -13 11 z" fill="#fff"/></svg>`).join("")}</div>`;
+const RAYOS = '<div class="nt-rayos" aria-hidden="true"></div>';
+const SUELO = `<svg ${NS} viewBox="0 0 400 90" preserveAspectRatio="none" class="nt-suelo" aria-hidden="true"><path d="M0 58 Q90 8 200 42 T400 28 V90 H0 Z" fill="#9cc98a"/><path d="M0 74 Q120 38 240 64 T400 54 V90 H0 Z" fill="#74ad66"/></svg>`;
+const BANDA = { records: "#f2c94c", pais: "#1f2a33", mercado: "#2c5f7c", urgente: "#c8372d" };
+
+/** Una noticia, como en la tele: el dibujo llena la pantalla (la cámara se le acerca) y abajo sube el zócalo con el
+    titular, la cifra, el gráfico y por qué es noticia. */
 function escenaNoticia(n, seccion, puesto, total) {
   return {
-    clase: "nt-noticia", base: 6500,
-    voz: `${seccion.primera ? `${seccion.voz} ` : ""}${n.voz}`,
-    html: `<p class="nt-seccion nt-${seccion.id}"><span>${seccion.titulo}</span>${total > 1 ? `<i>${puesto}/${total}</i>` : ""}</p>
-      <div class="v-vineta">${vineta(n, n.sube, n.tono)}</div>
-      <h2 class="v-titular">${n.titular}</h2>${cifra(n.cifra, n.tono)}
-      <p class="nt-bajada">${n.bajada}${n.estimada ? " · fecha estimada" : ""}</p>
-      ${n.hechos.length ? `<p class="nt-chips">${n.hechos.slice(0, 2).map((h, i) => `<span style="--i:${i}">${h.chip}</span>`).join("")}</p>` : ""}
-      ${linea(n.puntos, n.tono)}
-      ${n.significado ? `<p class="v-frase">${n.significado}</p>` : ""}`,
+    clase: `nt-noticia nt-de-${seccion.id}`, base: 6500, banda: BANDA[seccion.id], sonido: seccion.id === "urgente" ? "urgente" : "barrido",
+    voz: `${seccion.primera ? `${seccion.voz} ` : ""}${n.voz}`, fondo: nubes(puesto),
+    html: `<div class="nt-escenario"><p class="nt-seccion nt-${seccion.id}"><span>${seccion.titulo}</span>${total > 1 ? `<i>${puesto}/${total}</i>` : ""}</p>
+        <div class="nt-camara"><div class="v-vineta">${vineta(n, n.sube, n.tono)}</div></div>${SUELO}</div>
+      <div class="nt-tercio" style="--tono:${color(n.tono)}">
+        <h2 class="nt-titular">${n.titular}</h2>
+        <div class="nt-tercio-fila">${cifra(n.cifra, n.tono)}${linea(n.puntos, n.tono)}</div>
+        <p class="nt-bajada">${n.bajada}${n.estimada ? " · fecha estimada" : ""}</p>
+        ${n.hechos.length ? `<p class="nt-chips">${n.hechos.slice(0, 2).map((h, i) => `<span style="--i:${i}">${h.chip}</span>`).join("")}</p>` : ""}
+        ${n.significado ? `<p class="nt-significado">${n.significado}</p>` : ""}
+      </div>`,
   };
 }
 
 function guionDe(e, salud) {
   const escenas = [{
-    clase: "nt-apertura", base: 4600, voz: `${e.apertura_voz} ${e.balance}`,
-    html: `<div class="v-avion">${avionSVG("NOTICIERO VELETA", 320)}</div>${veletaSVG(104)}
-      <p class="nt-programa">${e.titulo}</p><p class="nt-periodo">${e.periodo}</p><p class="nt-balance">${e.balance}</p>`,
+    clase: "nt-apertura", base: 5400, voz: `${e.apertura_voz} ${e.balance}`, sonido: "cortina", banda: "#f2c94c", fondo: RAYOS + nubes(0),
+    html: `<div class="v-avion">${avionSVG(`${PAIS.nombre.toUpperCase()} · ${e.titulo.toUpperCase()}`, 320)}</div>
+      <div class="nt-veleta-sube">${veletaSVG(132)}</div>
+      <p class="nt-sello"><span>Noticiero</span><b>Veleta</b></p>
+      <p class="nt-programa"><span>${e.titulo}</span></p><p class="nt-periodo">${e.periodo}</p><p class="nt-balance">${e.balance}</p>`,
   }];
   if (salud) {
     escenas.push({
-      clase: "nt-salud", base: 5600, voz: `Salud del país: ${numero(salud.nota, 1)} sobre 10.`,
-      html: `<p class="v-antetitulo">La salud del país esta semana</p><p class="v-nota" data-hasta="${f1(salud.nota)}">0</p><p class="v-sobre">de 10</p>
+      clase: "nt-salud", base: 5600, voz: `Salud del país: ${numero(salud.nota, 1)} sobre 10.`, sonido: "barrido", fondo: RAYOS + nubes(1),
+      html: `<p class="nt-seccion"><span>La salud del país</span></p><div class="nt-camara"><p class="v-nota" data-hasta="${f1(salud.nota)}">0</p></div><p class="v-sobre">de 10</p>
         <p class="v-palabra" style="color:${color(salud.nota >= 5.8 ? "bueno" : salud.nota <= 4.2 ? "malo" : "neutro")}">${salud.palabra.texto}</p>`,
       como: `Una nota de 0 a 10 con ${salud.lecturas.length} datos. De cada uno se mira dónde está hoy contra toda su historia desde 2016 (la mitad de la nota) y cuánto se movió en 3 meses y en 3 años comparado con lo que suele moverse (un cuarto cada uno). Pesan más los que tocan la vida diaria.`,
     });
@@ -133,8 +145,8 @@ function guionDe(e, salud) {
   const p = e.pronostico;
   if (p.espera || p.vienen.length) {
     escenas.push({
-      clase: "nt-pronostico", base: 6800, voz: `El pronóstico. ${p.voz}`,
-      html: `<p class="nt-seccion nt-pron"><span>El pronóstico</span></p>${cieloSVG(p.espera?.rumbo)}
+      clase: "nt-pronostico", base: 6800, voz: `El pronóstico. ${p.voz}`, sonido: "barrido", banda: "#6f55d6", fondo: nubes(2),
+      html: `<p class="nt-seccion nt-pron"><span>El pronóstico</span></p><div class="nt-camara">${cieloSVG(p.espera?.rumbo)}</div>
         ${p.espera ? `<div class="nt-espera">${p.espera.hoy != null ? `<p><small>Inflación hoy</small><b>${numero(p.espera.hoy, 1)}%</b></p><span aria-hidden="true">→</span>` : ""}
           <p><small>Esperada en 12 meses</small><b>${numero(p.espera.esperada, 1)}%</b></p></div>` : ""}
         ${p.vienen.length ? `<p class="v-antetitulo nt-viene">Lo que viene</p><ul class="v-proximos">${p.vienen.slice(0, 3).map((v, i) => `<li style="--i:${i}"><b>${diaCorto(v.fecha)}</b>${v.nombre}${v.oficial ? "" : " ≈"}</li>`).join("")}</ul>` : ""}`,
@@ -147,7 +159,7 @@ function guionDe(e, salud) {
 function escenaCierre(programa, e) {
   const fuentes = e.cierre.fuentes || [];
   return {
-    clase: "nt-cierre", base: 4000, voz: e.cierre.voz,
+    clase: "nt-cierre", base: 4000, voz: e.cierre.voz, sonido: "cierre", banda: "#f2c94c", fondo: RAYOS + nubes(3),
     html: `<div class="v-avion v-avion-sale">${avionSVG("TE ENTERASTE POR VELETA", 320)}</div>
       <img class="nt-logo" src="iconos/icono-192.png" alt="" width="96" height="96">
       <p class="nt-enteraste">Te enteraste por <b>Veleta</b></p>
@@ -186,7 +198,8 @@ async function reproducir(contenedor, r, n, programa) {
 
   const escenas = guion.map((g) => {
     const s = el("section", { class: `v-escena ${g.clase}` });
-    s.innerHTML = `<div class="v-cuerpo">${g.html}</div>${g.como ? `<details class="v-como"><summary>cómo se calculó</summary><p>${g.como}</p></details>` : ""}`;
+    if (g.banda) s.style.setProperty("--banda", g.banda);
+    s.innerHTML = `${g.fondo || ""}<div class="v-cuerpo">${g.html}</div>${g.como ? `<details class="v-como"><summary>cómo se calculó</summary><p>${g.como}</p></details>` : ""}`;
     return s;
   });
   const barras = el("div", { class: "v-barras" }, escenas.map(() => el("i", {}, el("b"))));
@@ -205,23 +218,31 @@ async function reproducir(contenedor, r, n, programa) {
     barras, marca, botonVoz, botonMusica, cerrar, ...escenas, zocalo);
   contenedor.append(raiz);
   document.body.classList.add("con-historia");
-  musicar();
+  // la música de fondo entra cuando termina la cortina de apertura (si no hay apertura, enseguida)
+  setTimeout(() => { if (raiz.isConnected) musicar(); }, placa || !musicaPrendida() ? 0 : 2300);
 
   let actual = -1, reloj = null, vence = 0, restante = 0, pausada = false, vozLista = false;
   const apagar = () => { clearTimeout(reloj); callarVoz(); callar(); document.body.classList.remove("con-historia"); };
   const salir = () => { apagar(); if (history.length > 1) history.back(); else location.hash = "#/"; };
   // En cuánto pasa a la escena siguiente (la última, el cierre, se queda)
   const avanzarEn = (ms) => { clearTimeout(reloj); vence = performance.now() + ms; if (actual < guion.length - 1) reloj = setTimeout(() => ir(actual + 1), ms); };
+  // Al cambiar de escena, la que sale queda un instante debajo y la nueva la tapa con un barrido (el corte de la tele)
+  let saliente = null, relojSalida = null;
+  const soltarSaliente = () => { clearTimeout(relojSalida); saliente?.classList.remove("activa", "saliendo"); saliente = null; };
   const ir = (i) => {
     if (!raiz.isConnected) { apagar(); return; }
+    const previa = actual;
     actual = Math.max(0, Math.min(guion.length - 1, i));
+    soltarSaliente();
     const g = guion[actual], conVoz = hayVoz() && vozPrendida(), dur = conVoz ? Math.max(g.base, decirla(g)) : g.base, empezo = performance.now();
-    escenas.forEach((s, k) => { s.classList.toggle("activa", k === actual); s.querySelector("details")?.removeAttribute("open"); });
+    escenas.forEach((s, k) => { if (k !== actual && k !== previa) s.classList.remove("activa"); s.querySelector("details")?.removeAttribute("open"); });
+    if (previa >= 0 && previa !== actual) { saliente = escenas[previa]; saliente.classList.add("saliendo"); relojSalida = setTimeout(soltarSaliente, 700); }
     [...barras.children].forEach((b, k) => { b.className = k < actual ? "llena" : k === actual ? "corre" : ""; });
     barras.children[actual].style.setProperty("--dur", `${dur}ms`);
     const s = escenas[actual]; s.classList.remove("activa"); void s.offsetWidth; s.classList.add("activa"); // reinicia sus animaciones
     raiz.classList.toggle("en-cierre", actual === guion.length - 1);
     contar(s);
+    if (musicaPrendida()) efecto(g.sonido);
     pausada = false; vozLista = false; raiz.classList.remove("pausada");
     // Con locutor, la escena dura lo que tarda en decirla (y nunca menos de 3 segundos); si no puede hablar, lo que lleva leerla
     const alTerminar = (bien) => {
