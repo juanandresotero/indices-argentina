@@ -21,6 +21,7 @@ import { pantallaIndicador } from "./pantallas/indicador.js";
 import { pantallaAlertas, senalesRojas } from "./pantallas/alertas.js";
 import { crearNavegacion } from "./navegacion.js";
 import { ponerNumerito } from "./avisos.js";
+import { avisosParaMostrar } from "./mis_avisos.js";
 import { entendimiento } from "./tarjetas.js";
 import { seisDelInicio } from "./pantallas/inicio.js";
 import { pantallaHoy } from "./pantallas/hoy.js";
@@ -38,7 +39,7 @@ const SECCIONES = { indicadores: "Indicadores", alertas: "Alertas", analisis: "A
 const SUB = {
   alertas: { roja: "Zona roja", cruces: "Contradicciones", radar: "Radar" },
   analisis: { cruces: "Estadísticas", region: "Región" },
-  futuro: { pronosticos: "Pronósticos", comparar: "Comparar", cruzar: "Dos datos", contraste: "Dos fuentes", cuentas: "¿Qué pasaría si?", adivina: "Adiviná el dato", ...(esArgentina ? { inversiones: "Inversiones" } : {}) },
+  futuro: { agenda: "Lo que viene", avisame: "Avisame cuando…", pronosticos: "Pronósticos", vecinos: "Dos países", comparar: "Comparar", anios: "Mejor y peor año", cruzar: "Dos datos", contraste: "Dos fuentes", cuentas: "¿Qué pasaría si?", adivina: "Adiviná el dato", ...(esArgentina ? { inversiones: "Inversiones" } : {}) },
 };
 
 /** Qué pestaña del menú de abajo queda marcada en cada pantalla. */
@@ -213,6 +214,15 @@ function avisarRobotDormido(r) {
     el("span", { text: ` desde el ${f.getDate()} de ${MESES[f.getMonth()]}: lo que ves puede estar viejo. Tocá para cerrar.` })));
 }
 
+/** Mis avisos que se cumplieron ("el dólar pasó de…", "hoy sale la inflación"): un cartel arriba que lleva al dato. */
+async function mostrarMisAvisos(r) {
+  try {
+    const lista = await avisosParaMostrar(r, PAIS.codigo);
+    lista.slice(0, 2).forEach((a, k) => document.body.append(el("a", { class: "aviso-robot aviso-mio", href: a.href, style: `top:calc(env(safe-area-inset-top) + ${74 + k * 64}px)`,
+      onclick: (e) => e.currentTarget.remove() }, el("b", { text: "🔔 " }), el("span", { text: a.texto }))));
+  } catch { /* sin almacenamiento: no pasa nada */ }
+}
+
 async function iniciar() {
   aplicarPlazoDelLink();
   entrarAlInicio();
@@ -236,6 +246,7 @@ async function iniciar() {
   try {
     [datos, paisesDatos] = await Promise.all([cargarResumen(), cargarPaises(), cargarGlosario(), revisarPrueba()]);
     avisarRobotDormido(datos);
+    mostrarMisAvisos(datos);
     if (!localStorage.getItem("indices-visto")) marcarVisto(datos); // la primera visita no cuenta como "novedad"
     const { fijos, extra } = seisDelInicio(datos);
     navegacion = crearNavegacion([...fijos, ...extra].slice(0, 6).map((i) => entendimiento(i).tono), senalesRojas(datos).length);

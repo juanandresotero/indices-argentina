@@ -1,6 +1,6 @@
 /* Menús: cada sección muestra sus submenús como lista (ícono, nombre, resumen corto, número, ›). */
 import { PAIS, esArgentina } from "../pais.js";
-import { el, poner, cambio, prefs, guardarPrefs, lectura, GOBIERNOS } from "../util.js";
+import { el, poner, cambio, prefs, guardarPrefs, lectura, GOBIERNOS, MESES } from "../util.js";
 import { PERIODOS, periodoActual, baseEnPeriodo, valorFinal } from "../periodo.js";
 import { indicadoresDelClima } from "../clima.js";
 import { tarjeta, ordenar, entendimiento } from "../tarjetas.js";
@@ -82,11 +82,18 @@ async function listaMenu(contenedor, r, seccion, visibles) {
     return;
   }
   if (seccion === "futuro") {
+    const d = new Date(), hoy = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const prox = r.indicadores.filter((i) => !i.solo_comparacion && !i.oculto && i.frecuencia !== "diaria" && i.estado?.proximo_dato >= hoy)
+      .sort((a, b) => a.estado.proximo_dato.localeCompare(b.estado.proximo_dato) || Number(Boolean(b.estado.proximo_oficial)) - Number(Boolean(a.estado.proximo_oficial)))[0];
     poner(contenedor, grupo(null, [
+      filaMenu("#/futuro/agenda", "novedades", "Lo que viene", prox ? `próximo: ${prox.nombre.replace(/ \(.*?\)/g, "").toLowerCase()}, ${new Date(`${prox.estado.proximo_dato}T12:00:00`).getDate()} ${MESES[new Date(`${prox.estado.proximo_dato}T12:00:00`).getMonth()]}` : "calendario de datos"),
+      filaMenu("#/futuro/avisame", "alertas", "Avisame cuando…", "un dato pasa el número que elijas"),
       filaMenu("#/futuro/pronosticos", "pronosticos", "Pronósticos", "FMI y economistas, 1 a 5 años"),
       esArgentina && filaMenu("#/futuro/inversiones", "inversiones", "Para pensar inversiones", "datos, no recomendaciones"),
     ]), grupo("Para jugar con los datos", [
+      filaMenu("#/futuro/vecinos", "region", PAIS.codigo === "URY" ? "Uruguay y Argentina" : "Argentina y Uruguay", "lo que se puede comparar, lado a lado"),
       filaMenu("#/futuro/comparar", "gobiernos", "Comparar presidentes o años", "A contra B, dato por dato"),
+      filaMenu("#/futuro/anios", "nota", "El mejor y el peor año", "desde 2016, dato por dato"),
       filaMenu("#/futuro/cruzar", "estadisticas", "Dos datos en un gráfico", "¿se mueven juntos?"),
       filaMenu("#/futuro/contraste", "cruces", "Dos fuentes, un dato", "¿coinciden las fuentes?"),
       filaMenu("#/futuro/cuentas", "pronosticos", "¿Qué pasaría si…?", "inflación, sueldo y plazo fijo"),

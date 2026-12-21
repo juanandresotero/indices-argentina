@@ -10,6 +10,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import auditoria
+import calendario
 import calidad
 import contradicciones
 import destacados
@@ -181,6 +182,29 @@ def resumen_estado(ind, puntos, error, descartados, hoy):
     }
 
 
+def actualizar_calendario(hoy):
+    """Baja el calendario oficial del INDEC (3 meses). Si no responde, queda el último que se bajó."""
+    try:
+        publicaciones = calendario.calendario_indec(hoy)
+        escribir_json(SALIDA / "calendario.json", {"generado": datetime.now(timezone.utc).isoformat(timespec="minutes"),
+                                                   "fuente": "https://www.indec.gob.ar/indec/web/Calendario-Fecha-0", "publicaciones": publicaciones})
+        print(f"calendario del INDEC: {len(publicaciones)} publicaciones de datos de la app en los próximos 3 meses")
+        return publicaciones
+    except Exception as e:  # noqa: BLE001
+        print(f"calendario del INDEC: ERROR ({e}); queda el anterior")
+        return leer_json(SALIDA / "calendario.json", {}).get("publicaciones")
+
+
+def aplicar_calendario(estados, publicaciones, hoy):
+    """Para cada dato con una publicación oficial anunciada: esa es su próxima fecha (con la hora) y no está atrasado."""
+    for pub in sorted(publicaciones or [], key=lambda x: (x["fecha"], x["hora"]), reverse=True):
+        if pub["fecha"] < hoy.isoformat():
+            continue
+        for iid in pub["ids"]:
+            if iid in estados:  # en orden inverso: queda la más cercana
+                estados[iid].update({"proximo_dato": pub["fecha"], "proximo_hora": pub["hora"], "proximo_oficial": True, "atrasado": False})
+
+
 def actualizar_extras():
     """Radar y comparación entre países: si fallan, queda lo del día anterior."""
     try:
@@ -230,6 +254,10 @@ def main(con_red=True, pais="ar"):
     de_ayer = {i["id"]: i["estado"] for i in leer_json(SALIDA / "resumen.json", {}).get("indicadores", [])}
     for clave, estado in estados.items():
         estado["publicado"] = calidad.fecha_publicacion(estado["ultima_fecha"], de_ayer.get(clave), hoy)
+
+    # Fechas oficiales del calendario del INDEC: mandan sobre las estimadas (y un dato con fecha anunciada no está atrasado)
+    if pais == "ar":
+        aplicar_calendario(estados, actualizar_calendario(hoy) if con_red else leer_json(SALIDA / "calendario.json", {}).get("publicaciones"), hoy)
 
     visibles = [i for i in catalogo["indicadores"] if not i.get("oculto")]
     # El auditor de fuentes: contrasta lo no oficial, marca datos raros, cuenta correcciones y arma el semáforo

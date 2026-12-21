@@ -45,4 +45,11 @@ cerca(A.acumulada(2, 12), 26.824179456254);
 cerca(A.real(10, 10), 0);
 cerca(A.real(20, 10), 9.090909090909);
 cerca(A.plazoFijo(24, 12), 26.824179456254);
+// avisos
+assert.ok(A.cumpleAviso("sube", 1800, 1850)); assert.ok(!A.cumpleAviso("sube", 1800, 1700));
+assert.ok(A.cumpleAviso("baja", 1, 0.9)); assert.ok(!A.cumpleAviso("baja", 1, null));
+// rango esperable: cambios de ±1 alrededor de 10 → entre 9 y 11
+const r = A.rangoEsperable([10, 11, 10, 11, 10, 11, 10]);
+cerca(r.bajo, 9, 0.2); cerca(r.alto, 11, 0.2);
+assert.equal(A.rangoEsperable([1, 2, 3]), null);
 console.log("analitica: todo bien");

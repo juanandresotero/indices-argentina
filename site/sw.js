@@ -3,9 +3,9 @@
      de nuevo a internet. Cuando se publica una versión nueva cambia VERSION, el teléfono baja todo fresco y se recarga sola.
    - Los datos (carpeta data/): se piden primero a internet, para ver lo último. Si no hay señal, si internet tarda más de
      4 segundos o si GitHub responde con error, se usa la última copia guardada (que no se borra al cambiar de versión). */
-const VERSION = "en-numeros-v107";
+const VERSION = "en-numeros-v108";
 const BASE = ["./", "index.html", "estilos.css", "glosario.json", "glosario_uy.json", "instrumentos.json", "manifest.webmanifest", "iconos/icono-192.png", "iconos/icono-512.png", "iconos/apple-touch-icon.png",
-  "js/analitica.js", "js/app.js", "js/avisos.js", "js/buscador.js", "js/clima.js", "js/comparar.js", "js/contadores.js", "js/cruces.js", "js/datos.js", "js/escenas.js", "js/formas.js", "js/glosario.js", "js/graficos.js", "js/guia.js", "js/iconos.js", "js/liston.js", "js/musica.js", "js/navegacion.js", "js/pais.js", "js/paisaje.js", "js/pantallas/ajustes.js", "js/pantallas/alertas.js", "js/pantallas/analisis.js", "js/pantallas/fuentes.js", "js/pantallas/futuro.js", "js/pantallas/gobiernos.js", "js/pantallas/hoy.js", "js/pantallas/indicador.js", "js/pantallas/inicio.js", "js/pantallas/inversiones.js", "js/pantallas/jugar.js", "js/pantallas/menus.js", "js/pantallas/nota.js", "js/pantallas/resumen.js", "js/pantallas/semana.js", "js/pantallas/serie.js", "js/pantallas/vuelo.js", "js/periodo.js", "js/perro.js", "js/piedra.js", "js/pulso.js", "js/ritmo.js", "js/rueda.js", "js/salud.js", "js/tarjetas.js", "js/util.js", "js/valle.js", "js/vinetas.js"];
+  "js/analitica.js", "js/app.js", "js/avisos.js", "js/mis_avisos.js", "js/buscador.js", "js/clima.js", "js/comparar.js", "js/contadores.js", "js/cruces.js", "js/datos.js", "js/escenas.js", "js/formas.js", "js/glosario.js", "js/graficos.js", "js/guia.js", "js/iconos.js", "js/liston.js", "js/musica.js", "js/navegacion.js", "js/pais.js", "js/paisaje.js", "js/pantallas/agenda.js", "js/pantallas/ajustes.js", "js/pantallas/avisame.js", "js/pantallas/vecinos.js", "js/pantallas/alertas.js", "js/pantallas/analisis.js", "js/pantallas/fuentes.js", "js/pantallas/futuro.js", "js/pantallas/gobiernos.js", "js/pantallas/hoy.js", "js/pantallas/indicador.js", "js/pantallas/inicio.js", "js/pantallas/inversiones.js", "js/pantallas/jugar.js", "js/pantallas/menus.js", "js/pantallas/nota.js", "js/pantallas/resumen.js", "js/pantallas/semana.js", "js/pantallas/serie.js", "js/pantallas/vuelo.js", "js/periodo.js", "js/perro.js", "js/piedra.js", "js/pulso.js", "js/ritmo.js", "js/rueda.js", "js/salud.js", "js/tarjetas.js", "js/util.js", "js/valle.js", "js/vinetas.js"];
 
 const DATOS = "en-numeros-datos"; // la copia de los datos: sobrevive a las versiones
 // La librería de gráficos viene de internet: se guarda al instalar (si no, la primera vez sin señal no había gráficos)
@@ -95,7 +95,38 @@ async function revisarBuenasNoticias(avisar) {
   }
   return lineas.length;
 }
-self.addEventListener("periodicsync", (e) => { if (e.tag === "buenas-noticias") e.waitUntil(revisarBuenasNoticias(true)); });
+self.addEventListener("periodicsync", (e) => {
+  if (e.tag === "buenas-noticias") e.waitUntil(revisarBuenasNoticias(true));
+  if (e.tag === "mis-avisos") e.waitUntil(revisarMisAvisos());
+});
+
+/* ---------- Mis avisos (mis_avisos.js): "avisame cuando…" y "avisame el día que sale" ---------- */
+const MIS_AVISOS = "./__mis-avisos__";
+const CARPETA = { ARG: "data/", URY: "data/uy/" };
+async function revisarMisAvisos() {
+  const c = await caches.open("avisos"), r = await c.match(MIS_AVISOS);
+  if (!r) return;
+  const lista = await r.json(), hoy = new Date();
+  const hoyIso = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
+  const resumenes = {};
+  for (const a of lista) {
+    if (a.avisado) continue;
+    if (a.tipo === "sale" && a.fecha === hoyIso) {
+      await self.registration.showNotification(`Hoy sale: ${a.nombre}`, { body: a.hora ? `A las ${a.hora.replace(":00", "")} h (${a.fuente || "fuente oficial"}).` : "Fecha estimada.", icon: "iconos/icono-192.png", tag: `sale-${a.id}`, data: { url: `./${a.href || "#/futuro/agenda"}` } });
+      a.avisado = hoyIso;
+    }
+    if (a.tipo === "umbral") {
+      const carpeta = CARPETA[a.pais] || "data/";
+      resumenes[carpeta] ??= await fetch(`${carpeta}resumen.json`, { cache: "no-cache" }).then((x) => x.json()).catch(() => null);
+      const v = resumenes[carpeta]?.indicadores.find((i) => i.id === a.ind)?.estado?.ultimo_valor;
+      if (v != null && (a.condicion === "sube" ? v >= a.valor : v <= a.valor)) { // como cumpleAviso (analitica.js)
+        await self.registration.showNotification(`${a.nombre} ${a.condicion === "sube" ? "pasó de" : "bajó de"} ${a.valorTexto}`, { body: `Ahora: ${v}. Lo pediste en Veleta.`, icon: "iconos/icono-192.png", tag: `umbral-${a.id}`, data: { url: `./#/indicador/${a.ind}` } });
+        a.avisado = hoyIso;
+      }
+    }
+  }
+  await c.put(MIS_AVISOS, new Response(JSON.stringify(lista.filter((a) => !(a.tipo === "sale" && a.fecha < hoyIso)))));
+}
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   const url = e.notification.data?.url || "./";

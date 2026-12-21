@@ -1112,3 +1112,79 @@ body.con-historia { overflow: hidden; }
 .jg-compartir { margin: 2px 0 6px; border: 0; background: none; color: var(--pastel); font: 700 .86rem var(--texto); cursor: pointer; padding: 6px 2px; }
 .jg-veredicto-corto { font-size: .9rem; line-height: 1.5; margin: 8px 0 4px; }
 .jg-veredicto-corto.bueno b { color: var(--bueno); } .jg-veredicto-corto.malo b { color: var(--malo); }
+
+/* ---------- Lo que viene: calendario de datos (pantallas/agenda.js) ---------- */
+.ag-proximo { position: relative; margin: 14px 0 10px; padding: 18px 16px 16px; border-radius: 24px; overflow: hidden;
+  background: linear-gradient(150deg, var(--pastel-suave), var(--superficie-2) 70%); box-shadow: var(--sombra); }
+.ag-vineta { position: absolute; right: -6px; top: 8px; width: 150px; opacity: .9; pointer-events: none; }
+.ag-etiqueta { display: inline-block; font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--pastel); }
+.ag-proximo h2 { margin: 6px 130px 4px 0; font: 800 1.35rem/1.15 var(--display); }
+.ag-cuando { margin: 0 0 10px; font-size: .86rem; color: var(--tinta-2); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ag-cuenta { display: block; font: 800 1.6rem/1.1 var(--display); color: var(--tinta); margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+.ag-texto { font-size: .88rem; line-height: 1.5; margin: 6px 0; }
+.ag-sello { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: .66rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  background: var(--superficie); color: var(--tinta-2); border: 1px dashed var(--linea); }
+.ag-sello.oficial { background: var(--bueno-suave); color: var(--bueno); border: 0; }
+.ag-acciones, .ag-item-botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ag-boton { border: 0; cursor: pointer; padding: 9px 13px; border-radius: 999px; background: var(--superficie); color: var(--tinta); font: 700 .82rem var(--texto); text-decoration: none; }
+.ag-boton.activo { background: var(--pastel); color: var(--sobre-pastel); }
+.ag-boton.suave { background: none; color: var(--pastel); }
+.ag-boton.chico { padding: 8px 10px; }
+.ag-tira { display: flex; gap: 6px; overflow-x: auto; padding: 6px 2px 10px; margin: 6px -2px 4px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.ag-dia { flex: none; width: 50px; scroll-snap-align: start; display: grid; justify-items: center; gap: 2px; padding: 8px 0 7px; border-radius: 16px; border: 1px solid var(--linea);
+  background: var(--superficie-2); color: var(--tinta-2); cursor: pointer; }
+.ag-dia small { font-size: .62rem; text-transform: uppercase; letter-spacing: .06em; } .ag-dia b { font: 800 1.1rem var(--display); color: var(--tinta); }
+.ag-dia.con { border-color: var(--pastel); } .ag-dia.hoy { background: var(--pastel); color: var(--sobre-pastel); } .ag-dia.hoy b { color: var(--sobre-pastel); }
+.ag-dia:disabled { opacity: .55; cursor: default; }
+.ag-puntos { display: flex; gap: 3px; height: 6px; } .ag-puntos i { width: 6px; height: 6px; border-radius: 50%; background: var(--pastel); } .ag-dia.hoy .ag-puntos i { background: var(--sobre-pastel); }
+.ag-grupo { margin: 16px 0 4px; scroll-margin-top: 80px; }
+.ag-grupo h3 { margin: 0 0 8px; font: 800 .95rem var(--display); } .ag-grupo h3 span { font-weight: 600; color: var(--tinta-2); text-transform: none; }
+.ag-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; margin-bottom: 8px; border-radius: 18px; background: var(--superficie-2); }
+.ag-item-texto { display: grid; gap: 3px; min-width: 0; }
+.ag-item-nombre { font: 700 .95rem/1.25 var(--display); color: var(--tinta); text-decoration: none; }
+.ag-item-meta { font-size: .76rem; color: var(--tinta-2); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.ag-item-ultimo { font-size: .76rem; color: var(--tinta-2); }
+.ag-item-botones { margin: 0; flex: none; flex-direction: column; align-items: flex-end; gap: 6px; }
+.ag-salio { display: grid; grid-template-columns: 62px 1fr; gap: 2px 10px; padding: 10px 12px; margin-bottom: 6px; border-radius: 14px; background: var(--superficie-2); color: var(--tinta); text-decoration: none; font-size: .84rem; }
+.ag-salio-dia { grid-row: span 3; font-size: .7rem; font-weight: 800; text-transform: uppercase; color: var(--tinta-2); align-self: center; }
+.ag-salio-sello { font-weight: 800; font-size: .76rem; } .ag-salio.bueno .ag-salio-sello { color: var(--bueno); } .ag-salio.malo .ag-salio-sello { color: var(--malo); }
+.ag-pie { margin: 18px 0 8px; display: grid; justify-items: start; gap: 6px; }
+/* Mis avisos cumplidos, al abrir la app (mis_avisos.js) */
+.aviso-mio { background: var(--pastel); color: var(--sobre-pastel); }
+
+/* ---------- Argentina y Uruguay (pantallas/vecinos.js) ---------- */
+.vc-numeros { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.vc-pais { position: relative; display: grid; justify-items: start; gap: 2px; padding: 10px 12px; border-radius: 16px; background: var(--superficie-2); border: 2px solid transparent; }
+.vc-pais.gana { border-color: var(--bueno); }
+.vc-pais small { font-size: .72rem; color: var(--tinta-2); } .vc-pais b { font: 800 1.35rem var(--display); }
+.vc-pais i { position: absolute; top: 8px; right: 10px; font-style: normal; font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--bueno); }
+.vc-pais .mp-bandera { width: 22px; height: 15px; }
+.vc-grafico { height: 170px; position: relative; }
+.jg-equipo.vc-a b { color: #5aa9e6; } .jg-equipo.vc-b b { color: #e0a92a; }
+.jg-cuenta.contexto { background: var(--pastel-suave); } .jg-cuenta.contexto b { color: var(--pastel); }
+
+/* ---------- El mejor y el peor año (jugar.js, pantallaAnios) ---------- */
+.an-podio { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+.an-extremo { display: grid; gap: 2px; padding: 14px; border-radius: 20px; }
+.an-extremo.bueno { background: var(--bueno-suave); } .an-extremo.malo { background: var(--rojo-suave); }
+.an-extremo small { font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-2); }
+.an-extremo b { font: 800 2.4rem/1 var(--display); } .an-extremo.bueno b { color: var(--bueno); } .an-extremo.malo b { color: var(--malo); }
+.an-extremo span { font-size: .78rem; color: var(--tinta-2); }
+.an-barras { display: grid; gap: 6px; }
+.an-fila { display: grid; grid-template-columns: 92px 1fr 36px; align-items: center; gap: 8px; }
+.an-anio { display: grid; } .an-anio b { font: 800 .95rem var(--display); } .an-anio small { font-size: .68rem; color: var(--tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.an-barra { height: 12px; border-radius: 99px; background: var(--superficie-2); overflow: hidden; }
+.an-barra i { display: block; height: 100%; border-radius: 99px; } .an-barra i.bueno { background: var(--bueno); } .an-barra i.malo { background: var(--malo); }
+.an-nota { font: 800 .86rem var(--display); text-align: right; font-variant-numeric: tabular-nums; }
+.an-dato { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--linea); color: var(--tinta); text-decoration: none; font-size: .86rem; }
+.an-chip { font-size: .72rem; font-weight: 800; padding: 3px 8px; border-radius: 99px; }
+.an-chip.bueno { background: var(--bueno-suave); color: var(--bueno); } .an-chip.malo { background: var(--rojo-suave); color: var(--malo); }
+
+/* ---------- Avisame cuando… (pantallas/avisame.js) ---------- */
+.av-form { display: grid; gap: 10px; margin: 14px 0; justify-items: stretch; }
+.av-form .boton-principal { justify-self: start; }
+.av-campo { display: grid; gap: 4px; } .av-campo span { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-2); }
+.av-numero { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--linea); background: var(--superficie-2); color: var(--tinta); font: 800 1.2rem var(--display); }
+.av-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; margin-bottom: 6px; border-radius: 14px; background: var(--superficie-2); font-size: .86rem; }
+.av-item small { color: var(--tinta-2); }
+.av-quitar { flex: none; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--superficie); color: var(--tinta); font-size: 1.1rem; cursor: pointer; }

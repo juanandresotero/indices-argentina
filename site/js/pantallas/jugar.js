@@ -14,7 +14,7 @@ const ANIO_MS = 365.25 * 864e5;
 
 /** Campo para elegir (en vez de la lista nativa del teléfono, que se ve pobre y larga): muestra lo elegido y, al
  *  tocarlo, abre una hoja desde abajo con las opciones agrupadas en botones. opciones: [{ id, rotulo, grupo? }]. */
-function campoElegir(opciones, elegido, alCambiar, { letra, clase = "", titulo }) {
+export function campoElegir(opciones, elegido, alCambiar, { letra, clase = "", titulo }) {
   const rotulo = el("b", { text: opciones.find((o) => o.id === elegido)?.rotulo || "Elegí" });
   const campo = el("button", { type: "button", class: `jg-campo ${clase}`, "aria-haspopup": "dialog", "aria-label": `${titulo}: ${rotulo.textContent}` },
     el("span", { class: `jg-letra ${clase}`, text: letra }),
@@ -64,7 +64,7 @@ function botonCompartir(herramienta, sel, titulo) {
 }
 
 /** Pocas opciones a la vista (el plazo): botones en fila. */
-function botonesElegir(opciones, elegido, alCambiar, etiqueta) {
+export function botonesElegir(opciones, elegido, alCambiar, etiqueta) {
   const fila = el("div", { class: "selector jg-plazos", role: "group", "aria-label": etiqueta });
   const pintar = () => fila.replaceChildren(...opciones.map((o) => el("button", { type: "button", "aria-pressed": String(o.id === elegido),
     onclick: () => { elegido = o.id; pintar(); alCambiar(o.id); } }, o.rotulo)));
@@ -274,6 +274,63 @@ export async function pantallaContraste(contenedor, r) {
   poner(contenedor, el("p", { class: "jg-chico" }, "El detalle de cada fuente, en ", el("a", { href: "#/fuentes", text: "¿Se puede creer?" }), "."));
 }
 
+/* ---------- El mejor y el peor año ---------- */
+
+/** Para cada dato, sus años ordenados del que más mejoró al que más empeoró; para cada año, una nota de 0 a 10: el
+ *  promedio del lugar que ocupó en cada dato (10 = fue el mejor año en todos). Cada dato pesa lo mismo. */
+export function rankingDeAnios(porDato) {
+  const lugares = {};
+  for (const anios of Object.values(porDato)) {
+    const conDato = Object.entries(anios).filter(([, m]) => m != null).sort((x, y) => y[1] - x[1]);
+    if (conDato.length < 3) continue;
+    conDato.forEach(([anio], k) => (lugares[anio] ??= []).push(1 - k / (conDato.length - 1)));
+  }
+  return Object.entries(lugares).filter(([, l]) => l.length >= 3)
+    .map(([anio, l]) => ({ anio: Number(anio), nota: (10 * l.reduce((a, x) => a + x, 0)) / l.length, datos: l.length }))
+    .sort((x, y) => y.nota - x.nota);
+}
+
+export async function pantallaAnios(contenedor, r) {
+  const visibles = r.indicadores.filter((i) => !i.solo_comparacion && i.mejor);
+  const series = await todasLasSeries(visibles);
+  const anioActual = new Date(r.generado).getFullYear();
+  const anios = periodosParaComparar(PAIS, anioActual).filter((o) => o.grupo === "Años");
+  const porDato = {};
+  for (const ind of visibles) {
+    porDato[ind.id] = Object.fromEntries(anios.map((p) => [p.nombre, medir(ind, series[ind.id], p)?.m ?? null]));
+  }
+  const ranking = rankingDeAnios(porDato);
+  const gobiernos = [...(PAIS.anteriores || []), ...PAIS.gobiernos];
+  const quien = (anio) => { const g = gobiernos.find((x) => `${anio}-07-01` >= x.desde && (!x.hasta || `${anio}-07-01` < x.hasta)); return g?.corto || g?.nombre || ""; };
+  const parcial = (anio) => anio === anioActual ? " (hasta hoy)" : "";
+  poner(contenedor, cabecera("El mejor y el peor ", "año"),
+    el("p", { class: "nota", text: "Para cada dato, se ordenan los años desde 2016 del que más mejoró al que más empeoró (como en Comparar, de diciembre a diciembre). La nota de cada año es el promedio del lugar que ocupó en todos los datos: 10 sería ser el mejor año en todo, 0 el peor en todo. Cada dato pesa lo mismo. El año en curso cuenta hasta el último dato y puede cambiar." }));
+  if (ranking.length < 3) { poner(contenedor, el("p", { class: "vacio", text: "Todavía no hay suficientes años con datos." })); return; }
+  const [mejor, peor] = [ranking[0], ranking.at(-1)];
+  poner(contenedor, el("div", { class: "an-podio" },
+    el("div", { class: "an-extremo bueno" }, el("small", { text: "El mejor año" }), el("b", { text: `${mejor.anio}` }), el("span", { text: `${quien(mejor.anio)} · nota ${numero(mejor.nota, 1)}${parcial(mejor.anio)}` })),
+    el("div", { class: "an-extremo malo" }, el("small", { text: "El peor año" }), el("b", { text: `${peor.anio}` }), el("span", { text: `${quien(peor.anio)} · nota ${numero(peor.nota, 1)}${parcial(peor.anio)}` }))),
+    el("section", { class: "bloque" }, el("h2", { text: "Todos los años" }),
+      el("div", { class: "an-barras" }, [...ranking].sort((x, y) => x.anio - y.anio).map((x) => el("div", { class: "an-fila" },
+        el("span", { class: "an-anio" }, el("b", { text: String(x.anio) }), el("small", { text: quien(x.anio) })),
+        el("span", { class: "an-barra" }, el("i", { class: x.nota >= 5 ? "bueno" : "malo", style: `width:${Math.max(4, x.nota * 10)}%` })),
+        el("span", { class: "an-nota", text: `${numero(x.nota, 1)}${x.anio === anioActual ? "*" : ""}` })))),
+      el("p", { class: "jg-chico", text: `${ranking.some((x) => x.anio === anioActual) ? `* ${anioActual}, hasta el último dato. ` : ""}Muestra qué pasó en cada año, no cuánto se debe a quién gobernaba: también pesan el mundo, la sequía, la pandemia y lo que venía de antes. Ojo con los rebotes: un año que sigue a una caída fuerte suele verse muy bien solo por recuperar lo perdido (como 2021 después de la pandemia).` })));
+  // Dato por dato: su mejor y su peor año
+  for (const area of r.areas) {
+    const inds = visibles.filter((i) => i.area === area.id);
+    const filas = inds.map((ind) => {
+      const lista = Object.entries(porDato[ind.id]).filter(([, m]) => m != null).sort((x, y) => y[1] - x[1]);
+      return lista.length >= 3 ? { ind, mejor: lista[0][0], peor: lista.at(-1)[0] } : null;
+    }).filter(Boolean);
+    if (!filas.length) continue;
+    poner(contenedor, el("section", { class: "bloque" }, el("h2", { text: area.nombre }),
+      ...filas.map(({ ind, mejor: mj, peor: pj }) => el("a", { class: "an-dato", href: `#/indicador/${ind.id}` },
+        el("span", { class: "an-dato-nombre", text: sinParentesis(ind) }),
+        el("span", { class: "an-chip bueno", text: `mejor ${mj}` }), el("span", { class: "an-chip malo", text: `peor ${pj}` })))));
+  }
+}
+
 /* ---------- 3. Calculadora "¿qué pasaría si?" ---------- */
 
 export async function pantallaCuentas(contenedor, r) {
@@ -282,25 +339,47 @@ export async function pantallaCuentas(contenedor, r) {
   const v = { infl: Math.round((inflReal ?? 2) * 10) / 10, meses: 12, suba: 0, tna: Math.round(tasaReal ?? 10) };
   v.suba = Math.round(A.acumulada(v.infl, v.meses));
   const salida = el("div", { class: "jg-cuentas-salida" });
+  const controles = {};
+  let escenario = "ultimo";
   const perilla = (clave, rotulo, min, max, paso, sufijo) => {
-    const valor = el("output", { class: "jg-valor", text: `${numero(v[clave], paso < 1 ? 1 : 0)}${sufijo}` });
-    return el("label", { class: "jg-perilla" },
-      el("span", { class: "jg-perilla-rotulo" }, rotulo, valor),
-      el("input", { type: "range", min, max, step: paso, value: v[clave], oninput: (e) => {
-        v[clave] = Number(e.target.value); valor.textContent = `${numero(v[clave], paso < 1 ? 1 : 0)}${sufijo}`; calcular(); } }));
+    const valor = el("output", { class: "jg-valor" }), input = el("input", { type: "range", min, max, step: paso, value: v[clave], oninput: (e) => {
+      v[clave] = Number(e.target.value); escenario = null; pintarEscenarios(); controles[clave].pintar(); calcular(); } });
+    controles[clave] = { input, pintar: () => { input.value = v[clave]; valor.textContent = `${numero(v[clave], paso < 1 ? 1 : 0)}${sufijo}`; } };
+    controles[clave].pintar();
+    return el("label", { class: "jg-perilla" }, el("span", { class: "jg-perilla-rotulo" }, rotulo, valor), input);
   };
+  // Escenarios de un toque: el último mes, el promedio del último año y lo que esperan los economistas (12 meses)
+  const esperada = r.indicadores.find((i) => i.id === "inflacion_esperada");
+  const serieInfl = await serie("inflacion_mensual");
+  const ultimoAnio = serieInfl.slice(-12).map((p) => p[1]);
+  const promedio = ultimoAnio.length ? ((ultimoAnio.reduce((a, x) => a * (1 + x / 100), 1)) ** (1 / ultimoAnio.length) - 1) * 100 : null;
+  const mensualDe = (anual) => ((1 + anual / 100) ** (1 / 12) - 1) * 100;
+  const ESCENARIOS = [
+    inflReal != null && { id: "ultimo", rotulo: "Como el último mes", infl: inflReal },
+    promedio != null && { id: "anio", rotulo: "Como el último año", infl: promedio },
+    esperada?.estado?.ultimo_valor != null && { id: "rem", rotulo: "Lo que esperan los economistas", infl: mensualDe(esperada.estado.ultimo_valor) },
+  ].filter(Boolean);
+  const filaEscenarios = el("div", { class: "selector jg-plazos", role: "group", "aria-label": "Escenarios" });
+  const pintarEscenarios = () => filaEscenarios.replaceChildren(...ESCENARIOS.map((e) => el("button", { type: "button", "aria-pressed": String(e.id === escenario),
+    onclick: () => { escenario = e.id; v.infl = e.infl; v.meses = 12; v.suba = Math.round(A.acumulada(v.infl, 12));
+      Object.values(controles).forEach((c) => c.pintar()); pintarEscenarios(); calcular(); } }, e.rotulo)));
+  pintarEscenarios();
   const calcular = () => {
     const acum = A.acumulada(v.infl, v.meses), anual = A.acumulada(v.infl, 12), sueldo = A.real(v.suba, acum);
     const pf = A.plazoFijo(v.tna, v.meses), pfReal = A.real(pf, acum), plazo = `${v.meses} ${v.meses === 1 ? "mes" : "meses"}`;
     const linea = (tono, titulo, texto) => el("div", { class: `jg-cuenta ${tono}` }, el("b", { text: titulo }), el("span", { text: texto }));
     const tono = (x) => (Math.abs(x) < 0.05 ? "quieto" : x > 0 ? "bueno" : "malo");
-    salida.replaceChildren(
+    const contexto = escenario === "rem" ? linea("contexto", `Lo que esperan los economistas: ${numero(esperada.estado.ultimo_valor, 1)}% en 12 meses`,
+        `Según ${PAIS.encuesta.startsWith("REM") ? "el" : "la"} ${PAIS.encuesta} (${periodo(esperada.estado.ultima_fecha, "mensual")}), unos ${numero(v.infl, 1)}% por mes. Si se cumple, un sueldo tiene que subir por lo menos eso en el año para no perder. Los pronósticos se equivocan seguido: tomalo como referencia, no como dato.`)
+      : escenario === "anio" ? linea("contexto", "Como el último año", `La inflación de los últimos 12 meses, repartida pareja: ${numero(v.infl, 1)}% por mes.`) : null;
+    salida.replaceChildren(...[contexto].filter(Boolean),
       linea("", `Precios: +${numero(acum, 1)}% en ${plazo}`, `Lo que hoy cuesta $1.000 va a costar $${numero(1000 * (1 + acum / 100), 0)}. A ese ritmo, en un año serían ${numero(anual, 1)}%.`),
       linea(tono(sueldo), `Sueldo: ${sueldo >= 0 ? "gana" : "pierde"} ${numero(Math.abs(sueldo), 1)}% de poder de compra`, `Con un aumento de ${numero(v.suba, 0)}% en ${plazo}. Para quedar igual haría falta ${numero(acum, 1)}%.`),
       linea(tono(pfReal), `Plazo fijo: ${pfReal >= 0 ? "le gana" : "pierde"} ${numero(Math.abs(pfReal), 1)}% contra la inflación`, `Renovándolo cada mes a ${numero(v.tna, 0)}% anual (TNA) rinde ${numero(pf, 1)}% en ${plazo}.`));
   };
   poner(contenedor, cabecera("¿Qué pasaría ", "si…?"),
     el("p", { class: "nota", text: `Mové las perillas y mirá la cuenta. Arrancan con los últimos datos reales${inflReal != null ? ` (inflación de ${numero(inflReal, 1)}% en el último mes${tasaReal != null ? `, plazo fijo a ${numero(tasaReal, 0)}% anual` : ""})` : ""}. Es solo aritmética con una inflación pareja todos los meses: no dice qué va a pasar.` }),
+    filaEscenarios,
     el("div", { class: "jg-perillas" },
       perilla("infl", "Inflación por mes", 0, 25, 0.1, "%"),
       perilla("meses", "Durante", 1, 36, 1, " meses"),

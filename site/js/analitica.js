@@ -108,3 +108,19 @@ export const real = (subaPct, inflPct) => ((1 + subaPct / 100) / (1 + inflPct / 
 
 /** Lo que rinde en `meses` un plazo fijo renovado cada mes a una tasa nominal anual (TNA, en %). */
 export const plazoFijo = (tnaPct, meses) => ((1 + tnaPct / 100 / 12) ** meses - 1) * 100;
+
+/* ---------- Avisos y calendario ---------- */
+
+/** ¿Se cumplió un aviso "avisame cuando…"? condicion: "sube" (pasa de) o "baja" (baja de) el valor elegido. */
+export const cumpleAviso = (condicion, umbral, valor) => valor != null && (condicion === "sube" ? valor >= umbral : valor <= umbral);
+
+/** Lo que suele moverse un dato de un período al siguiente (desvío de los últimos `n` cambios), alrededor del último
+ *  valor: si el próximo cae fuera, es noticia. null si hay pocos datos. */
+export function rangoEsperable(valores, n = 24) {
+  const vs = valores.filter((v) => v != null).slice(-(n + 1));
+  if (vs.length < 6) return null;
+  const cambios = vs.slice(1).map((v, k) => v - vs[k]), m = cambios.reduce((a, b) => a + b, 0) / cambios.length;
+  const desvio = Math.sqrt(cambios.reduce((a, c) => a + (c - m) ** 2, 0) / cambios.length);
+  const ultimo = vs.at(-1);
+  return { bajo: ultimo - desvio, alto: ultimo + desvio, desvio };
+}
