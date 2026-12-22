@@ -667,14 +667,15 @@ export function cieloYClima({ W, H, mx, nivel, oscuro, R, cieloAlto, montes, bas
   if (nivel >= 2) {
     const gris = oscuro ? ["#5a626d", "#454c56", "#30353c"][Math.min(2, nivel - 2) | 0] : ["#b3bcc6", "#97a1ac", "#7b848e"][Math.min(2, nivel - 2) | 0];
     // Con lluvia o peor, el techo cubre el cielo: más bajo y más cargado cuanto peor el tiempo. Nublado sin lluvia: solo nubes sueltas.
+    // (alto: que se vea cielo; antes el techo bajaba hasta la mitad y la parte de arriba era todo gris)
     if (nivel >= 3) {
-      alturaTecho = 2 + nivel * 7;
-      atras += techo(mezclar(gris, oscuro ? "#000000" : "#ffffff", 0.2), alturaTecho - 12, 8 + nivel * 2, 0.7, 0.5);
-      atras += techo(gris, alturaTecho + 6, 9 + nivel * 2, 0.9, 0.42);
+      alturaTecho = -14 + nivel * 4;
+      atras += techo(mezclar(gris, oscuro ? "#000000" : "#ffffff", 0.24), alturaTecho - 14, 6 + nivel * 1.5, 0.6, 0.5);
+      atras += techo(gris, alturaTecho + 2, 7 + nivel * 1.5, 0.85, 0.42);
     }
     // Nubes sueltas de tamaños distintos: las de más abajo, más cerca (más grandes y con más contraste). Con techo, una
     // parte cuelga de su borde y lo corta (así no queda una línea pareja)
-    const cantidad = Math.round((nivel >= 3 ? 2 + nivel : 6) * Math.max(1, ancho / ANCHO)), arriba = nivel >= 3 ? alturaTecho + 4 : 18, rango = nivel >= 3 ? 64 + nivel * 10 : 110;
+    const cantidad = Math.round((nivel >= 3 ? 1 + nivel : 5) * Math.max(1, ancho / ANCHO)), arriba = nivel >= 3 ? alturaTecho + 14 : 18, rango = nivel >= 3 ? 46 + nivel * 6 : 100;
     const lista = Array.from({ length: cantidad }, (_, i) => ({ x: x0 + ((i + 0.15 + azar() * 0.7) / cantidad) * ancho, y: arriba + azar() * rango }))
       .sort((a, b) => a.y - b.y);
     for (const c of lista) {
