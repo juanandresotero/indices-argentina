@@ -58,7 +58,11 @@ const grande = (d, x) => (d.plazo ? `${x.delta} ${x.simbolo}` : valorDe(x));
 const sombra = (x, y, rx, ry = rx * 0.22) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="#000" opacity=".16"/>`;
 /** Contorno suave de una nube hecha de bolas [x, y, r]: el borde más lejano en cada dirección desde el centro,
     con la base aplanada (las nubes de tormenta y de buen tiempo tienen la panza chata) y suavizado. */
-function contornoNube(bolas, cx, cy, base) {
+function contornoNube(bolas, cx, cy, base, panza = 0) {
+  // panza: cuánto se curva hacia abajo la base en el medio (0 = chata); con muchas nubes chatas a la misma altura, sus
+  // bases se alineaban en una línea recta que cruzaba el cielo
+  const xMin = Math.min(...bolas.map(([x, , r]) => x - r)), xMax = Math.max(...bolas.map(([x, , r]) => x + r));
+  const piso = (x) => { const t = (2 * (x - xMin)) / (xMax - xMin || 1) - 1; return base + panza * Math.max(0, 1 - t * t); };
   const N = 96, pts = [];
   for (let i = 0; i < N; i++) {
     const a = (i / N) * Math.PI * 2, ux = Math.cos(a), uy = Math.sin(a);
@@ -67,7 +71,8 @@ function contornoNube(bolas, cx, cy, base) {
       const ox = x - cx, oy = y - cy, b = ox * ux + oy * uy, c = ox * ox + oy * oy - r * r, d = b * b - c;
       if (d >= 0) lejos = Math.max(lejos, b + Math.sqrt(d));
     }
-    pts.push([cx + ux * lejos, Math.min(cy + uy * lejos, base)]);
+    const px = cx + ux * lejos;
+    pts.push([px, Math.min(cy + uy * lejos, piso(px))]);
   }
   // Catmull-Rom cerrado → curvas Bézier
   let dd = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
@@ -636,12 +641,12 @@ export function cieloYClima({ W, H, mx, nivel, oscuro, R, cieloAlto, montes, bas
     const n = 5 + Math.floor(azar() * 4), largo = (70 + azar() * 60) * sz, bolas = [];
     for (let k = 0; k < n; k++) { const f = k / (n - 1), r = (9 + azar() * 13) * sz * (0.7 + 0.55 * Math.sin(Math.PI * f));
       bolas.push([nx - largo / 2 + largo * f, ny - r * (0.35 + azar() * 0.45), r]); }
-    const base = ny + 6 * sz, luz = bolas.map(([x, y, r]) => [x - r * 0.08, y - r * 0.2, r * 0.72]);
+    // La panza: casi chata pero curva, y a una altura un poco distinta en cada nube
+    const base = ny + (4 + azar() * 5) * sz, panza = (3 + azar() * 4) * sz, luz = bolas.map(([x, y, r]) => [x - r * 0.08, y - r * 0.2, r * 0.72]);
     const viento = `--s:${f1(28 + azar() * 26)}s;--d:${f1((azar() < 0.5 ? -1 : 1) * (6 + azar() * 12))}px`;
     return `<g class="p-nube-mov" style="${viento}"><g opacity="${f1(op)}">
-      <path d="${contornoNube(bolas, nx, ny - 4 * sz, base)}" fill="url(#${degrade(color)})"/>
-      <path d="${contornoNube(luz, nx, ny - 7 * sz, base - 6 * sz)}" fill="${mezclar(color, "#ffffff", oscuro ? 0.24 : 0.6)}" opacity="${oscuro ? 0.28 : 0.5}"/>
-      <path d="M${f1(nx - largo / 2)} ${f1(base - 1)} Q${f1(nx)} ${f1(base - 8 * sz)} ${f1(nx + largo / 2)} ${f1(base - 1)} L${f1(nx + largo / 2)} ${f1(base)} L${f1(nx - largo / 2)} ${f1(base)} Z" fill="#000" opacity="${oscuro ? 0.16 : 0.1}"/></g></g>`;
+      <path d="${contornoNube(bolas, nx, ny - 4 * sz, base, panza)}" fill="url(#${degrade(color)})"/>
+      <path d="${contornoNube(luz, nx, ny - 7 * sz, base - 6 * sz, panza * 0.6)}" fill="${mezclar(color, "#ffffff", oscuro ? 0.24 : 0.6)}" opacity="${oscuro ? 0.28 : 0.5}"/></g></g>`;
   };
   // El techo de nubes de un día cubierto: una capa continua de borde ondulado (las panzas de las nubes), con su
   // degradé y una línea de luz en las panzas. Con mal tiempo van dos: una lejana más clara y otra cercana más oscura.
@@ -658,7 +663,7 @@ export function cieloYClima({ W, H, mx, nivel, oscuro, R, cieloAlto, montes, bas
     defsExtra += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="${f1(y + amp * 1.6)}">`
       + `<stop offset="0" stop-color="${mezclar(color, "#000000", oscuro ? 0.35 : 0.22)}"/><stop offset=".72" stop-color="${color}"/>`
       + `<stop offset="1" stop-color="${mezclar(color, "#ffffff", oscuro ? 0.12 : 0.32)}"/></linearGradient>`;
-    return `<g class="p-nube-mov" style="--s:${f1(60 + azar() * 30)}s;--d:${f1(14 + azar() * 10)}px" opacity="${f1(op)}"><path d="${d} L${f1(x)} -600 Z" fill="url(#${id})"/>`
+    return `<g class="p-nube-mov p-techo" style="--s:${f1(60 + azar() * 30)}s;--d:${f1(14 + azar() * 10)}px" opacity="${f1(op)}"><path d="${d} L${f1(x)} -600 Z" fill="url(#${id})"/>`
       + `<path d="${borde}" fill="none" stroke="${mezclar(color, "#ffffff", oscuro ? 0.2 : 0.55)}" stroke-width="2.2" stroke-linecap="round" opacity="${f1(luzBorde)}"/></g>`;
   };
   const ancho = W + 2 * mx, x0 = -mx;
