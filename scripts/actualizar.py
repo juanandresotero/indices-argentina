@@ -109,7 +109,11 @@ def actualizar_crudo(ind, con_red):
 # INDEC intervenido (2007-2015): ni de su índice de precios (todo lo "de hoy" o real), ni de sus encuestas. Las demás
 # empiezan en 2016.
 HISTORIA_LARGA = {"exportaciones", "importaciones", "saldo_comercial", "empleo_registrado", "asalariados_privados", "empleo_publico",
-                  "inflacion_esperada", "brecha", "inflacion_mensual_caba", "pobreza_uca"}  # la brecha sale del dólar; CABA y UCA miden por su cuenta
+                  "inflacion_esperada", "brecha", "inflacion_mensual_caba", "pobreza_uca",  # la brecha sale del dólar; CABA y UCA miden por su cuenta
+                  # Cuentas nacionales: en junio de 2016 el INDEC rehízo 2004-2015 (las que publica hoy son las corregidas; el
+                  # EMAE da las mismas caídas revisadas del PBI: 2009 −6%, 2012 −1%, 2014 −2,6%, donde el INDEC intervenido
+                  # había dicho que se creció)
+                  "emae", "pbi", "pbi_per_capita", "consumo", "inversion"}
 
 
 def historia_confiable(ind):

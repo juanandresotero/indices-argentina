@@ -171,6 +171,32 @@ def _ahora():
     return datetime.now(timezone.utc)
 
 
+def puntos_de_datos(tasa_fallas, fallas, atrasos, revisados, raros, contraste_mal, separados, sin_control, manual_, n_datos=1):
+    """La mitad de la calificación que sale de los datos (0 a 5): se parte de 5 y se resta por cada problema visto en
+    los controles. Pesa más no coincidir hoy con otra fuente y fallar seguido que corregir algún dato viejo. Lo que
+    se cuenta por dato (correcciones, saltos raros, atrasos, separaciones) va en proporción a cuántos datos da la
+    fuente: si no, la que más datos publica siempre saldría peor."""
+    por_dato = lambda k: k / max(1, n_datos)  # noqa: E731
+    puntos = 5.0
+    puntos -= min(2.5, tasa_fallas * 8) if tasa_fallas else (0.25 if fallas else 0)
+    puntos -= min(1.0, 2 * por_dato(atrasos)) if atrasos else 0
+    puntos -= min(1.0, por_dato(revisados) / 5)
+    puntos -= min(1.0, 2 * por_dato(raros))
+    puntos -= 2.0 if contraste_mal else 0
+    puntos -= min(1.0, 3 * por_dato(len(separados))) if separados else 0
+    puntos -= 1.0 if sin_control else 0
+    puntos -= 0.5 if manual_ else 0
+    return max(0.0, round(puntos, 2))
+
+
+def calificacion(credibilidad, datos, porque_datos):
+    """La calificación de una fuente, del 1 al 10: credibilidad (0 a 5, fija y con su porqué, en el catálogo) más
+    datos (0 a 5, de los controles). Sin credibilidad cargada, cuenta como 2,5 (ni buena ni mala)."""
+    cred = credibilidad or {"puntos": 2.5, "porque": "Sin evaluar todavía."}
+    return {"puntaje": max(1, min(10, round(cred["puntos"] + datos))), "credibilidad": cred,
+            "datos": {"puntos": datos, "porque": porque_datos}}
+
+
 def auditar(pais, catalogo, visibles, calculadas, estados, revisiones, con_red, leer_json, escribir_json, raiz, salida):
     """Corre los controles, marca estado.a_confirmar y escribe el historial y el resumen para la app."""
     corrida = {"fecha": _ahora().isoformat(timespec="minutes"), "indicadores": {}}
@@ -253,11 +279,25 @@ def auditar(pais, catalogo, visibles, calculadas, estados, revisiones, con_red, 
             motivos.append(f"Se carga{'n' if len(a_mano) > 1 else ''} a mano desde informes ({', '.join(a_mano)}): puede haber errores de copia o atraso.")
         color = "rojo" if tasa_fallas > 0.3 or contraste_mal else "amarillo" if motivos else "verde"
         f0 = catalogo.get("fuentes", {}).get(fid, {})
+        datos = puntos_de_datos(tasa_fallas, fallas, atrasos / max(1, n), revisados, raros, contraste_mal, separados, no_oficial and not controlada, manual_, len(ids))
         fichas.append({"id": fid, "nombre": f0.get("nombre", fid), "nota": f0.get("nota", ""), "color": color,
                        "oficial": not no_oficial and fid not in PRIVADAS_SERIAS, "privada": fid in PRIVADAS_SERIAS, "manual": manual_, "indicadores": ids, "corridas": n,
                        "fallas": fallas, "atrasos": atrasos, "revisados": revisados, "raros": raros,
                        "contrastes": {i: contrastes[i] for i in ids if i in contrastes},
-                       "motivos": motivos or ["Sin problemas en los controles."]})
+                       "motivos": motivos or ["Sin problemas en los controles."],
+                       **calificacion(f0.get("credibilidad"), datos, "Sale de los controles de los últimos 90 días (los motivos de arriba)."),
+                       "alternativa_de": [i["id"] for i in visibles if fid in (i.get("fuente_alternativa") or {}).get("fuentes", [])]})
+    # Las fuentes que la app usa solo para tapar un período sin datos confiables (la inflación de 2007-2015): no se
+    # consultan en cada corrida, así que sus datos se califican con la prueba que se les hizo una vez (datos_fijos)
+    for fid, f0 in catalogo.get("fuentes", {}).items():
+        if f0.get("alternativa") and fid not in por_fuente:
+            usada = [i["id"] for i in visibles if fid in (i.get("fuente_alternativa") or {}).get("fuentes", [])]
+            fijo = f0.get("datos_fijos") or {}
+            cal = calificacion(f0.get("credibilidad"), fijo.get("puntos", 2.5), fijo.get("porque", ""))
+            fichas.append({"id": fid, "nombre": f0.get("nombre", fid), "nota": f0.get("nota", ""), "oficial": True, "privada": False, "manual": False,
+                           "alternativa": True, "indicadores": [], "alternativa_de": usada, "contrastes": {},
+                           "color": "verde" if cal["puntaje"] >= 8 else "amarillo" if cal["puntaje"] >= 5 else "rojo",
+                           "motivos": ["Se usa solo para tapar un período sin datos confiables (no se consulta todos los días)."], **cal})
     orden = {"rojo": 0, "amarillo": 1, "verde": 2}
     n_corridas = len(historial["corridas"])
     fichas.sort(key=lambda f: (orden[f["color"]], f["nombre"]))

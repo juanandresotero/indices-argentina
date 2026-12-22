@@ -27,9 +27,10 @@ function variacionAnual(puntos, esPct) {
 /** La serie en una planilla (CSV con punto y coma y coma decimal: así la abre bien el Excel en castellano). */
 async function bajarPlanilla(ind) {
   // Con historia que depende del INDEC intervenido (2007-2015), solo desde que es confiable (como en el resto de la app)
-  const puntos = ind.confiable_desde ? await serie(ind.id) : await historia(ind.id);
+  const confiable = ind.confiable_desde || "0000";
+  const puntos = confiable >= "2016" ? await serie(ind.id) : (await historia(ind.id)).filter(([f]) => f >= confiable);
   const filas = [`fecha;${ind.nombre.replace(/;/g, ",")} (${ind.unidad})`, ...puntos.map(([f, v]) => `${f};${String(v).replace(".", ",")}`),
-    "", `Fuente;${ind.fuente.replace(/;/g, ",")}`, ...(ind.confiable_desde ? [`Nota;Desde ${ind.confiable_desde.slice(0, 4)}: antes dependía de datos del INDEC intervenido (2007-2015)`] : []), `Bajado de Veleta;${new Date().toISOString().slice(0, 10)}`];
+    "", `Fuente;${ind.fuente.replace(/;/g, ",")}`, ...(ind.fuente_alternativa ? [`Nota;${ind.fuente_alternativa.texto.replace(/;/g, ",")}`] : ind.confiable_desde ? [`Nota;Desde ${ind.confiable_desde.slice(0, 4)}: antes dependía de datos del INDEC intervenido (2007-2015)`] : []), `Bajado de Veleta;${new Date().toISOString().slice(0, 10)}`];
   const a = el("a", { href: URL.createObjectURL(new Blob(["\ufeff" + filas.join("\r\n")], { type: "text/csv;charset=utf-8" })), download: `${ind.id}_${PAIS.codigo.toLowerCase()}.csv` });
   document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   aviso("Bajó la planilla: abrila con Excel o Google Sheets");
@@ -43,6 +44,8 @@ function bloqueFuente(ind, fuentes) {
     el("p", {}, el("strong", { text: "Qué mide. " }), conGlosario(ind.que_mide || ind.descripcion)),
     ind.que_no_mide ? el("p", {}, el("strong", { text: "Qué no mide / qué puede confundir. " }), conGlosario(ind.que_no_mide)) : null,
     f.nombre ? el("p", {}, el("strong", { text: `Confiabilidad: ${f.confiabilidad}. ` }), conGlosario(f.nota)) : null,
+    ind.fuente_alternativa ? el("p", { class: "aviso-alternativa" }, el("strong", { text: "Fuente alternativa. " }), ind.fuente_alternativa.texto, " ",
+      el("a", { href: "#/fuentes", text: "Ver la calificación de cada fuente" })) : null,
     el("ul", { class: "enlaces" },
       (ind.enlaces || []).map((e) => el("li", {}, el("a", { href: e.url, target: "_blank", rel: "noopener", text: e.texto }))),
       crudo ? el("li", {}, el("a", { href: crudo, target: "_blank", rel: "noopener", text: "Datos crudos, tal como los entrega la fuente" })) : null,

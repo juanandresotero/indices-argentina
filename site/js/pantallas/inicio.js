@@ -22,7 +22,7 @@ import { contadores } from "../contadores.js";
 import { info } from "../glosario.js";
 
 export { climaDe } from "../clima.js";
-import { climaDe, climaDeTodos } from "../clima.js";
+import { climaDe, climaDeTodos, climaManual, CLIMA_BASE, indicadoresDelClima, NIVELES } from "../clima.js";
 
 /** Los 6 del inicio: los que elegiste (o los de fábrica), con 2 lugares para lo que se está moviendo si está activado. */
 export function seisDelInicio(r) {
@@ -392,6 +392,11 @@ export async function pantallaInicio(contenedor, r) {
   // Clima del cielo: de los datos que se movieron en la última semana, qué parte mejoró (si se movieron muy pocos, 30 días)
   d.real = prefs().colores !== "app";
   d.clima = climaDe(visibles);
+  // Lo que está a tu medida en este aparato (se guarda solo acá): se avisa debajo del sol
+  const pesosPropios = Object.values(prefs().pesos || {}).some((v) => v !== 1);
+  const climaPropio = climaManual() != null ? `clima elegido a mano: ${NIVELES[climaManual()].nombre}`
+    : indicadoresDelClima().join() !== CLIMA_BASE.join() ? "clima con tus datos elegidos" : null;
+  d.personal = { pesos: pesosPropios, lineas: [pesosPropios ? "nota con tus pesos" : null, climaPropio].filter(Boolean) };
   const caja = el("div", { class: "escena" });
   const marco = el("div", { class: "marco-escena" }, caja);
   const noche = d.real ? d.clima.nivel >= 3 : esOscuro();

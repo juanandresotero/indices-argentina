@@ -1459,3 +1459,15 @@ body.con-historia { overflow: hidden; }
 .nt-d-lista { margin: 0; padding-left: 18px; font-size: .9rem; line-height: 1.5; }
 .nt-d-criterio { margin-top: 12px; font-size: .9rem; } .nt-d-criterio summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
 .sem-tapa-fila .sem-linea { flex: 1 1 auto; min-width: 0; display: flex; justify-content: flex-end; padding-right: 4px; } .sem-tapa-fila .sem-linea svg { width: 100%; max-width: 120px; height: auto; }
+/* Debajo del sol: lo que está a tu medida en este aparato (pesos de la nota, clima a mano) */
+.p-personal { font-weight: 800; }
+.p-personal-link { text-decoration: underline; opacity: .85; }
+/* La calificación de cada fuente, del 1 al 10 (pantallas/fuentes.js) */
+.fuente-ficha header { position: relative; padding-right: 64px; }
+.fuente-puntaje { position: absolute; right: 0; top: -2px; display: flex; align-items: baseline; gap: 1px; padding: 3px 9px; border-radius: 10px; font: 700 .72rem var(--texto); color: var(--tinta-2); background: var(--superficie-2); }
+.fuente-puntaje b { font: 900 1.25rem/1 var(--display); }
+.fuente-puntaje.verde b { color: #1a6e42; } .fuente-puntaje.amarillo b { color: #a26a00; } .fuente-puntaje.rojo b { color: #c4553b; }
+.fuente-cal { margin: 8px 0 4px; padding: 8px 10px; border-radius: 10px; background: var(--superficie-2); font-size: .82rem; line-height: 1.4; }
+.fuente-cal p { margin: 0 0 4px; } .fuente-cal p:last-child { margin: 0; }
+.aviso-alternativa { padding: 9px 12px; border-radius: 10px; background: #fff1d6; color: #5c3600; font-size: .86rem; line-height: 1.45; }
+.aviso-alternativa a { color: inherit; }

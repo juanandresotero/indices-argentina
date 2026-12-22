@@ -178,8 +178,15 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
         return mov ? `${texto(sx, sy + 3, d.nota, "p-nota sol", "middle")}<text x="${sx}" y="${f1(sy + 17)}" text-anchor="middle" class="p-sol-mov" fill="${tonoSobreClaro(d.tonoNota)}">${mov}</text>`
           : texto(sx, sy + 8, d.nota, "p-nota sol", "middle"); })()}
       <path id="p-arco-sol" d="M${f1(sx - r - 26)} ${f1(sy)} A${r + 26} ${r + 26} 0 0 0 ${f1(sx + r + 26)} ${f1(sy)}" fill="none"/>
-      <text class="p-arco"><textPath href="#p-arco-sol" startOffset="50%" text-anchor="middle">${d.etiquetaPlazo || (d.plazo ? "NOTA DEL PERÍODO" : "NOTA DE GESTIÓN")}</textPath></text>
+      <text class="p-arco"><textPath href="#p-arco-sol" startOffset="50%" text-anchor="middle">${d.etiquetaPlazo || (d.personal?.pesos ? "NOTA CON TUS PESOS" : d.plazo ? "NOTA DEL PERÍODO" : "NOTA DE GESTIÓN")}</textPath></text>
       ${d.avisoPlazo ? d.avisoPlazo.map((l, k) => texto(8, sy + r + 44 + k * 11, l, "p-chico", "start")).join("") : ""}`);
+    // Lo que está a tu medida en este aparato (pesos de la nota o clima elegido a mano): se dice, y lleva a Ajustes
+    // para volver a lo de fábrica. Si no, una captura de este teléfono y otra de la computadora no coincidirían.
+    if (d.personal?.lineas.length) {
+      const y0 = sy + r + 44 + (d.avisoPlazo?.length || 0) * 11 + (d.avisoPlazo ? 6 : 0);
+      atras += enlace("#/ajustes", "A tu medida en este aparato: tocá para volver a lo de fábrica",
+        `${d.personal.lineas.map((l, k) => texto(8, y0 + k * 11, l, "p-chico p-personal", "start")).join("")}${texto(8, y0 + d.personal.lineas.length * 11, "tocá para volver a fábrica", "p-chico p-personal-link", "start")}`);
+    }
   }
   // Sin nota (un gobierno sin datos comparables, como Cristina Kirchner con el INDEC intervenido): un sol apagado que
   // dice el nombre del gobierno y por qué no hay nota, en vez de no dibujar nada

@@ -2,6 +2,8 @@
 
 Una serie es una lista de puntos (fecha_iso, valor) ordenada por fecha.
 """
+import json
+from pathlib import Path
 
 
 def a_inicio_de_mes(puntos):
@@ -15,18 +17,33 @@ def _mes_anterior(mes):
     return f"{anio:04d}-{m:02d}"
 
 
-# Inflación de la Ciudad de Buenos Aires (IPCBA, Dirección General de Estadística y Censos de la Ciudad; serie
-# 193.1_NIVEL_GENERAL_JULI_0_13 de datos.gob.ar), en % mensual. De enero a octubre de 2015 el índice que da el Banco
-# Central es el del INDEC intervenido (18,5% en el año contra 26,9% de la Ciudad): para pasar a pesos de hoy los datos
-# de 2015 (los primeros 12 meses del gobierno de Macri se comparan contra ellos) se usa el de la Ciudad. Desde
-# noviembre de 2015 las dos series dan lo mismo.
-IPC_CIUDAD_2015 = {"2015-01": 1.96, "2015-02": 1.45, "2015-03": 1.66, "2015-04": 2.37, "2015-05": 2.21,
-                   "2015-06": 1.35, "2015-07": 2.04, "2015-08": 1.83, "2015-09": 1.66, "2015-10": 1.70}
+# Inflación de los meses en que el INDEC estuvo intervenido (enero 2007 a octubre 2015): la de San Luis hasta julio 2012
+# y la de la Ciudad desde agosto 2012 (datos_manuales/ipc_alternativo.json dice de dónde sale cada mes y por qué esas).
+# Se usa en la inflación y para pasar a pesos de hoy. Desde noviembre 2015 el Banco Central ya da lo mismo que la Ciudad.
+IPC_ALTERNATIVO = {m: x["v"] for m, x in json.loads(
+    (Path(__file__).resolve().parent.parent / "datos_manuales" / "ipc_alternativo.json").read_text(encoding="utf-8"))["meses"].items()}
+DESDE_INTERVENIDO, HASTA_INTERVENIDO = min(IPC_ALTERNATIVO), max(IPC_ALTERNATIVO)
 
 
 def sin_intervencion(puntos):
-    """Variaciones % mensuales: las de 2015 del INDEC intervenido se reemplazan por las de la Ciudad."""
-    return [(f, IPC_CIUDAD_2015.get(f[:7], v)) for f, v in puntos]
+    """Variaciones % mensuales: las del INDEC intervenido se reemplazan por las de la fuente alternativa."""
+    return [(f, IPC_ALTERNATIVO.get(f[:7], v)) for f, v in puntos]
+
+
+def interanual_sin_intervencion(puntos, ipc):
+    """Inflación de 12 meses (%): donde la cuenta toca algún mes intervenido, se rehace con el índice ya corregido."""
+    if not ipc:
+        raise ValueError("No hay índice de precios para corregir la inflación de 12 meses")
+    por_mes = {f[:7]: v for f, v in ipc}
+    salida = []
+    for f, v in puntos:
+        mes = f[:7]
+        antes = f"{int(mes[:4]) - 1}{mes[4:]}"
+        toca = antes < HASTA_INTERVENIDO and mes >= DESDE_INTERVENIDO  # la ventana (antes, mes] pisa algún mes intervenido
+        if toca and mes in por_mes and antes in por_mes:
+            v = (por_mes[mes] / por_mes[antes] - 1) * 100
+        salida.append((f, v))
+    return salida
 
 
 def encadenar_variaciones(puntos):
@@ -164,6 +181,8 @@ def aplicar(puntos, transformaciones, ipc=None):
             puntos = a_inicio_de_mes(puntos)
         elif nombre == "sin_intervencion":
             puntos = sin_intervencion(puntos)
+        elif nombre == "interanual_sin_intervencion":
+            puntos = interanual_sin_intervencion(puntos, ipc)
         elif nombre == "encadenar_variaciones":
             puntos = encadenar_variaciones(puntos)
         elif nombre == "variacion_pct":

@@ -53,37 +53,65 @@
     "ine_uy": {
       "nombre": "INE (Instituto Nacional de Estadística)",
       "confiabilidad": "alta",
-      "nota": "Organismo oficial de estadística de Uruguay. Publica sus series en planillas que se actualizan en el mismo lugar."
+      "nota": "Organismo oficial de estadística de Uruguay. Publica sus series en planillas que se actualizan en el mismo lugar.",
+      "credibilidad": {
+        "puntos": 5.0,
+        "porque": "Instituto Nacional de Estadística de Uruguay: independiente, con metodología pública y sin antecedentes de intervención."
+      }
     },
     "bcu": {
       "nombre": "Banco Central del Uruguay",
       "confiabilidad": "alta",
-      "nota": "Organismo oficial. Publica actividad, cuentas fiscales, deuda, reservas, dólar y comercio exterior."
+      "nota": "Organismo oficial. Publica actividad, cuentas fiscales, deuda, reservas, dólar y comercio exterior.",
+      "credibilidad": {
+        "puntos": 5.0,
+        "porque": "Banco Central del Uruguay: publica sus propios registros oficiales."
+      }
     },
     "bps": {
       "nombre": "BPS (Banco de Previsión Social)",
       "confiabilidad": "alta",
-      "nota": "Registros administrativos de la seguridad social. La serie sale de una API del Observatorio que no está documentada: puede cambiar."
+      "nota": "Registros administrativos de la seguridad social. La serie sale de una API del Observatorio que no está documentada: puede cambiar.",
+      "credibilidad": {
+        "puntos": 4.5,
+        "porque": "Banco de Previsión Social: registros administrativos de quienes aportan, no una encuesta."
+      }
     },
     "interior_uy": {
       "nombre": "Ministerio del Interior",
       "confiabilidad": "media",
-      "nota": "Datos abiertos oficiales, una fila por víctima. Se actualizan cada tres meses y los últimos meses se corrigen."
+      "nota": "Datos abiertos oficiales, una fila por víctima. Se actualizan cada tres meses y los últimos meses se corrigen.",
+      "credibilidad": {
+        "puntos": 3.5,
+        "porque": "Ministerio del Interior: denuncias policiales; depende de que la gente denuncie (los homicidios, menos)."
+      }
     },
     "rafap": {
       "nombre": "República AFAP (UBI)",
       "confiabilidad": "media",
-      "nota": "Índice de riesgo país de Uruguay que calcula la AFAP del Banco República con los precios de los bonos uruguayos en dólares. Es el que cita la prensa uruguaya; no es una estadística oficial."
+      "nota": "Índice de riesgo país de Uruguay que calcula la AFAP del Banco República con los precios de los bonos uruguayos en dólares. Es el que cita la prensa uruguaya; no es una estadística oficial.",
+      "credibilidad": {
+        "puntos": 3.0,
+        "porque": "Índice UBI de República AFAP: lo calcula una administradora de fondos estatal, no un organismo de estadística. Es la referencia del mercado uruguayo, pero hay una sola fuente."
+      }
     },
     "ineed": {
       "nombre": "INEEd (Instituto Nacional de Evaluación Educativa)",
       "confiabilidad": "alta",
-      "nota": "Organismo público creado por ley. Su Mirador Educativo junta datos del INE, la ANEP, el MEF y PISA con definiciones oficiales y margen de error. Sale una vez por año. La app lo lee de la API del gráfico del sitio, que no está documentada: si cambia, se caen varios datos juntos."
+      "nota": "Organismo público creado por ley. Su Mirador Educativo junta datos del INE, la ANEP, el MEF y PISA con definiciones oficiales y margen de error. Sale una vez por año. La app lo lee de la API del gráfico del sitio, que no está documentada: si cambia, se caen varios datos juntos.",
+      "credibilidad": {
+        "puntos": 4.5,
+        "porque": "Instituto Nacional de Evaluación Educativa: organismo público independiente, con metodología pública."
+      }
     },
     "unesco": {
       "nombre": "UNESCO (Instituto de Estadística, UIS)",
       "confiabilidad": "alta",
-      "nota": "Organismo internacional: arma el gasto en educación de cada país con el mismo criterio, así se pueden comparar. Sale una vez por año, con uno o dos años de atraso."
+      "nota": "Organismo internacional: arma el gasto en educación de cada país con el mismo criterio, así se pueden comparar. Sale una vez por año, con uno o dos años de atraso.",
+      "credibilidad": {
+        "puntos": 4.5,
+        "porque": "Instituto de Estadística de la UNESCO: arma los datos con los gobiernos y los hace comparables entre países."
+      }
     }
   },
   "indicadores": [
