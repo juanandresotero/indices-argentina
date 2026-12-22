@@ -286,12 +286,12 @@ def auditar(pais, catalogo, visibles, calculadas, estados, revisiones, con_red, 
         color = "rojo" if tasa_fallas > 0.3 or contraste_mal else "amarillo" if motivos else "verde"
         f0 = catalogo.get("fuentes", {}).get(fid, {})
         datos = puntos_de_datos(tasa_fallas, fallas, atrasos / max(1, n), revisados, raros, contraste_mal, separados, no_oficial and not controlada, manual_, len(ids))
-        fichas.append({"id": fid, "nombre": f0.get("nombre", fid), "nota": f0.get("nota", ""), "color": color,
+        fichas.append({"id": fid, "nombre": f0.get("nombre", fid), "nota": f0.get("nota", ""), "sitio": f0.get("sitio"), "color": color,
                        "oficial": not no_oficial and fid not in PRIVADAS_SERIAS, "privada": fid in PRIVADAS_SERIAS, "manual": manual_, "indicadores": ids, "corridas": n,
                        "fallas": fallas, "atrasos": atrasos, "revisados": revisados, "raros": raros,
                        "contrastes": {i: contrastes[i] for i in ids if i in contrastes},
                        "motivos": motivos or ["Sin problemas en los controles."],
-                       **calificacion(f0.get("credibilidad"), datos, "Sale de los controles de los últimos 90 días (los motivos de arriba)."),
+                       **calificacion(f0.get("credibilidad"), datos, "Sale de los controles de los últimos 90 días (lo que vio el control, abajo)."),
                        "alternativa_de": [i["id"] for i in visibles if fid in (i.get("fuente_alternativa") or {}).get("fuentes", [])]})
     # Las fuentes que la app usa solo para tapar un período sin datos confiables (la inflación de 2007-2015): no se
     # consultan en cada corrida, así que sus datos se califican con la prueba que se les hizo una vez (datos_fijos)
@@ -300,7 +300,7 @@ def auditar(pais, catalogo, visibles, calculadas, estados, revisiones, con_red, 
             usada = [i["id"] for i in visibles if fid in (i.get("fuente_alternativa") or {}).get("fuentes", [])]
             fijo = f0.get("datos_fijos") or {}
             cal = calificacion(f0.get("credibilidad"), fijo.get("puntos", 2.5), fijo.get("porque", ""))
-            fichas.append({"id": fid, "nombre": f0.get("nombre", fid), "nota": f0.get("nota", ""), "oficial": True, "privada": False, "manual": False,
+            fichas.append({"id": fid, "nombre": f0.get("nombre", fid), "nota": f0.get("nota", ""), "sitio": f0.get("sitio"), "oficial": True, "privada": False, "manual": False,
                            "alternativa": True, "indicadores": [], "alternativa_de": usada, "contrastes": {},
                            "color": "verde" if cal["puntaje"] >= 8 else "amarillo" if cal["puntaje"] >= 5 else "rojo",
                            "motivos": ["Se usa solo para tapar un período sin datos confiables (no se consulta todos los días)."], **cal})

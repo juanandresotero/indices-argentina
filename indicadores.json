@@ -57,7 +57,8 @@
       "credibilidad": {
         "puntos": 4.0,
         "porque": "Organismo oficial de estadística, dentro del Ministerio de Economía (sin independencia legal). Fue intervenido de 2007 a 2015 (censura del FMI en 2013, levantada en 2016). Hoy el FMI considera sus datos adecuados, pero pide más independencia: en febrero de 2026 renunció su director cuando el gobierno frenó el índice de precios nuevo, y el ministro reconoció que presionó para frenarlo."
-      }
+      },
+      "sitio": "https://www.indec.gob.ar"
     },
     "bcra": {
       "nombre": "Banco Central (BCRA)",
@@ -66,7 +67,8 @@
       "credibilidad": {
         "puntos": 4.0,
         "porque": "Organismo oficial que publica sus propios registros a diario; Argentina adhiere al estándar de datos del FMI (SDDS). Las reservas brutas son un dato contable verificable; las netas no tienen cifra oficial y cada analista las calcula distinto (la app muestra las brutas)."
-      }
+      },
+      "sitio": "https://www.bcra.gob.ar"
     },
     "economia": {
       "nombre": "Ministerio de Economía",
@@ -75,7 +77,8 @@
       "credibilidad": {
         "puntos": 3.0,
         "porque": "Dato oficial del gobierno sobre sus propias cuentas, base caja: cuenta lo que se cobró y pagó, no lo que se debe. Analistas señalan que la deuda flotante (gastos sin pagar) y los intereses que se capitalizan no aparecen. Cambió la metodología en 2016 y 2017 sin recalcular los años anteriores."
-      }
+      },
+      "sitio": "https://www.argentina.gob.ar/economia"
     },
     "finanzas": {
       "nombre": "Secretaría de Finanzas",
@@ -84,7 +87,8 @@
       "credibilidad": {
         "puntos": 4.0,
         "porque": "Registro oficial de la deuda del Estado, con boletines detallados. No se encontraron evaluaciones externas ni cuestionamientos específicos (nota sin respaldo externo)."
-      }
+      },
+      "sitio": "https://www.argentina.gob.ar/economia/finanzas"
     },
     "trabajo": {
       "nombre": "Secretaría de Trabajo (SIPA)",
@@ -93,7 +97,8 @@
       "credibilidad": {
         "puntos": 4.0,
         "porque": "Registros administrativos (aportes reales a la seguridad social), no una encuesta. Solo cubre el empleo en blanco. No se encontraron cuestionamientos (nota sin respaldo externo)."
-      }
+      },
+      "sitio": "https://www.argentina.gob.ar/trabajo"
     },
     "anses": {
       "nombre": "ANSES",
@@ -102,7 +107,8 @@
       "credibilidad": {
         "puntos": 3.5,
         "porque": "Organismo oficial que paga las jubilaciones: el monto es el que se paga. No se encontraron evaluaciones externas (nota sin respaldo externo)."
-      }
+      },
+      "sitio": "https://www.anses.gob.ar"
     },
     "caba": {
       "nombre": "Instituto de Estadística de la Ciudad de Buenos Aires",
@@ -111,7 +117,8 @@
       "credibilidad": {
         "puntos": 4.5,
         "porque": "Instituto oficial de estadística de la Ciudad, independiente del gobierno nacional, con metodología pública. En 2016 el INDEC lo eligió como reemplazo de su índice para los años intervenidos. Entre 2016 y 2019 su inflación siguió al INDEC normalizado con una diferencia típica de 0,33 puntos por mes."
-      }
+      },
+      "sitio": "https://www.estadisticaciudad.gob.ar"
     },
     "uca": {
       "nombre": "UCA - Observatorio de la Deuda Social Argentina",
@@ -120,7 +127,8 @@
       "credibilidad": {
         "puntos": 3.5,
         "porque": "Universidad privada con una encuesta propia desde 2004, seria y muy citada. Muestra chica (unos 5.800 hogares) y cambio de metodología en 2017, con una serie empalmada que no coincide con lo publicado antes."
-      }
+      },
+      "sitio": "https://uca.edu.ar/es/observatorio-de-la-deuda-social-argentina"
     },
     "fmi": {
       "nombre": "Fondo Monetario Internacional",
@@ -129,7 +137,8 @@
       "credibilidad": {
         "puntos": 4.5,
         "porque": "Registros oficiales del propio FMI sobre lo que le prestó a cada país."
-      }
+      },
+      "sitio": "https://www.imf.org"
     },
     "argentinadatos": {
       "nombre": "argentinadatos.com",
@@ -138,7 +147,8 @@
       "credibilidad": {
         "puntos": 2.0,
         "porque": "Proyecto comunitario de código abierto mantenido por una sola persona, que junta datos con programas que los copian de sitios de noticias y no dice de cuáles (el riesgo país es igual al de Ámbito). Sirve de intermediario, no de fuente: el índice de riesgo país es el EMBI de JP Morgan, que es la referencia del mercado."
-      }
+      },
+      "sitio": "https://argentinadatos.com"
     },
     "minseg": {
       "nombre": "Ministerio de Seguridad (SNIC)",
@@ -147,7 +157,8 @@
       "credibilidad": {
         "puntos": 3.0,
         "porque": "Oficial, pero junta lo que informan las policías de cada provincia. Los homicidios se registran bien; los robos dependen de que la gente denuncie (en 2017, el 68% de las víctimas de robo no denunció, según el INDEC)."
-      }
+      },
+      "sitio": "https://www.argentina.gob.ar/seguridad"
     },
     "cgecse": {
       "nombre": "Secretaría de Educación (Costos Educativos, CGECSE)",
@@ -156,7 +167,8 @@
       "credibilidad": {
         "puntos": 4.0,
         "porque": "Oficina oficial que sigue el salario docente de cada provincia desde 2003; es la referencia de las paritarias. Los últimos datos son provisorios."
-      }
+      },
+      "sitio": "https://www.argentina.gob.ar/educacion"
     },
     "diniee": {
       "nombre": "Secretaría de Educación (Relevamiento Anual, DiNIEE)",
@@ -165,7 +177,8 @@
       "credibilidad": {
         "puntos": 4.0,
         "porque": "Oficina oficial de estadística educativa (Relevamiento Anual de escuelas). Los cambios de régimen académico de una provincia pueden mover el número."
-      }
+      },
+      "sitio": "https://www.argentina.gob.ar/educacion"
     },
     "unesco": {
       "nombre": "UNESCO (Instituto de Estadística, UIS)",
@@ -174,7 +187,8 @@
       "credibilidad": {
         "puntos": 4.5,
         "porque": "Instituto de Estadística de la UNESCO: arma los datos con los gobiernos y los hace comparables entre países."
-      }
+      },
+      "sitio": "https://uis.unesco.org"
     },
     "sanluis": {
       "nombre": "Estadística de la Provincia de San Luis",
@@ -188,7 +202,8 @@
       "datos_fijos": {
         "puntos": 4.0,
         "porque": "Prueba con datos: entre junio 2016 y diciembre 2019, con el INDEC ya normalizado, su inflación lo siguió con una diferencia típica de 0,41 puntos por mes (correlación 0,94; acumulada 225% contra 218%). Entre 2012 y 2015 acumuló 137% contra 130% de la Ciudad."
-      }
+      },
+      "sitio": "https://datos.gob.ar/ar/dataset/sspm-indice-precios-al-consumidor-provincia-san-luis-base-2003-100"
     }
   },
   "indicadores": [
@@ -1601,7 +1616,15 @@
       ],
       "origen": {
         "tipo": "datos_gob",
-        "serie": "3.2_OGP_D_2004_T_17"
+        "serie": "3.2_OGP_D_2004_T_17",
+        "frescos": [
+          {
+            "tipo": "indec_trimestral_xls",
+            "pagina": "https://www.indec.gob.ar/Nivel4/Tema/3/9/47",
+            "archivo": "sh_oferta_demanda_desest_",
+            "columna": 2
+          }
+        ]
       },
       "transformaciones": [
         "base_100:2016-01"
@@ -1758,7 +1781,15 @@
       ],
       "origen": {
         "tipo": "datos_gob",
-        "serie": "3.2_DGCP_D_2004_T_27"
+        "serie": "3.2_DGCP_D_2004_T_27",
+        "frescos": [
+          {
+            "tipo": "indec_trimestral_xls",
+            "pagina": "https://www.indec.gob.ar/Nivel4/Tema/3/9/47",
+            "archivo": "sh_oferta_demanda_desest_",
+            "columna": 4
+          }
+        ]
       },
       "transformaciones": [
         "base_100:2016-01"
@@ -1837,7 +1868,15 @@
       ],
       "origen": {
         "tipo": "datos_gob",
-        "serie": "3.2_DGI_D_2004_T_19"
+        "serie": "3.2_DGI_D_2004_T_19",
+        "frescos": [
+          {
+            "tipo": "indec_trimestral_xls",
+            "pagina": "https://www.indec.gob.ar/Nivel4/Tema/3/9/47",
+            "archivo": "sh_oferta_demanda_desest_",
+            "columna": 6
+          }
+        ]
       },
       "transformaciones": [
         "base_100:2016-01"

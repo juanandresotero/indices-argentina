@@ -460,6 +460,32 @@ def mecon_fiscal(origen, desde):
     return [p for p in puntos if p[0] >= desde]
 
 
+TRIMESTRES = {"I": "01", "II": "04", "III": "07", "IV": "10"}
+
+
+def indec_trimestral_xls(origen, desde):
+    """Cuentas nacionales trimestrales directo del INDEC (cuando el servicio de datos del gobierno se atrasa). El nombre
+    del archivo cambia con cada publicación (sh_oferta_demanda_desest_12_26.xls): se busca el link en su página.
+    El año va en una columna solo en el primer trimestre y el trimestre en números romanos en la siguiente."""
+    html = pedir_bytes(origen["pagina"]).decode("utf-8", "replace")
+    links = re.findall(rf'href="([^"]*{re.escape(origen["archivo"])}\d+_\d+\.xlsx?)"', html)
+    if not links:
+        raise RuntimeError(f"no encontré el archivo {origen['archivo']} en la página del INDEC")
+    url = links[0] if links[0].startswith("http") else "https://www.indec.gob.ar" + links[0]
+    filas = _hoja_xls(bajar_archivo(url), origen.get("hoja"))
+    puntos, anio = [], None
+    for fila in filas:
+        if len(fila) <= origen["columna"]:
+            continue
+        a = str(fila[0]).replace("*", "").split(".")[0].strip()
+        if a.isdigit() and len(a) == 4:
+            anio = a
+        trimestre = str(fila[1]).replace("*", "").strip()
+        if anio and trimestre in TRIMESTRES and isinstance(fila[origen["columna"]], (int, float)):
+            puntos.append((f"{anio}-{TRIMESTRES[trimestre]}-01", float(fila[origen["columna"]])))
+    return [p for p in puntos if p[0] >= desde]
+
+
 def _numero_ambito(texto):
     return float(str(texto).replace(".", "").replace(",", "."))
 
@@ -491,4 +517,4 @@ def bluelytics_blue(origen, desde):
 
 FRESCOS = {"indec_mensual_xls": indec_mensual_xls, "indec_salarios_csv": indec_salarios_csv,
            "indec_eph": indec_eph, "trabajo_sipa": trabajo_sipa, "mecon_fiscal": mecon_fiscal,
-           "ambito_riesgo": ambito_riesgo, "bluelytics_blue": bluelytics_blue}
+           "ambito_riesgo": ambito_riesgo, "bluelytics_blue": bluelytics_blue, "indec_trimestral_xls": indec_trimestral_xls}

@@ -57,7 +57,8 @@
       "credibilidad": {
         "puntos": 4.5,
         "porque": "Instituto Nacional de Estadística: metodología pública y, según el FMI, cumple su estándar de datos (SDDS). En el Censo 2023 quedó afuera mucha gente (10%) y lo corrigió de forma transparente con registros administrativos."
-      }
+      },
+      "sitio": "https://www.gub.uy/instituto-nacional-estadistica"
     },
     "bcu": {
       "nombre": "Banco Central del Uruguay",
@@ -66,7 +67,8 @@
       "credibilidad": {
         "puntos": 4.5,
         "porque": "Banco Central del Uruguay: adhiere al estándar de datos del FMI (SDDS) desde 2004 y publica sus propios registros."
-      }
+      },
+      "sitio": "https://www.bcu.gub.uy"
     },
     "bps": {
       "nombre": "BPS (Banco de Previsión Social)",
@@ -75,7 +77,8 @@
       "credibilidad": {
         "puntos": 4.0,
         "porque": "Banco de Previsión Social: registros administrativos de quienes aportan, no una encuesta. Sin evaluaciones externas encontradas."
-      }
+      },
+      "sitio": "https://www.bps.gub.uy"
     },
     "interior_uy": {
       "nombre": "Ministerio del Interior",
@@ -84,7 +87,8 @@
       "credibilidad": {
         "puntos": 4.0,
         "porque": "Ministerio del Interior: los homicidios se registran bien y en 2026 publicó con Fiscalía por qué sus cifras difieren (fechas de corte y criterios); los demás delitos dependen de que se denuncien."
-      }
+      },
+      "sitio": "https://www.gub.uy/ministerio-interior"
     },
     "rafap": {
       "nombre": "República AFAP (UBI)",
@@ -93,7 +97,8 @@
       "credibilidad": {
         "puntos": 3.0,
         "porque": "Índice UBI de República AFAP (administradora de fondos estatal): es la referencia del mercado uruguayo, pero no publica su metodología y hay una sola fuente."
-      }
+      },
+      "sitio": "https://www.rafap.com.uy"
     },
     "ineed": {
       "nombre": "INEEd (Instituto Nacional de Evaluación Educativa)",
@@ -102,7 +107,8 @@
       "credibilidad": {
         "puntos": 4.0,
         "porque": "Instituto Nacional de Evaluación Educativa: la ley le exige independencia de criterio, aunque su directorio lo designa el Poder Ejecutivo. Sin evaluaciones externas encontradas."
-      }
+      },
+      "sitio": "https://www.ineed.edu.uy"
     },
     "unesco": {
       "nombre": "UNESCO (Instituto de Estadística, UIS)",
@@ -111,7 +117,8 @@
       "credibilidad": {
         "puntos": 4.5,
         "porque": "Instituto de Estadística de la UNESCO: arma los datos con los gobiernos y los hace comparables entre países."
-      }
+      },
+      "sitio": "https://uis.unesco.org"
     }
   },
   "indicadores": [

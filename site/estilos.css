@@ -1496,3 +1496,18 @@ body.con-historia { overflow: hidden; }
 .rb-parte.mal { border-color: var(--malo); }
 .rb-cargando { padding: 10px 0; color: var(--tinta-2); font-size: .86rem; }
 .rb-enlace { display: block; margin: 8px 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--superficie-2); color: inherit; text-decoration: none; font-size: .88rem; }
+/* La lista de fuentes (pantallas/fuentes.js): una fila por fuente con su nota; se abre tocándola */
+.fuente-lista { margin-top: 8px; border-top: 1px solid var(--linea); }
+.fuente-fila { border-bottom: 1px solid var(--linea); }
+.fuente-fila summary { display: flex; align-items: center; gap: 10px; padding: 12px 2px; cursor: pointer; list-style: none; }
+.fuente-fila summary::-webkit-details-marker { display: none; }
+.fuente-fila-nombre { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.fuente-fila-nombre b { font-size: .95rem; line-height: 1.25; } .fuente-fila-nombre small { font-size: .74rem; color: var(--tinta-2); }
+.fuente-fila .fuente-puntaje { position: static; flex: none; }
+.fuente-fila-flecha { flex: none; font-size: 1.3rem; color: var(--tinta-2); transition: transform .2s; }
+.fuente-fila[open] .fuente-fila-flecha { transform: rotate(90deg); }
+.fuente-fila-cuerpo { padding: 0 4px 14px 30px; font-size: .86rem; line-height: 1.45; }
+.fuente-fila-cuerpo ul { margin: 2px 0 6px; padding-left: 18px; }
+.fuente-que-es { margin: 0 0 6px; }
+.fuente-sub { margin: 8px 0 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--tinta-2); }
+.fuente-sitio { display: inline-block; margin-top: 8px; font-weight: 700; color: inherit; }
