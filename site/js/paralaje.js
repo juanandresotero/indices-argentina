@@ -11,8 +11,8 @@
    sistema, con la app en segundo plano o desde Ajustes. */
 import { prefs } from "./util.js";
 
-const CORRIMIENTO = 30;    // px que se corre lo más lejano (el cielo) en un tirón completo
-const GRADOS = 14;         // cuánto hay que inclinar para el tirón completo
+const CORRIMIENTO = 23;    // px que se corre lo más lejano (el cielo) en un tirón completo
+const GRADOS = 16;         // cuánto hay que inclinar para el tirón completo
 const ACOMODO = 0.012;     // cuánto se acomoda el "derecho" hacia la postura actual en cada lectura (≈ 2 s)
 const SUAVE = 0.12;        // cuánto se acerca la capa a su lugar en cada cuadro (suaviza el pulso del sensor)
 
