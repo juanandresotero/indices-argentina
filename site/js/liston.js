@@ -6,8 +6,8 @@
    con un rebote. Un toque solo da un tironcito y avisa "Tirá para abrir". Con el teclado (Enter) abre directo.
    Fuera del inicio queda el ícono con su número. */
 
-const TIRON = 52;   // cuánto hay que bajarlo (px) para que abra
-const TOPE = 96;    // más que esto no baja (se resiste)
+const TIRON = 156;  // cuánto hay que bajarlo (px) para que abra: un tirón largo y decidido (con poco, vuelve)
+const TOPE = 210;   // más que esto no baja (se resiste)
 
 // El cartel: varilla de madera con su colgador, tela de raso con cola de golondrina, el diario y la borla.
 // El texto va centrado (text-anchor y dominant-baseline) y con su largo fijo (textLength): nunca se sale de la tela.

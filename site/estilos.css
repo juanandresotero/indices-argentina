@@ -1471,3 +1471,7 @@ body.con-historia { overflow: hidden; }
 .fuente-cal p { margin: 0 0 4px; } .fuente-cal p:last-child { margin: 0; }
 .aviso-alternativa { padding: 9px 12px; border-radius: 10px; background: #fff1d6; color: #5c3600; font-size: .86rem; line-height: 1.45; }
 .aviso-alternativa a { color: inherit; }
+/* Las nubes se corren despacio con el viento, cada una a su ritmo (paisaje.js, cieloYClima) */
+.p-nube-mov { animation: p-deriva var(--s, 40s) ease-in-out infinite alternate; }
+@keyframes p-deriva { from { transform: translateX(calc(var(--d, 10px) * -1)); } to { transform: translateX(var(--d, 10px)); } }
+@media (prefers-reduced-motion: reduce) { .p-nube-mov { animation: none; } }

@@ -602,26 +602,69 @@ export function cieloYClima({ W, H, mx, nivel, oscuro, R, cieloAlto, montes, bas
 
   // ---------- Clima: despejado con pájaros · sol con nubes · gris · lluvia · tormenta · tornado ----------
   let semillaNubes = 31; const azar = () => ((semillaNubes = (semillaNubes * 9301 + 49297) % 233280) / 233280);
-  // Cada nube distinta: entre 4 y 7 bultos de tamaño y altura al azar, en un solo contorno suave con la panza chata
-  // (antes todas salían del mismo molde de tres óvalos y en cielos cargados se veía un patrón repetido)
+  // Las nubes, con el oficio del resto del dibujo: volumen (la luz viene de arriba: lomo claro, panza oscura y los
+  // bultos de arriba iluminados), profundidad (las lejanas más chicas, claras y con menos contraste) y viento (se
+  // corren despacio, cada una a su ritmo). Un degradé por color de nube.
+  const degrades = new Map();
+  const degrade = (color) => {
+    if (!degrades.has(color)) {
+      const id = `p-nube-${degrades.size}`;
+      degrades.set(color, id);
+      defsExtra += `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mezclar(color, "#ffffff", oscuro ? 0.16 : 0.46)}"/>`
+        + `<stop offset=".55" stop-color="${color}"/><stop offset="1" stop-color="${mezclar(color, "#000000", oscuro ? 0.32 : 0.2)}"/></linearGradient>`;
+    }
+    return degrades.get(color);
+  };
+  // Cada nube distinta: entre 5 y 8 bultos de tamaño y altura al azar, en un solo contorno suave con la panza chata
   const nube = (nx, ny, sz, color, op) => {
-    const n = 4 + Math.floor(azar() * 4), largo = (70 + azar() * 50) * sz, bolas = [];
-    for (let k = 0; k < n; k++) { const f = n === 1 ? 0.5 : k / (n - 1), r = (9 + azar() * 12) * sz * (0.75 + 0.5 * Math.sin(Math.PI * f));
-      bolas.push([nx - largo / 2 + largo * f, ny - r * (0.35 + azar() * 0.4), r]); }
-    const base = ny + 6 * sz;
-    return `<g opacity="${f1(op)}"><path d="${contornoNube(bolas, nx, ny - 4 * sz, base)}" fill="${color}"/>
-      <path d="M${f1(nx - largo / 2)} ${f1(base - 1)} Q${f1(nx)} ${f1(base - 7 * sz)} ${f1(nx + largo / 2)} ${f1(base - 1)} L${f1(nx + largo / 2)} ${f1(base)} L${f1(nx - largo / 2)} ${f1(base)} Z" fill="#000" opacity=".08"/></g>`;
+    const n = 5 + Math.floor(azar() * 4), largo = (70 + azar() * 60) * sz, bolas = [];
+    for (let k = 0; k < n; k++) { const f = k / (n - 1), r = (9 + azar() * 13) * sz * (0.7 + 0.55 * Math.sin(Math.PI * f));
+      bolas.push([nx - largo / 2 + largo * f, ny - r * (0.35 + azar() * 0.45), r]); }
+    const base = ny + 6 * sz, luz = bolas.map(([x, y, r]) => [x - r * 0.08, y - r * 0.2, r * 0.72]);
+    const viento = `--s:${f1(28 + azar() * 26)}s;--d:${f1((azar() < 0.5 ? -1 : 1) * (6 + azar() * 12))}px`;
+    return `<g class="p-nube-mov" style="${viento}"><g opacity="${f1(op)}">
+      <path d="${contornoNube(bolas, nx, ny - 4 * sz, base)}" fill="url(#${degrade(color)})"/>
+      <path d="${contornoNube(luz, nx, ny - 7 * sz, base - 6 * sz)}" fill="${mezclar(color, "#ffffff", oscuro ? 0.24 : 0.6)}" opacity="${oscuro ? 0.28 : 0.5}"/>
+      <path d="M${f1(nx - largo / 2)} ${f1(base - 1)} Q${f1(nx)} ${f1(base - 8 * sz)} ${f1(nx + largo / 2)} ${f1(base - 1)} L${f1(nx + largo / 2)} ${f1(base)} L${f1(nx - largo / 2)} ${f1(base)} Z" fill="#000" opacity="${oscuro ? 0.16 : 0.1}"/></g></g>`;
+  };
+  // El techo de nubes de un día cubierto: una capa continua de borde ondulado (las panzas de las nubes), con su
+  // degradé y una línea de luz en las panzas. Con mal tiempo van dos: una lejana más clara y otra cercana más oscura.
+  const techo = (color, y, amp, op, luzBorde) => {
+    // El borde sube y baja en ondas grandes e irregulares (si no, se ve una franja recta de lado a lado)
+    const fase = azar() * 6.28, fase2 = azar() * 6.28, alto = (xx) => y + amp * 1.6 * Math.sin(xx / 150 + fase) + amp * 0.8 * Math.sin(xx / 57 + fase2);
+    let x = x0 - 80, d = `M${f1(x)} -600 L${f1(x)} ${f1(alto(x))}`, borde = `M${f1(x)} ${f1(alto(x))}`, yAnt = alto(x);
+    while (x < x0 + ancho + 80) {
+      const w = 34 + azar() * 72, h = amp * (0.45 + azar() * 0.9), y2 = alto(x + w);
+      const tramo = ` Q${f1(x + w / 2)} ${f1(Math.max(yAnt, y2) + h * 1.5)} ${f1(x + w)} ${f1(y2)}`;
+      d += tramo; borde += tramo; x += w; yAnt = y2;
+    }
+    const id = `p-techo-${degrades.size}-${Math.round(y)}`;
+    defsExtra += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="${f1(y + amp * 1.6)}">`
+      + `<stop offset="0" stop-color="${mezclar(color, "#000000", oscuro ? 0.35 : 0.22)}"/><stop offset=".72" stop-color="${color}"/>`
+      + `<stop offset="1" stop-color="${mezclar(color, "#ffffff", oscuro ? 0.12 : 0.32)}"/></linearGradient>`;
+    return `<g class="p-nube-mov" style="--s:${f1(60 + azar() * 30)}s;--d:${f1(14 + azar() * 10)}px" opacity="${f1(op)}"><path d="${d} L${f1(x)} -600 Z" fill="url(#${id})"/>`
+      + `<path d="${borde}" fill="none" stroke="${mezclar(color, "#ffffff", oscuro ? 0.2 : 0.55)}" stroke-width="2.2" stroke-linecap="round" opacity="${f1(luzBorde)}"/></g>`;
   };
   const ancho = W + 2 * mx, x0 = -mx;
-  if (nivel === 1) [0.3, 0.58, 0.95].forEach((f, i) => { atras += nube(x0 + f * ancho, 52 + i * 34, 0.9 + (i % 2) * 0.3, "#ffffff", oscuro ? 0.25 : 0.85); });
+  if (nivel === 1) [0.3, 0.58, 0.95].forEach((f, i) => { atras += nube(x0 + f * ancho, 52 + i * 34, 0.9 + (i % 2) * 0.3, "#ffffff", oscuro ? 0.3 : 0.9); });
+  let alturaTecho = 0;
   if (nivel >= 2) {
-    const gris = oscuro ? ["#4e555f", "#3b4149", "#2a2e34"][Math.min(2, nivel - 2) | 0] : ["#a7b0ba", "#8b949e", "#6d757e"][Math.min(2, nivel - 2) | 0];
-    const cantidad = Math.round((4 + nivel * 2) * Math.max(1, ancho / ANCHO));
-    // Repartidas al azar (pero siempre igual para el mismo dibujo), las más altas más chicas y claras
-    const lista = Array.from({ length: cantidad }, (_, i) => ({ x: x0 + ((i + azar() * 0.9) / cantidad) * ancho, y: 18 + azar() * (90 + nivel * 20) }))
+    const gris = oscuro ? ["#5a626d", "#454c56", "#30353c"][Math.min(2, nivel - 2) | 0] : ["#b3bcc6", "#97a1ac", "#7b848e"][Math.min(2, nivel - 2) | 0];
+    // Con lluvia o peor, el techo cubre el cielo: más bajo y más cargado cuanto peor el tiempo. Nublado sin lluvia: solo nubes sueltas.
+    if (nivel >= 3) {
+      alturaTecho = 2 + nivel * 7;
+      atras += techo(mezclar(gris, oscuro ? "#000000" : "#ffffff", 0.2), alturaTecho - 12, 8 + nivel * 2, 0.7, 0.5);
+      atras += techo(gris, alturaTecho + 6, 9 + nivel * 2, 0.9, 0.42);
+    }
+    // Nubes sueltas de tamaños distintos: las de más abajo, más cerca (más grandes y con más contraste). Con techo, una
+    // parte cuelga de su borde y lo corta (así no queda una línea pareja)
+    const cantidad = Math.round((nivel >= 3 ? 2 + nivel : 6) * Math.max(1, ancho / ANCHO)), arriba = nivel >= 3 ? alturaTecho + 4 : 18, rango = nivel >= 3 ? 64 + nivel * 10 : 110;
+    const lista = Array.from({ length: cantidad }, (_, i) => ({ x: x0 + ((i + 0.15 + azar() * 0.7) / cantidad) * ancho, y: arriba + azar() * rango }))
       .sort((a, b) => a.y - b.y);
-    for (const c of lista) { const prof = (c.y - 18) / (90 + nivel * 20);
-      atras += nube(c.x, c.y, 0.7 + prof * 0.6 + azar() * 0.25, mezclar(gris, oscuro ? "#000000" : "#ffffff", 0.18 * (1 - prof)), 0.5 + nivel * 0.07 + prof * 0.1); }
+    for (const c of lista) {
+      const prof = (c.y - arriba) / rango; // 0 lejos, 1 cerca
+      atras += nube(c.x, c.y, 0.75 + prof * 0.75 + azar() * 0.3, mezclar(gris, oscuro ? "#000000" : "#ffffff", 0.3 * (1 - prof) - (oscuro ? 0 : 0.08 * prof)), 0.72 + prof * 0.26);
+    }
   }
   if (nivel >= 3) { // lluvia (más fuerte en tormenta y tornado): gotas de distinto largo y brillo, en capas con distinta velocidad
     const gota = oscuro ? "#b7c7d8" : "#6d8aa3", fuerte = nivel >= 4;
