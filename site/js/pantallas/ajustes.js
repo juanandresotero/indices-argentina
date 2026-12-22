@@ -38,6 +38,23 @@ const interruptor = (activo, alCambiar) => {
 };
 const grupo = (titulo, filas) => el("section", { class: "grupo" }, el("h2", { class: "g-titulo", text: titulo }), el("div", { class: "lista-menu" }, filas));
 
+/** Una sección de Ajustes que se despliega: un ícono, el título y, debajo, cómo está configurada ahora (así se sabe qué
+    hay adentro sin abrirla). Recuerda si quedó abierta mientras se cambian cosas adentro. */
+const seccion = (id, ic, titulo, estado, ...contenido) => {
+  const d = el("details", { class: "aj-seccion", ontoggle: (ev) => (ev.currentTarget.open ? abiertos.add(id) : abiertos.delete(id)) },
+    el("summary", {}, el("span", { class: "aj-ic", "aria-hidden": "true", text: ic }),
+      el("span", { class: "aj-tit" }, el("b", { text: titulo }), el("small", { text: estado })),
+      el("span", { class: "pl-flecha", "aria-hidden": "true", text: "›" })),
+    el("div", { class: "aj-cuerpo" }, ...contenido.flat().filter(Boolean)));
+  d.open = abiertos.has(id);
+  return d;
+};
+/** Un ajuste con opciones: el nombre y la explicación arriba, las opciones abajo a lo ancho (no aplastadas al costado). */
+const filaOpciones = (titulo, sub, control) => el("div", { class: "fila-ajuste columna" },
+  el("span", { class: "fa-texto" }, el("span", { class: "fm-titulo", text: titulo }), sub ? el("span", { class: "fm-sub", text: sub }) : null), control);
+const boton = (ic, titulo, sub, onclick, clase = "") => el("button", { type: "button", class: `fila-menu ${clase}`, onclick },
+  el("span", { class: "fm-icono" }, icono(ic)), el("span", { class: "fm-texto" }, el("span", { class: "fm-titulo", text: titulo }), sub ? el("span", { class: "fm-sub", text: sub }) : null));
+
 export function pantallaAjustes(contenedor, r, paisesDatos) {
   const redibujar = () => { contenedor.replaceChildren(); pantallaAjustes(contenedor, r, paisesDatos); };
   const p = prefs();
@@ -46,49 +63,74 @@ export function pantallaAjustes(contenedor, r, paisesDatos) {
   const visibles = r.indicadores.filter((i) => !i.solo_comparacion);
   const elegidos = (p.fijados || r.favoritos).slice(0, p.dinamicos === false ? 6 : 4);
   const maximo = p.dinamicos === false ? 6 : 4;
+  const clima = climaDe(visibles), elegidosClima = indicadoresDelClima(), per = periodoActual();
+  const iconos = ["☀️", "🌤️", "☁️", "🌧️", "⛈️", "🌪️"];
+  const climaTxt = climaManual() == null ? `clima automático (hoy ${clima.nombre})` : `clima a mano: ${NIVELES[climaManual()].nombre}`;
+  const pesosPropios = Object.values(p.pesos || {}).some((v) => v !== 1);
+  const nombrePais = paisesDatos?.paises[pais()] || COMPLETOS[pais()]?.nombre || "Argentina";
+  const nombreTema = { auto: "tema automático", claro: "tema claro", oscuro: "tema oscuro" }[tema];
 
   poner(contenedor,
-    grupo("Apariencia", [
+    el("p", { class: "aj-intro", text: "Lo que cambies acá queda guardado solo en este aparato." }),
+
+    seccion("ver", "🎨", "Cómo se ve",
+      `${nombreTema} · colores ${p.colores === "app" ? "de la app" : "reales"} · paisaje ${p.paralaje === false ? "quieto" : "con movimiento"}`,
       fila("Tema", segmentos([["auto", "Auto"], ["claro", "Claro"], ["oscuro", "Oscuro"]], tema, (v) => { localStorage.setItem("indices-tema", v); aplicarTema(); redibujar(); })),
-      fila("Colores del paisaje", segmentos([["reales", "Reales"], ["app", "De la app"]], p.colores || "reales", (v) => cambiar((q) => { q.colores = v; })),
-        "reales: cielo celeste si los datos de la semana vienen bien, gris si vienen mal"),
-      fila("Movimiento del paisaje", segmentos([["si", "Con el celular"], ["no", "Quieto"]], p.paralaje === false ? "no" : "si", (v) => cambiar((q) => { if (v === "no") q.paralaje = false; else delete q.paralaje; })),
-        "con el celular: al inclinarlo, el cielo y las montañas se corren un poco (en la computadora, con el mouse)"),
-      fila("Explicaciones", interruptor(p.textosCompletos === true, (v) => cambiar((q) => { q.textosCompletos = v; })), "mostrar los textos completos en vez de ⓘ"),
-      esArgentina && fila("Marcas M / C", interruptor(p.ocultarMarcas !== true, (v) => cambiar((q) => { q.ocultarMarcas = !v; })), "M = lo destaca Milei · C = contrapeso"),
-    ]),
-    (() => {
-      const clima = climaDe(visibles), elegidosClima = indicadoresDelClima(), per = periodoActual();
-      const iconos = ["☀️", "🌤️", "☁️", "🌧️", "⛈️", "🌪️"];
-      const elegido = climaManual() == null ? `${iconos[clima.nivel]} Automático · hoy ${clima.nombre}` : `${iconos[climaManual()]} ${NIVELES[climaManual()].nombre} (a mano)`;
-      return grupo("Clima del paisaje", [
-        el("div", { class: "fila-ajuste columna" },
-          el("span", { class: "fm-titulo", text: "Mirar con un plazo de" }),
-          el("span", { class: "fm-sub", text: `si un dato mejoró o empeoró se decide ${per.id === "def" ? "como siempre (contra el dato anterior; los diarios, contra hace un año)" : per.cuando}: cambia las flechas, los colores, el valle y el clima. Es la misma rueda de abajo a la izquierda del inicio.` }),
-          el("select", { class: "selector-plazo", "aria-label": "Plazo", onchange: (ev) => cambiar((q) => { q.periodo = ev.target.value; delete q.climaPeriodo; }) },
-            PERIODOS.map((x) => { const o = el("option", { value: x.id, text: x.corto }); o.selected = x.id === per.id; return o; }))),
-        plegable("clima", el("span", {}, el("span", { class: "fm-titulo", text: "Clima" }), el("span", { class: "pl-valor", text: elegido })),
-          el("div", { class: "climas" }, [
-            ["auto", "Automático", `hoy: ${climaAutomatico(visibles).nombre}`, "⟳"],
-            ...NIVELES.map((n, i) => [i, n.nombre[0].toUpperCase() + n.nombre.slice(1), i === 0 ? "lo mejor" : i === NIVELES.length - 1 ? "lo peor" : "", iconos[i]]),
-          ].map(([v, nombre, ref, ic]) => el("button", {
-            type: "button", class: `clima-op ${(v === "auto" ? climaManual() == null : climaManual() === v) ? "activo" : ""}`,
-            onclick: () => { abiertos.delete("clima"); cambiar((q) => { if (v === "auto") delete q.climaManual; else q.climaManual = v; }); },
-          }, el("span", { class: "clima-ic", text: ic }), el("span", { class: "clima-nombre", text: nombre }), ref ? el("span", { class: "clima-ref", text: ref }) : null)))),
-        plegable("indicadores", el("span", {}, el("span", { class: "fm-titulo", text: "Datos que se miran" }), el("span", { class: "pl-valor", text: `${elegidosClima.length} · ${clima.bien ?? 0} ${clima.bien === 1 ? "mejoró" : "mejoraron"}, ${clima.mal ?? 0} ${clima.mal === 1 ? "empeoró" : "empeoraron"}` })),
-          el("span", { class: "fm-sub", text: "Tocá para sumar o sacar:" }),
-          el("div", { class: "chips" }, visibles.map((ind) => el("button", {
-            type: "button", class: elegidosClima.includes(ind.id) ? "chip activo" : "chip", text: ind.nombre.replace(/ \(.*?\)/g, ""),
-            onclick: () => cambiar((q) => {
-              const actual = q.climaIndicadores || CLIMA_BASE;
-              q.climaIndicadores = actual.includes(ind.id) ? actual.filter((x) => x !== ind.id) : [...actual, ind.id];
-              if (!q.climaIndicadores.length) q.climaIndicadores = CLIMA_BASE;
-            }),
-          }))),
-          el("button", { type: "button", class: "suave", style: "align-self:flex-start;margin-top:8px", text: "volver a los de fábrica", onclick: () => cambiar((q) => { delete q.climaIndicadores; }) })),
-      ]);
-    })(),
-    grupo("Avisos", [
+      filaOpciones("Colores del paisaje", "Reales: cielo celeste si los datos de la semana vienen bien y gris si vienen mal. De la app: los colores del tema.",
+        segmentos([["reales", "Reales"], ["app", "De la app"]], p.colores || "reales", (v) => cambiar((q) => { q.colores = v; }))),
+      filaOpciones("Movimiento del paisaje", "Con el celular: al inclinarlo, el cielo y las montañas se corren un poco (en la computadora, con el mouse).",
+        segmentos([["si", "Con el celular"], ["no", "Quieto"]], p.paralaje === false ? "no" : "si", (v) => cambiar((q) => { if (v === "no") q.paralaje = false; else delete q.paralaje; }))),
+      fila("Explicaciones completas", interruptor(p.textosCompletos === true, (v) => cambiar((q) => { q.textosCompletos = v; })), "los textos enteros en vez del botón ⓘ"),
+      esArgentina && fila("Marcas M / C", interruptor(p.ocultarMarcas !== true, (v) => cambiar((q) => { q.ocultarMarcas = !v; })), "M = lo destaca Milei · C = el contrapeso")),
+
+    seccion("clima", "⛅", "El clima y la nota",
+      `${per.id === "def" ? "plazo por defecto" : `plazo: ${per.corto}`} · ${climaTxt}${pesosPropios ? " · nota con tus pesos" : ""}`,
+      el("div", { class: "fila-ajuste columna" },
+        el("span", { class: "fa-texto" }, el("span", { class: "fm-titulo", text: "Plazo para comparar" }),
+          el("span", { class: "fm-sub", text: `Decide si un dato mejoró o empeoró${per.id === "def" ? " (por defecto: contra el dato anterior; los diarios, contra hace un año)" : ""}. Cambia flechas, colores, el valle y el clima. Es la misma rueda de abajo a la izquierda del inicio.` })),
+        el("select", { class: "selector-plazo", "aria-label": "Plazo para comparar", onchange: (ev) => cambiar((q) => { q.periodo = ev.target.value; delete q.climaPeriodo; }) },
+          PERIODOS.map((x) => { const o = el("option", { value: x.id, text: x.corto }); o.selected = x.id === per.id; return o; }))),
+      plegable("clima-elegir", el("span", {}, el("span", { class: "fm-titulo", text: "Clima del paisaje" }), el("span", { class: "pl-valor", text: `${iconos[climaManual() ?? clima.nivel]} ${climaTxt}` })),
+        el("div", { class: "climas" }, [
+          ["auto", "Automático", `hoy: ${climaAutomatico(visibles).nombre}`, "⟳"],
+          ...NIVELES.map((n, i) => [i, n.nombre[0].toUpperCase() + n.nombre.slice(1), i === 0 ? "lo mejor" : i === NIVELES.length - 1 ? "lo peor" : "", iconos[i]]),
+        ].map(([v, nombre, ref, ic]) => el("button", {
+          type: "button", class: `clima-op ${(v === "auto" ? climaManual() == null : climaManual() === v) ? "activo" : ""}`,
+          onclick: () => { abiertos.delete("clima-elegir"); cambiar((q) => { if (v === "auto") delete q.climaManual; else q.climaManual = v; }); },
+        }, el("span", { class: "clima-ic", text: ic }), el("span", { class: "clima-nombre", text: nombre }), ref ? el("span", { class: "clima-ref", text: ref }) : null)))),
+      plegable("clima-datos", el("span", {}, el("span", { class: "fm-titulo", text: "Datos que deciden el clima" }),
+        el("span", { class: "pl-valor", text: `${elegidosClima.length} datos · ${clima.bien ?? 0} ${clima.bien === 1 ? "mejoró" : "mejoraron"}, ${clima.mal ?? 0} ${clima.mal === 1 ? "empeoró" : "empeoraron"}` })),
+        el("span", { class: "fm-sub", text: "Tocá para sumar o sacar:" }),
+        el("div", { class: "chips" }, visibles.map((ind) => el("button", {
+          type: "button", class: elegidosClima.includes(ind.id) ? "chip activo" : "chip", text: ind.nombre.replace(/ \(.*?\)/g, ""),
+          onclick: () => cambiar((q) => {
+            const actual = q.climaIndicadores || CLIMA_BASE;
+            q.climaIndicadores = actual.includes(ind.id) ? actual.filter((x) => x !== ind.id) : [...actual, ind.id];
+            if (!q.climaIndicadores.length) q.climaIndicadores = CLIMA_BASE;
+          }),
+        }))),
+        el("button", { type: "button", class: "suave", style: "align-self:flex-start;margin-top:8px", text: "volver a los de fábrica", onclick: () => cambiar((q) => { delete q.climaIndicadores; }) })),
+      filaMenu("#/nota", "nota", "Pesos de la nota", pesosPropios ? "con tus pesos: tocá para verlos o volver a los de fábrica" : "cuánto cuenta cada dato en la nota del sol")),
+
+    seccion("datos", "⭐", "Tus datos",
+      `${Math.min(elegidos.length, maximo)} principales · gráficos de ${RANGOS.find((x) => x.id === (p.rango || "1A"))?.texto || "1 año"}`,
+      plegable("datos-principales", el("span", {}, el("span", { class: "fm-titulo", text: `Tus datos principales (${Math.min(elegidos.length, maximo)} de ${maximo})` }),
+        el("span", { class: "pl-valor", text: elegidos.map((id) => visibles.find((i) => i.id === id)?.nombre.replace(/ \(.*?\)/g, "")).filter(Boolean).join(" · ") })),
+        el("span", { class: "fm-sub", text: "Los que aparecen primero en el resumen y en el menú. Tocá para sumar o sacar:" }),
+        el("div", { class: "chips" }, visibles.map((ind) => el("button", {
+          type: "button", class: elegidos.includes(ind.id) ? "chip activo" : "chip", text: ind.nombre.replace(/ \(.*?\)/g, ""),
+          onclick: () => cambiar((q) => {
+            const actual = q.fijados || r.favoritos.slice(0, 6);
+            q.fijados = actual.includes(ind.id) ? actual.filter((x) => x !== ind.id) : [...actual.slice(0, maximo), ind.id].slice(-maximo);
+          }),
+        })))),
+      fila("Lugares que se mueven solos", interruptor(p.dinamicos !== false, (v) => cambiar((q) => { q.dinamicos = v; })), "2 de los 6 lugares muestran lo que se está moviendo fuerte"),
+      filaOpciones("Período de los gráficos", "", segmentos(RANGOS.map((x) => [x.id, x.texto]), p.rango || "1A", (v) => cambiar((q) => { q.rango = v; }))),
+      filaOpciones("Contador de mejoras", "Cuántos datos mejoraron y empeoraron en ese plazo.",
+        segmentos([[7, "7 días"], [30, "30 días"], [90, "90 días"], [365, "1 año"], [1095, "3 años"], ["gob", "la gestión"]], p.diasContador || 30, (v) => cambiar((q) => { q.diasContador = v; })))),
+
+    seccion("avisos", "🔔", "Avisos",
+      p.avisos === true ? "avisos de buenas noticias prendidos" : "avisos de buenas noticias apagados",
       fila("Avisarme de muy buenas noticias", interruptor(p.avisos === true, async (v) => {
         const q = prefs(); q.avisos = v; guardarPrefs(q);
         aviso(v ? await activarAvisos() : "Avisos apagados");
@@ -98,40 +140,23 @@ export function pantallaAjustes(contenedor, r, paisesDatos) {
       el("div", { class: "fila-ajuste" },
         el("span", { class: "fa-texto" }, el("span", { class: "fm-sub", text: "Android decide cada cuánto revisa (más o menos una vez por día). En iPhone solo se ve al abrir la app." })),
         el("button", { type: "button", class: "suave", text: "probar", onclick: async () => aviso(await probarAviso()) })),
-    ]),
-    grupo("Tus datos principales", [
-      fila("Lugares que se mueven solos", interruptor(p.dinamicos !== false, (v) => cambiar((q) => { q.dinamicos = v; })), "2 de los 6 muestran lo que se está moviendo fuerte"),
-      el("div", { class: "fila-ajuste columna" },
-        el("span", { class: "fm-titulo", text: `Para el resumen y el menú (${Math.min(elegidos.length, maximo)} de ${maximo})` }),
-        el("div", { class: "chips" }, visibles.map((ind) => el("button", {
-          type: "button", class: elegidos.includes(ind.id) ? "chip activo" : "chip", text: ind.nombre.replace(/ \(.*?\)/g, ""),
-          onclick: () => cambiar((q) => {
-            const actual = q.fijados || r.favoritos.slice(0, 6);
-            q.fijados = actual.includes(ind.id) ? actual.filter((x) => x !== ind.id) : [...actual.slice(0, maximo), ind.id].slice(-maximo);
-          }),
-        })))),
-    ]),
-    grupo("Datos", [
-      fila("Período de los gráficos", segmentos(RANGOS.map((x) => [x.id, x.id]), p.rango || "1A", (v) => cambiar((q) => { q.rango = v; }))),
-      fila("Contador de mejoras", segmentos([[7, "7 d"], [30, "30 d"], [90, "90 d"], [365, "1 año"], [1095, "3 años"], ["gob", "gestión"]], p.diasContador || 30, (v) => cambiar((q) => { q.diasContador = v; }))),
-      filaMenu("#/nota", "nota", "Pesos de la nota", "cuánto cuenta cada indicador"),
-      filaMenu("#/fuentes", "fuentes", "¿Se puede creer?", "control de las fuentes"),
-      filaMenu("#/robot", "fuentes", "Cómo anda el robot", "si trajo los datos, qué falló y qué está demorado"),
-      filaMenu("#/pais", "pais", "País", paisesDatos?.paises[pais()] || COMPLETOS[pais()]?.nombre || "Argentina"),
-    ]),
-    grupo("App", [
-      el("button", { type: "button", class: "fila-menu", onclick: () => { document.getElementById("instalar")?.click(); } },
-        el("span", { class: "fm-icono" }, icono("inicio")), el("span", { class: "fm-texto" }, el("span", { class: "fm-titulo", text: "Instalar en el celular" }), el("span", { class: "fm-sub", text: "abre como app, funciona sin señal" }))),
-      el("button", { type: "button", class: "fila-menu", onclick: () => guiaPrimeraVez(true) },
-        el("span", { class: "fm-icono" }, icono("ia")), el("span", { class: "fm-texto" }, el("span", { class: "fm-titulo", text: "Ver cómo se usa" }))),
-      el("button", { type: "button", class: "fila-menu peligro", onclick: () => { if (confirmar()) { localStorage.removeItem("indices-prefs-v1"); localStorage.removeItem("indices-visto"); aviso("Preferencias borradas"); redibujar(); } } },
-        el("span", { class: "fm-icono" }, icono("cruces")), el("span", { class: "fm-texto" }, el("span", { class: "fm-titulo", text: "Restablecer preferencias" }), el("span", { class: "fm-sub", text: "destacados, orden, pesos, inicio" }))),
-      el("button", { type: "button", class: "fila-menu", onclick: actualizarAhora },
-        el("span", { class: "fm-icono" }, icono("futuro")), el("span", { class: "fm-texto" }, el("span", { class: "fm-titulo", text: "Actualizar la app ahora" }), el("span", { class: "fm-sub", text: `tenés la ${VERSION}; baja la última de cero (no borra tus preferencias)` }))),
-      el("div", { class: "fila-ajuste columna" },
-        el("span", { class: "fm-titulo", text: `Diagnóstico · versión ${VERSION}` }),
-        el("span", { class: "fm-sub", text: `Solapa del inicio: ${(() => { try { return sessionStorage.getItem("fluidez"); } catch { return null; } })() || "todavía sin medir (abrila y cerrala en el inicio, y volvé acá)"}.` })),
-    ]),
+      filaMenu("#/futuro/avisame", "alertas", "Tus avisos propios", "un dato que pasa (o baja de) un número que elegís")),
+
+    seccion("confianza", "🛡️", "Confianza en los datos", "la nota de cada fuente y cómo anda el robot",
+      filaMenu("#/fuentes", "fuentes", "¿Se puede creer?", "las fuentes con su nota del 1 al 10"),
+      filaMenu("#/robot", "fuentes", "Cómo anda el robot", "si trajo los datos, qué falló y qué está demorado")),
+
+    seccion("pais", "🌎", "País", nombrePais,
+      filaMenu("#/pais", "pais", "Cambiar de país", `ahora: ${nombrePais}`)),
+
+    seccion("app", "📱", "La app", `versión ${VERSION}`,
+      boton("inicio", "Instalar en el celular", "abre como app, funciona sin señal", () => { document.getElementById("instalar")?.click(); }),
+      boton("futuro", "Actualizar la app ahora", `tenés la ${VERSION}; baja la última de cero (no borra tus preferencias)`, actualizarAhora),
+      boton("ia", "Ver cómo se usa", "la guía de la primera vez", () => guiaPrimeraVez(true)),
+      boton("cruces", "Restablecer preferencias", "vuelve todo a lo de fábrica en este aparato (tocá dos veces)", () => { if (confirmar()) { localStorage.removeItem("indices-prefs-v1"); localStorage.removeItem("indices-visto"); aviso("Preferencias borradas"); redibujar(); } }, "peligro"),
+      plegable("diagnostico", el("span", {}, el("span", { class: "fm-titulo", text: "Diagnóstico" }), el("span", { class: "pl-valor", text: "para cuando algo anda lento" })),
+        el("span", { class: "fm-sub", text: `Versión ${VERSION}. Solapa del inicio: ${(() => { try { return sessionStorage.getItem("fluidez"); } catch { return null; } })() || "todavía sin medir (abrila y cerrala en el inicio, y volvé acá)"}.` }))),
+
     el("p", { class: "pie-ajustes" }, `Datos del ${new Date(r.generado).toLocaleString("es-AR")}. Fuentes: ${PAIS.fuentes}. Uso personal.`));
 }
 
