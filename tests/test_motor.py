@@ -88,6 +88,11 @@ class Calidad(unittest.TestCase):
         self.assertFalse(calidad.esta_atrasado("2026-11-01", "mensual", hoy))
         self.assertTrue(calidad.esta_atrasado("2026-08-01", "mensual", hoy))
         self.assertTrue(calidad.esta_atrasado(None, "diaria", hoy))
+        # Diarios: días hábiles sin dato (sin contar hoy). Viernes → martes falta el lunes: todavía no; el miércoles, sí
+        self.assertEqual(calidad.habiles_sin_dato("2026-12-18", date(2026, 12, 22)), 1)
+        self.assertFalse(calidad.esta_atrasado("2026-12-18", "diaria", date(2026, 12, 22)))
+        self.assertTrue(calidad.esta_atrasado("2026-12-18", "diaria", date(2026, 12, 23)))
+        self.assertFalse(calidad.esta_atrasado("2026-12-17", "diaria", date(2026, 12, 22), habiles=3))  # el Banco Central publica con atraso
 
     def test_proximo_dato(self):
         self.assertEqual(calidad.proximo_dato("2026-09-01", "mensual", 55), "2026-12-27")

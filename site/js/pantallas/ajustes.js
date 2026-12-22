@@ -116,6 +116,7 @@ export function pantallaAjustes(contenedor, r, paisesDatos) {
       fila("Contador de mejoras", segmentos([[7, "7 d"], [30, "30 d"], [90, "90 d"], [365, "1 año"], [1095, "3 años"], ["gob", "gestión"]], p.diasContador || 30, (v) => cambiar((q) => { q.diasContador = v; }))),
       filaMenu("#/nota", "nota", "Pesos de la nota", "cuánto cuenta cada indicador"),
       filaMenu("#/fuentes", "fuentes", "¿Se puede creer?", "control de las fuentes"),
+      filaMenu("#/robot", "fuentes", "Cómo anda el robot", "si trajo los datos, qué falló y qué está demorado"),
       filaMenu("#/pais", "pais", "País", paisesDatos?.paises[pais()] || COMPLETOS[pais()]?.nombre || "Argentina"),
     ]),
     grupo("App", [

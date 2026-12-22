@@ -55,8 +55,8 @@
       "confiabilidad": "alta",
       "nota": "Organismo oficial de estadística. Sus datos de 2007-2015 estuvieron intervenidos y no son confiables; desde 2016 está normalizado y avalado por el FMI y organismos internacionales.",
       "credibilidad": {
-        "puntos": 4.5,
-        "porque": "Organismo oficial de estadística. Fue intervenido de 2007 a 2015 (el FMI lo censuró en 2013); desde 2016 está normalizado, con metodología pública, y el FMI levantó la censura. Medio punto menos por ese antecedente."
+        "puntos": 4.0,
+        "porque": "Organismo oficial de estadística, dentro del Ministerio de Economía (sin independencia legal). Fue intervenido de 2007 a 2015 (censura del FMI en 2013, levantada en 2016). Hoy el FMI considera sus datos adecuados, pero pide más independencia: en febrero de 2026 renunció su director cuando el gobierno frenó el índice de precios nuevo, y el ministro reconoció que presionó para frenarlo."
       }
     },
     "bcra": {
@@ -64,8 +64,8 @@
       "confiabilidad": "alta",
       "nota": "Organismo oficial. Publica sus propios registros (reservas, dinero, tasas) a diario.",
       "credibilidad": {
-        "puntos": 4.5,
-        "porque": "Organismo oficial que publica sus propios registros (reservas, dinero, tasas) todos los días. Las reservas brutas incluyen dólares prestados: el número es cierto, pero hay que leerlo bien."
+        "puntos": 4.0,
+        "porque": "Organismo oficial que publica sus propios registros a diario; Argentina adhiere al estándar de datos del FMI (SDDS). Las reservas brutas son un dato contable verificable; las netas no tienen cifra oficial y cada analista las calcula distinto (la app muestra las brutas)."
       }
     },
     "economia": {
@@ -73,8 +73,8 @@
       "confiabilidad": "alta",
       "nota": "Dato oficial del gobierno de turno sobre sus propias cuentas. Metodología pública; los criterios contables pueden discutirse (p.ej. qué se cuenta como gasto).",
       "credibilidad": {
-        "puntos": 4.0,
-        "porque": "Dato oficial del gobierno sobre sus propias cuentas, con metodología pública. Es el gobierno midiéndose a sí mismo y los criterios contables se pueden discutir (qué cuenta como gasto)."
+        "puntos": 3.0,
+        "porque": "Dato oficial del gobierno sobre sus propias cuentas, base caja: cuenta lo que se cobró y pagó, no lo que se debe. Analistas señalan que la deuda flotante (gastos sin pagar) y los intereses que se capitalizan no aparecen. Cambió la metodología en 2016 y 2017 sin recalcular los años anteriores."
       }
     },
     "finanzas": {
@@ -82,8 +82,8 @@
       "confiabilidad": "alta",
       "nota": "Registro oficial de la deuda del Estado nacional, con boletines trimestrales detallados.",
       "credibilidad": {
-        "puntos": 4.5,
-        "porque": "Registro oficial de la deuda del Estado, con boletines detallados y auditables."
+        "puntos": 4.0,
+        "porque": "Registro oficial de la deuda del Estado, con boletines detallados. No se encontraron evaluaciones externas ni cuestionamientos específicos (nota sin respaldo externo)."
       }
     },
     "trabajo": {
@@ -91,8 +91,8 @@
       "confiabilidad": "alta",
       "nota": "Sale de registros administrativos (aportes reales a la seguridad social), no de encuestas.",
       "credibilidad": {
-        "puntos": 4.5,
-        "porque": "Sale de registros administrativos (aportes reales a la seguridad social), no de una encuesta: es difícil de manipular."
+        "puntos": 4.0,
+        "porque": "Registros administrativos (aportes reales a la seguridad social), no una encuesta. Solo cubre el empleo en blanco. No se encontraron cuestionamientos (nota sin respaldo externo)."
       }
     },
     "anses": {
@@ -100,8 +100,8 @@
       "confiabilidad": "alta",
       "nota": "Organismo oficial que paga las jubilaciones.",
       "credibilidad": {
-        "puntos": 4.5,
-        "porque": "Organismo oficial que paga las jubilaciones: el monto es el que se paga de verdad."
+        "puntos": 3.5,
+        "porque": "Organismo oficial que paga las jubilaciones: el monto es el que se paga. No se encontraron evaluaciones externas (nota sin respaldo externo)."
       }
     },
     "caba": {
@@ -110,7 +110,7 @@
       "nota": "Organismo estadístico oficial de la Ciudad, independiente del gobierno nacional.",
       "credibilidad": {
         "puntos": 4.5,
-        "porque": "Instituto oficial de estadística de la Ciudad, independiente del gobierno nacional, con metodología pública. Entre 2016 y 2019 su inflación siguió al INDEC normalizado con una diferencia típica de 0,33 puntos por mes. En 2016 el INDEC lo eligió como reemplazo de su índice para los años intervenidos."
+        "porque": "Instituto oficial de estadística de la Ciudad, independiente del gobierno nacional, con metodología pública. En 2016 el INDEC lo eligió como reemplazo de su índice para los años intervenidos. Entre 2016 y 2019 su inflación siguió al INDEC normalizado con una diferencia típica de 0,33 puntos por mes."
       }
     },
     "uca": {
@@ -119,7 +119,7 @@
       "nota": "Universidad privada con una encuesta propia desde 2004. Seria y muy citada, pero su muestra es más chica que la del INDEC y su metodología es distinta.",
       "credibilidad": {
         "puntos": 3.5,
-        "porque": "Universidad privada con una encuesta propia desde 2004, seria y muy citada. Su muestra es más chica que la del INDEC y cambió de metodología en 2017."
+        "porque": "Universidad privada con una encuesta propia desde 2004, seria y muy citada. Muestra chica (unos 5.800 hogares) y cambio de metodología en 2017, con una serie empalmada que no coincide con lo publicado antes."
       }
     },
     "fmi": {
@@ -134,10 +134,10 @@
     "argentinadatos": {
       "nombre": "argentinadatos.com",
       "confiabilidad": "media",
-      "nota": "Proyecto comunitario de código abierto que junta cotizaciones de medios. No es oficial: útil, pero puede tener huecos o cortarse.",
+      "nota": "Proyecto comunitario de código abierto que junta cotizaciones publicadas en medios (el riesgo país lo toma de Ámbito: dan exactamente lo mismo). No es oficial y a veces se atrasa: si le falta algún día, la app lo completa con Ámbito (riesgo país) o Bluelytics (dólar blue) y lo dice.",
       "credibilidad": {
-        "puntos": 2.5,
-        "porque": "Proyecto comunitario de código abierto que junta cotizaciones publicadas en medios. No es oficial y puede tener huecos; por eso la app lo controla contra otras fuentes todos los días."
+        "puntos": 2.0,
+        "porque": "Proyecto comunitario de código abierto mantenido por una sola persona, que junta datos con programas que los copian de sitios de noticias y no dice de cuáles (el riesgo país es igual al de Ámbito). Sirve de intermediario, no de fuente: el índice de riesgo país es el EMBI de JP Morgan, que es la referencia del mercado."
       }
     },
     "minseg": {
@@ -146,7 +146,7 @@
       "nota": "Sistema Nacional de Información Criminal: junta lo que informan las policías de cada provincia. Sale una vez por año, unos 10 meses después de que termina el año. Los robos dependen de que la gente denuncie.",
       "credibilidad": {
         "puntos": 3.0,
-        "porque": "Oficial, pero junta lo que informan las policías de cada provincia y los robos dependen de que la gente denuncie. Sale una vez por año."
+        "porque": "Oficial, pero junta lo que informan las policías de cada provincia. Los homicidios se registran bien; los robos dependen de que la gente denuncie (en 2017, el 68% de las víctimas de robo no denunció, según el INDEC)."
       }
     },
     "cgecse": {
@@ -442,7 +442,14 @@
       "origen": {
         "tipo": "argentinadatos",
         "ruta": "cotizaciones/dolares/blue",
-        "campo": "venta"
+        "campo": "venta",
+        "frescos": [
+          {
+            "tipo": "bluelytics_blue",
+            "nombre": "Bluelytics",
+            "solo_completar": true
+          }
+        ]
       },
       "rango": [
         1,
@@ -537,6 +544,7 @@
       "area": "dinero",
       "frecuencia": "diaria",
       "unidad": "puntos",
+      "cambio_absoluto": true,
       "decimales": 0,
       "mejor": "baja",
       "lo_destaca": "M",
@@ -555,7 +563,14 @@
       "origen": {
         "tipo": "argentinadatos",
         "ruta": "finanzas/indices/riesgo-pais",
-        "campo": "valor"
+        "campo": "valor",
+        "frescos": [
+          {
+            "tipo": "ambito_riesgo",
+            "nombre": "Ámbito",
+            "solo_completar": true
+          }
+        ]
       },
       "rango": [
         100,
@@ -660,7 +675,7 @@
       "fuente_id": "economia",
       "descripcion": "Ingresos menos gastos del Estado nacional, sin contar intereses de la deuda.",
       "que_mide": "La suma de los últimos 12 meses del resultado primario del Sector Público Nacional (base caja), pasada a pesos de hoy. Positivo = superávit.",
-      "que_no_mide": "No incluye provincias ni municipios. Es \"base caja\": un gasto que se posterga (deuda con proveedores, jubilaciones atrasadas) mejora el número sin ser un ahorro real.",
+      "que_no_mide": "No incluye provincias ni municipios. Es \"base caja\": un gasto que se posterga (deuda con proveedores, jubilaciones atrasadas) mejora el número sin ser un ahorro real. Antes de 2015 la serie no sigue: con la metodología anterior (2007-2014) los números no son comparables. En 2015, el único año que se calculó de las dos formas, el déficit financiero da 3,8% del PBI con la vieja y 5,1% con la nueva (la nueva saca las ganancias que el Banco Central le giraba al Tesoro). Por eso con Cristina Kirchner no se compara.",
       "enlaces": [
         {
           "texto": "Economía - Informe mensual de ingresos y gastos",
@@ -704,7 +719,7 @@
       "fuente_id": "economia",
       "descripcion": "Ingresos menos todos los gastos del Estado nacional, incluidos los intereses.",
       "que_mide": "La suma de los últimos 12 meses del resultado financiero del Sector Público Nacional, pasada a pesos de hoy. Positivo = el Estado no necesita endeudarse ni emitir para pagar sus cuentas.",
-      "que_no_mide": "Mismas advertencias que el primario (solo Nación, base caja). Además, los intereses de algunos bonos que se ajustan por inflación (capitalizables) no figuran como gasto hasta que se pagan.",
+      "que_no_mide": "Mismas advertencias que el primario (solo Nación, base caja). Además, los intereses de algunos bonos que se ajustan por inflación (capitalizables) no figuran como gasto hasta que se pagan. Antes de 2015 la serie no sigue: con la metodología anterior (2007-2014) los números no son comparables. En 2015, el único año que se calculó de las dos formas, el déficit financiero da 3,8% del PBI con la vieja y 5,1% con la nueva (la nueva saca las ganancias que el Banco Central le giraba al Tesoro). Por eso con Cristina Kirchner no se compara.",
       "enlaces": [
         {
           "texto": "Economía - Informe mensual de ingresos y gastos",
@@ -946,7 +961,7 @@
       "fuente_id": "economia",
       "descripcion": "Intereses netos pagados por el Estado nacional.",
       "que_mide": "La suma de los últimos 12 meses de intereses netos pagados por el Sector Público Nacional, en pesos de hoy.",
-      "que_no_mide": "Son intereses pagados en efectivo: los que se capitalizan (se suman a la deuda) no aparecen. Netos de intereses que cobra el propio Estado.",
+      "que_no_mide": "Son intereses pagados en efectivo: los que se capitalizan (se suman a la deuda) no aparecen. Netos de intereses que cobra el propio Estado. Antes de 2015 la serie no sigue: con la metodología anterior (2007-2014) los números no son comparables. En 2015, el único año que se calculó de las dos formas, el déficit financiero da 3,8% del PBI con la vieja y 5,1% con la nueva (la nueva saca las ganancias que el Banco Central le giraba al Tesoro). Por eso con Cristina Kirchner no se compara.",
       "enlaces": [
         {
           "texto": "Economía - Informe mensual de ingresos y gastos",

@@ -55,8 +55,8 @@
       "confiabilidad": "alta",
       "nota": "Organismo oficial de estadística de Uruguay. Publica sus series en planillas que se actualizan en el mismo lugar.",
       "credibilidad": {
-        "puntos": 5.0,
-        "porque": "Instituto Nacional de Estadística de Uruguay: independiente, con metodología pública y sin antecedentes de intervención."
+        "puntos": 4.5,
+        "porque": "Instituto Nacional de Estadística: metodología pública y, según el FMI, cumple su estándar de datos (SDDS). En el Censo 2023 quedó afuera mucha gente (10%) y lo corrigió de forma transparente con registros administrativos."
       }
     },
     "bcu": {
@@ -64,8 +64,8 @@
       "confiabilidad": "alta",
       "nota": "Organismo oficial. Publica actividad, cuentas fiscales, deuda, reservas, dólar y comercio exterior.",
       "credibilidad": {
-        "puntos": 5.0,
-        "porque": "Banco Central del Uruguay: publica sus propios registros oficiales."
+        "puntos": 4.5,
+        "porque": "Banco Central del Uruguay: adhiere al estándar de datos del FMI (SDDS) desde 2004 y publica sus propios registros."
       }
     },
     "bps": {
@@ -73,8 +73,8 @@
       "confiabilidad": "alta",
       "nota": "Registros administrativos de la seguridad social. La serie sale de una API del Observatorio que no está documentada: puede cambiar.",
       "credibilidad": {
-        "puntos": 4.5,
-        "porque": "Banco de Previsión Social: registros administrativos de quienes aportan, no una encuesta."
+        "puntos": 4.0,
+        "porque": "Banco de Previsión Social: registros administrativos de quienes aportan, no una encuesta. Sin evaluaciones externas encontradas."
       }
     },
     "interior_uy": {
@@ -82,8 +82,8 @@
       "confiabilidad": "media",
       "nota": "Datos abiertos oficiales, una fila por víctima. Se actualizan cada tres meses y los últimos meses se corrigen.",
       "credibilidad": {
-        "puntos": 3.5,
-        "porque": "Ministerio del Interior: denuncias policiales; depende de que la gente denuncie (los homicidios, menos)."
+        "puntos": 4.0,
+        "porque": "Ministerio del Interior: los homicidios se registran bien y en 2026 publicó con Fiscalía por qué sus cifras difieren (fechas de corte y criterios); los demás delitos dependen de que se denuncien."
       }
     },
     "rafap": {
@@ -92,7 +92,7 @@
       "nota": "Índice de riesgo país de Uruguay que calcula la AFAP del Banco República con los precios de los bonos uruguayos en dólares. Es el que cita la prensa uruguaya; no es una estadística oficial.",
       "credibilidad": {
         "puntos": 3.0,
-        "porque": "Índice UBI de República AFAP: lo calcula una administradora de fondos estatal, no un organismo de estadística. Es la referencia del mercado uruguayo, pero hay una sola fuente."
+        "porque": "Índice UBI de República AFAP (administradora de fondos estatal): es la referencia del mercado uruguayo, pero no publica su metodología y hay una sola fuente."
       }
     },
     "ineed": {
@@ -100,8 +100,8 @@
       "confiabilidad": "alta",
       "nota": "Organismo público creado por ley. Su Mirador Educativo junta datos del INE, la ANEP, el MEF y PISA con definiciones oficiales y margen de error. Sale una vez por año. La app lo lee de la API del gráfico del sitio, que no está documentada: si cambia, se caen varios datos juntos.",
       "credibilidad": {
-        "puntos": 4.5,
-        "porque": "Instituto Nacional de Evaluación Educativa: organismo público independiente, con metodología pública."
+        "puntos": 4.0,
+        "porque": "Instituto Nacional de Evaluación Educativa: la ley le exige independencia de criterio, aunque su directorio lo designa el Poder Ejecutivo. Sin evaluaciones externas encontradas."
       }
     },
     "unesco": {
@@ -304,6 +304,7 @@
       "area": "dinero",
       "frecuencia": "diaria",
       "unidad": "puntos",
+      "cambio_absoluto": true,
       "decimales": 0,
       "mejor": "baja",
       "fuente": "República AFAP (UBI)",
@@ -981,7 +982,8 @@
         }
       ],
       "origen": {
-        "tipo": "interior_homicidios"
+        "tipo": "interior_homicidios",
+        "cada_dias": 3
       },
       "transformaciones": [
         "suma_12m"

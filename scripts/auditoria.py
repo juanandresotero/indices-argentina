@@ -205,6 +205,12 @@ def auditar(pais, catalogo, visibles, calculadas, estados, revisiones, con_red, 
         iid, puntos, est = ind["id"], calculadas.get(ind["id"], []), estados[ind["id"]]
         motivos = []
         c = contrastar(iid, puntos, con_red, pais)
+        # Si la principal se atrasó y el último dato lo puso una fuente de relevo, compararlo contra esa misma fuente no
+        # controla nada: se dice, y no cuenta ni a favor ni en contra
+        relevo = (est.get("completado") or {}).get("fuente")
+        for x in c:
+            if relevo and x.get("fuente") == relevo:
+                x.update({"ok": None, "nota": "el último dato es de esta misma fuente (la principal se atrasó): no hay con qué controlarlo"})
         otra = SEGUNDAS_SERIES.get(pais, {}).get(iid)
         sep = separacion(puntos, calculadas.get(otra, [])) if otra else None
         if sep:

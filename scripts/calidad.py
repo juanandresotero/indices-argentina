@@ -41,17 +41,30 @@ def _periodos_hasta_el_proximo(puntual):
     return 1 if puntual else 2
 
 
-def esta_atrasado(ultima_fecha, frecuencia, hoy=None, rezago_dias=None, puntual=False):
+def habiles_sin_dato(ultima_fecha, hoy):
+    """Días hábiles (lunes a viernes) entre el último dato y hoy, sin contar ninguno de los dos."""
+    from datetime import timedelta
+    d, n = date.fromisoformat(ultima_fecha) + timedelta(days=1), 0
+    while d < hoy:
+        n += d.weekday() < 5
+        d += timedelta(days=1)
+    return n
+
+
+def esta_atrasado(ultima_fecha, frecuencia, hoy=None, rezago_dias=None, puntual=False, habiles=2):
     """¿Ya debería haber salido un dato más nuevo?
 
-    El período siguiente al último termina en inicio + 2 períodos (1 si el dato es puntual); la fuente lo publica
-    'rezago_dias' después. Se da un margen antes de avisar.
+    Los diarios: si faltan `habiles` días hábiles o más (sin contar hoy, que puede no haber salido todavía).
+    Los demás: el período siguiente al último termina en inicio + 2 períodos (1 si el dato es puntual); la fuente lo
+    publica 'rezago_dias' después. Se da un margen antes de avisar.
     """
     if ultima_fecha is None:
         return True
     hoy = hoy or date.today()
+    if frecuencia == "diaria":
+        return habiles_sin_dato(ultima_fecha, hoy) >= habiles
     rezago = REZAGO_TIPICO[frecuencia] if rezago_dias is None else rezago_dias
-    margen = 5 if frecuencia == "diaria" else 15
+    margen = 15
     limite = DIAS_PERIODO[frecuencia] * _periodos_hasta_el_proximo(puntual) + rezago + margen
     return (hoy - date.fromisoformat(ultima_fecha)).days > limite
 

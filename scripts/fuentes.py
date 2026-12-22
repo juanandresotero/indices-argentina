@@ -29,6 +29,22 @@ CONTEXTO_TLS = ssl.create_default_context()
 CONTEXTO_TLS.load_verify_locations(cafile=str(Path(__file__).with_name("certificados_bcu_uy.pem")))
 
 
+LIMITE_DESCARGA = 120  # segundos como mucho para bajar un archivo entero (el timeout de 45 es por espera, no total)
+
+
+def _leer_con_limite(r, limite):
+    """Lee la respuesta de a pedazos y la corta si tarda más de `limite` segundos en total: un sitio que manda los datos
+    de a gotas nunca dispara el timeout por espera, y así una sola fuente llegó a frenar la corrida de Uruguay 10 minutos."""
+    fin, partes = time.monotonic() + limite, []
+    while True:
+        parte = r.read(65536)
+        if not parte:
+            return b"".join(partes)
+        partes.append(parte)
+        if time.monotonic() > fin:
+            raise TimeoutError(f"la descarga pasó de {limite} segundos")
+
+
 def pedir_bytes(url, intentos=3, aceptar="*/*", datos=None, cabeceras=None):
     """Pide una URL con reintentos (también si el sitio responde "estoy ocupado": HTTP 429 o 5xx).
     Un sitio se da por caído recién después de 2 pedidos seguidos que fallan del todo: antes, un solo corte de red
@@ -41,7 +57,7 @@ def pedir_bytes(url, intentos=3, aceptar="*/*", datos=None, cabeceras=None):
         try:
             pedido = urllib.request.Request(url, data=datos, headers={"User-Agent": AGENTE, "Accept": aceptar, **(cabeceras or {})})
             with urllib.request.urlopen(pedido, timeout=45, context=CONTEXTO_TLS) as r:
-                datos = r.read()
+                datos = _leer_con_limite(r, LIMITE_DESCARGA)
             _FALLAS[sitio] = 0
             return datos
         except urllib.error.HTTPError as e:
@@ -444,5 +460,35 @@ def mecon_fiscal(origen, desde):
     return [p for p in puntos if p[0] >= desde]
 
 
+def _numero_ambito(texto):
+    return float(str(texto).replace(".", "").replace(",", "."))
+
+
+def ambito_riesgo(origen, desde):
+    """Riesgo país según Ámbito (no oficial; es de donde lo toma argentinadatos.com): el historial de las últimas tres
+    semanas más el último dato del día, que el historial tarda en tener. Solo completa días que la fuente principal
+    todavía no cargó (solo_completar en indicadores.json)."""
+    from datetime import timedelta
+    hoy = date.today()
+    filas = pedir_json(f"https://mercados.ambito.com//riesgopais/historico-general/{(hoy - timedelta(days=21)).isoformat()}/{hoy.isoformat()}")
+    puntos = {}
+    for fila in filas:
+        if len(fila) >= 2 and str(fila[0])[2:3] == "-":  # la primera fila es el encabezado
+            dia, mes, anio = fila[0].split("-")
+            puntos[f"{anio}-{mes}-{dia}"] = _numero_ambito(fila[1])
+    ultimo = pedir_json("https://mercados.ambito.com//riesgopais/variacion")
+    dia, mes, anio = ultimo["fecha"][:10].split("-")
+    puntos[f"{anio}-{mes}-{dia}"] = _numero_ambito(ultimo["ultimo"])
+    return sorted((f, v) for f, v in puntos.items() if f >= desde and date.fromisoformat(f).weekday() < 5)
+
+
+def bluelytics_blue(origen, desde):
+    """Dólar blue (venta) según Bluelytics (no oficial): el del día, para completar si la fuente principal se atrasa."""
+    d = pedir_json("https://api.bluelytics.com.ar/v2/latest")
+    fecha = d["last_update"][:10]
+    return [(fecha, float(d["blue"]["value_sell"]))] if fecha >= desde and date.fromisoformat(fecha).weekday() < 5 else []
+
+
 FRESCOS = {"indec_mensual_xls": indec_mensual_xls, "indec_salarios_csv": indec_salarios_csv,
-           "indec_eph": indec_eph, "trabajo_sipa": trabajo_sipa, "mecon_fiscal": mecon_fiscal}
+           "indec_eph": indec_eph, "trabajo_sipa": trabajo_sipa, "mecon_fiscal": mecon_fiscal,
+           "ambito_riesgo": ambito_riesgo, "bluelytics_blue": bluelytics_blue}

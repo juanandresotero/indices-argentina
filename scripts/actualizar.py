@@ -7,6 +7,7 @@ Uso:  python scripts/actualizar.py            (todo, Argentina)
 import json
 import os
 import sys
+import time
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -57,6 +58,10 @@ def redondear(valor):
     return float(f"{valor:.6g}")
 
 
+# Datos diarios: cuántos días hábiles sin dato nuevo se toleran antes de marcarlo demorado (el Banco Central publica las
+# reservas y el dinero con dos días hábiles de atraso; las cotizaciones salen en el día)
+HABILES_DE_DEMORA = {"bcra": 3}
+COMPLETADOS = {}  # indicador → {fuente, desde}: los días que completó una fuente de relevo porque la principal se atrasó
 REVISIONES = {}  # cuántos datos viejos cambió cada fuente en esta corrida (para el auditor de fuentes)
 
 
@@ -71,6 +76,11 @@ def actualizar_crudo(ind, con_red):
     ruta = CRUDOS / f"{ind['id']}.json"
     guardados = [tuple(p) for p in leer_json(ruta, [])]
     if not con_red or ind["origen"]["tipo"] == "derivado":
+        return guardados, None
+    # Archivos pesados de datos que cambian una vez por mes: se bajan cada tantos días, no en cada corrida
+    cada = ind["origen"].get("cada_dias")
+    consultas = leer_json(CRUDOS / "_consultas.json", {})
+    if cada and guardados and consultas.get(ind["id"]) and (date.today() - date.fromisoformat(consultas[ind["id"]])).days < cada:
         return guardados, None
     error_principal = None
     try:
@@ -88,7 +98,13 @@ def actualizar_crudo(ind, con_red):
     frescos = []
     for fresco in ind["origen"].get("frescos", []):
         try:
-            frescos = calidad.fusionar(frescos, fuentes.FRESCOS[fresco["tipo"]](fresco, DESDE_CRUDO))
+            traidos = fuentes.FRESCOS[fresco["tipo"]](fresco, DESDE_CRUDO)
+            if fresco.get("solo_completar"):  # una fuente de relevo: solo los días que la principal todavía no cargó
+                hasta = max([f for f, _ in (nuevos or guardados)] or [""])  # lo último que trajo la principal
+                traidos = [(f, v) for f, v in traidos if f > hasta]
+                if traidos:
+                    COMPLETADOS[ind["id"]] = {"fuente": fresco.get("nombre", fresco["tipo"]), "desde": traidos[0][0]}
+            frescos = calidad.fusionar(frescos, traidos)
         except Exception as e:  # noqa: BLE001 — si falla, queda el dato del servicio del gobierno
             print(f"  aviso: la fuente directa de {ind['id']} no respondió ({e})")
     if error_principal and not frescos:
@@ -102,6 +118,9 @@ def actualizar_crudo(ind, con_red):
     except ValueError as e:  # los datos nuevos no se parecen al historial: no se toca, y se avisa
         return guardados, str(e)
     escribir_json(ruta, puntos)
+    if cada:
+        consultas[ind["id"]] = date.today().isoformat()
+        escribir_json(CRUDOS / "_consultas.json", consultas)
     return puntos, None
 
 
@@ -185,7 +204,8 @@ def resumen_estado(ind, puntos, error, descartados, hoy):
         "ultimo_valor": redondear(ultimo[1]) if ultimo else None,
         "anterior_valor": redondear(puntos[-2][1]) if len(puntos) > 1 else None,
         "hace_un_anio": [hace_un_anio[0], redondear(hace_un_anio[1])] if hace_un_anio else None,
-        "atrasado": calidad.esta_atrasado(ultimo[0] if ultimo else None, ind["frecuencia"], hoy, ind.get("rezago_dias"), ind.get("dato_puntual", False)),
+        "atrasado": calidad.esta_atrasado(ultimo[0] if ultimo else None, ind["frecuencia"], hoy, ind.get("rezago_dias"), ind.get("dato_puntual", False),
+                                          habiles=HABILES_DE_DEMORA.get(ind["origen"]["tipo"], 2)),
         "proximo_dato": calidad.proximo_dato(ultimo[0], ind["frecuencia"], ind.get("rezago_dias"), ind.get("dato_puntual", False)) if ultimo else None,
         "error": error,
         "descartados": [[f, redondear(v)] for f, v in descartados][:5],
@@ -255,8 +275,11 @@ def main(con_red=True, pais="ar"):
     # Primero las series base (el IPC interno primero), después las derivadas.
     orden = sorted(catalogo["indicadores"],
                    key=lambda i: (i["id"] != "ipc_indice", i["origen"]["tipo"] == "derivado"))
+    empezo, tiempos = datetime.now(timezone.utc), {}
     for ind in orden:
+        reloj = time.monotonic()
         crudo, error = actualizar_crudo(ind, con_red)
+        tiempos[ind["id"]] = round(time.monotonic() - reloj, 1)
         try:
             puntos, todos, descartados = procesar(ind, crudo, completas)
         except Exception as e:  # noqa: BLE001
@@ -264,8 +287,13 @@ def main(con_red=True, pais="ar"):
         calculadas[ind["id"]] = puntos
         completas[ind["id"]] = todos
         estados[ind["id"]] = resumen_estado(ind, puntos, error, descartados, hoy)
+        if ind["id"] in COMPLETADOS and puntos and puntos[-1][0] >= COMPLETADOS[ind["id"]]["desde"]:
+            estados[ind["id"]]["completado"] = COMPLETADOS[ind["id"]]
+        if ind["frecuencia"] == "diaria" and estados[ind["id"]]["atrasado"] and puntos:
+            n = calidad.habiles_sin_dato(puntos[-1][0], hoy)
+            estados[ind["id"]]["atraso_motivo"] = f"La fuente no tiene datos nuevos desde el {puntos[-1][0][8:]}/{puntos[-1][0][5:7]} ({n} días hábiles)."
         marca = "ERROR" if error else ("atrasado" if estados[ind["id"]]["atrasado"] else "ok")
-        print(f"{ind['id']:28} {len(puntos):5} puntos  último={estados[ind['id']]['ultima_fecha']}  {marca}"
+        print(f"{ind['id']:28} {len(puntos):5} puntos  último={estados[ind['id']]['ultima_fecha']}  {marca}  ({tiempos[ind['id']]} s)"
               + (f"  ({error})" if error else ""))
 
     # Cuándo salió cada dato (para las noticias de la semana): se compara con lo publicado ayer
@@ -331,6 +359,17 @@ def main(con_red=True, pais="ar"):
         escribir_json(SALIDA / "catalogo_radar.json", leer_json(RAIZ / "radar_series.json", []))
         if con_red:
             actualizar_extras()
+    # El parte del robot (para la pantalla "Cómo anda el robot"): cuándo corrió, cuánto tardó, qué fuentes fallaron y las
+    # más lentas. Si una corrida se corta a mitad (por tiempo), este archivo no se escribe y queda el de la anterior:
+    # la app lo nota porque la fecha queda vieja.
+    if con_red:
+        lentos = sorted(tiempos.items(), key=lambda x: -x[1])[:5]
+        escribir_json(SALIDA / "robot.json", {
+            "empezo": empezo.isoformat(timespec="minutes"), "termino": datetime.now(timezone.utc).isoformat(timespec="minutes"),
+            "segundos": round((datetime.now(timezone.utc) - empezo).total_seconds()),
+            "errores": {i: estados[i]["error"] for i in errores},
+            "lentos": [{"id": i, "segundos": s} for i, s in lentos if s >= 5],
+            "completados": {i: e["completado"] for i, e in estados.items() if e.get("completado")}})
     print(f"\nListo. {len(visibles)} indicadores, {len(errores)} con error: {', '.join(errores) or 'ninguno'}")
     # Si fallan muchas fuentes a la vez, que la tarea falle para que llegue el mail de aviso.
     return 1 if len(errores) > len(visibles) // 3 else 0

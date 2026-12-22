@@ -12,6 +12,7 @@ export async function pantallaFuentes(contenedor, r) {
   poner(contenedor,
     el("div", { class: "cabecera-pantalla" }, el("h1", { class: "titulo-pantalla" }, "¿Se puede ", el("em", { text: "creer?" }))),
     el("p", { class: "nota", text: "En cada actualización la app controla sus fuentes: compara lo que no es oficial contra otra fuente independiente, marca los datos que saltaron mucho más de lo habitual, cuenta cuántos datos viejos corrigió cada fuente y revisa lo que se carga a mano. Un dato dudoso no se borra: aparece como \"a confirmar\"." }));
+  poner(contenedor, el("a", { class: "rb-enlace", href: "#/robot" }, "🤖 ", el("b", { text: "Cómo anda el robot" }), " · si trajo los datos hoy, qué falló y qué está demorado"));
   if (!a) { poner(contenedor, el("p", { class: "vacio", text: "Todavía no corrió el control de fuentes." })); return; }
 
   if (a.en_prueba && PAIS.enPrueba) poner(contenedor, el("p", { class: "aviso fijo", text: a.corridas < 6
@@ -41,7 +42,7 @@ export async function pantallaFuentes(contenedor, r) {
       el("ul", {}, f.motivos.map((m) => el("li", { text: m }))),
       ...Object.entries(f.contrastes || {}).map(([id, lista]) => el("p", { class: "fuente-contraste" },
         el("b", { text: `${nombre(id)} contra otras fuentes: ` }),
-        lista.map((x) => x.error ? `${x.fuente}: no respondió`
+        lista.map((x) => x.error ? `${x.fuente}: no respondió` : x.nota ? `${x.fuente}: ${x.nota}`
           : x.tipo === "serie" ? `${x.fuente} ${numero(x.otro, 1)} (nuestro ${numero(x.propio, 1)}): distancia ${x.brecha >= 0 ? "+" : "−"}${numero(Math.abs(x.brecha), 1)}, lo habitual entre ${numero(x.habitual[0], 1)} y ${numero(x.habitual[1], 1)} ${x.ok ? "✓" : "✗ se separó"}`
           : `${x.fuente} ${numero(x.otro, x.otro < 100 ? 2 : 0)} (nuestro ${numero(x.propio, x.propio < 100 ? 2 : 0)}, diferencia ${numero(x.dif_pct, 1)}%) ${x.ok ? "✓" : "✗"}`).join(" · "))),
       f.nota ? el("p", { class: "fuente-nota", text: f.nota }) : null);

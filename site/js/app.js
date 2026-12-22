@@ -16,6 +16,7 @@ import { pantallaMenu, pantallaArea, nombreArea } from "./pantallas/menus.js";
 import { pantallaAjustes, pantallaPais, pantallaBuscar, aplicarTema, novedades, marcarVisto } from "./pantallas/ajustes.js";
 import { pantallaSemana } from "./pantallas/semana.js";
 import { pantallaNoticiero } from "./pantallas/noticiero.js";
+import { pantallaRobot } from "./pantallas/robot.js";
 import { pantallaFuentes } from "./pantallas/fuentes.js";
 import { pantallaIndicador } from "./pantallas/indicador.js";
 import { pantallaAlertas, senalesRojas } from "./pantallas/alertas.js";
@@ -71,6 +72,7 @@ function ubicacion(ruta, sub) {
     novedades: ["La semana", "Inicio", "#/"],
     noticiero: [location.hash.endsWith("/detras") ? "Detrás del noticiero" : "Noticiero Veleta", sub ? "Noticiero Veleta" : "Inicio", sub ? "#/noticiero" : "#/"],
     fuentes: ["Confiabilidad de las fuentes", "Ajustes", "#/ajustes"],
+    robot: ["Cómo anda el robot", "Ajustes", "#/ajustes"],
     ajustes: ["Ajustes", "Inicio", "#/"],
     hoy: [`${PAIS.nombre} hoy`, "Inicio", "#/"],
     inversion: ["Instrumento", "Inversiones", "#/futuro/inversiones"],
@@ -157,6 +159,7 @@ async function render() {
   else if (ruta === "noticiero") await pantallaNoticiero(contenedor, datos);
   else if (ruta === "vuelo") location.replace("#/noticiero/semana"); // el vuelo de la semana ahora es el noticiero
   else if (ruta === "fuentes") await pantallaFuentes(contenedor, datos);
+  else if (ruta === "robot") await pantallaRobot(contenedor, datos);
   else if (ruta === "hoy") await pantallaHoy(contenedor, datos);
   else if (ruta === "inversion") await pantallaInstrumento(contenedor, datos, sub);
   else if (ruta === "ajustes") pantallaAjustes(contenedor, datos, paisesDatos);
@@ -218,9 +221,9 @@ function aplicarPlazoDelLink() {
 function avisarRobotDormido(r) {
   const f = robotDormido(r);
   if (!f) return;
-  document.body.append(el("button", { type: "button", class: "aviso-robot", onclick: (e) => e.currentTarget.remove() },
+  document.body.append(el("a", { class: "aviso-robot", href: "#/robot", onclick: (e) => e.currentTarget.remove() },
     el("b", { text: "El robot de datos no anda" }),
-    el("span", { text: ` desde el ${f.getDate()} de ${MESES[f.getMonth()]}: lo que ves puede estar viejo. Tocá para cerrar.` })));
+    el("span", { text: ` desde el ${f.getDate()} de ${MESES[f.getMonth()]}: lo que ves puede estar viejo. Tocá para ver qué pasó.` })));
 }
 
 /** Mis avisos que se cumplieron ("el dólar pasó de…", "hoy sale la inflación"): un cartel arriba que lleva al dato. */
