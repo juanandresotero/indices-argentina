@@ -1513,14 +1513,24 @@ body.con-historia { overflow: hidden; }
 .fuente-sitio { display: inline-block; margin-top: 8px; font-weight: 700; color: inherit; }
 /* Ajustes en secciones desplegables (pantallas/ajustes.js): ícono, título y cómo está configurada cada una */
 .aj-intro { margin: 6px 2px 12px; font-size: .84rem; color: var(--tinta-2); }
-.aj-seccion { margin: 0 0 10px; border-radius: 16px; background: var(--superficie); border: 1px solid var(--linea); overflow: hidden; }
+.aj-seccion { --tono: #7d8a82; margin: 0 0 10px; border-radius: 16px; border: 1px solid color-mix(in oklab, var(--tono) 30%, var(--linea));
+  background: color-mix(in oklab, var(--tono) 9%, var(--superficie)); box-shadow: inset 6px 0 0 var(--tono); overflow: hidden; }
+/* Cada sección con su tono, para distinguirlas de un vistazo. */
+.aj-seccion[data-tono="ver"] { --tono: #8b6cc4; }
+.aj-seccion[data-tono="clima"] { --tono: #3b8fd0; }
+.aj-seccion[data-tono="datos"] { --tono: #d69a1c; }
+.aj-seccion[data-tono="avisos"] { --tono: #e0674a; }
+.aj-seccion[data-tono="confianza"] { --tono: #3a9a68; }
+.aj-seccion[data-tono="pais"] { --tono: #1f9c9a; }
+.aj-seccion[data-tono="app"] { --tono: #6f7f96; }
+.aj-seccion .aj-tit b { color: color-mix(in oklab, var(--tono) 45%, var(--tinta)); }
 .aj-seccion > summary { display: flex; align-items: center; gap: 12px; padding: 14px; cursor: pointer; list-style: none; }
 .aj-seccion > summary::-webkit-details-marker { display: none; }
-.aj-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 1.25rem; background: var(--superficie-2); }
+.aj-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 1.25rem; background: color-mix(in oklab, var(--tono, #888) 24%, var(--superficie)); }
 .aj-tit { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .aj-tit b { font: 800 1.05rem var(--display); } .aj-tit small { font-size: .8rem; line-height: 1.35; color: var(--tinta-2); }
 .aj-seccion > summary .pl-flecha { transition: transform .2s; } .aj-seccion[open] > summary .pl-flecha { transform: rotate(90deg); }
-.aj-cuerpo { border-top: 1px solid var(--linea); padding: 2px 0 6px; }
+.aj-cuerpo { border-top: 1px solid color-mix(in oklab, var(--tono) 30%, var(--linea)); padding: 2px 0 6px 6px; background: var(--superficie); box-shadow: inset 6px 0 0 var(--tono); }
 .aj-cuerpo > .fila-menu { padding-left: 14px; padding-right: 14px; }
 .aj-cuerpo > .plegable { padding: 0 14px; }
 .aj-cuerpo .fila-ajuste.columna .segmentos { align-self: flex-start; margin-top: 4px; }

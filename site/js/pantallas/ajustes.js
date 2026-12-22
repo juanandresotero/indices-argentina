@@ -41,7 +41,7 @@ const grupo = (titulo, filas) => el("section", { class: "grupo" }, el("h2", { cl
 /** Una sección de Ajustes que se despliega: un ícono, el título y, debajo, cómo está configurada ahora (así se sabe qué
     hay adentro sin abrirla). Recuerda si quedó abierta mientras se cambian cosas adentro. */
 const seccion = (id, ic, titulo, estado, ...contenido) => {
-  const d = el("details", { class: "aj-seccion", ontoggle: (ev) => (ev.currentTarget.open ? abiertos.add(id) : abiertos.delete(id)) },
+  const d = el("details", { class: "aj-seccion", "data-tono": id, ontoggle: (ev) => (ev.currentTarget.open ? abiertos.add(id) : abiertos.delete(id)) },
     el("summary", {}, el("span", { class: "aj-ic", "aria-hidden": "true", text: ic }),
       el("span", { class: "aj-tit" }, el("b", { text: titulo }), el("small", { text: estado })),
       el("span", { class: "pl-flecha", "aria-hidden": "true", text: "›" })),
