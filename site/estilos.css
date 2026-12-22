@@ -1475,3 +1475,10 @@ body.con-historia { overflow: hidden; }
 .p-nube-mov { animation: p-deriva var(--s, 40s) ease-in-out infinite alternate; }
 @keyframes p-deriva { from { transform: translateX(calc(var(--d, 10px) * -1)); } to { transform: translateX(var(--d, 10px)); } }
 @media (prefers-reduced-motion: reduce) { .p-nube-mov { animation: none; } }
+/* Paisajes en capas (paralaje.js): adelante lo que se toca, quieto; detrás, el cielo y las montañas, que se corren al
+   inclinar el teléfono. Cada capa del fondo la mueve la placa de video sola (sin repintar el dibujo). */
+.escena > .p-adelante { position: relative; z-index: 1; pointer-events: none; }
+.escena > .p-adelante :is(a, .p-zona, [onclick], [role="button"]) { pointer-events: auto; }
+.escena > .p-fondo { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; }
+.escena > .p-fondo > svg { position: absolute; left: 0; top: 0; will-change: transform; }
+.escena > .p-fondo :is(a, .p-zona) { pointer-events: auto; }

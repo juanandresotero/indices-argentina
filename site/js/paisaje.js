@@ -241,6 +241,10 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       <text x="${f1(mx)}" y="${f1(gy + 28 * s)}" text-anchor="middle" class="p-nube-c" fill="${colMov}">${esc(mov)}</text>`);
   }
 
+  // Para el paralaje (js/paralaje.js) el fondo va en capas aparte, que se corren al inclinar el teléfono: el cielo (con
+  // el sol y la nube del riesgo país) y las montañas. Lo de adelante queda quieto, como el marco de una ventana.
+  const capaCielo = atras;
+  atras = "";
   // ---------- Montañas al fondo (decorado, sin datos) ----------
   // Cordillera continua de borde a borde (en pantallas anchas también)
   const lejos = cordillera({ x0: -900, x1: W + 900, y0: L.montes[0], alto: 100, semilla: 11 });
@@ -257,6 +261,8 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
     <rect x="-900" y="${L.montes[0] - 50}" width="${W + 1800}" height="76" fill="url(#p-bruma)"/>
     <path d="${cerca.d}" fill="url(#p-montana2)" stroke-linejoin="round"/>`;
 
+  const capaMontes = atras;
+  atras = "";
   // ---------- Colina = pulso del país; futuro = amanecer ----------
   const [hoyX, yArriba, yAbajo] = L.colina;
   const t = trazo(d.pulso.map((p) => p[1]), "sube", 0, hoyX, yArriba, yAbajo, 3.2);
@@ -582,7 +588,17 @@ export function paisaje(d, L = disposicion(ANCHO, ALTO), margen = [0, 0, 0]) {
       + "</g>"; }
 
   // El dibujo ocupa exactamente la pantalla: el margen extiende cielo y suelo hacia los bordes (sin depender de desbordes)
-  return `<svg class="p-svg ${d.real ? (oscuro ? "noche" : "dia") : ""}" viewBox="${f1(-mx)} ${f1(-myArriba)} ${f1(W + 2 * mx)} ${f1(H + myArriba + myAbajo)}" width="${f1(W + 2 * mx)}" height="${f1(H + myArriba + myAbajo)}" role="img" aria-label="Paisaje: cómo viene el país"><defs>${defs}${defsExtra}</defs>${atras}${medio}${frente}${lluviaAdelante ? `<g pointer-events="none">${lluviaAdelante}</g>` : ""}</svg>`;
+  const clase = `p-svg ${d.real ? (oscuro ? "noche" : "dia") : ""}`, marco = `viewBox="${f1(-mx)} ${f1(-myArriba)} ${f1(W + 2 * mx)} ${f1(H + myArriba + myAbajo)}" width="${f1(W + 2 * mx)}" height="${f1(H + myArriba + myAbajo)}"`;
+  return capas(clase, marco, `<defs>${defs}${defsExtra}</defs>${atras}${medio}${frente}${lluviaAdelante ? `<g pointer-events="none">${lluviaAdelante}</g>` : ""}`,
+    [[capaCielo, 1], [capaMontes, 0.5]], "Paisaje: cómo viene el país");
+}
+
+/** El dibujo en capas, para el paralaje: primero el de adelante (el que tiene los degradés y lo que se toca, y el que
+    buscan el perrito y el reloj de las animaciones), y detrás, en .p-fondo, cada capa del fondo con su profundidad
+    (1 = lo más lejano, se corre más). Todas con el mismo encuadre, así coinciden exactas cuando están quietas. */
+export function capas(clase, marco, adelante, fondos, nombre) {
+  return `<svg class="${clase} p-adelante" ${marco} role="img" aria-label="${nombre}">${adelante}</svg>`
+    + `<div class="p-fondo">${fondos.map(([contenido, prof]) => `<svg class="${clase} p-capa" ${marco} data-prof="${prof}" aria-hidden="false" focusable="false">${contenido}</svg>`).join("")}</div>`;
 }
 
 /**

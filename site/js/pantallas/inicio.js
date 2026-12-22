@@ -12,6 +12,7 @@ import { avionEnElCielo } from "./vuelo.js";
 import { enCartel } from "./noticiero.js";
 import { saludDelPais } from "../salud.js";
 import { ritmar, mover } from "../ritmo.js";
+import { paralaje } from "../paralaje.js";
 import { piedraImg, lajaSVG, rocaComoFoto, ASOMA } from "../piedra.js";
 import { senalesRojas } from "./alertas.js";
 import { lineaTiempo, mini } from "../graficos.js";
@@ -289,6 +290,7 @@ function dibujarEscena(caja, d) {
   caja.style.width = `${L.W + 2 * margen[0]}px`;
   caja.style.height = `${L.H + margen[1] + margen[2]}px`;
   caja.innerHTML = paisaje(d, L, margen);
+  paralaje(caja); // el fondo se corre al inclinar el teléfono
   ponerGrano(); // el granulado de ilustración que lleva encima (ver .marco-escena::after)
   if (d.luz && marco) { // el halo de luz del sol, en la misma capa quieta del grano
     const hex = d.luz.color, rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(",");

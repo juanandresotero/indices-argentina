@@ -5,7 +5,8 @@
    comercio = barco en el río (que baja hacia el mundo) · deuda = ancla en el muelle · dinero = banco · Estado = balanza ·
    precios = almacén · actividad = fábrica · social = gente en la plaza · bolsillo = casas · educación = escuela. Mismo cielo y clima que el inicio. */
 import { el, css, prefs, poner } from "./util.js";
-import { cieloYClima, coloresReales, mezclar, esOscuro, cordillera } from "./paisaje.js";
+import { cieloYClima, coloresReales, mezclar, esOscuro, cordillera, capas } from "./paisaje.js";
+import { paralaje } from "./paralaje.js";
 import { OBJ } from "./escenas.js";
 import { colorTono } from "./formas.js";
 import { entendimiento } from "./tarjetas.js";
@@ -87,7 +88,10 @@ export function valle(d, L, margen = [0, 0, 0]) {
   let defs = cc.defs + `<linearGradient id="v-suelo" gradientUnits="userSpaceOnUse" x1="0" y1="${L.horizonte}" x2="0" y2="${f1(H + myAbajo)}"><stop offset="0" stop-color="${suelo[0]}"/><stop offset="1" stop-color="${mezclar(suelo[1], P.fondo, 0.45)}"/></linearGradient>
     <linearGradient id="v-agua" gradientUnits="userSpaceOnUse" x1="0" y1="${L.horizonte}" x2="0" y2="${H}"><stop offset="0" stop-color="${agua[0]}"/><stop offset="1" stop-color="${agua[1]}"/></linearGradient>
     <linearGradient id="v-lejos" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lejos[0]}"/><stop offset="1" stop-color="${lejos[1]}"/></linearGradient>`;
-  let s = cc.atras;
+  // Para el paralaje (js/paralaje.js): el cielo y las dos cordilleras del fondo van en capas aparte, que se corren al
+  // inclinar el teléfono; el valle queda quieto
+  const capaCielo = cc.atras;
+  let s = "";
   // Montañas lejanas y el valle
   // Tres planos de montaña, cada uno más claro cuanto más lejos (el aire los aclara): cordillera del fondo, sierra y faldeo
   const cieloBajo = R ? R.cieloAbajo : P.fondo;
@@ -95,6 +99,8 @@ export function valle(d, L, margen = [0, 0, 0]) {
   s += `<path d="${fondo.d}" fill="${mezclar(lejos[0], cieloBajo, 0.55)}"/><path d="${fondo.sombras}" fill="${mezclar(lejos[1], cieloBajo, 0.4)}" opacity=".45"/><path d="${fondo.nieves}" fill="#fff" opacity="${oscuro ? 0.22 : 0.6}"/>`;
   const sierra = cordillera({ x0: -mx - 200, x1: W + mx + 200, y0: L.montes[1] + 12, alto: L.montes[1] - L.montes[0] + 84, semilla: 4 });
   s += `<path d="${sierra.d}" fill="url(#v-lejos)"/><path d="${sierra.sombras}" fill="#1b2140" opacity="${oscuro ? 0.32 : 0.26}"/><path d="${sierra.nieves}" fill="#fff" opacity="${oscuro ? 0.3 : 0.85}"/>`;
+  const capaMontes = s;
+  s = "";
   const faldeo = cordillera({ x0: -mx - 200, x1: W + mx + 200, y0: L.horizonte + 4, alto: 34, semilla: 3, picos: false, suave: true });
   defs += `<linearGradient id="v-faldeo" gradientUnits="userSpaceOnUse" x1="0" y1="${L.horizonte - 34}" x2="0" y2="${L.horizonte + 4}"><stop offset="0" stop-color="${mezclar(suelo[0], lejos[1], 0.55)}"/><stop offset="1" stop-color="${mezclar(suelo[0], lejos[1], 0.25)}"/></linearGradient>`;
   s += `<path d="${faldeo.d}" fill="url(#v-faldeo)"/>
@@ -500,7 +506,8 @@ ${[tA, tB].map((tx) => `<rect x="${f1(tx - 3)}" y="${py - 34}" width="6" height=
     s += "</g>"; }
   defs += `<pattern id="v-mantel" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#ffffff"/><rect width="3" height="3" fill="#e0533b"/><rect x="3" y="3" width="3" height="3" fill="#e0533b"/></pattern>`;
 
-  return `<svg class="p-svg ${d.real ? (oscuro ? "noche" : "dia") : ""}" viewBox="${f1(-mx)} ${f1(-myArriba)} ${f1(W + 2 * mx)} ${f1(H + myArriba + myAbajo)}" width="${f1(W + 2 * mx)}" height="${f1(H + myArriba + myAbajo)}" role="img" aria-label="Valle de las áreas del país"><defs>${defs}</defs>${s}${cc.adelante ? `<g pointer-events="none">${cc.adelante}</g>` : ""}</svg>`;
+  const clase = `p-svg ${d.real ? (oscuro ? "noche" : "dia") : ""}`, marco = `viewBox="${f1(-mx)} ${f1(-myArriba)} ${f1(W + 2 * mx)} ${f1(H + myArriba + myAbajo)}" width="${f1(W + 2 * mx)}" height="${f1(H + myArriba + myAbajo)}"`;
+  return capas(clase, marco, `<defs>${defs}</defs>${s}${cc.adelante ? `<g pointer-events="none">${cc.adelante}</g>` : ""}`, [[capaCielo, 1], [capaMontes, 0.5]], "Valle de las áreas del país");
 }
 
 let actual = null;
@@ -519,6 +526,7 @@ function dibujar(caja, d) {
   caja.style.width = `${L.W + 2 * margen[0]}px`;
   caja.style.height = `${L.H + margen[1] + margen[2]}px`;
   caja.innerHTML = valle(d, L, margen);
+  paralaje(caja);
   caja.style.zoom = String(escala);
   document.body.classList.toggle("escena-noche", d.real && d.noche === true);
   document.body.classList.toggle("escena-dia", d.real && d.noche === false);
@@ -559,6 +567,7 @@ export function dibujarValleEn(caja, r, [arriba, abajo] = [0, 0]) {
   lienzo.style.zoom = String(escala);
   lienzo.innerHTML = valle(d, L, margen);
   caja.replaceChildren(lienzo);
+  paralaje(lienzo);
 }
 
 export async function pantallaValle(contenedor, r) {

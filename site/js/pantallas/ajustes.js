@@ -52,6 +52,8 @@ export function pantallaAjustes(contenedor, r, paisesDatos) {
       fila("Tema", segmentos([["auto", "Auto"], ["claro", "Claro"], ["oscuro", "Oscuro"]], tema, (v) => { localStorage.setItem("indices-tema", v); aplicarTema(); redibujar(); })),
       fila("Colores del paisaje", segmentos([["reales", "Reales"], ["app", "De la app"]], p.colores || "reales", (v) => cambiar((q) => { q.colores = v; })),
         "reales: cielo celeste si los datos de la semana vienen bien, gris si vienen mal"),
+      fila("Movimiento del paisaje", segmentos([["si", "Con el celular"], ["no", "Quieto"]], p.paralaje === false ? "no" : "si", (v) => cambiar((q) => { if (v === "no") q.paralaje = false; else delete q.paralaje; })),
+        "con el celular: al inclinarlo, el cielo y las montañas se corren un poco (en la computadora, con el mouse)"),
       fila("Explicaciones", interruptor(p.textosCompletos === true, (v) => cambiar((q) => { q.textosCompletos = v; })), "mostrar los textos completos en vez de ⓘ"),
       esArgentina && fila("Marcas M / C", interruptor(p.ocultarMarcas !== true, (v) => cambiar((q) => { q.ocultarMarcas = !v; })), "M = lo destaca Milei · C = contrapeso"),
     ]),
