@@ -1,1 +1,1 @@
-{"empezo":"2026-12-26T00:25+00:00","termino":"2026-12-26T00:29+00:00","segundos":284,"errores":{},"lentos":[{"id":"secundaria_completa_20_24","segundos":16.6}],"completados":{"dolar_blue":{"fuente":"Bluelytics","desde":"2026-12-25"},"riesgo_pais":{"fuente":"Ámbito","desde":"2026-12-25"}}}
+{"empezo":"2026-12-26T16:48+00:00","termino":"2026-12-26T16:53+00:00","segundos":288,"errores":{},"lentos":[{"id":"secundaria_completa_20_24","segundos":17.1}],"completados":{}}
