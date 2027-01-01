@@ -1,1 +1,1 @@
-{"empezo":"2027-01-01T01:31+00:00","termino":"2027-01-01T01:37+00:00","segundos":339,"errores":{},"lentos":[{"id":"secundaria_completa_20_24","segundos":20.8}],"completados":{"dolar_blue":{"fuente":"Bluelytics","desde":"2026-12-31"},"riesgo_pais":{"fuente":"Ámbito","desde":"2026-12-31"}}}
+{"empezo":"2027-01-01T18:47+00:00","termino":"2027-01-01T18:52+00:00","segundos":277,"errores":{},"lentos":[{"id":"secundaria_completa_20_24","segundos":20.0}],"completados":{"dolar_blue":{"fuente":"Bluelytics","desde":"2027-01-01"},"riesgo_pais":{"fuente":"Ámbito","desde":"2027-01-01"}}}
